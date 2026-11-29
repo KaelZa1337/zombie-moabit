@@ -4,6 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>Zombie Apokalypse Moabit</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Zombie Moabit">
+<meta name="theme-color" content="#15171c">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Bungee&family=Rubik:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
@@ -437,6 +445,11 @@ const endStick=e=>{if(e.pointerId!==stickId)return;stickId=null;inp.mx=inp.my=0;
 addEventListener('pointerup',endStick);addEventListener('pointercancel',endStick);
 function holdBtn(el,key){el.addEventListener('pointerdown',e=>{e.preventDefault();inp[key]=true;el.classList.add('on');if(key==='act')actPress()});const off=()=>{inp[key]=false;el.classList.remove('on')};el.addEventListener('pointerup',off);el.addEventListener('pointerleave',off);el.addEventListener('pointercancel',off);el.addEventListener('contextmenu',e=>e.preventDefault())}
 holdBtn($('#bAtk'),'atk');holdBtn($('#bAct'),'act');
+['gesturestart','gesturechange','gestureend'].forEach(t=>document.addEventListener(t,e=>e.preventDefault(),{passive:false}));
+document.addEventListener('touchmove',e=>{if(e.touches.length>1||(e.scale&&e.scale!==1))e.preventDefault()},{passive:false});
+let lastTouchEnd=0;document.addEventListener('touchend',e=>{const n=Date.now();if(n-lastTouchEnd<320&&!e.target.closest('input,textarea'))e.preventDefault();lastTouchEnd=n},{passive:false});
+document.addEventListener('dblclick',e=>e.preventDefault(),{passive:false});
+if(window.__SA&&'serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 addEventListener('keydown',e=>{if(e.target.tagName==='INPUT')return;inp.keys[e.key.toLowerCase()]=true;if(e.key===' ')inp.atk=true;if(e.key.toLowerCase()==='e'&&!inp.act){inp.act=true;actPress()}if(e.key.toLowerCase()==='m')toggleSheet()});
 addEventListener('keyup',e=>{inp.keys[e.key.toLowerCase()]=false;if(e.key===' ')inp.atk=false;if(e.key.toLowerCase()==='e')inp.act=false});
 
@@ -452,6 +465,7 @@ function hitBase(x,y,r){if((x-CORE.x)**2+(y-CORE.y)**2<(r+38)**2)return true;for
 function moveEnt(e,dx,dy,pl){const r=pl?e.r*.8:Math.min(e.r*.5,10),ok=(x,y)=>freeC(x,y,r)&&(!pl||!hitBase(x,y,e.r));
  if(ok(e.x+dx,e.y+dy)){e.x+=dx;e.y+=dy;return true}if(ok(e.x+dx,e.y)){e.x+=dx;return true}if(ok(e.x,e.y+dy)){e.y+=dy;return true}
  for(const t of [.7,-.7,1.3,-1.3]){const c=Math.cos(t),s=Math.sin(t),nx=dx*c-dy*s,ny=dx*s+dy*c;if(ok(e.x+nx,e.y+ny)){e.x+=nx;e.y+=ny;return true}}return false}
+function pushOut(e){if(!hitBase(e.x,e.y,e.r)&&freeC(e.x,e.y,e.r*.8))return false;for(let rad=6;rad<260;rad+=6)for(let k=0;k<24;k++){const a=k/24*6.283,x=e.x+Math.cos(a)*rad,y=e.y+Math.sin(a)*rad;if(!hitBase(x,y,e.r+2)&&freeC(x,y,e.r*.8)){e.x=x;e.y=y;burst(x,y,'rgba(255,255,255,.6)',6,60,3);return true}}return false}
 function unstick(e){const rr0=e===P?e.r*.8:Math.min(e.r*.5,10);if(freeC(e.x,e.y,rr0))return;for(let rad=6;rad<300;rad+=6)for(let k=0;k<16;k++){const a=k/16*6.28,x=e.x+Math.cos(a)*rad,y=e.y+Math.sin(a)*rad;if(freeC(x,y,rr0)&&(e===P||fdist[(y/MC|0)*MW+(x/MC|0)]>=0)){e.x=x;e.y=y;return}}}
 function collide(e){}
 
@@ -642,7 +656,7 @@ function update(dt){gt+=dt;const st=S();
  else{let mx=inp.mx,my=inp.my;const K=inp.keys;if(K.w||K.arrowup)my=-1;if(K.s||K.arrowdown)my=1;if(K.a||K.arrowleft)mx=-1;if(K.d||K.arrowright)mx=1;const m=Math.hypot(mx,my);if(m>1){mx/=m;my/=m}
   const busy=inp.act&&near&&near.k==='obj'&&!near.cd;const sp=st.spd*(busy?.35:1);
   P.vx=lerp(P.vx,mx*sp,Math.min(1,dt*14));P.vy=lerp(P.vy,my*sp,Math.min(1,dt*14));moveEnt(P,P.vx*dt,P.vy*dt,true);const spd=Math.hypot(P.vx,P.vy);P.mv=clamp(spd/st.spd,0,1);
-  if(m>.1&&!inp.atk)P.dir=Math.atan2(my,mx);P.moveT+=dt*P.mv*1.25;
+  if(m>.1&&!inp.atk)P.dir=Math.atan2(my,mx);P.moveT+=dt*P.mv*1.25;if(inBase()&&hitBase(P.x,P.y,P.r))pushOut(P);
   if(P.mv>.4){P.dustT-=dt;if(P.dustT<=0){P.dustT=.22;parts.push({x:P.x-P.vx*.04+rr(-4,4),y:P.y+10,vx:rr(-15,15),vy:rr(-20,-5),life:.45,max:.45,col:'rgba(190,180,160,.6)',sz:5,dust:1})}}
   P.hp=Math.min(st.maxHp,P.hp+(st.regen+(inBase()&&phase==='day'?8:inBase()?2:0))*dt);
   if(inBase()&&bagSum()>0){const g={...me.bag};op(b=>{for(const r in g)b.res[r]+=g[r]});toast('Abgeliefert: '+Object.entries(g).filter(e=>e[1]).map(([r,n])=>n+' '+RN[r]).join(', '));me.bag={wood:0,metal:0,food:0,weed:0};burst(P.x,P.y,'#ffc23b',16,160,3);fx.push({t:'ring',x:P.x,y:P.y,life:.6,max:.6,r:80,col:'#ffc23b'});saveMe()}
@@ -1044,7 +1058,7 @@ function doAction(s){const [a,x,y]=s.split(':');
  if(a==='tur'){const i=+x;const rs=reasonTur(i);if(!rs.ok)return;const l=base.tur[i],c=turCost(i,l);op(B=>{for(const r in c)B.res[r]-=c[r];B.tur[i]=Math.max(B.tur[i],l+1)});logIt(l?`hat Turm ${i+1} auf Stufe ${l+1} gebracht`:`hat Turm ${i+1} gebaut`);toast(l?`Turm ${i+1}: Stufe ${l+1}!`:`Turm ${i+1} gebaut!`,'gold');fx.push({t:'ring',x:turrets[i].x,y:turrets[i].y,life:.8,max:.8,r:90,col:'#ffc23b'})}
  if(a==='rec'){if(!reasonRec().ok)return;const c=recCost();me.cash-=c.cash;const used=base.guards.map(g=>g.n),nmz=GNAMES.filter(n=>!used.includes(n)),name=nmz[ri(0,nmz.length-1)]||'Wache';op(B=>{B.res.food-=c.food;if(B.guards.length<5)B.guards.push({n:name,lv:1})});logIt(`hat ${name} als Wache rekrutiert`);toast(`${name} bewacht jetzt die Base!`,'gold');saveMe(true)}
  if(a==='gtr'){const i=+x,g=base.guards[i];if(!g||g.lv>=5)return;const c=trainCost(g);if(me.cash<c.cash||base.res.food<c.food||!inBase())return;me.cash-=c.cash;op(B=>{B.res.food-=c.food;if(B.guards[i])B.guards[i].lv=Math.min(5,B.guards[i].lv+1)});toast(`${g.n} ist jetzt Stufe ${g.lv+1}!`,'gold');saveMe(true)}
- if(a==='up'){if(!reasonB(x).ok)return;const l=base.b[x],c=cost(x,l);op(B=>{for(const r in c)B.res[r]-=c[r];B.b[x]=Math.max(B.b[x],l+1)});logIt(`hat ${BLD[x].n} auf Stufe ${l+1} gebracht`);toast(`${BLD[x].n} Stufe ${l+1}!`,'gold');burst(P.x,P.y,'#ffc23b',20,200,4);const o=baseObs.find(q=>q.k===x);fx.push({t:'ring',x:o?o.x+o.w/2:BX,y:o?o.y+o.h/2:BY,life:.8,max:.8,r:o?110:300,col:'#ffc23b'})}
+ if(a==='up'){if(!reasonB(x).ok)return;const l=base.b[x],c=cost(x,l);op(B=>{for(const r in c)B.res[r]-=c[r];B.b[x]=Math.max(B.b[x],l+1)});logIt(`hat ${BLD[x].n} auf Stufe ${l+1} gebracht`);setTimeout(()=>{if(pushOut(P))toast('Platz gemacht für das neue Gebäude!')},60);toast(`${BLD[x].n} Stufe ${l+1}!`,'gold');burst(P.x,P.y,'#ffc23b',20,200,4);const o=baseObs.find(q=>q.k===x);fx.push({t:'ring',x:o?o.x+o.w/2:BX,y:o?o.y+o.h/2:BY,life:.8,max:.8,r:o?110:300,col:'#ffc23b'})}
  if(a==='party'){op(B=>{B.res.food-=10;B.res.weed-=10;B.moral+=15});logIt('hat eine Feier geschmissen');toast('Party in der Base! Moral +15%');for(let i=0;i<5;i++)fx.push({t:'ring',x:CORE.x,y:CORE.y,life:.6+i*.15,max:.6+i*.15,r:60+i*40,col:['#ff6b8a','#ffc23b','#5ad36a','#7fb4ff','#b197fc'][i]})}
  if(a==='buy'){const d=(x==='w'?WPN:ARM)[y],p=Math.round(PRICE[d.t]*(x==='a'?.85:1));if(me.cash<p)return;me.cash-=p;const r=rollR(base.b.armory),it={id:'i'+Date.now().toString(36)+ri(0,999),k:x,b:y,r,u:0};me.inv.push(it);toast(`${d.n}: ${RAR[r].n} (${RAR[r].l})!`,r>=2?'gold':'');fx.push({t:'ring',x:P.x,y:P.y,life:.7,max:.7,r:90,col:RAR[r].c});saveMe(true)}
  if(a==='eq'){const it=item(x);if(it){me.eq[it.k]=it.id;if(it.k==='a')P.hp=Math.min(P.hp,S().maxHp);saveMe(true)}}
@@ -1100,6 +1114,7 @@ async function openLobby(){if(window.__SA){openNetLobby();return}$('#modes').sty
  else{let owner=false,canW=null;try{owner=await user.isOwner()}catch(e){}try{canW=await user.can('data.write')}catch(e){}st=owner?'Du bist Besitzer dieser Base. Lade Freunde ein, damit sie mitspielen.':'Du bist in der Base deiner Freunde.';if(canW===false)st+=' Achtung: Du hast nur Leserechte. Bitte den Besitzer, dir die Rolle „Mitwirkende“ zu geben, sonst kannst du nicht mitbauen.';$('#lobInv').style.display=owner?'block':'none'}
  $('#lobStat').textContent=st;renderLobby();if(room){const send=()=>{try{room.presence({x:-1,y:-1,lob:1,u:uid||'',l:me.lvl,c:P.col})}catch(e){}};send();lobPresT=setInterval(send,3000)}}
 $('#goSolo').addEventListener('click',()=>startGame('solo'));
+if(window.__SA&&!(matchMedia('(display-mode: fullscreen)').matches||matchMedia('(display-mode: standalone)').matches||navigator.standalone)){const d=document.createElement('div');d.id='instHint';d.style.cssText='position:relative;z-index:2;margin-top:10px;font-size:13px;color:#ffe3b0;max-width:340px;text-align:center';d.textContent=/iPhone|iPad/.test(navigator.userAgent)?'Tipp: Als App installieren: unten auf Teilen tippen → „Zum Home-Bildschirm“.':'Tipp: Als App installieren: Browser-Menü (⋮) → „App installieren“ bzw. „Zum Startbildschirm hinzufügen“.';$('#net').after(d)}
 $('#goMulti').addEventListener('click',()=>{if(!ready)return;openLobby()});
 $('#lobGo').addEventListener('click',()=>startGame('multi'));
 $('#lobBack').addEventListener('click',()=>{$('#lobby').style.display='none';$('#modes').style.display='flex';$('#net').style.display='block';document.querySelector('#start ul').style.display='block';if(lobPresT)clearInterval(lobPresT)});
