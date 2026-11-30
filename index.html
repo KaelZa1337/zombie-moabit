@@ -2044,7 +2044,7 @@ function mkFig(o){const g=new T3.Group(),body=new T3.Group();g.add(body);const z
  const head=new T3.Group();head.position.set(.3,31.4,0);body.add(head);add(GEO2.head,M.skin,0,0,0,head);
  for(const z of [-1.45,1.45]){add(GEO2.eye,M.eyeW,3.55,.7,z,head);add(GEO2.pupil,M.eyeP,3.95,.7,z,head);const br=add(GEO2.brow,lam(o.brow||shade(o.hair||'#2a1d14',-10)),3.75,1.85,z,head);br.rotation.x=z>0?-.12:.12;add(GEO2.ear,M.skin,-.2,.2,z>0?3.95:-3.95,head)}
  add(GEO2.nose,M.skin,4.05,-.35,0,head);const mo=add(GEO2.mouth,M.lip,3.72,-2.05,0,head);if(zom){mo.scale.set(1,2.8,1.1);mo.material=M.dark}
- const helm=new T3.Group();helm.position.set(.3,33.6,0);helm.add(new T3.Mesh(GEO.helm,M.helm));const br2=new T3.Mesh(GEO.brim,M.helm);br2.position.y=-.2;helm.add(br2);helm.visible=false;body.add(helm);
+ const helm=new T3.Group();helm.position.set(.3,32.7,0);helm.scale.set(.93,.95,.9);helm.add(new T3.Mesh(GEO.helm,M.helm));const br2=new T3.Mesh(GEO.brim,M.helm);br2.position.y=-.2;helm.add(br2);helm.visible=false;body.add(helm);
  const hairM=o.cap?add(GEO2.cap,M.hair,-.1,32.6,0):add(zom?GEO2.hairZ:GEO2.hair,M.hair,-.25,32.2,0);hairM.scale.set(1,1.02,.96);if(o.cap)add(GEO2.visor,M.hair,4.4,33.2,0);
  const shL=new T3.Group(),shR=new T3.Group();shL.position.set(.2,24.4,-6.9);shR.position.set(.2,24.4,6.9);body.add(shL,shR);const sleeves=[],fores=[],elbows=[];
  for(const sh2 of [shL,shR]){sleeves.push(add(GEO2.upper,M.shirt,0,0,0,sh2));add(SPH(1,10,8).scale(2.1,2,2.2),M.shirt,0,-.3,0,sh2).userData.sl=1;const el=new T3.Group();el.position.set(0,-7.9,0);sh2.add(el);elbows.push(el);fores.push(add(GEO2.fore,zom?M.skin:M.shirt,0,0,0,el));add(GEO2.hand,M.skin,0,-6.9,0,el)}
@@ -2060,7 +2060,7 @@ function dressFig(f,cl){const u=f.userData,k=cl.b+'|'+cl.l+'|'+cl.v+'|'+cl.h;if(
  u.vest.visible=!!v;if(v)M.vest.color.set(v.c);u.helm.visible=!!h;if(h)M.helm.color.set(h.c);u.hairM.visible=!h}
 // ---- Waffen-Modelle (entlang +x gebaut, zeigt aus der Hand) ----
 const _wg={};
-function wpnGeo(wb){if(_wg[wb])return _wg[wb];const b=MB(),B=(x,y,z,sx,sy,sz,c,ry=0)=>mbBox(b,x,y,z,sx,sy,sz,ry,c);const blk='#1d1e21',gm='#2c2e33',wd='#7a4e2a',st='#c9ced4';
+function wpnGeo(wb,raw){const ck=wb+(raw?'_r':'');if(_wg[ck])return _wg[ck];const b=MB(),B=(x,y,z,sx,sy,sz,c,ry=0)=>mbBox(b,x,y,z,sx,sy,sz,ry,c);const blk='#1d1e21',gm='#2c2e33',wd='#7a4e2a',st='#c9ced4';
  switch(wb){
   case'knife':B(1,0,0,5,1.8,1.6,'#2a2420');B(7,.3,0,8,2.2,.5,'#d8dde3');break;
   case'pipe':B(6,0,0,20,1.8,1.8,'#7d8288');B(-3,0,0,3,2.4,2.4,'#5a5e63');break;
@@ -2077,11 +2077,29 @@ function wpnGeo(wb){if(_wg[wb])return _wg[wb];const b=MB(),B=(x,y,z,sx,sy,sz,c,r
   case'ak47':B(-4,0,0,8,2.8,2,wd);B(4,1,0,10,2.8,2.2,blk);B(11,1.2,0,6,2.2,2.2,wd);B(18,1.4,0,8,1,1,blk);B(16,2.6,0,1,1.6,1,blk);B(6.6,-2,0,2.4,3.6,1.8,'#3a2a1e',0);B(7.6,-4.6,0,2.4,3.4,1.8,'#3a2a1e',0);B(1.4,-1.4,0,2.2,3.6,1.8,wd);break;
   case'lmg':B(6,1.2,0,18,3.4,2.6,gm);B(19,1.4,0,8,1.4,1.4,blk);B(-4,.6,0,7,2.8,2.2,blk);B(6,-2,0,6,4,4,'#4a5a3a');B(1,-1.6,0,2.2,3.6,1.8,blk);B(16,-1.8,0,1,5,3,blk);break;
   case'rpg':B(6,2,0,26,3.2,3.2,'#4f5a3a');B(21,2,0,6,5,5,'#3a4a2a');B(25.5,2,0,3,3.6,3.6,'#7a6a3a');B(-6,2,0,3,4,4,'#3a3a32');B(2,-1.4,0,2.2,4,1.8,blk);B(8,-1.4,0,2.2,4,1.8,blk);B(4,4.6,0,5,2,1.4,blk);break;
-  default:return _wg[wb]=null}
- const g=mbGeo(b);g.rotateZ(-Math.PI/2);return _wg[wb]=g}
+  default:return _wg[ck]=null}
+ const g=mbGeo(b);if(!raw)g.rotateZ(-Math.PI/2);return _wg[ck]=g}
 const FLT=(()=>{const c=document.createElement('canvas');c.width=c.height=64;const g=c.getContext('2d'),r=g.createRadialGradient(32,32,2,32,32,30);r.addColorStop(0,'rgba(255,255,220,1)');r.addColorStop(.3,'rgba(255,200,80,.95)');r.addColorStop(1,'rgba(255,120,0,0)');g.fillStyle=r;for(let i=0;i<6;i++){g.save();g.translate(32,32);g.rotate(i*1.05);g.beginPath();g.moveTo(-4,0);g.lineTo(0,-30);g.lineTo(4,0);g.fill();g.restore()}g.beginPath();g.arc(32,32,14,0,7);g.fill();return new T3.CanvasTexture(c)})();
 const WLEN0={pistol:9,smg:14,mp5:18,shotgun:20,rifle:20,ak47:22,lmg:23,rpg:28};
-function setWpn(f,wb){const u=f.userData;if(u.wk===wb)return;u.wk=wb;if(u.wpn){u.hand.remove(u.wpn);u.wpn=null;u.mf=null}if(!wb||wb==='fists')return;const geo=wpnGeo(wb);if(!geo)return;const m=new T3.Mesh(geo,VCM);if((WPN[wb]||{}).ty==='m'){m.rotation.y=Math.PI/2}else{const sp=new T3.Sprite(new T3.SpriteMaterial({map:FLT,blending:T3.AdditiveBlending,depthWrite:false,transparent:true}));sp.position.set(1.4,-(WLEN[wb]||18)-3,0);sp.scale.set(wb==='rpg'?18:11,wb==='rpg'?18:11,1);sp.visible=false;m.add(sp);u.mf=sp}u.hand.add(m);u.wpn=m}
+// Schusswaffen sitzen am Körper, beide Hände greifen per IK an Griff und Vorderschaft
+const GRIP={pistol:{r:[1,-1.6],l:[1.6,-2.6],an:'grip',sc:.85},mp5:{r:[0,-1.2],l:[12,-.4],an:'butt',sc:.6},shotgun:{r:[3,-1.6],l:[9,-.8],an:'butt',sc:.55},ak47:{r:[1.4,-1.4],l:[11,-.4],an:'butt',sc:.55},rifle:{r:[1,-1.4],l:[13,-.2],an:'butt',sc:.55},rpg:{r:[2,-1.4],l:[8,-1.4],an:'mid',sc:.6}};
+const _q=new T3.Quaternion(),_m=new T3.Matrix4(),_a=new T3.Vector3(),_b=new T3.Vector3(),_c=new T3.Vector3(),_d=new T3.Vector3(),_e=new T3.Vector3();
+function armIK(sh,el,S,T,side,L1,L2){_a.copy(T).sub(S);let D=_a.length();if(D<1e-3)return;const tn=_a.multiplyScalar(1/D);D=clamp(D,Math.abs(L1-L2)+.2,L1+L2-.05);
+ const a1=Math.acos(clamp((L1*L1+D*D-L2*L2)/(2*L1*D),-1,1));_b.set(-.25,-1,side*.55);_b.sub(_c.copy(tn).multiplyScalar(_b.dot(tn))).normalize();
+ const u=_d.copy(tn).multiplyScalar(Math.cos(a1)).add(_c.copy(_b).multiplyScalar(Math.sin(a1))).normalize();const E=_e.copy(S).add(_c.copy(u).multiplyScalar(L1));
+ const fd=_c.copy(S).add(tn.multiplyScalar(D)).sub(E).normalize();const bend=Math.acos(clamp(u.dot(fd),-1,1));
+ const yA=_a.copy(u).negate(),xA=_b.copy(fd).sub(_e.copy(u).multiplyScalar(fd.dot(u)));if(xA.lengthSq()<1e-6)xA.set(1,0,0);xA.normalize();const zA=_e.copy(xA).cross(yA).normalize();
+ _m.makeBasis(xA,yA,zA);sh.quaternion.setFromRotationMatrix(_m);el.rotation.set(0,0,bend)}
+function gunPose(f,o){const u=f.userData,wg=u.wpnB;if(!wg)return;const G=GRIP[u.wk],a=o.aim==null?1:o.aim,rec=o.fl>0?1:0,L=(x,y)=>x+(y-x)*a;
+ if(u.wk==='pistol'){wg.position.set(L(7,12.4)-rec*1.4,L(15.5,24.6)+rec*.6,L(3.6,1.2));wg.rotation.set(0,L(.2,.05),L(-1,0)+rec*.35)}
+ else if(u.wk==='rpg'){wg.position.set(L(2,-.5)-rec*2,L(21,29.6),L(6.5,5.8));wg.rotation.set(0,L(.3,0),L(-.45,0)+rec*.12)}
+ else{wg.position.set(L(3,1.8)-rec*1.2,L(19.5,25.4),L(4.2,3.4));wg.rotation.set(0,L(.55,.2),L(-.75,0)+rec*.1)}
+ wg.updateMatrix();_d.set(G.r0[0],G.r0[1],0).applyMatrix4(wg.matrix);armIK(u.shR,u.elR,u.shR.position,_d.clone(),1,7.9,6.9);
+ _d.set(G.l0[0],G.l0[1],0).applyMatrix4(wg.matrix);armIK(u.shL,u.elL,u.shL.position,_d.clone(),-1,7.9,6.9)}
+function setWpn(f,wb){const u=f.userData;if(u.wk===wb)return;u.wk=wb;if(u.wpn){u.hand.remove(u.wpn);u.wpn=null;u.mf=null}if(u.wpnB){u.body.remove(u.wpnB);u.wpnB=null}u.shL.rotation.set(0,0,0);u.shR.rotation.set(0,0,0);if(!wb||wb==='fists')return;
+ if(GRIP[wb]&&(WPN[wb]||{ty:'r'}).ty!=='m'){const G=GRIP[wb],raw=wpnGeo(wb,1);if(!raw)return;const geo=raw.clone();geo.computeBoundingBox();const bb=geo.boundingBox;let ox=0,oy=0;if(G.an==='butt'){ox=-bb.min.x;oy=-G.r[1]*.2}else if(G.an==='grip'){ox=-G.r[0];oy=-G.r[1]}else{ox=-(bb.min.x+bb.max.x)/2;oy=-2}geo.translate(ox,oy,0);geo.scale(G.sc,G.sc,G.sc);
+  G.r0=[(G.r[0]+ox)*G.sc,(G.r[1]+oy)*G.sc];G.l0=[(G.l[0]+ox)*G.sc,(G.l[1]+oy)*G.sc];const wg=new T3.Group(),m=new T3.Mesh(geo,VCM);wg.add(m);wg.matrixAutoUpdate=true;
+  const sp=new T3.Sprite(new T3.SpriteMaterial({map:FLT,blending:T3.AdditiveBlending,depthWrite:false,transparent:true}));sp.position.set((bb.max.x+ox)*G.sc+2,(wb==='rpg'?2:1.2+oy)*G.sc,0);sp.scale.set(wb==='rpg'?14:8,wb==='rpg'?14:8,1);sp.visible=false;wg.add(sp);u.mf=sp;u.body.add(wg);u.wpnB=wg;return}const geo=wpnGeo(wb);if(!geo)return;const m=new T3.Mesh(geo,VCM);if((WPN[wb]||{}).ty==='m'){m.rotation.y=Math.PI/2}else{const sp=new T3.Sprite(new T3.SpriteMaterial({map:FLT,blending:T3.AdditiveBlending,depthWrite:false,transparent:true}));sp.position.set(1.4,-(WLEN[wb]||18)-3,0);sp.scale.set(wb==='rpg'?18:11,wb==='rpg'?18:11,1);sp.visible=false;m.add(sp);u.mf=sp}u.hand.add(m);u.wpn=m}
 const WLEN=WLEN0;
 function flashFig(f,on,col){const u=f.userData;if(u.fl===on)return;u.fl=on;for(const k in u.M){if(u.M[k].emissive)u.M[k].emissive.set(on?(col||'#ff4040'):'#000000')}}
 function animHum(f,o){const u=f.userData;u.hand.rotation.z=0;u.head.rotation.y=0;const mv=o.mv||0,ph=o.mt*11,A=(.42+.36*mv)*mv,step=Math.sin(ph)*mv,swg=Math.sin(ph);
@@ -2093,8 +2111,8 @@ function animHum(f,o){const u=f.userData;u.hand.rotation.z=0;u.head.rotation.y=0
  if(o.zombie){const w=Math.sin(o.wob||0)*.15,id=o.id||0,dang=id%4===1,lg=o.lunge||0,ht=o.hit>0?.4:0;u.shL.rotation.z=(dang?.25:1.35)+w+lg*.5;u.shR.rotation.z=1.4-w+lg*.5;u.shL.rotation.x=-.15-(dang?.2:0);u.shR.rotation.x=.15;u.body.rotation.z=-.22-lg*.45+ht;u.body.rotation.x=Math.sin((o.wob||0)*.5)*.1+(id%3-1)*.06;u.head.rotation.x=Math.sin((o.wob||0)*.7)*.25+(id%5-2)*.1;u.head.rotation.z=(id%3-1)*.15;u.body.position.x=lg*3-ht*3}
  else if(o.gun){const a=o.aim==null?1:o.aim,rec=o.fl>0?(o.long?.14:.3):0,lg=o.long,run=o.mv*(1-a);
   const zR=(lg?.62:.4)+((lg?1.46:1.52)-(lg?.62:.4))*a-rec+run*Math.sin(o.mt*11)*.08,zL=(lg?.95:.3)+((lg?1.55:1.48)-(lg?.95:.3))*a-rec*.7;
-  u.shR.rotation.z=zR;u.shR.rotation.x=-.06-(lg?.16:.1)*a;u.shL.rotation.z=zL;u.shL.rotation.x=lg?.35+.3*a:.12+.42*a;
-  const ga=(-.7+.7*a)+(o.fl>0&&!lg?.12:0);u.hand.rotation.z=1.5+ga-zR+.12*a;if(u.elR){u.elR.rotation.z=.06+(1-a)*.35;u.elL.rotation.z=.3+(1-a)*.2}u.body.rotation.y=-(lg?.32:.1)*a;u.body.rotation.z=-.05*a+rec*.25;u.head.rotation.y=(lg?.25:.06)*a}
+  if(u.wpnB){u.body.rotation.y=-(lg?.32:.1)*a;u.body.rotation.z=-.05*a+rec*.2;u.head.rotation.y=(lg?.25:.06)*a;gunPose(f,o)}else{u.shR.rotation.z=zR;u.shR.rotation.x=-.06-(lg?.16:.1)*a;u.shL.rotation.z=zL;u.shL.rotation.x=lg?.35+.3*a:.12+.42*a;
+  const ga=(-.7+.7*a)+(o.fl>0&&!lg?.12:0);u.hand.rotation.z=1.5+ga-zR+.12*a;if(u.elR){u.elR.rotation.z=.06+(1-a)*.35;u.elL.rotation.z=.3+(1-a)*.2}}u.body.rotation.y=-(lg?.32:.1)*a;u.body.rotation.z=-.05*a+rec*.25;u.head.rotation.y=(lg?.25:.06)*a}
  else{const sw=o.sw||0,wk=o.wk||'fists',ph=sw>0?1-sw:-1,ease=t=>t<0?0:t>1?1:t*t*(3-2*t);u.body.position.x=0;u.shL.rotation.x=0;u.shR.rotation.x=0;
   if(wk==='knife'){// Messer: vorne gehalten, Klinge nach vorn, Stich nach vorne
    let zR=.5+(mv>.2?Math.sin(o.mt*11)*.25*mv:0),xR=-.08,bz=u.body.rotation.z,by=0,bx=0;if(ph>=0){if(ph<.22){const k=ease(ph/.22);zR=.62-.32*k;by=.28*k}else if(ph<.5){const k=ease((ph-.22)/.28);zR=.3+1.3*k;xR=-.08-.12*k;by=.28-.62*k;bz=-.18*k;bx=4*k}else{const k=ease((ph-.5)/.5);zR=1.6-.98*k;by=-.34+.34*k;bz=-.18+.18*k;bx=4-4*k}}
