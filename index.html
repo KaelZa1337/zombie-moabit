@@ -1701,7 +1701,7 @@ function clientNpcs(dt){for(const n of [eisten,barisch,shemmo,herrs]){if(!n)cont
 function netClose(c){if(!c.open)return;c.open=false;peers.delete(c.peer);NET.conns=NET.conns.filter(x=>x!==c);
  if(NET.host){for(const o of NET.conns)if(o.open)o.send({t:'left',id:c.peer});toast('Ein Freund hat das Spiel verlassen.')}else{NET.on=false;zs=[];acid=[];toast('Verbindung zum Host verloren. Du spielst alleine weiter.','big2')}if($('#lobby').style.display==='block')renderNetList()}
 function hostConn(f){let c=NET.conns.find(x=>x.peer===f);if(c)return c;c={peer:f,open:true,last:Date.now(),send(m){mqPub(TOP+NET.code+'/c/'+f,m)}};NET.conns.push(c);c.send({t:'base',b:base});{const l=[];for(const o of OBJ.values())if(o.cd>0)l.push([o.id,Math.round(o.cd),o.hp|0]);if(l.length)c.send({t:'ocs',l:l.slice(0,400)})}toast('Ein Freund ist beigetreten!','gold');return c}
-setInterval(()=>{if(!NET.on&&!NET.joining)return;const now=Date.now();if(NET.host){for(const c of [...NET.conns])if(now-c.last>15000)netClose(c);for(const c of NET.conns)c.send({t:'png'})}else if(NET.hostConn){if(NET.on&&now-NET.hostConn.last>15000)netClose(NET.hostConn);else NET.hostConn.send(NET.on?{t:'png'}:{t:'hi',u:uid,c:P.col,l:me.lvl})}},2500);
+setInterval(()=>{if(!NET.on&&!NET.joining)return;const now=Date.now();if(NET.host){for(const c of [...NET.conns])if(now-c.last>30000)netClose(c);for(const c of NET.conns)c.send({t:'png'})}else if(NET.hostConn){if(NET.on&&now-NET.hostConn.last>30000)netClose(NET.hostConn);else NET.hostConn.send(NET.on?{t:'png'}:{t:'hi',u:uid,c:P.col,l:me.lvl})}},2500);
 const codeGen=()=>Array.from({length:5},()=>'ABCDEFGHJKLMNPQRSTUVWXYZ'[ri(0,23)]).join('');
 async function netHost(){netName();$('#netStat').textContent='Starte Spiel …';
  if(!GID){NET.picking=true;pickSlot('multi',id=>{NET.picking=false;loadSlot(id);netHost()});return}
@@ -1715,7 +1715,8 @@ async function netJoin(){let code=$('#netCode').value.trim().toUpperCase().repla
  const bi=/\d$/.test(code)?+code.slice(-1):0;let idx;try{idx=await mqConnect(bi<MQB.length?bi:0)}catch(e){$('#netStat').textContent='Keine Verbindung zum Vermittlungsserver. Internet prüfen und nochmal versuchen.';return}
  const me2='p'+Math.random().toString(36).slice(2,9);NET.code=code;NET.host=false;NET.joining=true;
  const hc={peer:'host',open:true,last:Date.now(),send(m){mqPub(TOP+code+'/h',{f:me2,m})}};NET.hostConn=hc;NET.conns=[hc];
- MQ.onMsg=(topic,m)=>{hc.last=Date.now();if(!NET.on&&m.t==='base'){NET.on=true;NET.joining=false;$('#netStat').innerHTML=`Verbunden mit Spiel <b class="code">${esc(code)}</b>.`;$('#lobGo').disabled=false}if(m.t!=='png')netMsg(m,hc);if($('#lobby').style.display==='block'&&m.t==='base')renderNetList()};
+ MQ.onMsg=(topic,m)=>{hc.last=Date.now();if(!hc.open&&started&&NET.code===code){// Verbindung war kurz weg (Handy gesperrt, Funkloch): automatisch wieder als Gast einklinken
+   hc.open=true;NET.on=true;NET.hostConn=hc;NET.conns=[hc];zs=[];acid=[];hc.send({t:'hi',u:uid,c:P.col,l:me.lvl});toast('Wieder mit dem Host verbunden.','gold')}if(!NET.on&&m.t==='base'){NET.on=true;NET.joining=false;$('#netStat').innerHTML=`Verbunden mit Spiel <b class="code">${esc(code)}</b>.`;$('#lobGo').disabled=false}if(m.t!=='png')netMsg(m,hc);if($('#lobby').style.display==='block'&&m.t==='base')renderNetList()};
  MQ.onDown=()=>{setTimeout(async()=>{try{await mqConnect(MQ.idx);mqSub(TOP+code+'/c/'+me2)}catch(e){netClose(hc)}},1500)};
  mqSub(TOP+code+'/c/'+me2);hc.send({t:'hi',u:uid,c:P.col,l:me.lvl});
  setTimeout(()=>{if(!NET.on){NET.joining=false;$('#netStat').textContent='Keine Antwort. Stimmt der Code und ist der Host noch in der Lobby oder im Spiel?'}},12000)}
