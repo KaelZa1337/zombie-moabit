@@ -2076,13 +2076,13 @@ function wpnGeo(wb,raw){const ck=wb+(raw?'_r':'');if(_wg[ck])return _wg[ck];cons
   case'rifle':B(5,1,0,14,2.8,2.2,gm);B(15,1.2,0,8,1.2,1.2,blk);B(-3,.4,0,7,2.6,2,blk);B(6,-2.8,0,2.4,5,1.8,blk);B(1,-1.4,0,2.2,3.4,1.8,blk);B(6,3,0,7,1.2,1.4,blk);break;
   case'ak47':B(-4,0,0,8,2.8,2,wd);B(4,1,0,10,2.8,2.2,blk);B(11,1.2,0,6,2.2,2.2,wd);B(18,1.4,0,8,1,1,blk);B(16,2.6,0,1,1.6,1,blk);B(6.6,-2,0,2.4,3.6,1.8,'#3a2a1e',0);B(7.6,-4.6,0,2.4,3.4,1.8,'#3a2a1e',0);B(1.4,-1.4,0,2.2,3.6,1.8,wd);break;
   case'lmg':B(6,1.2,0,18,3.4,2.6,gm);B(19,1.4,0,8,1.4,1.4,blk);B(-4,.6,0,7,2.8,2.2,blk);B(6,-2,0,6,4,4,'#4a5a3a');B(1,-1.6,0,2.2,3.6,1.8,blk);B(16,-1.8,0,1,5,3,blk);break;
-  case'rpg':B(6,2,0,26,3.2,3.2,'#4f5a3a');B(21,2,0,6,5,5,'#3a4a2a');B(25.5,2,0,3,3.6,3.6,'#7a6a3a');B(-6,2,0,3,4,4,'#3a3a32');B(2,-1.4,0,2.2,4,1.8,blk);B(8,-1.4,0,2.2,4,1.8,blk);B(4,4.6,0,5,2,1.4,blk);break;
+  case'rpg':B(6,2,0,26,3.2,3.2,'#4f5a3a');B(21,2,0,6,5,5,'#3a4a2a');B(25.5,2,0,3,3.6,3.6,'#7a6a3a');B(-6,2,0,3,4,4,'#3a3a32');B(9,-1.5,0,2.2,4.2,1.8,blk);B(9,-.1,0,3.2,1.2,2.2,blk);B(14.5,-1.5,0,2.2,4.2,1.8,blk);B(14.5,-.1,0,3,1.2,2.2,blk);B(4,1.6,0,6,4.2,4.2,'#5a4a2a');B(11,4.4,-1.6,4,2.2,1.2,blk);B(11,3.2,-1.6,1,1.4,.8,blk);break;
   default:return _wg[ck]=null}
  const g=mbGeo(b);if(!raw)g.rotateZ(-Math.PI/2);return _wg[ck]=g}
 const FLT=(()=>{const c=document.createElement('canvas');c.width=c.height=64;const g=c.getContext('2d'),r=g.createRadialGradient(32,32,2,32,32,30);r.addColorStop(0,'rgba(255,255,220,1)');r.addColorStop(.3,'rgba(255,200,80,.95)');r.addColorStop(1,'rgba(255,120,0,0)');g.fillStyle=r;for(let i=0;i<6;i++){g.save();g.translate(32,32);g.rotate(i*1.05);g.beginPath();g.moveTo(-4,0);g.lineTo(0,-30);g.lineTo(4,0);g.fill();g.restore()}g.beginPath();g.arc(32,32,14,0,7);g.fill();return new T3.CanvasTexture(c)})();
 const WLEN0={pistol:9,smg:14,mp5:18,shotgun:20,rifle:20,ak47:22,lmg:23,rpg:28};
 // Schusswaffen sitzen am Körper, beide Hände greifen per IK an Griff und Vorderschaft
-const GRIP={pistol:{r:[1,-1.6],l:[1.6,-2.6],an:'grip',sc:.85},mp5:{r:[0,-1.2],l:[12,-.4],an:'butt',sc:.6},shotgun:{r:[3,-1.6],l:[9,-.8],an:'butt',sc:.55},ak47:{r:[1.4,-1.4],l:[11,-.4],an:'butt',sc:.55},rifle:{r:[1,-1.4],l:[13,-.2],an:'butt',sc:.55},rpg:{r:[2,-1.4],l:[8,-1.4],an:'mid',sc:.6}};
+const GRIP={pistol:{r:[1,-1.6],l:[1.6,-2.6],an:'grip',sc:.85},mp5:{r:[0,-1.2],l:[12,-.4],an:'butt',sc:.6},shotgun:{r:[3,-1.6],l:[9,-.8],an:'butt',sc:.55},ak47:{r:[1.4,-1.4],l:[11,-.4],an:'butt',sc:.55},rifle:{r:[1,-1.4],l:[13,-.2],an:'butt',sc:.55},rpg:{r:[9,-2.2],l:[14.5,-2.2],an:'shoulder',sc:.6}};
 const _q=new T3.Quaternion(),_m=new T3.Matrix4(),_a=new T3.Vector3(),_b=new T3.Vector3(),_c=new T3.Vector3(),_d=new T3.Vector3(),_e=new T3.Vector3();
 function armIK(sh,el,S,T,side,L1,L2){_a.copy(T).sub(S);let D=_a.length();if(D<1e-3)return;const tn=_a.multiplyScalar(1/D);D=clamp(D,Math.abs(L1-L2)+.2,L1+L2-.05);
  const a1=Math.acos(clamp((L1*L1+D*D-L2*L2)/(2*L1*D),-1,1));_b.set(-.25,-1,side*.55);_b.sub(_c.copy(tn).multiplyScalar(_b.dot(tn))).normalize();
@@ -2092,12 +2092,12 @@ function armIK(sh,el,S,T,side,L1,L2){_a.copy(T).sub(S);let D=_a.length();if(D<1e
  _m.makeBasis(xA,yA,zA);sh.quaternion.setFromRotationMatrix(_m);el.rotation.set(0,0,bend)}
 function gunPose(f,o){const u=f.userData,wg=u.wpnB;if(!wg)return;const G=GRIP[u.wk],a=o.aim==null?1:o.aim,rec=o.fl>0?1:0,L=(x,y)=>x+(y-x)*a;
  if(u.wk==='pistol'){wg.position.set(L(7,12.4)-rec*1.4,L(15.5,24.6)+rec*.6,L(3.6,1.2));wg.rotation.set(0,L(.2,.05),L(-1,0)+rec*.35)}
- else if(u.wk==='rpg'){wg.position.set(L(2,-.5)-rec*2,L(21,29.6),L(6.5,5.8));wg.rotation.set(0,L(.3,0),L(-.45,0)+rec*.12)}
+ else if(u.wk==='rpg'){wg.position.set(L(.2,.8)-rec*1.6,L(27.2,27.6),L(5.2,4.7));wg.rotation.set(0,L(.05,.07),L(.55,0)+rec*.06);u.head.rotation.x=-.2*a;u.head.rotation.y=.12*a}
  else{wg.position.set(L(3,1.8)-rec*1.2,L(19.5,25.4),L(4.2,3.4));wg.rotation.set(0,L(.55,.2),L(-.75,0)+rec*.1)}
  wg.updateMatrix();_d.set(G.r0[0],G.r0[1],0).applyMatrix4(wg.matrix);armIK(u.shR,u.elR,u.shR.position,_d.clone(),1,7.9,6.9);
  _d.set(G.l0[0],G.l0[1],0).applyMatrix4(wg.matrix);armIK(u.shL,u.elL,u.shL.position,_d.clone(),-1,7.9,6.9)}
 function setWpn(f,wb){const u=f.userData;if(u.wk===wb)return;u.wk=wb;if(u.wpn){u.hand.remove(u.wpn);u.wpn=null;u.mf=null}if(u.wpnB){u.body.remove(u.wpnB);u.wpnB=null}u.shL.rotation.set(0,0,0);u.shR.rotation.set(0,0,0);if(!wb||wb==='fists')return;
- if(GRIP[wb]&&(WPN[wb]||{ty:'r'}).ty!=='m'){const G=GRIP[wb],raw=wpnGeo(wb,1);if(!raw)return;const geo=raw.clone();geo.computeBoundingBox();const bb=geo.boundingBox;let ox=0,oy=0;if(G.an==='butt'){ox=-bb.min.x;oy=-G.r[1]*.2}else if(G.an==='grip'){ox=-G.r[0];oy=-G.r[1]}else{ox=-(bb.min.x+bb.max.x)/2;oy=-2}geo.translate(ox,oy,0);geo.scale(G.sc,G.sc,G.sc);
+ if(GRIP[wb]&&(WPN[wb]||{ty:'r'}).ty!=='m'){const G=GRIP[wb],raw=wpnGeo(wb,1);if(!raw)return;const geo=raw.clone();geo.computeBoundingBox();const bb=geo.boundingBox;let ox=0,oy=0;if(G.an==='butt'){ox=-bb.min.x;oy=-G.r[1]*.2}else if(G.an==='grip'){ox=-G.r[0];oy=-G.r[1]}else{ox=-4;oy=-2}geo.translate(ox,oy,0);geo.scale(G.sc,G.sc,G.sc);
   G.r0=[(G.r[0]+ox)*G.sc,(G.r[1]+oy)*G.sc];G.l0=[(G.l[0]+ox)*G.sc,(G.l[1]+oy)*G.sc];const wg=new T3.Group(),m=new T3.Mesh(geo,VCM);wg.add(m);wg.matrixAutoUpdate=true;
   const sp=new T3.Sprite(new T3.SpriteMaterial({map:FLT,blending:T3.AdditiveBlending,depthWrite:false,transparent:true}));sp.position.set((bb.max.x+ox)*G.sc+2,(wb==='rpg'?2:1.2+oy)*G.sc,0);sp.scale.set(wb==='rpg'?14:8,wb==='rpg'?14:8,1);sp.visible=false;wg.add(sp);u.mf=sp;u.body.add(wg);u.wpnB=wg;return}const geo=wpnGeo(wb);if(!geo)return;const m=new T3.Mesh(geo,VCM);if((WPN[wb]||{}).ty==='m'){m.rotation.y=Math.PI/2}else{const sp=new T3.Sprite(new T3.SpriteMaterial({map:FLT,blending:T3.AdditiveBlending,depthWrite:false,transparent:true}));sp.position.set(1.4,-(WLEN[wb]||18)-3,0);sp.scale.set(wb==='rpg'?18:11,wb==='rpg'?18:11,1);sp.visible=false;m.add(sp);u.mf=sp}u.hand.add(m);u.wpn=m}
 const WLEN=WLEN0;
