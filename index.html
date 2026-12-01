@@ -382,23 +382,26 @@ body.setupOn #btns,body.setupOn #mbar,body.setupOn #hint{opacity:.35}
 #setup .seg3 button small{display:block;font-size:9.5px;color:#9ff0a8;font-weight:700;margin-top:1px}#setup .rec{margin-bottom:4px;color:#cfc7b8}#setup .rec b{color:#9ff0a8}
 @media (max-height:480px){#setup .sub{padding:8px 12px 10px}#setup .sr{padding:5px 0}#setup .sd{margin-bottom:4px}#setup h3{font-size:16px}#setup .sbtn{margin-top:6px;position:sticky;bottom:0;background:rgba(18,19,24,.96);padding-top:6px}#setup .seg3 button{padding:6px 4px}}
 
-/* Startmenü: Hochformat wie bisher, Querformat zweispaltig ohne Scrollen */
+/* Startmenü: Hochformat wie bisher; Querformat: Titel mittig oben, darunter die Auswahl in voller Breite, ohne Scrollen */
 #startL,#startR{display:contents}
 #lobby .lbtns{display:flex;gap:10px;margin-top:12px}#lobby .lbtns .btn{flex:1;margin:0!important}
 @media (orientation:landscape) and (max-height:560px){
- #start{display:grid!important;grid-template-columns:minmax(230px,40%) 1fr;align-items:center;gap:22px;padding:max(10px,env(safe-area-inset-top)) max(22px,env(safe-area-inset-right)) 26px max(22px,env(safe-area-inset-left))!important;overflow:hidden!important;text-align:left}
- #startL{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;position:relative;z-index:2;align-self:center}
- #startL .tbox{text-align:left}#startL h1{font-size:clamp(30px,6vw,46px)!important;text-align:left}#startL p{text-align:left}
- #start #startL ul{display:block!important;margin:10px 0 0;max-width:none;font-size:13px}
- #startR{display:flex;flex-direction:column;align-items:stretch;justify-content:center;position:relative;z-index:3;max-height:calc(100vh - 36px);max-height:calc(100dvh - 36px);min-width:0}
- #startR #modes{display:flex;flex-direction:column;gap:12px;width:100%;max-width:420px;margin:0 auto}#startR #modes .btn{margin:0!important;width:100%}
- #startR #net{margin-top:10px;text-align:center}#startR #instHint{margin:8px auto 0!important;max-width:420px!important;font-size:12px!important}
- #startR #lobby,#startR #slotP{width:100%!important;max-width:560px;margin:0 auto!important;max-height:calc(100vh - 36px)!important;max-height:calc(100dvh - 36px)!important;overflow:auto;padding:12px 16px!important;box-sizing:border-box}
- #lobby h2,#slotP h2{font-size:17px!important;margin-bottom:6px!important}
- #lobby .lcols{display:grid;grid-template-columns:1fr 1fr;gap:16px}#lobby .lobt{margin:8px 0 5px!important}#lobby .lt0{margin-top:0!important}#lobby label{font-size:13px}
- #lobby #netName{margin-bottom:0}#lobby .lbtns{margin-top:10px}#lobby .lbtns .btn{padding:10px 14px!important;font-size:16px!important}
- #lobby #lobList{max-height:72px;overflow:auto}
- #slotP{display:none}#slotP[style*="block"]{display:grid!important;grid-template-columns:1fr 1fr;gap:8px 10px;align-content:start}#slotP h2,#slotP>.small,#slotP>[data-s="x"]{grid-column:1/-1}#slotP .slotr,#slotP .slotb{margin:0!important}#slotP .btn{padding:10px 12px!important}
+ #start{display:flex!important;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:max(8px,env(safe-area-inset-top)) max(18px,env(safe-area-inset-right)) 22px max(18px,env(safe-area-inset-left))!important;overflow:hidden!important;text-align:center}
+ #startL{display:flex;flex-direction:column;align-items:center;position:relative;z-index:2;flex:none}
+ #startL .tbox{text-align:center}#startL h1{font-size:clamp(28px,5.4vw,42px)!important;text-align:center;margin:0 0 2px!important}#startL h1 br{display:none}#startL p{text-align:center;margin:0!important}
+ #start #startL ul{display:none!important}
+ #startR{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;position:relative;z-index:3;width:100%;min-height:0;flex:0 1 auto}
+ #startR #modes{display:flex;flex-direction:row;gap:14px;width:100%;max-width:640px;justify-content:center}#startR #modes .btn{margin:0!important;flex:1}
+ #startR #net{margin-top:8px}#startR #instHint{margin:4px auto 0!important;max-width:560px!important;font-size:12px!important}
+ #startR #lobby[style*="block"]~#instHint,#startR #slotP[style*="block"]~#instHint{display:none!important}
+ #startR #lobby input,#startR #lobby .lnk .btn{height:38px!important;padding-top:0!important;padding-bottom:0!important}#startR #netHostB{padding:8px!important}
+ #startR #lobby,#startR #slotP{width:min(94vw,780px)!important;max-width:none;margin:0 auto!important;max-height:calc(100vh - 96px)!important;max-height:calc(100dvh - 96px)!important;overflow:auto;padding:10px 16px!important;box-sizing:border-box;text-align:left}
+ #lobby h2,#slotP h2{font-size:16px!important;margin-bottom:6px!important}
+ #lobby .lcols{display:grid;grid-template-columns:1fr 1fr;gap:18px}#lobby .lobt{margin:6px 0 4px!important}#lobby .lt0{margin-top:0!important}#lobby label{font-size:13px}
+ #lobby .lbtns{margin-top:8px}#lobby .lbtns .btn{padding:7px 14px!important;font-size:15px!important}
+ #start:has(#lobby[style*="block"]) #areaT,#start:has(#lobby[style*="block"]) .tsub{display:none}#start:has(#lobby[style*="block"]){gap:6px}#start:has(#lobby[style*="block"]) #startL h1{font-size:clamp(24px,4.4vw,34px)!important}
+ #lobby #lobList{max-height:58px;overflow:auto}
+ #slotP[style*="block"]{display:grid!important;grid-template-columns:1fr 1fr 1fr;gap:8px 10px;align-content:start}#slotP h2,#slotP>.small,#slotP>[data-s="x"]{grid-column:1/-1}#slotP .slotr,#slotP .slotb{margin:0!important}#slotP .btn{padding:10px 12px!important}
 }
 </style>
 </head>
@@ -439,7 +442,7 @@ body.setupOn #btns,body.setupOn #mbar,body.setupOn #hint{opacity:.35}
 <div id="start"><div class="vig"></div><div class="moon"></div><div class="fog f1"></div><div class="fog f2"></div><div id="embers"></div>
  <svg class="sky" viewBox="0 0 400 150" preserveAspectRatio="none"><path fill="#140608" d="M0 150V100h14V78h18v22h8V64l10-6 12 8v30h10V84h14v12h8V30h4V14h2v16h4v66h10V70l14-8v34h8V78h22v18h10V56l6 4 8-6 10 8v34h12V86h18V52h10l4-8 8 6v46h14V72h18v24h12V90h14v60z"/><path fill="#0a0305" d="M0 150v-26c20-4 30 6 52 2s40-10 64-4 34 8 60 4 44-12 70-6 40 8 62 4 48-8 92 0v26z"/><g fill="#0a0305"><path d="M60 128l-3-14 3-8 2 6 1-9 2 8 2-6 1 10-3 13z"/><path d="M300 132l-2-12 3-7 1 5 2-8 2 7 2-5v9l-3 11z"/><path d="M182 136l-2-9 2-6 1 4 2-6 1 5 2-3-1 8-2 7z"/></g></svg>
  <div id="startL"><div class="tbox"><div class="tsub">Berlin · Moabit</div>
- <h1 id="title" data-t="ZOMBIE APOKALYPSE">ZOMBIE<br>APOKALYPSE</h1>
+ <h1 id="title" data-t="ZOMBIE APOKALYPSE">ZOMBIE <br>APOKALYPSE</h1>
  <p id="areaT">Die Birkenstraße ist gefallen. Überlebe die Nacht.</p></div>
  <ul>
   <li>Tagsüber plündern, Bäume fällen, Autos ausschlachten.</li>
