@@ -381,6 +381,25 @@ body.setupOn #btns,body.setupOn #mbar,body.setupOn #hint{opacity:.35}
 @media (orientation:landscape) and (max-height:480px){#setup{align-items:center;justify-content:flex-end}#setup .sub{width:min(400px,58vw);max-height:92vh;margin-right:8px}}
 #setup .seg3 button small{display:block;font-size:9.5px;color:#9ff0a8;font-weight:700;margin-top:1px}#setup .rec{margin-bottom:4px;color:#cfc7b8}#setup .rec b{color:#9ff0a8}
 @media (max-height:480px){#setup .sub{padding:8px 12px 10px}#setup .sr{padding:5px 0}#setup .sd{margin-bottom:4px}#setup h3{font-size:16px}#setup .sbtn{margin-top:6px;position:sticky;bottom:0;background:rgba(18,19,24,.96);padding-top:6px}#setup .seg3 button{padding:6px 4px}}
+
+/* Startmenü: Hochformat wie bisher, Querformat zweispaltig ohne Scrollen */
+#startL,#startR{display:contents}
+#lobby .lbtns{display:flex;gap:10px;margin-top:12px}#lobby .lbtns .btn{flex:1;margin:0!important}
+@media (orientation:landscape) and (max-height:560px){
+ #start{display:grid!important;grid-template-columns:minmax(230px,40%) 1fr;align-items:center;gap:22px;padding:max(10px,env(safe-area-inset-top)) max(22px,env(safe-area-inset-right)) 26px max(22px,env(safe-area-inset-left))!important;overflow:hidden!important;text-align:left}
+ #startL{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;position:relative;z-index:2;align-self:center}
+ #startL .tbox{text-align:left}#startL h1{font-size:clamp(30px,6vw,46px)!important;text-align:left}#startL p{text-align:left}
+ #start #startL ul{display:block!important;margin:10px 0 0;max-width:none;font-size:13px}
+ #startR{display:flex;flex-direction:column;align-items:stretch;justify-content:center;position:relative;z-index:3;max-height:calc(100vh - 36px);max-height:calc(100dvh - 36px);min-width:0}
+ #startR #modes{display:flex;flex-direction:column;gap:12px;width:100%;max-width:420px;margin:0 auto}#startR #modes .btn{margin:0!important;width:100%}
+ #startR #net{margin-top:10px;text-align:center}#startR #instHint{margin:8px auto 0!important;max-width:420px!important;font-size:12px!important}
+ #startR #lobby,#startR #slotP{width:100%!important;max-width:560px;margin:0 auto!important;max-height:calc(100vh - 36px)!important;max-height:calc(100dvh - 36px)!important;overflow:auto;padding:12px 16px!important;box-sizing:border-box}
+ #lobby h2,#slotP h2{font-size:17px!important;margin-bottom:6px!important}
+ #lobby .lcols{display:grid;grid-template-columns:1fr 1fr;gap:16px}#lobby .lobt{margin:8px 0 5px!important}#lobby .lt0{margin-top:0!important}#lobby label{font-size:13px}
+ #lobby #netName{margin-bottom:0}#lobby .lbtns{margin-top:10px}#lobby .lbtns .btn{padding:10px 14px!important;font-size:16px!important}
+ #lobby #lobList{max-height:72px;overflow:auto}
+ #slotP{display:none}#slotP[style*="block"]{display:grid!important;grid-template-columns:1fr 1fr;gap:8px 10px;align-content:start}#slotP h2,#slotP>.small,#slotP>[data-s="x"]{grid-column:1/-1}#slotP .slotr,#slotP .slotb{margin:0!important}#slotP .btn{padding:10px 12px!important}
+}
 </style>
 </head>
 <body>
@@ -419,15 +438,15 @@ body.setupOn #btns,body.setupOn #mbar,body.setupOn #hint{opacity:.35}
 <div id="intro"><div class="in1">Ein Dank an <b>Omar</b> und <b>Kourosh</b><br>für das Testen des Games.</div><div class="in2">#free S</div><div class="in3">Tippen zum Überspringen</div></div>
 <div id="start"><div class="vig"></div><div class="moon"></div><div class="fog f1"></div><div class="fog f2"></div><div id="embers"></div>
  <svg class="sky" viewBox="0 0 400 150" preserveAspectRatio="none"><path fill="#140608" d="M0 150V100h14V78h18v22h8V64l10-6 12 8v30h10V84h14v12h8V30h4V14h2v16h4v66h10V70l14-8v34h8V78h22v18h10V56l6 4 8-6 10 8v34h12V86h18V52h10l4-8 8 6v46h14V72h18v24h12V90h14v60z"/><path fill="#0a0305" d="M0 150v-26c20-4 30 6 52 2s40-10 64-4 34 8 60 4 44-12 70-6 40 8 62 4 48-8 92 0v26z"/><g fill="#0a0305"><path d="M60 128l-3-14 3-8 2 6 1-9 2 8 2-6 1 10-3 13z"/><path d="M300 132l-2-12 3-7 1 5 2-8 2 7 2-5v9l-3 11z"/><path d="M182 136l-2-9 2-6 1 4 2-6 1 5 2-3-1 8-2 7z"/></g></svg>
- <div class="tbox"><div class="tsub">Berlin · Moabit</div>
+ <div id="startL"><div class="tbox"><div class="tsub">Berlin · Moabit</div>
  <h1 id="title" data-t="ZOMBIE APOKALYPSE">ZOMBIE<br>APOKALYPSE</h1>
  <p id="areaT">Die Birkenstraße ist gefallen. Überlebe die Nacht.</p></div>
  <ul>
   <li>Tagsüber plündern, Bäume fällen, Autos ausschlachten.</li>
   <li>Bring die Beute in die Base und bau sie aus.</li>
   <li>Nachts kommen sie. Beschützt die Knolle!</li>
- </ul>
- <div id="modes"><button class="btn" id="goSolo">Allein spielen</button><button class="btn" id="goMulti">Mit Freunden spielen</button></div>
+ </ul></div>
+ <div id="startR"><div id="modes"><button class="btn" id="goSolo">Allein spielen</button><button class="btn" id="goMulti">Mit Freunden spielen</button></div>
  <div id="slotP"></div>
  <div id="lobby">
   <h2>Mit Freunden spielen</h2>
@@ -441,7 +460,7 @@ body.setupOn #btns,body.setupOn #mbar,body.setupOn #hint{opacity:.35}
   <button class="btn" id="lobGo">Gemeinsame Base betreten</button>
   <button class="btn alt" id="lobBack">Zurück</button>
  </div>
- <div id="net">Verbinde mit eurer Base …</div>
+ <div id="net">Verbinde mit eurer Base …</div></div>
  <div style="position:absolute;bottom:8px;left:0;right:0;font-size:11px;color:#c9a99a;z-index:3">Kartendaten © OpenStreetMap-Mitwirkende (ODbL)</div>
  
 </div>
@@ -1927,12 +1946,11 @@ function netClientSetup(code,me2){NET.me=me2;
 
 function renderNetList(){const L=$('#lobList');if(!L)return;const ps=[...peers.values()];L.innerHTML=`<div class="pl"><span class="dt"></span><b>${esc(uid||'Du')} (du)</b>${NET.host?'<span class="small" style="margin-left:auto">Host</span>':''}</div>`+ps.map(p=>`<div class="pl"><span class="dt" style="background:${p.c}"></span>${esc(p.u)}<span class="small" style="margin-left:auto">${p.lob?'in der Lobby':'spielt · Lv '+p.l}</span></div>`).join('')+(ps.length||!NET.on?'':'<div class="small">Warte auf Freunde …</div>')}
 function openNetLobby(){$('#modes').style.display='none';$('#lobby').style.display='block';$('#net').style.display='none';document.querySelector('#start ul').style.display='none';let nm='';try{nm=localStorage.getItem('za_name')||''}catch(e){}
- $('#lobby').innerHTML=`<h2>Mit Freunden spielen</h2><label for="netName">Dein Name</label><input type="text" id="netName" maxlength="16" value="${esc(nm)}" placeholder="z. B. Moabit-Kalle">
- <div class="lobt">Neues Spiel</div><button class="btn" id="netHostB" style="width:100%;margin:0!important;font-family:Rubik!important;font-size:16px!important;box-shadow:none!important">Spiel hosten</button>
- <div class="lobt">Oder einem Spiel beitreten</div><div class="lnk"><input type="text" id="netCode" maxlength="6" placeholder="Code" style="text-transform:uppercase;letter-spacing:3px"><button class="btn alt" id="netJoinB">Beitreten</button></div>
- <div id="netStat" class="lobs" style="margin-top:10px"></div><div class="lobt">Spieler</div><div id="lobList"></div>
- <div class="small" style="margin-top:8px">Die Verbindung läuft direkt zwischen euren Geräten. Der Host speichert die gemeinsame Base und muss das Spiel offen haben.</div>
- <button class="btn" id="lobGo" disabled>Los geht’s</button><button class="btn alt" id="lobBack">Zurück</button>`;
+ $('#lobby').innerHTML=`<h2>Mit Freunden spielen</h2><div class="lcols"><div class="lc"><label for="netName">Dein Name</label><input type="text" id="netName" maxlength="16" value="${esc(nm)}" placeholder="z. B. Moabit-Kalle">
+ <div class="lobt">Neues Spiel</div><button class="btn" id="netHostB" style="width:100%;margin:0!important;font-family:Rubik!important;font-size:16px!important;box-shadow:none!important">Spiel hosten</button></div>
+ <div class="lc"><div class="lobt lt0">Einem Spiel beitreten</div><div class="lnk"><input type="text" id="netCode" maxlength="6" placeholder="Code" style="text-transform:uppercase;letter-spacing:3px"><button class="btn alt" id="netJoinB">Beitreten</button></div>
+ <div id="netStat" class="lobs" style="margin-top:8px"></div><div class="lobt">Spieler</div><div id="lobList"></div></div></div>
+ <div class="lbtns"><button class="btn alt" id="lobBack">Zurück</button><button class="btn" id="lobGo" disabled>Los geht’s</button></div>`;
  $('#netHostB').onclick=()=>{if(!NET.on&&!NET.picking&&!NET.busy){netName();netHost()}};$('#netJoinB').onclick=()=>{if(!NET.peer)netJoin()};$('#lobGo').onclick=()=>{if(NET.on){mode='multi';startGame2()}};
  $('#lobBack').onclick=()=>{$('#lobby').style.display='none';$('#modes').style.display='flex';$('#net').style.display='block';document.querySelector('#start ul').style.display='block'};renderNetList()}
 setInterval(()=>{if(NET.on&&NET.host&&mode==='multi')try{localStorage.setItem(GID?'za_base_'+GID:'za_base_multi',JSON.stringify(base));slotTouch()}catch(e){}},5000);
