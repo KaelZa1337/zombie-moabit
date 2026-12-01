@@ -406,6 +406,10 @@ body.setupOn #btns,body.setupOn #mbar,body.setupOn #hint{opacity:.35}
 
 /* Startmenü nach Spielstart immer weg (Querformat-Regel darf das nicht überstimmen) */
 body.ingame #start,#start[style*="display: none"],#start[style*="display:none"]{display:none!important}
+
+body.setupOn #brief{display:none!important}
+#team .tcon{display:flex;align-items:center;gap:4px;font-size:10px!important;margin-top:2px!important;white-space:nowrap}#team .tcon i{width:6px;height:6px;border-radius:50%;background:currentColor;flex:none}
+body.cmp #team .tm{margin:1px 0}body.cmp #team .th{height:2px}
 </style>
 </head>
 <body>
@@ -1290,7 +1294,7 @@ function rbShow(l,w,ok){if(!Array.isArray(l)||!l.length)return;l=l.slice(0,8);co
 // Team-Leiste links
 let teamLast='';function teamUi(){let el=$('#team');if(!el){el=document.createElement('div');el.id='team';$('#lcol').insertBefore(el,$('#defense'))}
  const ps=mode==='multi'?[...peers.values()].filter(p=>!p.lob&&Date.now()-(p.seen||0)<20000):[];let h='';
- if(ps.length){const now=Date.now(),amp=a=>a<3000?'g':a<8000?'y':'r';h=ps.map(p=>{const d=Math.round(dist(P.x,P.y,p.x,p.y)/2.4),st=p.dn?'<em class="tdn">am Boden!</em>':inBase(p.x,p.y)?'Base':d+' m';return `<div class="tm${p.dn?' down':''}"><i style="background:${p.c}"><s class="amp ${amp(now-(p.seen||0))}"></s></i><span class="tn">${esc(names[p.u]||p.u)}</span><span class="td">${st}</span><b class="th"><u style="width:${p.dn?0:Math.round(clamp(p.hp,0,1)*100)}%"></u></b></div>`}).join('');if(!NET.host&&NET.hostConn){const a=amp(now-NET.hostConn.last);h+=`<div class="tcon ${a}">Deine Verbindung: ${a==='g'?'gut':a==='y'?'wackelig':'weg – warte …'}</div>`}if(teamNear)h+=`<div class="tstr">🤝 Zusammen stark</div>`}
+ if(ps.length){const now=Date.now(),amp=a=>a<3000?'g':a<8000?'y':'r';h=ps.map(p=>{const d=Math.round(dist(P.x,P.y,p.x,p.y)/2.4),st=p.dn?'<em class="tdn">am Boden!</em>':inBase(p.x,p.y)?'Base':d+' m';return `<div class="tm${p.dn?' down':''}"><i style="background:${p.c}"><s class="amp ${amp(now-(p.seen||0))}"></s></i><span class="tn">${esc(names[p.u]||p.u)}</span><span class="td">${st}</span><b class="th"><u style="width:${p.dn?0:Math.round(clamp(p.hp,0,1)*100)}%"></u></b></div>`}).join('');if(!NET.host&&NET.hostConn){const a=amp(now-NET.hostConn.last);h+=`<div class="tcon ${a}"><i></i>Verbindung ${a==='g'?'gut':a==='y'?'wackelig':'weg – warte …'}</div>`}if(teamNear)h+=`<div class="tstr">🤝 Zusammen stark</div>`}
  if(h!==teamLast){teamLast=h;el.innerHTML=h;el.style.display=h?'block':'none'}}
 // Kiez-Auftrag rechts
 let tmqLast='';function tmUi(){let el=$('#tmq');const rc=$('#rcol');if(!rc)return;if(!el){el=document.createElement('div');el.id='tmq';rc.insertBefore(el,rc.firstChild)}const M=TM;let h='';
@@ -1320,7 +1324,7 @@ function edgeMarks(){let box=$('#emk');if(!box){box=document.createElement('div'
 // Animations-Schlüssel für die aktuelle Tätigkeit (auch für Mitspieler)
 const AKM={b:'loot',dump:'loot',icr:'loot',cel:'loot',sup:'loot',f:'loot',rpart:'pick',shf:'shf',car:'car',bush:'bush',pump:'pump',bed:'bed',rev:'rev',srv:'srv',lock:'lock'};
 function actAnimUpd(dt){const k=P.dead<=0&&P.actK?(AKM[P.actK]||'loot'):(TM&&TM.cr&&TM.cr.n>=2&&P.dead<=0&&dist(P.x,P.y,TM.cr.x,TM.cr.y)<64?'carry':null);if(k!==P.actA){P.actA=k;P.actT=0}else if(k)P.actT=(P.actT||0)+dt}
-function hudFit(){const rc=$('#rcol'),lc=$('#lcol'),bt=$('#btns'),kb=$('#knobBase')||$('#stick');try{if(rc&&bt){const t=rc.getBoundingClientRect().top,b=bt.getBoundingClientRect().top;rc.style.maxHeight=Math.max(60,b-t-10)+'px'}if(lc&&kb){const t=lc.getBoundingClientRect().top,k=kb.getBoundingClientRect();const lim=(k.height?k.top:H-150)-t-10;lc.style.maxHeight=Math.max(80,lim)+'px'}}catch(e){}}
+function hudFit(){const rc=$('#rcol'),lc=$('#lcol'),bt=$('#btns'),kb=$('#knobBase')||$('#stick');try{if(rc&&bt){const t=rc.getBoundingClientRect().top,b=bt.getBoundingClientRect().top;rc.style.maxHeight=Math.max(60,b-t-(near&&P.dead<=0?38:10))+'px'}if(lc&&kb){const t=lc.getBoundingClientRect().top,k=kb.getBoundingClientRect();const lim=(k.height?k.top:H-150)-t-10;lc.style.maxHeight=Math.max(80,lim)+'px'}}catch(e){}}
 let hudN=0,ERC=null;function teamHud(){hudN++;if(hudN%20===1){hudFit();ERC=null}if(!$('#lcolT')&&started){const t=document.createElement('button');t.id='lcolT';t.setAttribute('aria-label','Leiste ein-/ausklappen');t.textContent='‹';t.onclick=e=>{e.stopPropagation();const c=document.body.classList.toggle('lcolc');t.textContent=c?'›':'‹';try{localStorage.setItem('za_lcolc',c?'1':'')}catch(e){}};$('#lcol').appendChild(t);try{if(localStorage.getItem('za_lcolc')){document.body.classList.add('lcolc');t.textContent='›'}}catch(e){}}funkUi();teamUi();tmUi();brRender();edgeMarks()}
 
 /* ---------- Update ---------- */
