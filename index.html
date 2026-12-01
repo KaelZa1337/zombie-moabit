@@ -357,6 +357,10 @@ body.cmp #team{font-size:10.5px;padding:4px 6px}body.cmp #team .td{display:none}
 #rbx table{width:100%;border-collapse:collapse;font-size:12.5px}#rbx th{font-size:10.5px;opacity:.7;font-weight:600;text-align:right}#rbx td{text-align:right;padding:3px 2px;border-top:1px solid rgba(255,255,255,.07)}#rbx td:first-child{text-align:left;font-weight:700}#rbx td i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px}
 
 @media (orientation:portrait){#mbar{bottom:calc(max(12px,env(safe-area-inset-bottom)) + 104px)!important}}
+
+/* Aktions-Hinweis: klein über dem Aktion-Knopf */
+#hint{left:auto!important;transform:none!important;top:auto!important;max-width:min(230px,46vw);overflow:hidden;text-overflow:ellipsis;font-size:11.5px!important;font-weight:600!important;line-height:1.25;padding:4px 9px!important;border-radius:9px!important;background:rgba(14,15,19,.66)!important;border:1px solid rgba(255,255,255,.09);color:#f1ede4;box-shadow:0 2px 8px rgba(0,0,0,.35);pointer-events:none;letter-spacing:.1px;text-align:right}
+#hint.inf{color:#b8b2a6;font-weight:500!important;font-style:italic}
 </style>
 </head>
 <body>
@@ -1602,7 +1606,7 @@ function hud(){const st=S(),r=base.res;
  const wv=$('#wave');if(phase==='night'){wv.className='night';const left=toSpawn+zs.filter(z=>z.w).length;wv.innerHTML=`Welle ${localWave}${base.camp.won?'':'/'+GOALW}<small>${left} übrig</small>`;$('#defense').style.display='block';
   const wm=wallMax(base.b.wall),cm=coreMax(base.b.hq);$('#wallb i').style.width=wallHp/wm*100+'%';$('#coreb i').style.width=Math.max(0,coreHp)/cm*100+'%';$('#wallT').textContent=Math.round(wallHp);$('#coreT').textContent=Math.round(Math.max(0,coreHp))}
  else{wv.className='';const s=Math.max(0,Math.round((base.nightAt-Date.now())/1000));wv.innerHTML=`Welle ${base.wave}${base.camp.won?'':'/'+GOALW}<small>${base.camp.over?'Spiel vorbei':tutCalm()?'Ruhephase':'Nacht in '+Math.floor(s/60)+':'+String(s%60).padStart(2,'0')}</small>`;$('#defense').style.display='none'}
- const h=$('#hint');if(near&&P.dead<=0){h.style.display='block';h.textContent=near.cd?near.lab.replace(/ (fällen|ausschlachten|aufbrechen|ernten|plündern)$/,'')+': leer, kommt bald wieder':near.lab}else h.style.display='none';
+ const h=$('#hint');if(near&&P.dead<=0){const tx=near.cd?near.lab.replace(/ (fällen|ausschlachten|aufbrechen|ernten|plündern)$/,'')+': leer, kommt bald wieder':near.lab,inf=!!near.cd||near.k==='info';h.classList.toggle('inf',inf);if(h.textContent!==tx)h.textContent=tx;h.style.display='block';const ab=$('#bAct').getBoundingClientRect();if(ab.width){h.style.right=Math.max(6,innerWidth-ab.right-4)+'px';h.style.bottom=(innerHeight-ab.top+8)+'px'}}else h.style.display='none';
  $('#actL').textContent=near?near.k==='tur'?(base.tur[near.i]?'Turm':'Bauen'):near.k==='knolle'?(phase==='night'?'Pflegen':'Knolle'):near.k==='base'?'Menü':near.k==='bplot'?(base.b[near.b]&&(near.b==='armory'||near.b==='market'||near.b==='workshop')?'Öffnen':'Bauen'):near.k==='gift'?'Schenken':near.k==='info'?'Zu':!near.o?'Aktion':({tree:'Fällen',b:'Plündern',car:'Schrott',lock:'Öffnen',cel:'Keller',srv:'Retten',rev:'Helfen',pump:'Trinken',icr:'Öffnen',dump:'Suchen',sup:'Öffnen',shf:'Suchen',bush:'Ernten',bed:'Ernten'})[near.o.t]||'Ernten':'Aktion';
  $('#ring').style.strokeDashoffset=near&&near.k==='obj'&&!near.cd?258-258*clamp(P.act/actTime(near.o),0,1):258;
  questUI();$('#atkL').textContent=OPT('auto')?'Auto':'Angriff';if(started&&OPT('stickFix')&&kb.style.display!=='block')stickCfg();
