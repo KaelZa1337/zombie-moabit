@@ -403,6 +403,9 @@ body.setupOn #btns,body.setupOn #mbar,body.setupOn #hint{opacity:.35}
  #lobby #lobList{max-height:58px;overflow:auto}
  #slotP[style*="block"]{display:grid!important;grid-template-columns:1fr 1fr 1fr;gap:8px 10px;align-content:start}#slotP h2,#slotP>.small,#slotP>[data-s="x"]{grid-column:1/-1}#slotP .slotr,#slotP .slotb{margin:0!important}#slotP .btn{padding:10px 12px!important}
 }
+
+/* Startmenü nach Spielstart immer weg (Querformat-Regel darf das nicht überstimmen) */
+body.ingame #start,#start[style*="display: none"],#start[style*="display:none"]{display:none!important}
 </style>
 </head>
 <body>
