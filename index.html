@@ -1042,6 +1042,10 @@ function wallSolid(x,y,r){if(phase==='night'&&wallHp<=0)return false;const ax=Ma
 function gateWay(x,y,tx,ty){if(!wallSolid(BX+BH,BY+BH*.5,4))return[tx,ty];const ins=inBase(x,y),tin=inBase(tx,ty);if(ins===tin)return[tx,ty];
  let g=null,bd=1e9;for(const q of [[BX+BH,BY,1,0],[BX-BH,BY,-1,0],[BX,BY+BH,0,1],[BX,BY-BH,0,-1]]){const d=dist(x,y,q[0],q[1])+dist(q[0],q[1],tx,ty);if(d<bd){bd=d;g=q}}
  const lat=g[2]?Math.abs(y-BY):Math.abs(x-BX),s=ins?-1:1,ax=g[0]+g[2]*42*s,ay=g[1]+g[3]*42*s;if(lat>18||dist(x,y,ax,ay)>30&&lat>8)return[ax,ay];return[g[0]-g[2]*42*s,g[1]-g[3]*42*s]}
+function npcGo(e,tx,ty,st){if(!(st>0))return true;if(dist(e.x,e.y,tx,ty)>(e.r||10))[tx,ty]=pathStep(e,tx,ty);const ox=e.x,oy=e.y;let ok=npcStep(e,tx,ty,st);if(!ok||Math.hypot(e.x-ox,e.y-oy)<st*.1){const r0=e.r;e.r=Math.min(e.r||10,6);ok=npcStep(e,tx,ty,st)||ok;e.r=r0}
+ e.pgD=(e.pgD||0)+Math.hypot(e.x-ox,e.y-oy);e.pgE=(e.pgE||0)+st;
+ if(e.pgE>70){const bad=e.pgD<e.pgE*.22;e.pgD=e.pgE=0;if(bad){e.stk=(e.stk||0)+1;e.pth=null;if(e.stk===2)unstick(e);if(e.stk>=3){const p=e.pth||findPath(e.x,e.y,tx,ty);let moved=false;if(p&&p.length){const q=p[Math.min(p.length-1,(e.pi|0)+3)];if(q&&freeC(q[0],q[1],8)){e.x=q[0];e.y=q[1];moved=true}}if(!moved){const q=nearFree(e.x+(tx-e.x)*.1,e.y+(ty-e.y)*.1);if(q){e.x=q[0];e.y=q[1]}}e.stk=0;e.pth=null;e.stuckOut=(e.stuckOut|0)+1}}else{e.stk=0;e.stuckOut=0}}
+ return ok}
 function npcStep(e,tx,ty,st){const w=gateWay(e.x,e.y,tx,ty),dx=w[0]-e.x,dy=w[1]-e.y,d=Math.hypot(dx,dy)||1;return moveEnt(e,dx/d*st,dy/d*st,e.mode==='lead'||e.mode==='leave'?'wn':'w')}
 function pushOut(e){if(!hitBase(e.x,e.y,e.r)&&freeC(e.x,e.y,e.r*.8))return false;for(let rad=6;rad<260;rad+=6)for(let k=0;k<24;k++){const a=k/24*6.283,x=e.x+Math.cos(a)*rad,y=e.y+Math.sin(a)*rad;if(!hitBase(x,y,e.r+2)&&freeC(x,y,e.r*.8)){e.x=x;e.y=y;burst(x,y,'rgba(255,255,255,.6)',6,60,3);return true}}return false}
 function unstick(e){const rr0=e===P?e.r*.8:Math.min(e.r*.5,10);if(freeC(e.x,e.y,rr0))return;for(let rad=6;rad<300;rad+=6)for(let k=0;k<16;k++){const a=k/16*6.28,x=e.x+Math.cos(a)*rad,y=e.y+Math.sin(a)*rad;if(freeC(x,y,rr0)&&(e===P||fdist[(y/MC|0)*MW+(x/MC|0)]>=0)){e.x=x;e.y=y;return}}}
@@ -1237,7 +1241,7 @@ function updShemmo(dt){NP=shemmo?npcTarget(shemmo):randPl();if(!shemmo){if(!(bas
  else if(n.mode==='leave'){tx=n.tx;ty=n.ty;sp=170;if(n.t>8){nDespawn(n);return}}
  else if(n.mode==='work'){n.workT-=dt;if(n.workT<=0){nSay(n,'done');toast(`Shemmo ist fertig: +${n.got||0} ${RN[n.res]} in die Base gebracht.`,'gold');n.mode='leave';n.t=0;const a=rr(0,6.28);n.tx=n.x+Math.cos(a)*900;n.ty=n.y+Math.sin(a)*900;return}
   if(!n.job||n.job.done)n.job=shJob(n);const j=n.job;if(j){const d=dist(n.x,n.y,j.x,j.y);if(d>34){tx=j.x;ty=j.y;sp=150}else{n.dir=Math.atan2(j.y-n.y,j.x-n.x);if(Math.sin(gt*9)>.6)n.lunge=1;j.t-=dt;if(Math.random()<dt*5)burst(j.x,j.y,RCOL[n.res],2,80,2);if(j.t<=0){j.done=1;const q=ri(3,5)+npcLv('shemmo');op(B=>{B.res[n.res]=(B.res[n.res]||0)+q});n.got=(n.got||0)+q;fl(n.x,n.y-34,`+${q} ${RN[n.res]} → Base`,RCOL[n.res],13);if(n.sayCD<=0&&Math.random()<.5)nSay(n,'work')}}}}
- if(sp>0){[tx,ty]=pathStep(n,tx,ty);const dx=tx-n.x,dy=ty-n.y,d=Math.hypot(dx,dy)||1,ox=n.x,oy=n.y;moveEnt(n,dx/d*sp*dt,dy/d*sp*dt);n.dir=Math.atan2(dy,dx);n.mv=Math.min(1,Math.hypot(n.x-ox,n.y-oy)/dt/sp);n.mt+=dt*n.mv}else n.mv=0}
+ if(sp>0){[tx,ty]=pathStep(n,tx,ty);const dx=tx-n.x,dy=ty-n.y,d=Math.hypot(dx,dy)||1,ox=n.x,oy=n.y;npcGo(n,tx,ty,sp*dt);n.dir=Math.atan2(dy,dx);n.mv=Math.min(1,Math.hypot(n.x-ox,n.y-oy)/dt/sp);n.mt+=dt*n.mv}else n.mv=0}
 function npcAnswer(n,ch){if(!n)return;const d=npcData(n.key);
  if(ch.startsWith('sh:')){if(n.key!=='shemmo')return;const [,r,pay]=ch.split(':');if(!['wood','metal','food','weed'].includes(r))return;npcAdd('shemmo',3,1);n.mode='work';n.res=r;n.workT=shDur()*(pay==='a'?1.5:1);n.got=0;n.job=null;n.t=0;nSay(n,'deal');toast(`Shemmo sammelt jetzt ${RN[r]} für die Base (${Math.round(n.workT)} s).`,'gold');logIt(`hat Shemmo für ${RN[r]} angeheuert`);return}
  if(ch==='none'){nSay(n,n.key==='shemmo'?'none':(NQ[n.key].none?'none':'no'));if(n.key==='eisten'){n.mode='walk';n.askCD=40}else nLeave(n);return}
@@ -1278,12 +1282,12 @@ function nCommon(n,dt){n.t+=dt;n.sayT-=dt;n.sayCD-=dt;n.hit-=dt;n.sohbet=Math.ma
  if(n.smk<=0&&(n.key==='eisten'||n.mode==='lenny'||n.mode==='hide')){n.smk=n.mode==='hide'&&n.t>2?.12:.25;const sx=n.mode==='hide'&&n.hideTree?n.hideTree.x+rr(-14,14):n.x+Math.cos(n.dir+.5)*18,sy=n.mode==='hide'&&n.hideTree?n.hideTree.y-20:n.y-4;parts.push({x:sx,y:sy,vx:rr(-8,8),vy:-rr(14,26),life:1.8,max:1.8,col:'rgba(220,220,220,.55)',sz:n.mode==='hide'?8:5,dust:1})}
  if(n.mode==='cheer'){n.mv=0;return true}
  if(n.mode==='lenny'){if(n.sayCD<=0)nSay(n,'lenny');if(n.t>n.lennyT){if(Math.random()<.5)nFight(n);else{nSay(n,'bye');nLeave(n)}}return true}
- if(n.mode==='hide'){const d=dist(n.x,n.y,n.tx,n.ty);if(d>16&&!n.hidden){const sp=(n.key==='barisch'?220:n.key==='herrs'?105:120);npcStep(n,n.tx,n.ty,sp*dt);n.dir=Math.atan2(n.ty-n.y,n.tx-n.x);n.mv=1;n.mt+=dt;n.wh+=dt*sp/8;if(n.t>8)n.hidden=true}else{if(!n.hidden){n.hidden=true;n.t=0}if(n.sayCD<=0)nSay(n,'smoke');if(n.t>11){toast(`${npcName(n.key)} hat dein Weed heimlich im Busch geraucht …`);nDespawn(n)}}return true}
- if(n.mode==='fight'){const [tx,ty,sp]=nFightStep(n,dt,n.key==='barisch'?210:n.key==='herrs'?118:115);if(sp>0){const dx=tx-n.x,dy=ty-n.y;npcStep(n,tx,ty,sp*dt);n.dir=Math.atan2(dy,dx);n.mv=1;n.mt+=dt;n.wh+=dt*sp/8}else n.mv=0;if(n.fightT<=0){nSay(n,'bye');nLeave(n)}return true}
+ if(n.mode==='hide'){const d=dist(n.x,n.y,n.tx,n.ty);if(d>16&&!n.hidden){const sp=(n.key==='barisch'?220:n.key==='herrs'?105:120);npcGo(n,n.tx,n.ty,sp*dt);if(n.stuckOut>=2){n.tx=n.x;n.ty=n.y}n.dir=Math.atan2(n.ty-n.y,n.tx-n.x);n.mv=1;n.mt+=dt;n.wh+=dt*sp/8;if(n.t>8)n.hidden=true}else{if(!n.hidden){n.hidden=true;n.t=0}if(n.sayCD<=0)nSay(n,'smoke');if(n.t>11){toast(`${npcName(n.key)} hat dein Weed heimlich im Busch geraucht …`);nDespawn(n)}}return true}
+ if(n.mode==='fight'){const [tx,ty,sp]=nFightStep(n,dt,n.key==='barisch'?210:n.key==='herrs'?118:115);if(sp>0){const dx=tx-n.x,dy=ty-n.y;npcGo(n,tx,ty,sp*dt);n.dir=Math.atan2(dy,dx);n.mv=1;n.mt+=dt;n.wh+=dt*sp/8}else n.mv=0;if(n.fightT<=0){nSay(n,'bye');nLeave(n)}return true}
  return false}
 /* Ayston */
 function updEisten(dt){NP=eisten?npcTarget(eisten):randPl();if(!eisten){if(base.guards.some(g=>g.loyal&&g.who==='eisten'))return;eT-=dt;if(eT<=0&&started)spawnNPC('eisten');return}const e=eisten;if(nCommon(e,dt))return;
- if(e.mode==='leave'){const d=dist(e.x,e.y,e.tx,e.ty)||1;moveEnt(e,(e.tx-e.x)/d*70*dt,(e.ty-e.y)/d*70*dt);if(e.t>6){burst(e.x,e.y,'#cfc6e8',20,140,4);nDespawn(e)}return}
+ if(e.mode==='leave'){npcGo(e,e.tx,e.ty,70*dt);if(e.stuckOut>=2){nDespawn(e);return}if(e.t>6){burst(e.x,e.y,'#cfc6e8',20,140,4);nDespawn(e)}return}
  e.life-=dt;if(e.life<=0&&e.mode!=='knolle'&&e.mode!=='wait'||e.life<-25){nSay(e,'bye');burst(e.x,e.y,'#cfc6e8',26,160,5);toast('Ayston hat sich verdünnisiert.');nDespawn(e);return}
  let tx=e.tx,ty=e.ty,sp=62;const dk=dist(e.x,e.y,CORE.x,CORE.y),dp=dist(e.x,e.y,NP.x,NP.y);
  if(e.mode==='wait'){sp=0;e.dir=Math.atan2(NP.y-e.y,NP.x-e.x);if(dp>220||e.t>14){$('#ask').classList.remove('on');e.mode='walk';e.askCD=40}}
@@ -1292,7 +1296,7 @@ function updEisten(dt){NP=eisten?npcTarget(eisten):randPl();if(!eisten){if(base.
  else if(e.mode==='follow'){[tx,ty]=toNP(e);sp=dp<45?0:95;e.stay-=dt;if(dp<70&&e.askCD<=0&&NP.dead<=0){npcAsk(e);return}if(e.sayCD<=0&&dp<260)nSay(e,'follow');if(e.stay<=0)eNewTarget()}
  else{if(dist(e.x,e.y,tx,ty)<30||Math.random()<dt*.05)eNewTarget();if(e.sayCD<=0&&dp<420)nSay(e,'walk')}
  if(sp>0&&e.mode!=='knolle')[tx,ty]=pathStep(e,tx,ty);
- if(sp>0){const dx=tx-e.x,dy=ty-e.y,d=Math.hypot(dx,dy)||1,gait=.7+.3*Math.abs(Math.sin(e.wob));const ox=e.x,oy=e.y;if(!npcStep(e,tx,ty,sp*gait*dt)){e.stuckT=(e.stuckT||0)+dt;if(e.stuckT>2){e.stuckT=0;eNewTarget()}}e.dir=Math.atan2(dy,dx);e.mv=Math.hypot(e.x-ox,e.y-oy)/dt/sp;e.mt+=dt*e.mv*1.1}else e.mv=0;
+ if(sp>0){const dx=tx-e.x,dy=ty-e.y,d=Math.hypot(dx,dy)||1,gait=.7+.3*Math.abs(Math.sin(e.wob));const ox=e.x,oy=e.y;if(!npcGo(e,tx,ty,sp*gait*dt)||e.stuckOut>=2){e.stuckT=(e.stuckT||0)+dt;if(e.stuckT>2||e.stuckOut>=2){e.stuckT=0;e.stuckOut=0;eNewTarget()}}e.dir=Math.atan2(dy,dx);e.mv=Math.hypot(e.x-ox,e.y-oy)/dt/sp;e.mt+=dt*e.mv*1.1}else e.mv=0;
  if(NP.dead<=0&&dp<e.r+NP.r+2){const k=(e.r+NP.r+2-dp)/(dp||1);moveEnt(P,(NP.x-e.x)*k,(NP.y-e.y)*k,true);if(!e.bumpT||gt-e.bumpT>3){e.bumpT=gt;fl(NP.x,NP.y-34,'*rempel*','#cfc6e8',13)}}}
 function eNewTarget(){const e=eisten,r=Math.random();if(r<.35){e.mode='knolle'}else if(r<.65&&!inBase(NP.x,NP.y)&&NP.dead<=0){e.mode='follow';e.stay=rr(10,14)}else{e.mode='walk';for(let tr=0;tr<20;tr++){const x=e.x+rr(-450,450),y=e.y+rr(-450,450);if(freeC(x,y,10)){e.tx=x;e.ty=y;break}}}}
 function hitEisten(){if(isCl()){netSend({t:'nhit',k:'eisten'});return}if(!NP)NP=P;const e=eisten;if(!e||e.hit>0||e.mode==='fight'||e.hidden)return;e.hit=.4;e.hits++;nSay(e,'hit');burst(e.x,e.y,'#cfc6e8',10,120,4);if(e.mode==='wait'){$('#ask').classList.remove('on')}e.mode='walk';e.tx=e.x+(e.x-NP.x)*3;e.ty=e.y+(e.y-NP.y)*3;
@@ -1304,7 +1308,7 @@ function updBarisch(dt){NP=barisch?npcTarget(barisch):randPl();if(!barisch){if(b
  if(b.mode==='wait'){sp=0;b.dir=Math.atan2(NP.y-b.y,NP.x-b.x);if(dp>220||b.t>14){if(b.t>14)nSay(b,'no');nLeave(b)}}
  if(b.mode==='leave'){tx=b.tx;ty=b.ty;sp=210;if(b.t>7){nDespawn(b);return}}
  if(sp>0)[tx,ty]=pathStep(b,tx,ty);
- if(sp>0){const dx=tx-b.x,dy=ty-b.y,d=Math.hypot(dx,dy)||1;if(!npcStep(b,tx,ty,sp*dt)){b.stuck=(b.stuck||0)+dt;if(b.stuck>.5&&b.mode==='come'){const f=flowDir(b.x,b.y);if(f)moveEnt(b,(f[0]-b.x)*.3,(f[1]-b.y)*.3,'w')}if(b.stuck>3&&b.mode==='leave'){nDespawn(b);return}}else b.stuck=0;b.dir=Math.atan2(dy,dx);b.wh+=dt*sp/8}}
+ if(sp>0){const dx=tx-b.x,dy=ty-b.y,d=Math.hypot(dx,dy)||1;if(!npcGo(b,tx,ty,sp*dt)){b.stuck=(b.stuck||0)+dt}else b.stuck=0;if(b.mode==='leave'&&(b.stuck>3||b.stuckOut>=2)){nDespawn(b);return}b.dir=Math.atan2(dy,dx);b.wh+=dt*sp/8}}
 function updHerrS(dt){NP=herrs?npcTarget(herrs):randPl();if(!herrs){if(phase==='day'&&started&&NP.dead<=0){hsT-=dt;if(hsT<=0)spawnNPC('herrs')}return}const b=herrs;if(nCommon(b,dt))return;
  const dp=dist(b.x,b.y,NP.x,NP.y);let tx=NP.x,ty=NP.y,sp=96;
  if(b.mode==='come'){[tx,ty]=toNP(b);if(dp<62){sp=0;npcAsk(b)}else if(b.t>55||phase!=='day')nLeave(b)}
@@ -1312,7 +1316,7 @@ function updHerrS(dt){NP=herrs?npcTarget(herrs):randPl();if(!herrs){if(phase==='
  if(b.mode==='lead'){tx=b.lx;ty=b.ly;sp=112;const dg=dist(b.x,b.y,b.lx,b.ly);if(dg<34||b.arr){sp=0;b.dir=Math.atan2(NP.y-b.y,NP.x-b.x);if(!b.arr){b.arr=gt;b.say='Da, wa? Hier is et. Viel Spaß.';b.sayT=3}if(gt-b.arr>3.5)nLeave(b)}else if(dp>190){sp=0;b.dir=Math.atan2(NP.y-b.y,NP.x-b.x);if(b.sayT<=0&&Math.random()<dt*.6){b.say='Komm mit, wa! Hier lang.';b.sayT=2.4}}if(b.t>45)nLeave(b)}
  if(b.mode==='leave'){tx=b.tx;ty=b.ty;sp=100;if(b.t>9){nDespawn(b);return}}
  if(sp>0)[tx,ty]=pathStep(b,tx,ty);
- if(sp>0){const dx=tx-b.x,dy=ty-b.y,d=Math.hypot(dx,dy)||1;if(!npcStep(b,tx,ty,sp*dt)){b.stuck=(b.stuck||0)+dt;if(b.stuck>.5&&b.mode==='come'){const f=flowDir(b.x,b.y);if(f)moveEnt(b,(f[0]-b.x)*.3,(f[1]-b.y)*.3,'w')}if(b.mode==='lead'&&b.stuck>.4){const r0=b.r;b.r=6;npcStep(b,tx,ty,sp*dt);b.r=r0}if(b.stuck>2.5&&b.mode==='lead'){unstick(b);b.pth=null;b.stuck=0}if(b.stuck>3&&b.mode==='leave'){nDespawn(b);return}}else b.stuck=0;b.dir=Math.atan2(dy,dx);b.mv=1;b.mt=(b.mt||0)+dt}else b.mv=0}
+ if(sp>0){const dx=tx-b.x,dy=ty-b.y,d=Math.hypot(dx,dy)||1;if(!npcGo(b,tx,ty,sp*dt)){b.stuck=(b.stuck||0)+dt}else b.stuck=0;if(b.mode==='leave'&&(b.stuck>3||b.stuckOut>=2)){nDespawn(b);return}b.dir=Math.atan2(dy,dx);b.mv=1;b.mt=(b.mt||0)+dt}else b.mv=0}
 function hitHerrS(){if(isCl()){netSend({t:'nhit',k:'herrs'});return}if(!herrs||herrs.mode==='leave'||herrs.mode==='fight'||herrs.hidden)return;nSay(herrs,'hit');nLeave(herrs)}
 function hitBarisch(){if(isCl()){netSend({t:'nhit',k:'barisch'});return}if(!barisch||barisch.mode==='leave'||barisch.mode==='fight'||barisch.hidden)return;nSay(barisch,'hit');nLeave(barisch)}
 /* Zeichnen */
@@ -1348,7 +1352,7 @@ function updGuards(dt,st){const G=base.guards;while(gLocal.length<G.length){cons
    if(tg){tx=tg.x;ty=tg.y;const d=dist(g.x,g.y,tg.x,tg.y);if(d<tg.r+18&&g.cd<=0){g.cd=isA?1:.8;g.lunge=1;hurtZ(tg,guardDmg(isA?3:4)*(isA?1.3:1.1)*st.moral,'g',(tg.x-g.x)/(d||1),(tg.y-g.y)/(d||1));burst(tg.x,tg.y,'#fff',6,140,3)}}else{let dd=null,bd=1e9;if(!isCl())for(const d of drops){if(d.got||d.z>0||d.t<.6||d.r==='cash'||d.r==='abyat'||d.claim&&d.claim!=='g'+i)continue;const q=Math.max(Math.abs(d.x-BX),Math.abs(d.y-BY));const dn=dist(g.x,g.y,d.x,d.y);if(q<BH+380&&dn<bd){bd=dn;dd=d}}
     if(dd){dd.claim='g'+i;tx=dd.x;ty=dd.y;sp=isA?110:170;if(bd<16){dd.got=1;netDropGone(dd);const r=dd.r,q=dd.n;op(B=>{B.res[r]=(B.res[r]||0)+q});fl(g.x,g.y-34,`+${q} ${RN[r]} → Base`,RCOL[r],13)}}
     else{g.pa=(g.pa||0)+dt*(isA?.18:.3);g.pr=g.pr||rr(.55,1.2);tx=BX+Math.cos(g.pa)*(BH*g.pr+(Math.sin(g.pa*2.3)*60));ty=BY+Math.sin(g.pa)*(BH*g.pr+(Math.cos(g.pa*1.7)*60));sp=isA?70:110}}
-   const dx=tx-g.x,dy=ty-g.y,d=Math.hypot(dx,dy)||1;g.lunge=Math.max(0,(g.lunge||0)-dt*3);if(d>6){moveEnt(g,dx/d*sp*dt,dy/d*sp*dt);g.dir=Math.atan2(dy,dx);g.wh+=dt*sp/8;g.mt+=dt;g.mv=1}else g.mv=0;return}
+   const dx=tx-g.x,dy=ty-g.y,d=Math.hypot(dx,dy)||1;g.lunge=Math.max(0,(g.lunge||0)-dt*3);if(d>6){npcGo(g,tx,ty,sp*dt);if(g.stuckOut>=1){g.pa=(g.pa||0)+.7;g.stuckOut=0}g.dir=Math.atan2(dy,dx);g.wh+=dt*sp/8;g.mt+=dt;g.mv=1}else g.mv=0;return}
   const p=GPOST[Math.min(i,GPOST.length-1)],hx=BX+p[0]*(BH-34),hy=BY+p[1]*(BH-34);g.cd-=dt;g.fl-=dt;let tg=null,td=260;for(const z of zs){if(z.rise<1)continue;const d=dist(g.x,g.y,z.x,z.y);if(d<td){td=d;tg=z}}
   if(tg){g.dir=Math.atan2(tg.y-g.y,tg.x-g.x);if(g.cd<=0){g.cd=.9;g.fl=.06;const s=780;bullets.push({x:g.x+Math.cos(g.dir)*20,y:g.y+Math.sin(g.dir)*20,vx:Math.cos(g.dir)*s,vy:Math.sin(g.dir)*s,life:.4,dmg:guardDmg(G[i].lv)*st.moral,p:0})}g.mv=0}
   else{if(!g.tx||Math.random()<dt*.3){g.tx=hx+rr(-30,30);g.ty=hy+rr(-30,30)}const d=dist(g.x,g.y,g.tx,g.ty);if(d>4){g.x+=(g.tx-g.x)/d*40*dt;g.y+=(g.ty-g.y)/d*40*dt;g.dir=Math.atan2(g.ty-g.y,g.tx-g.x);g.mv=.5;g.mt+=dt*.6}else g.mv=0}})}
