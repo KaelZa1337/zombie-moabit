@@ -4,6 +4,9 @@ for(const mobile of [false,true])test('menu and save slot smoke '+(mobile?'mobil
  const page=await context.newPage(),errors=[];
  page.on('pageerror',e=>errors.push(e.message));
  await page.goto('http://127.0.0.1:8765/',{waitUntil:'domcontentloaded'});
+ await expect(page.locator('#help')).toHaveClass(/on/,{timeout:120000});
+ await page.locator('#helpX').click();
+ await expect(page.locator('#help')).not.toHaveClass(/on/);
  await expect(page.locator('#goSolo')).toBeEnabled({timeout:120000});
  await page.locator('#goSolo').click({timeout:30000});
  await expect(page.locator('#slotP')).toBeVisible();
@@ -16,6 +19,9 @@ for(const mobile of [false,true])test('menu and save slot smoke '+(mobile?'mobil
 
 test('portable save import export and reload',async({page})=>{
  await page.goto('http://127.0.0.1:8765/',{waitUntil:'domcontentloaded'});
+ await expect(page.locator('#help')).toHaveClass(/on/,{timeout:120000});
+ await page.locator('#helpX').click();
+ await expect(page.locator('#help')).not.toHaveClass(/on/);
  await expect(page.locator('#goSolo')).toBeEnabled({timeout:120000});
  await page.locator('#goSolo').click();
  const payload={format:'zombie-moabit-save',version:1,slot:{mode:'solo'},base:{res:{wood:42},wave:7},me:{lvl:3,inv:[{id:'s1',k:'w',b:'knife'}]},story:'1'};
