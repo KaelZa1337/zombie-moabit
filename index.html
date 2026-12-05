@@ -3613,13 +3613,13 @@ window.ZMPrivate3=function(lobby){
  const oldDisplay=$('#start').style.display;$('#start').style.display='none';
  window.addEventListener('keydown',down);window.addEventListener('keyup',up);window.addEventListener('blur',blur);
  for(const [label,key] of [['↑','w'],['←','a'],['↓','s'],['→','d']]){const b=button(label,()=>{});b.style.touchAction='none';b.onpointerdown=e=>{b.setPointerCapture(e.pointerId);keys.add(key)};b.onpointerup=b.onpointercancel=b.onlostpointercapture=()=>keys.delete(key)}
- button('Angriff',attack);button('Messer',()=>send({t:'equip',id:'knife'}));button('Schläger',()=>send({t:'equip',id:'bat'}));button('Respawn',()=>send({t:'respawn'}));button('Verlassen',close);
+ button('Loot sammeln',()=>{const p=snap?.players.find(q=>q.id===id);if(!p)return;const q=(snap.world.loot||[]).slice().sort((a,b)=>Math.hypot(a.x-p.x,a.y-p.y)-Math.hypot(b.x-p.x,b.y-p.y))[0];if(q)send({t:'collect',id:q.id})});button('Angriff',attack);button('Messer',()=>send({t:'equip',id:'knife'}));button('Schläger',()=>send({t:'equip',id:'bat'}));button('Respawn',()=>send({t:'respawn'}));button('Verlassen',close);
  private3={close,frame(now,dt){
  const p=snap?.players.find(q=>q.id===id);if(!p)return;
  const seen=new Set();function actor(key,q,z){seen.add(key);let f=actors.get(key);if(!f){f=mkFig(z?{zom:1,skin:'#82976a',shirt:'#555d46',pants:'#33302c',hair:'#39432e'}:{skin:'#e0b08a',shirt:q.id===id?'#66b9ff':'#f3c66b',hair:'#2a1d14',pack:1,outline:1});f.scale.multiplyScalar(FS);f.position.set(q.x,0,q.y);scn.add(f);actors.set(key,f)}const dx=q.x-f.position.x,dy=q.y-f.position.z;if(Math.hypot(dx,dy)>1)f.rotation.y=-Math.atan2(dy,dx);const k=Math.min(1,dt*10);f.position.x+=dx*k;f.position.z+=dy*k;f.visible=q.hp>0;return f}
  const self=actor('p'+id,p,false);for(const q of snap.players)if(q.id!==id)actor('p'+q.id,q,false);for(const z of snap.world.zombies)if(z.hp>0)actor('z'+z.id,z,true);for(const [key,f] of actors)if(!seen.has(key)){scn.remove(f);actors.delete(key)}
  const x=self.position.x,y=self.position.z;cam3.position.set(x,240,y+220);cam3.lookAt(x,14,y);R3.render(scn,cam3);
- status.textContent='Private 3D-Beta · HP '+Math.ceil(p.hp)+' · Spieler '+snap.players.length+' · Kills '+snap.world.kills;
+ status.textContent='Private 3D-Beta · HP '+Math.ceil(p.hp)+' · Spieler '+snap.players.length+' · Kills '+snap.world.kills+' · Schrott '+(p.scrap||0);
  if(now-lastSend>=100){lastSend=now;const dx=Number(keys.has('d')||keys.has('ArrowRight'))-Number(keys.has('a')||keys.has('ArrowLeft')),dy=Number(keys.has('s')||keys.has('ArrowDown'))-Number(keys.has('w')||keys.has('ArrowUp')),n=Math.hypot(dx,dy);if(n&&p.hp>0)rt.position(p.x+dx/n*14,p.y+dy/n*14)}
  }};
 };
