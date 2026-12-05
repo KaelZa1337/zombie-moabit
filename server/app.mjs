@@ -6,6 +6,8 @@ import {createApi} from './api.mjs';
 const pool=new pg.Pool({connectionString:process.env.DATABASE_URL,max:10});
 const one=async(q,p)=>(await pool.query(q,p)).rows[0];
 const db={
+ async saveLobby(l,w,players){const c=await pool.connect();try{await c.query('BEGIN');await c.query('SELECT id FROM lobbies WHERE id=$1 FOR UPDATE',[l]);await c.query('INSERT INTO lobby_worlds(lobby_id,payload) VALUES($1,$2) ON CONFLICT(lobby_id) DO UPDATE SET payload=EXCLUDED.payload,updated_at=now()',[l,w]);for(const [id,p] of players)await c.query('INSERT INTO lobby_characters(lobby_id,account_id,payload) VALUES($1,$2,$3) ON CONFLICT(lobby_id,account_id) DO UPDATE SET payload=EXCLUDED.payload,updated_at=now()',[l,id,p]);await c.query('COMMIT')}catch(e){await c.query('ROLLBACK');throw e}finally{c.release()}},
+
  loadCharacter:async(l,id)=>(await one('SELECT payload FROM lobby_characters WHERE lobby_id=$1 AND account_id=$2',[l,id]))?.payload,
  saveCharacter:(l,id,p)=>pool.query('INSERT INTO lobby_characters(lobby_id,account_id,payload) VALUES($1,$2,$3) ON CONFLICT(lobby_id,account_id) DO UPDATE SET payload=EXCLUDED.payload,updated_at=now()',[l,id,p]),
  loadWorld:async id=>(await one('SELECT payload FROM lobby_worlds WHERE lobby_id=$1',[id]))?.payload,
