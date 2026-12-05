@@ -19,3 +19,6 @@ Legacy-Migration registriert Slots erst nach erfolgreichen Kopien; Mutationen be
 
 ## Browser-Integration
 Playwright 1.51.1 mit Chromium auf Ubuntu 24.04; Desktop- und Touch-Smoke-Tests sowie Import/Export, Reload und Spielstart. Erster Lauf scheiterte vor Testausführung an Ubuntu 26.04; Runner korrigiert. Erfolgsnachweis der Browser-Tests steht aus.
+
+## Integrationskorrekturen
+Chromium-Installation auf Ubuntu 24.04 bestätigt. Slotmenü erhält Rückkehrzustand nach Import/Wiederherstellung; geschlossene Verbindungen verarbeiten keine verspäteten Pakete. Charakterbereinigung bei fehlgeschlagener Migration ausgesetzt; Slotliste nur einmal gelesen. Browser-Endergebnisse und neuester Regressionstest noch offen.
