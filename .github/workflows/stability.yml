@@ -16,3 +16,6 @@ jobs:
           node-version: '22'
       - run: node --check sw.js
       - run: node --test tests/stability.test.cjs
+
+      - run: node --check server/app.mjs
+      - run: node --test server/api.test.mjs
