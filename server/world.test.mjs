@@ -1,6 +1,6 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {newWorld,move,attack,step,equipment,equip} from './world.mjs';
+import {newWorld,move,attack,step,equipment,equip,collect} from './world.mjs';
 import {map,spawn,blocked,clearPath} from './map.mjs';
 const player=(x,y)=>({x,y,hp:100,movedAt:1000,attackedAt:0});
 test('map and safe spawn',()=>{assert.equal(map.polygons.length,404);assert.equal(blocked(...spawn()),false);assert.equal(blocked(-1,0),true);assert.ok(map.polygons.some(p=>{const x=p.filter((_,i)=>i%2===0),y=p.filter((_,i)=>i%2===1);return blocked(x.reduce((a,b)=>a+b)/x.length,y.reduce((a,b)=>a+b)/y.length)}))});
@@ -11,3 +11,5 @@ test('path cannot leave map',()=>{assert.equal(clearPath(...spawn(),-1,0),false)
 
 test('equipment is server validated and restored',()=>{const p={...player(...spawn()),...equipment({equipped:'bat'})};assert.equal(p.equipped,'bat');assert.equal(equip(p,'admin'),false);assert.equal(equip(p,'knife'),true);assert.equal(p.equipped,'knife')});
 test('all zombies process a one-shot player iterator',()=>{const w=newWorld(),z=w.zombies[0],p=player(z.x,z.y);w.zombies=[{...z},{...z,id:'other'}];step(w,new Map([['p',p]]).values(),0.1);assert.ok(Math.abs(p.hp-98.4)<0.001)});
+
+test('loot can only be collected once and within range',()=>{const w=newWorld(),z=w.zombies[0],p={...player(z.x,z.y),...equipment()};attack(w,p,z.id,1000);attack(w,p,z.id,1600);attack(w,p,z.id,2200);const q=w.loot[0];assert.equal(collect(w,{...p,x:-100},q.id),false);assert.equal(collect(w,p,q.id),true);assert.equal(collect(w,p,q.id),false);assert.equal(equipment(p).scrap,1)});
