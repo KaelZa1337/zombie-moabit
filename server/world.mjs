@@ -1,3 +1,4 @@
+import {waypoint} from './navigation.mjs';
 import {map,clearPath,spawn,blocked} from './map.mjs';
 export const SIZE=map.width;
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
@@ -19,7 +20,7 @@ export function attack(world,p,id,now){
 export function step(world,players,dt){
  const list=Array.from(players);for(const z of world.zombies){if(z.hp<=0)continue;let target=null,best=350;for(const p of list){if(p.hp<=0)continue;const d=Math.hypot(p.x-z.x,p.y-z.y);if(d<best){best=d;target=p}}
  if(!target)continue;if(best<=20&&clearPath(z.x,z.y,target.x,target.y)){target.hp=Math.max(0,target.hp-8*dt);continue}
- const d=Math.max(0,Math.min(best-20,45*dt));const x=z.x+(target.x-z.x)*d/best,y=z.y+(target.y-z.y)*d/best;if(clearPath(z.x,z.y,x,y)){z.x=x;z.y=y}else{const angle=Math.atan2(target.y-z.y,target.x-z.x);for(const offset of [Math.PI/4,-Math.PI/4,Math.PI/2,-Math.PI/2,Math.PI]){const a=z.x+Math.cos(angle+offset)*45*dt,b=z.y+Math.sin(angle+offset)*45*dt;if(clearPath(z.x,z.y,a,b)){z.x=a;z.y=b;break}}}
+ const [tx,ty]=waypoint(z,target),dist=Math.hypot(tx-z.x,ty-z.y);if(!dist)continue;const d=Math.min(dist,45*dt);const x=z.x+(tx-z.x)*d/dist,y=z.y+(ty-z.y)*d/dist;if(clearPath(z.x,z.y,x,y)){z.x=x;z.y=y}else{const angle=Math.atan2(target.y-z.y,target.x-z.x);for(const offset of [Math.PI/4,-Math.PI/4,Math.PI/2,-Math.PI/2,Math.PI]){const a=z.x+Math.cos(angle+offset)*45*dt,b=z.y+Math.sin(angle+offset)*45*dt;if(clearPath(z.x,z.y,a,b)){z.x=a;z.y=b;break}}}
  }
 }
 
