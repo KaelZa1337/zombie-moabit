@@ -2,7 +2,8 @@
 Stand 05.12.2026. Reihenfolge verbindlich, Detailvorschläge keine bereits implementierten Features. Siehe PROJECT_STATUS.md und TESTING.md.
 ## P0 Stabilisierung – in Arbeit
 - [x] Importierten Spielstand nach Reload starten. Absturz aus #47571662107 lokal reproduziert und behoben.
-- [ ] Native und alte Spielstände, Backup-Rollback, Quota, Offline, Mehrtab-Verhalten prüfen.
+- [x] Nativen Spielstand nach Offline-Reload starten und migrierten Altstand im Slotmenü wiederfinden.
+- [ ] Backup-Rollback, Quota, fehlerhafte Importdaten und Mehrtab-Verhalten im Browser prüfen.
 - [ ] Multiplayer-Nachrichten und echte Host/Client-Kompatibilität prüfen; keine Servermigration.
 - [ ] Performance-Baseline auf Desktop und mobilem Gerät erheben; Speicherwachstum prüfen.
 - [ ] Beide CI-Jobs grün, spielbare Vorschau prüfen.

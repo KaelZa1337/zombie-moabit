@@ -35,3 +35,17 @@ Die gemeinsame Ladenormalisierung setzt fehlende oder ungültige Seltenheits-
 und Aufwertungswerte auf 0. Vorhandene gültige Werte bleiben erhalten. Der
 Funktionstest schlägt auf dem alten Code fehl und besteht mit der Korrektur.
 Der Browser-Roundtrip prüft zusätzlich die Lebensanzeige und JavaScript-Fehler.
+
+## 05.12.2026 · Offline-Start und native Spielstände
+
+Der neue Browser-Test legt neben einem migrierten Altstand einen neuen
+Spielstand an und lädt die Seite mit abgeschaltetem Netzwerk erneut. Vor der
+Korrektur blieb `navigator.serviceWorker.controller` auf localhost leer.
+Die Registrierung orientiert sich jetzt am sicheren Browserkontext. Das
+schließt HTTPS und die von Chromium als vertrauenswürdig eingestufte
+Loopback-Adresse ein.
+
+Der neue Test war vor der Korrektur rot und danach grün. Komplettlauf
+mit Node 22.23.5, Playwright 1.51.1 und Chromium 156: 14/14
+Funktionstests und 4/4 Browser-Tests bestanden. Der neue Slot startete
+nach Offline-Reload. Der migrierte Slot blieb im Menü sichtbar.

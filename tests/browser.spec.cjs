@@ -47,3 +47,33 @@ test('portable save import export and reload',async({page})=>{
  await expect(page.locator('#hpT')).toContainText('100');
  expect(errors).toEqual([]);
 });
+
+test('native save and legacy migration survive an offline reload',async({page,context})=>{
+ const errors=[];
+ page.on('pageerror',error=>errors.push(error.message));
+ await page.addInitScript(()=>{
+  if(sessionStorage.getItem('legacy-fixture'))return;
+  sessionStorage.setItem('legacy-fixture','1');
+  localStorage.setItem('za_help','1');
+  localStorage.setItem('za_base_solo',JSON.stringify({res:{wood:39},wave:4}));
+  localStorage.setItem('za_me',JSON.stringify({lvl:3}));
+ });
+ const url='http://127.0.0.1:8765/';
+ await page.goto(url,{waitUntil:'domcontentloaded'});
+ await page.locator('#goSolo').click({timeout:120000});
+ const legacy=page.locator('#slotP .slotb').filter({hasText:'Welle 4'});
+ await expect(legacy).toBeVisible();
+ await page.locator('#slotP [data-s="new"]').click();
+ await expect(page.locator('body')).toHaveClass(/ingame/,{timeout:30000});
+ const slotId=await page.evaluate(()=>JSON.parse(localStorage.getItem('za_slots')).find(s=>!s.old).id);
+ await expect.poll(()=>page.evaluate(()=>Boolean(navigator.serviceWorker.controller)),{timeout:30000}).toBe(true);
+ await context.setOffline(true);
+ await page.reload({waitUntil:'domcontentloaded'});
+ await page.locator('#goSolo').click({timeout:120000});
+ await expect(legacy).toBeVisible();
+ await page.locator('#slotP .slotb').filter({hasText:'Welle 1'}).click();
+ await expect(page.locator('body')).toHaveClass(/ingame/,{timeout:30000});
+ await expect(page.locator('#lv')).toHaveText('Lv 1');
+ expect(await page.evaluate(id=>JSON.parse(localStorage.getItem('za_base_'+id)).gid,slotId)).toBe(slotId);
+ expect(errors).toEqual([]);
+});

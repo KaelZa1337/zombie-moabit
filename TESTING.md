@@ -11,7 +11,7 @@ npx playwright install --with-deps chromium
 python3 -m http.server 8765 --bind 127.0.0.1 &
 npx playwright test tests/browser.spec.cjs --workers=1 --timeout=180000
 ```
-Serverbereitschaft sicherstellen; nach Tests Prozess beenden. Lokaler HTTP-Server ist kein eigener Gameserver.
+Serverbereitschaft sicherstellen; nach Tests Prozess beenden. Der Offline-Test nutzt den sicheren Browserkontext auf 127.0.0.1 und wartet vor dem Trennen des Netzwerks auf den Service Worker. Lokaler HTTP-Server ist kein eigener Gameserver.
 ## Pflichtprüfungen
 Bestehende Tests erhalten; bei jeder Änderung passende Regression ergänzen. Desktop und Touch-Smoke, native Spielstände und Import/Export/Reload/Start; fehlerhafte Saves, Quota, Rollback, Migration, Offline, Netzwerkgrenzen und Verbindungsabbrüche. Gameplay-Änderungen mit tatsächlicher Interaktion prüfen; Grafik mit Screenshots und visueller Kontrolle. Browser-Simulation ersetzt keine reale Geräteprüfung. FPS/Framezeiten und Speicher mit reproduzierbarer Szene messen; keine erfundenen Grenzwerte. Multiplayer mit echten Host/Client-Sitzungen verifizieren, soweit Umgebung erlaubt.
 ## Freigabe

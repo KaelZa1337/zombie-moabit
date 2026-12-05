@@ -1009,7 +1009,7 @@ holdBtn($('#bAtk'),'atk');{const bj=$('#bJump'),bn=$('#bJoint');if(bn)document.b
 document.addEventListener('touchmove',e=>{if(e.touches.length>1||(e.scale&&e.scale!==1))e.preventDefault()},{passive:false});
 let lastTouchEnd=0;document.addEventListener('touchend',e=>{const n=Date.now();if(n-lastTouchEnd<320&&!e.target.closest('input,textarea'))e.preventDefault();lastTouchEnd=n},{passive:false});
 document.addEventListener('dblclick',e=>e.preventDefault(),{passive:false});
-if(window.__SA&&'serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
+if(window.__SA&&window.isSecureContext&&'serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 // ---- Tastatur & Maus (PC): frei belegbar ----
 const KDEF={up:'w',down:'s',left:'a',right:'d',act:'f',atk:'k',jump:' ',joint:'j',camL:'q',camR:'e',zoomIn:'+',zoomOut:'-',camReset:'c',reload:'r',menu:'m',map:'tab',funk:'g'};
 const KNAME={up:'Vorwärts',down:'Rückwärts',left:'Links',right:'Rechts',act:'Aktion (plündern, bauen …)',atk:'Angriff (auch linke Maustaste)',jump:'Springen',joint:'Joint anzünden',camL:'Kamera nach links drehen',camR:'Kamera nach rechts drehen',zoomIn:'Heranzoomen',zoomOut:'Herauszoomen',camReset:'Kamera hinter mich',reload:'Nachladen',menu:'Menü',map:'Große Karte',funk:'Funk'};
