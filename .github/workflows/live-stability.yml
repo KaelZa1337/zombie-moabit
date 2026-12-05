@@ -29,3 +29,14 @@ jobs:
       - run: |
           python3 -m http.server 8765 --bind 127.0.0.1 > /tmp/zombie-http.log 2>&1 &
           npx playwright test tests/browser.spec.cjs --workers=1 --timeout=180000
+  preview:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          mkdir -p preview
+          cp index.html sw.js manifest.webmanifest icon-192.png icon-512.png preview/
+      - uses: actions/upload-artifact@v4
+        with:
+          name: zombie-moabit-preview
+          path: preview/
