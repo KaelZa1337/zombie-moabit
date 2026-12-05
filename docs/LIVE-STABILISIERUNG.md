@@ -90,3 +90,22 @@ fehl. Danach bestanden 15 Funktionstests und alle 5 Browser-Tests.
 Die Browser-Suite startete Spiele direkt aus der lokalen
 Vorschau-Zusammenstellung. Alle sechs HTTP-Dateien wurden byteweise
 mit dem Checkout verglichen.
+
+## 05.12.2026 · Aktiver Einzelspielerstand in mehreren Tabs
+
+Zwei Tabs mit demselben Einzelspielerstand konnten unabhängige
+Charakter- und Basiszustände über denselben Speicherschlüssel schreiben.
+In Browsern mit Web Locks reserviert der Spielstart den ausgewählten Slot
+exklusiv für das aktuelle Dokument. Das gilt auch beim automatischen
+Wiederaufnehmen nach einem Grafik-Reload. Ein zweiter Tab erhält einen
+Hinweis und bleibt im Slotmenü. Die Reservierung endet beim Schließen
+oder Neuladen des Dokuments.
+
+Browser ohne Web Locks verwenden den bisherigen Startpfad. Gleichzeitige
+Multiplayer-Schreibvorgänge sowie Lösch- und Ersetzungsvorgänge aus einem
+zweiten Tab liegen außerhalb dieser Schutzmaßnahme.
+
+Die Service-Worker-Syntax, alle 15 Funktionstests und alle 6
+Playwright-Tests bestanden unter Node 22.23.5 und System-Chromium 156.
+Der Mehrtab-Test bestätigt, dass nach dem Schließen des ersten Tabs
+derselbe Stand im zweiten tatsächlich ins Spiel führt.

@@ -150,3 +150,30 @@ test('a stale slot menu asks before replacement and preserves a deleted save in 
  await expect(page.locator('body')).toHaveClass(/ingame/,{timeout:30000});
  await expect(page.locator('#lv')).toHaveText('Lv 3');
 });
+
+test('only one tab can play the same solo save at a time',async({page,context})=>{
+ const url='http://127.0.0.1:8765/';
+ await page.addInitScript(()=>localStorage.setItem('za_help','1'));
+ await page.goto(url,{waitUntil:'domcontentloaded'});
+ await page.locator('#goSolo').click({timeout:120000});
+ await page.locator('#slotP [data-s="new"]').click();
+ await expect(page.locator('body')).toHaveClass(/ingame/,{timeout:30000});
+ const second=await context.newPage();
+ const errors=[];
+ second.on('pageerror',error=>errors.push(error.message));
+ await second.goto(url,{waitUntil:'domcontentloaded'});
+ await second.locator('#goSolo').click({timeout:120000});
+ const saved=second.locator('#slotP .slotr .slotb');
+ const blocked=second.waitForEvent('dialog').then(async dialog=>{
+  const message=dialog.message();
+  await dialog.accept();
+  return message;
+ });
+ await saved.click();
+ expect(await blocked).toContain('in einem anderen Tab geöffnet');
+ await expect(second.locator('body')).not.toHaveClass(/ingame/);
+ await page.close();
+ await saved.click();
+ await expect(second.locator('body')).toHaveClass(/ingame/,{timeout:30000});
+ expect(errors).toEqual([]);
+});

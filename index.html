@@ -1605,7 +1605,7 @@ function gfxCheck(){try{if(R3&&R3.getContext().isContextLost())return gfxLostNow
 setInterval(()=>{try{if(started&&mode==='multi'&&NET.on&&NET.code)localStorage.setItem('za_last',JSON.stringify({m:'multi',gid:GID,host:!!NET.host,code:NET.code,name:uid,t:Date.now()}))}catch(e){}},8000);
 function rejoinBtn(){if(started||$('#goBack'))return;let L=null;try{L=JSON.parse(localStorage.getItem('za_last')||'null')}catch(e){}if(!L||!L.code||Date.now()-L.t>3*3600e3)return;const b=document.createElement('button');b.className='btn';b.id='goBack';b.innerHTML=`↩ Zurück ins Spiel <b>${esc(L.code)}</b>`+(L.host?' (als Host)':'');b.onclick=()=>{try{sessionStorage.setItem('za_resume',JSON.stringify({...L,t:Date.now(),why:'rejoin'}))}catch(e){}b.disabled=true;b.textContent='Verbinde …';tryResume().then(()=>setTimeout(()=>{if(!started){b.disabled=false;b.innerHTML='Spiel nicht erreichbar – Host offline?';setTimeout(()=>b.remove(),4000)}},22000))};const m=$('#modes');m.parentNode.insertBefore(b,m)}
 async function tryResume(){let R=null;try{R=JSON.parse(sessionStorage.getItem('za_resume')||'null');sessionStorage.removeItem('za_resume')}catch(e){}if(!R||Date.now()-R.t>180000)return;{const gb=$('#goBack');if(gb&&R.why!=='rejoin')gb.remove()}
- try{if(R.name){if($('#netName'))$('#netName').value=R.name;uid=R.name}if(R.m==='solo'&&R.gid){loadSlot(R.gid);startGame('solo');toast('Grafik neu geladen – weiter geht’s.','gold');return}
+ try{if(R.name){if($('#netName'))$('#netName').value=R.name;uid=R.name}if(R.m==='solo'&&R.gid){if(await openSoloSlot(R.gid))toast('Grafik neu geladen – weiter geht’s.','gold');return}
   if(R.m==='multi'&&R.code){window.__resumeBR=1;if(!$('#lobGo')||!$('#netName')){try{$('#goMulti').click()}catch(e){}await new Promise(r=>setTimeout(r,400))}if($('#netName'))$('#netName').value=R.name||'';if(R.host&&R.gid){loadSlot(R.gid);window.__fixCode=R.code;await netHost()}else{$('#netCode').value=R.code;await netJoin()}
    const t0=Date.now();const w=setInterval(()=>{if(!$('#lobGo').disabled&&(NET.host||NET.hs)){clearInterval(w);$('#lobGo').click();setTimeout(()=>{toast(R.why==='rejoin'?'Du bist wieder im Spiel.':'Grafik neu geladen – du bist wieder im Spiel.','gold');const gb=$('#goBack');if(gb)gb.remove()},800)}else if(Date.now()-t0>20000)clearInterval(w)},300)}}catch(e){console.error(e)}}
 function txt(s,x,y,sz,col='#fff',bg){ctx.font=`700 ${sz}px Rubik,sans-serif`;ctx.textAlign='center';ctx.textBaseline='middle';{const hw=ctx.measureText(s).width/2+6;for(const r of HUDR)if(x+hw>r[0]&&x-hw<r[2]&&y+sz>r[1]&&y-sz<r[3])return}if(bg){const w=ctx.measureText(s).width+12,h=sz*1.5;for(let k=0;k<4;k++){const hit=TXR.find(r=>Math.abs(r[0]-x)<(r[2]+w)/2&&Math.abs(r[1]-y)<(r[3]+h)/2-1);if(!hit)break;y=hit[1]-(hit[3]+h)/2-1}if(TXR.length<120)TXR.push([x,y,w,h]);ctx.fillStyle=bg;rrect(x-w/2,y-sz*.75,w,sz*1.5,sz*.6);ctx.fill()}ctx.lineWidth=3;ctx.lineJoin='round';ctx.strokeStyle='rgba(0,0,0,.55)';if(!bg)ctx.strokeText(s,x,y);ctx.fillStyle=col;ctx.fillText(s,x,y)}
@@ -2041,7 +2041,8 @@ function doAction(s){const [a,x,y]=s.split(':');
  if(a==='names'){const n={area:$('#n_area').value.trim().slice(0,30)};blds.filter(b=>b.major||b.named).forEach(b=>{const el=$('#n_'+b.id);const v=el?el.value.trim().slice(0,24):'';if(v)n[b.id]=v});op(B=>{B.names=n});toast('Namen gespeichert')}}
 
 /* ---------- Start ---------- */
-function startGame(m){if(!ready)return;if(m==='multi'&&window.__SA&&!NET.on){openLobby();return}if(m==='solo'&&window.__SA&&!GID){pickSlot('solo',id=>{loadSlot(id);startGame('solo')});return}mode=m;if(m==='solo'&&window.__SA){peers.clear();startGame2();return}if(m==='solo'){try{const l=JSON.parse(localStorage.getItem('za_base_solo'));base=fixBase(l&&l.res?l:defBase())}catch(e){base=fixBase(defBase())}peers.clear()}else{if(lobPresT)clearInterval(lobPresT)}startGame2()}
+function startGame(m){if(!ready)return;if(m==='multi'&&window.__SA&&!NET.on){openLobby();return}if(m==='solo'&&window.__SA&&!GID){const choose=async id=>{if(!await openSoloSlot(id)&&!started)pickSlot('solo',choose)};
+ pickSlot('solo',choose);return}mode=m;if(m==='solo'&&window.__SA){peers.clear();startGame2();return}if(m==='solo'){try{const l=JSON.parse(localStorage.getItem('za_base_solo'));base=fixBase(l&&l.res?l:defBase())}catch(e){base=fixBase(defBase())}peers.clear()}else{if(lobPresT)clearInterval(lobPresT)}startGame2()}
 function startGame2(){const m=mode;try{const de=document.documentElement;if(matchMedia('(pointer:coarse)').matches&&de.requestFullscreen&&!document.fullscreenElement)de.requestFullscreen({navigationUI:'hide'}).then(()=>screen.orientation&&screen.orientation.lock&&screen.orientation.lock('landscape').catch(()=>{})).catch(()=>{})}catch(e){}audioInit();applyOpts();ensureDay();
  buildable().forEach(k=>notified.add(k[0]==='t'&&k.length===2?k+'_'+base.tur[+k[1]]:k+base.b[k]));$('#start').style.display='none';document.body.classList.add('ingame');P.t0=gt;tutWas=false;{let rc=$('#rcol');if(!rc){rc=document.createElement('div');rc.id='rcol';document.body.appendChild(rc)}const q=$('#quest');if(q&&q.parentNode!==rc)rc.appendChild(q);if(!$('#bBetter')){const bb=document.createElement('button');bb.id='bBetter';bb.innerHTML='<span>▲</span> Besser';bb.onclick=e=>{e.stopPropagation();openSheet('char')};document.body.appendChild(bb)}}setTimeout(()=>{if(setupNeeded()&&!base.camp.over)setupShow(0);else storyShow();if(base.camp.over)endScreen(false)},800);setTimeout(()=>{if(tutCalm())toast('Ruhephase: Nimm dir Zeit für das Tutorial (rechts). Die erste Welle kommt erst, wenn du so weit bist.','gold');else toast(SEAS.n+' in Moabit: '+SEAS.d)},2500);TUT=m==='multi'?TUTM:TUT0;if(TUT[me.tut]&&!me.tutS)me.tutS=(me.st||{})[TUT[me.tut][0]]||0;started=true;RB0=rbCur();TM=null;TMN=0;TMT=m==='multi'?3:25;TMseen={id:0,st:-1};P.brRdy=0;BRseen=false;BR={on:m==='multi'&&NET.host&&!window.__resumeBR?1:0,rd:{},pl:[],t:0};if(window.__resumeBR){BRseen=true;window.__resumeBR=0}BRstart=Date.now();if(BR.on)BRseen=true;P.x=BX;P.y=BY+75;cam.x=P.x;cam.y=P.y;P.hp=S().maxHp;if(base.nightAt<Date.now()+20000&&![...peers.values()].some(p=>p.n)&&!(NET.on&&!NET.host))op(b=>{if(b.nightAt<Date.now()+20000)b.nightAt=Date.now()+60000});toast(m==='solo'?'Allein unterwegs. Sammle Holz & Metall, bevor es dunkel wird!':'Gemeinsame Base! Sammelt Holz & Metall, bevor es dunkel wird!')}
 /* ---------- Eigenständiger Mehrspieler (PeerJS / WebRTC) ---------- */
@@ -2084,6 +2085,34 @@ function slotNew(md,allowReplace=true){
  if(!allowReplace&&mine.length>=2)return null;
  for(const q of mine.slice(1))if(!backupSlot(q))return null;const keep=a.filter(q=>q.mode!==md||q===mine[0]),id='g'+Date.now().toString(36)+ri(10,99);keep.push({id,mode:md,t:Date.now(),wave:1,lvl:1});if(!LS.set('za_slots',keep))return null;for(const q of mine.slice(1)){LS.del('za_base_'+q.id);LS.del('za_me_'+q.id)}return id}
 function loadSlot(id){GID=id;const b=LS.get('za_base_'+id);base=fixBase(b&&b.res?b:defBase());base.gid=id;const m0=LS.get('za_me_'+id);me=Object.assign(defMe(),m0&&m0.lvl?m0:{});normMe();P.hp=S().maxHp;P.sh=0;applyOpts();LS.set('za_base_'+id,base);slotTouch()}
+async function openSoloSlot(id){
+ const open=()=>{
+  if(started||!slotsGet().some(slot=>slot.id===id&&slot.mode==='solo'))return false;
+  loadSlot(id);
+  startGame('solo');
+  return true;
+ };
+ if(!navigator.locks)return open();
+ try{
+  return await new Promise((resolve,reject)=>{
+   navigator.locks.request('zombie-moabit:solo:'+id,{ifAvailable:true},lock=>{
+    if(!lock){
+     alert('Dieser Spielstand ist in einem anderen Tab geöffnet.');
+     resolve(false);
+     return;
+    }
+    const opened=open();
+    resolve(opened);
+    // Keep ownership until this document closes or reloads.
+    if(opened)return new Promise(()=>{});
+   }).catch(reject);
+  });
+ }catch(error){
+  console.error(error);
+  alert('Der Spielstand konnte nicht geöffnet werden.');
+  return false;
+ }
+}
 function clientChar(gid){GID=gid;const m0=LS.get('za_me_'+gid);me=Object.assign(defMe(),m0&&m0.lvl?m0:{});normMe();P.hp=S().maxHp;P.sh=0;
  const keys=[],savedSlots=slotsGet();try{if(!legacyMigrationFailed)for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&k.startsWith('za_me_')&&!savedSlots.some(q=>'za_me_'+q.id===k))keys.push(k)}}catch(e){}if(keys.length>3){keys.map(k=>[k,(LS.get(k)||{}).t||0]).sort((a,b)=>a[1]-b[1]).slice(0,keys.length-3).forEach(([k])=>{if(k!=='za_me_'+gid)LS.del(k)})}
  if(!m0)toast('Neuer Charakter für dieses Spiel: Unterhose, Messer, Rucksack. Viel Glück!','gold')}

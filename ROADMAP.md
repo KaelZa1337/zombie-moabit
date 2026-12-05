@@ -5,7 +5,8 @@ Stand 05.12.2026. Reihenfolge verbindlich, Detailvorschläge keine bereits imple
 - [x] Nativen Spielstand nach Offline-Reload starten und migrierten Altstand im Slotmenü wiederfinden.
 - [x] Fehlerhafte Importdateien im Browser ablehnen und Teilimport bei simulierter Speicherquota vollständig zurückrollen.
 - [x] Backup im Browser wiederherstellen und bestätigungspflichtige Ersetzung aus einem veralteten Slotmenü absichern.
-- [ ] Gleichzeitiges Speichern desselben laufenden Spiels in mehreren Tabs prüfen.
+- [x] Gleichzeitiges Spielen desselben Einzelspielerstands in Browsern mit Web Locks verhindern und die Freigabe nach dem Schließen des Tabs prüfen.
+- [ ] Für aktive Stände tabübergreifendes Löschen und Ersetzen sowie gleichzeitige Mehrspieler-Schreibzugriffe prüfen.
 - [ ] Multiplayer-Nachrichten und echte Host/Client-Kompatibilität prüfen; keine Servermigration.
 - [x] Kurze Cloud-Baseline für Desktop und Touch-Simulation dokumentieren.
 - [ ] Performance auf echter Mobilhardware und Speicherwachstum über längere Sitzungen prüfen.
