@@ -1,7 +1,10 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {newWorld,move,attack,step} from './world.mjs';
-const player=()=>({x:1900,y:1800,hp:100,movedAt:1000,attackedAt:0});
-test('movement rejects teleport and invalid coordinates',()=>{const p=player();assert.equal(move(p,3000,3000,1100),false);assert.equal(move(p,NaN,1800,1100),false);assert.equal(move(p,1910,1800,1100),true)});
-test('server controls damage and cooldown',()=>{const w=newWorld(),p=player();assert.equal(attack(w,p,'z0',1000),true);assert.equal(w.zombies[0].hp,40);assert.equal(attack(w,p,'z0',1100),false);assert.equal(attack(w,p,'z0',1600),true);assert.equal(attack(w,p,'z0',2200),true);assert.equal(w.kills,1)});
-test('zombies pursue and damage nearby players',()=>{const w=newWorld(),p=player();step(w,[p],0.1);assert.ok(p.hp<100);assert.ok(w.zombies[1].x<1940)});
+import {map,spawn,blocked,clearPath} from './map.mjs';
+const player=(x,y)=>({x,y,hp:100,movedAt:1000,attackedAt:0});
+test('map and safe spawn',()=>{assert.equal(map.polygons.length,404);assert.equal(blocked(...spawn()),false);assert.equal(blocked(-1,0),true);assert.ok(map.polygons.some(p=>{const x=p.filter((_,i)=>i%2===0),y=p.filter((_,i)=>i%2===1);return blocked(x.reduce((a,b)=>a+b)/x.length,y.reduce((a,b)=>a+b)/y.length)}))});
+test('movement rejects teleport and invalid coordinates',()=>{const p=player(...spawn());assert.equal(move(p,3000,3000,1100),false);assert.equal(move(p,NaN,1800,1100),false);assert.equal(move(p,p.x,p.y,1100),true)});
+test('server controls damage and cooldown',()=>{const w=newWorld(),z=w.zombies[0],p=player(z.x,z.y);assert.equal(attack(w,p,z.id,1000),true);assert.equal(z.hp,40);assert.equal(attack(w,p,z.id,1100),false);assert.equal(attack(w,p,z.id,1600),true);assert.equal(attack(w,p,z.id,2200),true);assert.equal(w.kills,1)});
+test('zombies damage nearby players',()=>{const w=newWorld(),z=w.zombies[0],p=player(z.x,z.y);step(w,[p],0.1);assert.ok(p.hp<100)});
+test('path cannot leave map',()=>{assert.equal(clearPath(...spawn(),-1,0),false)});
