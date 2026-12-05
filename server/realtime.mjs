@@ -1,5 +1,5 @@
 import {spawn,blocked} from './map.mjs';
-import {newWorld,move,attack,step} from './world.mjs';
+import {newWorld,move,attack,step,equipment,equip} from './world.mjs';
 import {WebSocketServer,WebSocket} from 'ws';
 import {createHash} from 'node:crypto';
 export function attachRealtime(server,{db,origin}){
@@ -24,13 +24,13 @@ export function attachRealtime(server,{db,origin}){
  function join(ws,id,a,h,saved){
  let room=rooms.get(id);if(!room){if(rooms.size>=100){ws.close(1013,'capacity');return}room=new Map();rooms.set(id,room)}
  const old=room.get(a.id);if(!old&&room.size>=8){ws.close(1013,'capacity');return}
- const pos=saved?.version===1&&!blocked(saved.x,saved.y)?[saved.x,saved.y]:spawn();const p={ws,id:a.id,name:a.username,x:old?.x??pos[0],y:old?.y??pos[1],hp:old?.hp??(Number.isFinite(saved?.hp)?Math.max(0,Math.min(100,saved.hp)):100),movedAt:Date.now(),attackedAt:0,last:0,alive:true,h,seq:0};room.set(a.id,p);if(old)old.ws.close(4001,'replaced');
+ const pos=saved?.version===1&&!blocked(saved.x,saved.y)?[saved.x,saved.y]:spawn();const p={...equipment(old||saved),ws,id:a.id,name:a.username,x:old?.x??pos[0],y:old?.y??pos[1],hp:old?.hp??(Number.isFinite(saved?.hp)?Math.max(0,Math.min(100,saved.hp)):100),movedAt:Date.now(),attackedAt:0,last:0,alive:true,h,seq:0};room.set(a.id,p);if(old)old.ws.close(4001,'replaced');
  ws.on('error',()=>{});ws.on('pong',()=>p.alive=true);
- ws.on('message',raw=>{if(room.get(a.id)!==p)return;const t=Date.now();if(t-p.last<50)return;p.last=t;try{const m=JSON.parse(raw.toString());if(m.t==='position'&&move(p,m.x,m.y,t))p.seq++;else if(m.t==='attack'&&typeof m.id==='string')attack(worlds.get(id),p,m.id,t);else if(m.t==='respawn'&&p.hp<=0){[p.x,p.y]=spawn();p.hp=100;p.movedAt=t;p.attackedAt=t;p.seq++}}catch{}});
- ws.on('close',()=>{if(room.get(a.id)===p){room.delete(a.id);db.saveCharacter(id,p.id,{version:1,x:p.x,y:p.y,hp:p.hp}).catch(()=>{})}if(!room.size)rooms.delete(id)});
+ ws.on('message',raw=>{if(room.get(a.id)!==p)return;const t=Date.now();if(t-p.last<50)return;p.last=t;try{const m=JSON.parse(raw.toString());if(m.t==='position'&&move(p,m.x,m.y,t))p.seq++;else if(m.t==='attack'&&typeof m.id==='string')attack(worlds.get(id),p,m.id,t);else if(m.t==='equip')equip(p,m.id);else if(m.t==='respawn'&&p.hp<=0){[p.x,p.y]=spawn();p.hp=100;p.movedAt=t;p.attackedAt=t;p.seq++}}catch{}});
+ ws.on('close',()=>{if(room.get(a.id)===p){room.delete(a.id);db.saveCharacter(id,p.id,{version:1,x:p.x,y:p.y,hp:p.hp,equipped:p.equipped,inventory:p.inventory}).catch(()=>{})}if(!room.size)rooms.delete(id)});
  ws.send(JSON.stringify({t:'welcome',id:a.id,lobby:id}));
  }
- const tick=setInterval(()=>{for(const [id,room] of rooms){const world=worlds.get(id);step(world,room.values(),0.1);const msg=JSON.stringify({t:'snapshot',world,players:[...room.values()].map(({id,name,x,y,seq,hp})=>({id,name,x,y,seq,hp}))});for(const p of room.values())if(p.ws.readyState===WebSocket.OPEN&&p.ws.bufferedAmount<65536)p.ws.send(msg)}},100);
+ const tick=setInterval(()=>{for(const [id,room] of rooms){const world=worlds.get(id);step(world,room.values(),0.1);const msg=JSON.stringify({t:'snapshot',world,players:[...room.values()].map(({id,name,x,y,seq,hp,equipped})=>({id,name,x,y,seq,hp,equipped}))});for(const p of room.values())if(p.ws.readyState===WebSocket.OPEN&&p.ws.bufferedAmount<65536)p.ws.send(msg)}},100);
  let checking=false;const heartbeat=setInterval(async()=>{if(checking)return;checking=true;try{for(const [id,room] of rooms)for(const p of room.values()){if(!p.alive){p.ws.terminate();continue}try{if(!await db.session(p.h,new Date())||!await db.canJoin(p.id,id)){p.ws.close(4003,'access revoked');continue}p.alive=false;p.ws.ping()}catch{p.ws.close(1011,'authorization unavailable')}}}finally{checking=false}},15000);
- let saving=false;const persist=setInterval(async()=>{if(saving)return;saving=true;try{for(const [id,w] of worlds){try{await db.saveWorld(id,w);for(const p of rooms.get(id)?.values()||[])await db.saveCharacter(id,p.id,{version:1,x:p.x,y:p.y,hp:p.hp});if(!rooms.has(id)&&worlds.get(id)===w)worlds.delete(id)}catch(e){if(e.code==='23503'&&!rooms.has(id))worlds.delete(id)}}}finally{saving=false}},5000);persist.unref();tick.unref();heartbeat.unref();wss.on('close',()=>{clearInterval(tick);clearInterval(heartbeat);clearInterval(persist)});return wss;
+ let saving=false;const persist=setInterval(async()=>{if(saving)return;saving=true;try{for(const [id,w] of worlds){try{await db.saveWorld(id,w);for(const p of rooms.get(id)?.values()||[])await db.saveCharacter(id,p.id,{version:1,x:p.x,y:p.y,hp:p.hp,equipped:p.equipped,inventory:p.inventory});if(!rooms.has(id)&&worlds.get(id)===w)worlds.delete(id)}catch(e){if(e.code==='23503'&&!rooms.has(id))worlds.delete(id)}}}finally{saving=false}},5000);persist.unref();tick.unref();heartbeat.unref();wss.on('close',()=>{clearInterval(tick);clearInterval(heartbeat);clearInterval(persist)});return wss;
 }
