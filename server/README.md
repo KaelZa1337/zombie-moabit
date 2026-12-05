@@ -38,3 +38,6 @@ Account > private Lobby > Beta spielen öffnet einen getrennten Canvas-Prototyp 
 
 ## Ausrüstung und KI
 Server vergibt Messer und Schläger als feste Starterausrüstung; Auswahl wird mit Charakter gespeichert. Messer 20 Schaden/600 ms/65 Reichweite, Schläger 30/850 ms/80. Keine frei übermittelten Items, kein Loot oder vollständiges Inventar. Zombie-Spieleriterator wird einmal materialisiert, damit alle Zombies Ziele prüfen; lokale Ausweichwinkel bei Hindernissen, kein globales A*. 2D-Beta erhält Waffenauswahl. 3D-Integration weiterhin offen. CI #116 erfolgreich vor diesen Änderungen.
+
+## Private 3D-Beta
+Account > Lobby > 3D-Beta spielen verwendet die vorhandene Three.js-Szene und mkFig-Modelle. Separater Frame-Zweig umgeht update() und lokale Saves; Server-Snapshots steuern interpolierte Figuren. WASD/Pfeile/Touch, Angriff, Starterwaffen, Respawn, Verlassen. Kamera vorläufig fest, keine ursprünglichen Animationen, Innenräume, Basis- oder Questlogik; Browser/WebGL und Mehrspieler-Praxistests fehlen. Figuren werden aus Szene entfernt, GPU-Ressourcenfreigabe noch zu prüfen. CI parst Inline-Skripte und prüft Isolation statisch. Keine Freigabe für Produktion.
