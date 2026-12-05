@@ -44,3 +44,6 @@ Account > Lobby > 3D-Beta spielen verwendet die vorhandene Three.js-Szene und mk
 
 ## Loot-Prototyp
 Besiegte Zombies erzeugen maximal 100 Schrott-Drops pro Welt. Server prüft Reichweite 35, freie Strecke, HP und einmalige Abholung. Schrottzähler wird mit Charakter gespeichert (maximal 100000). 3D-Menü enthält Loot sammeln; sichtbare Drop-Modelle und atomare gemeinsame Welt-/Charakterpersistenz fehlen. CI #133 erfolgreich; neuer Loot-Test prüft Reichweite und Wiederholung.
+
+## Gemeinsame Checkpoints und Loot-Anzeige
+saveLobby schreibt Welt und aktive/abgemeldete Charaktere in einer PostgreSQL-Transaktion; getrennte Charaktere bleiben bis zum erfolgreichen Checkpoint im RAM. Snapshot wird vor await kopiert. Einzelserverbetrieb vorausgesetzt; Absturz kann Änderungen seit letztem Checkpoint verlieren, Reconnect-/Checkpoint-Rennen und DB-Rollback müssen noch praktisch getestet werden. 3D-Loot als animierte goldene Würfel mit geteilter Geometrie/Material und Dispose beim Verlassen. CI #141 erfolgreich. Globale Wegfindung, ursprüngliche Kamera und Figurenanimationen noch offen.
