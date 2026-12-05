@@ -1,6 +1,6 @@
-const C = 'zombie-moabit-v74-stability-4';
+const C = 'zombie-moabit-v74-stability-5';
 const PREFIX = 'zombie-moabit-';
-const ASSETS = ['./', './index.html', './account.js', './realtime.js', './manifest.webmanifest', './icon-192.png', './icon-512.png'];
+const ASSETS = ['./', './index.html', './account.js', './realtime.js', './beta.js', './beta-map.json', './manifest.webmanifest', './icon-192.png', './icon-512.png'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(C).then(c => c.addAll(ASSETS)).then(() => self.skipWaiting()));
 });
