@@ -13,3 +13,6 @@ Export/Import und robuste Wiederherstellung, Cache-Tests, Multiplayer-Nachrichte
 
 ## Portable Sicherungen
 Version 1 als JSON im Slotmenü exportieren/importieren; maximal 2 MB, Modusbindung, freie Slots erforderlich, neue ID, strukturelle Validierung und Rollback bei Schreibfehlern. Kein kryptografischer Manipulationsschutz; Browser- und vollständige Migrationsprüfung offen.
+
+## Weitere Stabilisierung
+Legacy-Migration registriert Slots erst nach erfolgreichen Kopien; Mutationen bei Fehler blockiert. Cache-Ausfälle blockieren Netzwerkzugriff nicht mehr. Benchmark ignoriert versteckte Tabs und nichtpositive Intervalle. Multiplayer-Schemata für pos, ocs, dr, zs, diff und base prüfen Grundstruktur; keine vollständige semantische Validierung oder Cheat-Sicherheit. Verbindungsabbrüche und reale Browser-E2E bleiben offen.
