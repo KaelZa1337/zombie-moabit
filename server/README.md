@@ -32,3 +32,6 @@ moabit-map.json wurde aus window.__MAP in index.html mit WSC=1.35 extrahiert: 35
 
 ## Stabilitätsnachprüfung
 CI #91 (47566077556) scheiterte am alten Zombie-Verfolgungstest nach Kartenumstellung; #93, #95 und #97 erfolgreich. Bewegungstoleranz pro Nachricht entfernt, Zombie-Schaden erfordert freie Strecke. Respawn-Nachricht {t:"respawn"} nur bei HP=0, Spawn und HP serverseitig. realtime.test.mjs prüft echte lokale WebSocket-Verbindung mit simuliertem DB-Adapter; kein vollständiger Browser-/PostgreSQL-End-to-End-Test. Bestehende Spielwelt noch nicht angebunden.
+
+## Interaktive 2D-Beta
+Account > private Lobby > Beta spielen öffnet einen getrennten Canvas-Prototyp mit identischer Gebäudegeometrie, serverseitigen Spieler-/Zombie-Snapshots, WASD/Pfeiltasten, Touch-Tasten, Nahkampf und Respawn. Kein Eingriff in die vorhandene 3D-Simulation oder lokale Saves. beta.js und beta-map.json zusätzlich veröffentlichen. CI prüft Syntax und identische Kartenkopien. Browser-, Touch- und Mehrspieler-Praxistests fehlen; keine Freigabe. Vorheriger WebSocket-Test #105 erfolgreich.
