@@ -10,3 +10,6 @@ CI: JavaScript-Syntax, Netzwerkvalidator, Abbruch bei fehlgeschlagenem Backup. N
 
 ## Nächste Schritte
 Export/Import und robuste Wiederherstellung, Cache-Tests, Multiplayer-Nachrichtenschemata; danach Grafikprofile, Beleuchtung, Effekte und Gameplay nach Abstimmung.
+
+## Portable Sicherungen
+Version 1 als JSON im Slotmenü exportieren/importieren; maximal 2 MB, Modusbindung, freie Slots erforderlich, neue ID, strukturelle Validierung und Rollback bei Schreibfehlern. Kein kryptografischer Manipulationsschutz; Browser- und vollständige Migrationsprüfung offen.
