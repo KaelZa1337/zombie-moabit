@@ -24,3 +24,19 @@ test('account lifecycle and isolated saves',async()=>{
 });
 test('save validation',()=>{assert.equal(validSave(payload),true);assert.equal(validSave({...payload,version:2}),false);assert.equal(validSave(JSON.parse(JSON.stringify(payload).replace('"res":{}','"res":{"__proto__":{}}'))),false)});
 test('authentication rate limit',async()=>{for(let i=0;i<8;i++)await call('POST','/api/login',{username:'nobody',password},'','rate');assert.equal((await call('POST','/api/login',{username:'nobody',password},'','rate')).status,429)});
+
+test('social routes require authentication and delegate account identity',async()=>{
+ assert.equal((await call('GET','/api/friends')).status,401);
+ const a=await call('POST','/api/login',{username:'alice',password},'','social');
+ const cookie=a.headers['Set-Cookie'].split(';')[0];
+ const id=accounts.get('alice').id;
+ db.friends=async who=>{assert.equal(who,id);return []};
+ db.friendAction=async(who,u,accept)=>{assert.equal(who,id);assert.equal(u,'bob');assert.equal(accept,false);return true};
+ db.createLobby=async(l,who)=>assert.equal(who,id);
+ db.lobbyAction=async(who,l,action,u)=>{assert.equal(who,id);assert.equal(action,'invite');assert.equal(u,'bob');return false};
+ assert.equal((await call('GET','/api/friends',{},cookie)).status,200);
+ assert.equal((await call('POST','/api/friends/request',{username:'alice'},cookie)).status,400);
+ assert.equal((await call('POST','/api/friends/request',{username:'bob'},cookie)).status,200);
+ const l=await call('POST','/api/lobbies',{},cookie);assert.equal(l.status,201);
+ assert.equal((await call('POST','/api/lobbies/'+l.body.id+'/invite',{username:'bob'},cookie)).status,403);
+});
