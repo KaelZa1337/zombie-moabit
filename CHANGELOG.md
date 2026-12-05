@@ -1,0 +1,18 @@
+# Entwicklungschronik
+Unreleased – Entwicklungsbranch, keine Live-Freigabe. Auswahl aus bisherigen Projektarbeiten; Git-Historie ist maßgeblich.
+## Stabilisierung
+- Cache- und Offline-Schutz, lokale Backups und Speicherwarnungen (docs/LIVE-STABILISIERUNG.md).
+- bc79f729: Wiederherstellung mit Rollback; 533ef8be: portable JSON-Saves.
+- 236c4531: Legacy-Migration; cdfcbbc1: Cache-Ausfälle; 9dbe6dd2: Benchmark-Intervalle.
+- 97500ed8: Netzwerk-Paketschemata; 895ccbb2: Slotmenü-Rückkehr; 513e9625: verspätete Pakete; fb288657: Charakterbereinigung.
+## Grafik (implementiert, visuell nicht verifiziert)
+- b4c8656d: Licht, Nebel, Taschenlampe.
+- 1abbe63b: Zombie-Bewegung, Trefferfarbe, HP-Balken.
+- 8c7cc5fd: Basisgebäudedetails, Asphalt, Waffenrückstoß.
+## Tests und Übergabe
+- Playwright Desktop/Touch und Save-Roundtrip; Ubuntu 24.04; Tutorial im Test schließen.
+- be4dfb15: Vorschau abhängig von beiden Testjobs, überholte Runs abbrechen.
+- 8e541c4c: AGENTS.md.
+- Run 47571662107: Funktionstests bestanden, Browser 2/3 bestanden, Vorschau übersprungen. Kein Freigabestatus.
+## Pflege
+Neue Einträge mit SHA, tatsächlicher Änderung, Testnachweis und bekannten Einschränkungen ergänzen.
