@@ -1,10 +1,12 @@
 import http from 'node:http';
+import {attachRealtime} from './realtime.mjs';
 import pg from 'pg';
 import argon2 from 'argon2';
 import {createApi} from './api.mjs';
 const pool=new pg.Pool({connectionString:process.env.DATABASE_URL,max:10});
 const one=async(q,p)=>(await pool.query(q,p)).rows[0];
 const db={
+ canJoin:async(id,l)=>!!await one('SELECT l.id FROM lobbies l WHERE l.id=$2 AND (l.owner=$1 OR EXISTS(SELECT 1 FROM lobby_members m WHERE m.lobby_id=l.id AND m.account_id=$1 AND m.accepted))',[id,l]),
  createAccount:async(id,u,p)=>!!await one('INSERT INTO accounts(id,username,password_hash) VALUES($1,$2,$3) ON CONFLICT(username) DO NOTHING RETURNING id',[id,u,p]),
  account:u=>one('SELECT id,password_hash FROM accounts WHERE username=$1',[u]),
  createSession:(t,id,e)=>pool.query('INSERT INTO sessions VALUES($1,$2,$3)',[t,id,e]),
@@ -39,5 +41,6 @@ const server=http.createServer(async(req,res)=>{
  }catch{if(!res.headersSent)res.writeHead(500);res.end('{"error":"internal"}')}
 });
 server.requestTimeout=15000;server.headersTimeout=10000;
+attachRealtime(server,{db,origin:process.env.APP_ORIGIN});
 server.listen(Number(process.env.PORT||3000),'127.0.0.1');
 const cleanup=setInterval(()=>pool.query('DELETE FROM sessions WHERE expires_at<now()').catch(()=>{}),3600000);cleanup.unref();
