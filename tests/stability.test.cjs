@@ -5,7 +5,7 @@ const vm=require('node:vm');
 const html=fs.readFileSync('index.html','utf8');
 function section(a,b){const start=html.indexOf(a),end=html.indexOf(b,start);assert.ok(start>=0&&end>start);return html.slice(start,end)}
 const store=new Map();
-const ctx=vm.createContext({localStorage:{getItem:k=>store.get(k)??null,setItem:(k,v)=>store.set(k,v),removeItem:k=>store.delete(k)},LS:{get:k=>JSON.parse(store.get(k)??'null')},slotsGet:()=>JSON.parse(store.get('za_slots')??'[]')});
+const ctx=vm.createContext({window:{},localStorage:{getItem:k=>store.get(k)??null,setItem:(k,v)=>store.set(k,v),removeItem:k=>store.delete(k)},LS:{get:k=>JSON.parse(store.get(k)??'null')},slotsGet:()=>JSON.parse(store.get('za_slots')??'[]')});
 vm.runInContext(section('const BKKEY=', 'function slotNew(')+section('function netSafePayload(', 'function netMsg('),ctx);
 const valid={format:'zombie-moabit-save',version:1,mode:'solo',base:{res:{},b:{},wave:2},me:{lvl:3,inv:[],eq:{}}};
 test('backup validation accepts version 1',()=>assert.equal(ctx.bkValidate(valid),valid));
