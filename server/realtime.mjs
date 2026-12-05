@@ -26,7 +26,7 @@ export function attachRealtime(server,{db,origin}){
  const old=room.get(a.id);if(!old&&room.size>=8){ws.close(1013,'capacity');return}
  const pos=saved?.version===1&&!blocked(saved.x,saved.y)?[saved.x,saved.y]:spawn();const p={ws,id:a.id,name:a.username,x:old?.x??pos[0],y:old?.y??pos[1],hp:old?.hp??(Number.isFinite(saved?.hp)?Math.max(0,Math.min(100,saved.hp)):100),movedAt:Date.now(),attackedAt:0,last:0,alive:true,h,seq:0};room.set(a.id,p);if(old)old.ws.close(4001,'replaced');
  ws.on('error',()=>{});ws.on('pong',()=>p.alive=true);
- ws.on('message',raw=>{if(room.get(a.id)!==p)return;const t=Date.now();if(t-p.last<50)return;p.last=t;try{const m=JSON.parse(raw.toString());if(m.t==='position'&&move(p,m.x,m.y,t))p.seq++;else if(m.t==='attack'&&typeof m.id==='string')attack(worlds.get(id),p,m.id,t)}catch{}});
+ ws.on('message',raw=>{if(room.get(a.id)!==p)return;const t=Date.now();if(t-p.last<50)return;p.last=t;try{const m=JSON.parse(raw.toString());if(m.t==='position'&&move(p,m.x,m.y,t))p.seq++;else if(m.t==='attack'&&typeof m.id==='string')attack(worlds.get(id),p,m.id,t);else if(m.t==='respawn'&&p.hp<=0){[p.x,p.y]=spawn();p.hp=100;p.movedAt=t;p.attackedAt=t;p.seq++}}catch{}});
  ws.on('close',()=>{if(room.get(a.id)===p){room.delete(a.id);db.saveCharacter(id,p.id,{version:1,x:p.x,y:p.y,hp:p.hp}).catch(()=>{})}if(!room.size)rooms.delete(id)});
  ws.send(JSON.stringify({t:'welcome',id:a.id,lobby:id}));
  }
