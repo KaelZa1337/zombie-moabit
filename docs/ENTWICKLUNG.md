@@ -29,3 +29,10 @@
 - Spielstandexport/import mit Validierung und Rückfallstrategie.
 - Multiplayer-Nachrichtenvalidierung und Host-Autorität.
 - Performance-Baseline und Regressionstests.
+
+### Schritt 2: Lokale Spielstand-Sicherung
+Implementiert: versioniertes JSON, Export/Import im Slot-Menü, maximal fünf automatische Sicherungen vor Löschung, Import nur in freie Slots, Rücknahme unvollständiger Schreibvorgänge. Keine Änderung des bestehenden Speicherformats. Multiplayer-Sicherung umfasst lokale Host-Slots, nicht sämtliche entfernten Charaktere. Keine Cloud-Synchronisation.
+Offene Tests: alte Spielstände, Export/Import-Rundlauf, beschädigte JSON-Dateien, volle Slots, Speicherquota, mobile Dateiauswahl, Koop und Wiederherstellung. Importvalidierung ist strukturell, keine vollständige semantische Prüfung.
+
+## Zielarchitektur für privaten Betrieb
+Installierbare PWA über HTTPS, eigener authentifizierter Backend-Dienst, private Lobbys, serverseitig validierte Spielaktionen, persistente Datenbank und externe Backups. Migration schrittweise; bestehender Solo-Modus bleibt verfügbar. Keine öffentliche Store-Veröffentlichung erforderlich. Server, Domain, Zugangsdaten und laufende Kosten sind noch nicht eingerichtet. Keine Zugangsdaten in Git speichern.
