@@ -44,3 +44,5 @@ jobs:
 
       - run: node --check beta.js
       - run: cmp beta-map.json server/moabit-map.json
+
+      - run: node --test tests/private3.test.cjs
