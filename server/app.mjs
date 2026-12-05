@@ -10,6 +10,16 @@ const db={
  createSession:(t,id,e)=>pool.query('INSERT INTO sessions VALUES($1,$2,$3)',[t,id,e]),
  session:(t,n)=>one('SELECT a.id,a.username FROM sessions s JOIN accounts a ON a.id=s.account_id WHERE s.token_hash=$1 AND s.expires_at>$2',[t,n]),
  deleteSession:t=>pool.query('DELETE FROM sessions WHERE token_hash=$1',[t]),
+ friends:async id=>(await pool.query('SELECT a.username,f.accepted,(f.sender=$1) AS outgoing FROM friendships f JOIN accounts a ON a.id=CASE WHEN f.sender=$1 THEN f.recipient ELSE f.sender END WHERE f.sender=$1 OR f.recipient=$1',[id])).rows,
+ friendAction:async(id,u,accept)=>!!await one(accept?'UPDATE friendships SET accepted=true WHERE recipient=$1 AND sender=(SELECT id FROM accounts WHERE username=$2) RETURNING sender':'INSERT INTO friendships(sender,recipient) SELECT $1,id FROM accounts WHERE username=$2 AND id<>$1 ON CONFLICT DO NOTHING RETURNING sender',[id,u]),
+ lobbies:async id=>(await pool.query('SELECT l.id,a.username AS owner,(l.owner=$1) AS owned,COALESCE(m.accepted,l.owner=$1) AS accepted FROM lobbies l JOIN accounts a ON a.id=l.owner LEFT JOIN lobby_members m ON m.lobby_id=l.id AND m.account_id=$1 WHERE l.owner=$1 OR m.account_id=$1',[id])).rows,
+ createLobby:(id,owner)=>pool.query('INSERT INTO lobbies(id,owner) VALUES($1,$2)',[id,owner]),
+ async lobbyAction(id,l,action,u){
+ if(action==='invite')return !!await one('INSERT INTO lobby_members(lobby_id,account_id) SELECT l.id,a.id FROM lobbies l JOIN accounts a ON a.username=$3 WHERE l.id=$2 AND l.owner=$1 AND a.id<>$1 AND EXISTS(SELECT 1 FROM friendships f WHERE f.accepted AND ((f.sender=$1 AND f.recipient=a.id) OR (f.recipient=$1 AND f.sender=a.id))) ON CONFLICT DO NOTHING RETURNING lobby_id',[id,l,u]);
+ if(action==='accept')return !!await one('UPDATE lobby_members SET accepted=true WHERE account_id=$1 AND lobby_id=$2 RETURNING lobby_id',[id,l]);
+ if(await one('DELETE FROM lobbies WHERE owner=$1 AND id=$2 RETURNING id',[id,l]))return true;
+ return !!await one('DELETE FROM lobby_members WHERE account_id=$1 AND lobby_id=$2 RETURNING lobby_id',[id,l]);
+ },
  listSaves:async id=>(await pool.query('SELECT slot,revision,updated_at FROM saves WHERE account_id=$1 ORDER BY updated_at DESC',[id])).rows,
  getSave:(id,s)=>one('SELECT slot,revision,payload,updated_at FROM saves WHERE account_id=$1 AND slot=$2',[id,s]),
  async putSave(id,s,r,p){
