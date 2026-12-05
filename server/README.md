@@ -41,3 +41,6 @@ Server vergibt Messer und Schläger als feste Starterausrüstung; Auswahl wird m
 
 ## Private 3D-Beta
 Account > Lobby > 3D-Beta spielen verwendet die vorhandene Three.js-Szene und mkFig-Modelle. Separater Frame-Zweig umgeht update() und lokale Saves; Server-Snapshots steuern interpolierte Figuren. WASD/Pfeile/Touch, Angriff, Starterwaffen, Respawn, Verlassen. Kamera vorläufig fest, keine ursprünglichen Animationen, Innenräume, Basis- oder Questlogik; Browser/WebGL und Mehrspieler-Praxistests fehlen. Figuren werden aus Szene entfernt, GPU-Ressourcenfreigabe noch zu prüfen. CI parst Inline-Skripte und prüft Isolation statisch. Keine Freigabe für Produktion.
+
+## Loot-Prototyp
+Besiegte Zombies erzeugen maximal 100 Schrott-Drops pro Welt. Server prüft Reichweite 35, freie Strecke, HP und einmalige Abholung. Schrottzähler wird mit Charakter gespeichert (maximal 100000). 3D-Menü enthält Loot sammeln; sichtbare Drop-Modelle und atomare gemeinsame Welt-/Charakterpersistenz fehlen. CI #133 erfolgreich; neuer Loot-Test prüft Reichweite und Wiederholung.
