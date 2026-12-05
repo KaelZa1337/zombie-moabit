@@ -1,0 +1,12 @@
+# Projektstatus / Codex-Übergabe
+Stand 05.12.2026. Repository KaelZa1337/zombie-moabit, Entwicklungsbranch develop/live-stabilisierung; main bleibt unberührt.
+## Verifizierter historischer CI-Stand
+[Run 47571662107](https://github.com/KaelZa1337/zombie-moabit/actions/runs/47571662107): Funktionstest und SW-Syntax erfolgreich, Browser 2 bestanden / 1 fehlgeschlagen, Vorschau übersprungen. Desktop- und mobile Menü-Smokes bestanden. Portable-save-Test erreicht Import, Export und Reload, scheitert nach Auswahl des importierten Slots an body-Klasse /ingame/ (Zeile 44, 30 Sekunden, tatsächliche Klasse leer). Ursache noch nicht nachgewiesen. Neuere Runs vor Arbeitsbeginn abrufen.
+## Nächster Auftrag (P0)
+Reproduzieren; pageerror, Konsolenlogs und UI-Zustand erfassen; Import-Payload, Normalisierung, Slot-Auswahl und Startpfad prüfen. Unterscheiden, ob Testannahme oder Spielfehler; echte Spielbarkeit sicherstellen, keine bloße Abschwächung der Assertion. Native Saves und vollständige sowie fehlerhafte Importdaten testen. Erst nach grünen Funktions- und Browser-Tests weiter.
+## Implementiert laut bisheriger Entwicklungsdokumentation und Übergabe
+Cache-Scope/Offline-Fallback; Speicherwarnung, fünf lokale Backups, Rollback, JSON-Import/Export v1, Legacy-Migration, Slotmenü-Rückkehr, Schutz vor verspäteten Netzwerkpaketen, grundlegende Paketvalidierung, begrenzte Benchmark-Daten. Grafik: Licht/Nebel/Taschenlampe, Zombie-Sway/Trefferfarbe/HP-Balken, Basisgebäudedetails, Asphalttextur und Waffenrückstoß. Letztere visuell nicht verifiziert. Siehe CHANGELOG.md und docs/LIVE-STABILISIERUNG.md.
+## Risiken/offen
+Lokale Backups schützen nicht vor Löschung sämtlicher Browserdaten. Importvalidierung und Migration vollständig prüfen; Multiplayer-Validierung kein Cheat-Schutz. FPS, reale Geräte, echte Multiplayer-Sitzung, Offline und Mehrtab-Verhalten offen. Frühere Preview-Artefakte sind ZIPs, keine verifizierten Online-Spielversionen. Keine neue Vorschau freigeben, bis CI und tatsächlicher Spielstart bestätigt sind.
+## Orientierung
+index.html: Spiel; sw.js: Service Worker; tests/live.test.cjs: Funktionstests; tests/browser.spec.cjs: Playwright; .github/workflows/live-stability.yml: CI. Keine umfassende Architekturprüfung in dieser Übergabe. Nach jedem Arbeitspaket Status, SHA, Testlauf und nächste Aufgabe aktualisieren.
