@@ -39,3 +39,6 @@ Installierbare PWA über HTTPS, eigener authentifizierter Backend-Dienst, privat
 
 ### Schritt 3: Multiplayer-Eingabevalidierung
 Netzwerkpakete werden auf Typ, Tiefe, Anzahl der Elemente, Stringlänge, endliche Zahlen und gefährliche Objektschlüssel geprüft. Positions- und Schadensnachrichten erhalten zusätzliche Prüfungen. Protokoll und öffentliche MQTT-Relais bleiben unverändert. Kein vollständiger Cheat-Schutz: Client-Schaden und Base-Diffs bleiben grundsätzlich manipulierbar; serverseitige Autorität und Authentifizierung sind offen. Laufzeit-, Last- und Kompatibilitätstests mit alten Clients stehen aus.
+
+### Schritt 4: Regressionstests und Performance
+GitHub Actions Lauf 47564931918 erfolgreich (5 Node-Tests und Service-Worker-Syntaxprüfung). Danach Frame-Messung bei Unterbrechungen zurückgesetzt und Benchmark-Samples auf 120000 begrenzt. Keine gemessenen FPS-Gewinne; Browser- und Gerätetests offen. Serverarchitektur siehe SERVER-ARCHITEKTUR.md; noch kein Backend implementiert.
