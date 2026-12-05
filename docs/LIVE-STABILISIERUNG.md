@@ -16,3 +16,6 @@ Version 1 als JSON im Slotmenü exportieren/importieren; maximal 2 MB, Modusbind
 
 ## Weitere Stabilisierung
 Legacy-Migration registriert Slots erst nach erfolgreichen Kopien; Mutationen bei Fehler blockiert. Cache-Ausfälle blockieren Netzwerkzugriff nicht mehr. Benchmark ignoriert versteckte Tabs und nichtpositive Intervalle. Multiplayer-Schemata für pos, ocs, dr, zs, diff und base prüfen Grundstruktur; keine vollständige semantische Validierung oder Cheat-Sicherheit. Verbindungsabbrüche und reale Browser-E2E bleiben offen.
+
+## Browser-Integration
+Playwright 1.51.1 mit Chromium auf Ubuntu 24.04; Desktop- und Touch-Smoke-Tests sowie Import/Export, Reload und Spielstart. Erster Lauf scheiterte vor Testausführung an Ubuntu 26.04; Runner korrigiert. Erfolgsnachweis der Browser-Tests steht aus.
