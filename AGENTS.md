@@ -1,0 +1,17 @@
+# Zombie Moabit
+Arbeite auf develop/live-stabilisierung oder einem davon abgeleiteten Branch. Kein Merge/Deployment auf main ohne ausdrückliche Freigabe. Bestehende Funktionen und Spielstände erhalten. Kein eigener Gameserver.
+
+## Verbindlicher Ablauf
+Zuerst aktuellen Git-Stand und CI prüfen (zuletzt bekannter Lauf 47571662107). Fehler vor Features beheben. Nach jeder zusammenhängenden Implementierung node --check sw.js, node --test tests/live.test.cjs und Browser-Tests gemäß .github/workflows/live-stability.yml ausführen. Desktop, mobile Simulation und tatsächlichen Spielstart prüfen. Fehler eigenständig korrigieren und erneut testen; Tests nicht abschwächen oder deaktivieren. Vorschau erst nach bestandenen Prüfungen. Änderungen bündeln, docs/LIVE-STABILISIERUNG.md aktualisieren. Keine gewöhnlichen Zwischenfreigaben; bei größeren Designentscheidungen oder destruktiven Aktionen Rücksprache.
+
+## Fahrplan
+1. Stabilisierung (Speicher, Backup, Import/Export, Performance, Multiplayer-Kompatibilität, Browser).
+2. Grafik und Atmosphäre (Fassaden, Straßen, Beleuchtung, Effekte).
+3. Zombie-KI und Animationen.
+4. Waffen, Trefferfeedback und Kampf.
+5. Basisbau.
+6. Missionen, NPCs und Erkundung.
+7. HUD, Inventar und mobile Steuerung.
+8. Abschließende Performance- und Integrationstests, separat spielbare Vorschau.
+
+Nach Stabilisierung sichtbare Verbesserungen priorisieren. Eigenständig innerhalb des Auftrags implementieren, testen, korrigieren und weiterarbeiten. Abschlussbericht mit tatsächlichen Änderungen, Testergebnissen, Commit, Vorschau und Blockern. Keine ungeprüfte Spielbarkeit behaupten.
