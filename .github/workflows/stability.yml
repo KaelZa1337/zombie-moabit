@@ -39,3 +39,5 @@ jobs:
           TEST_DATABASE_URL: postgresql://postgres:test-only@localhost:5432/zombie_test
 
       - run: node --test server/world.test.mjs
+
+      - run: node --test server/realtime.test.mjs
