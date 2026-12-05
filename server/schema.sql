@@ -13,3 +13,20 @@ CREATE TABLE IF NOT EXISTS saves (
  payload jsonb NOT NULL, updated_at timestamptz NOT NULL DEFAULT now(),
  PRIMARY KEY(account_id,slot)
 );
+
+CREATE TABLE IF NOT EXISTS friendships (
+ sender uuid NOT NULL REFERENCES accounts(id) ON DELETE CASCADE,
+ recipient uuid NOT NULL REFERENCES accounts(id) ON DELETE CASCADE,
+ accepted boolean NOT NULL DEFAULT false,
+ CHECK(sender <> recipient), PRIMARY KEY(sender,recipient)
+);
+CREATE UNIQUE INDEX IF NOT EXISTS friendships_pair ON friendships(LEAST(sender,recipient),GREATEST(sender,recipient));
+CREATE TABLE IF NOT EXISTS lobbies (
+ id uuid PRIMARY KEY, owner uuid NOT NULL REFERENCES accounts(id) ON DELETE CASCADE,
+ created_at timestamptz NOT NULL DEFAULT now()
+);
+CREATE TABLE IF NOT EXISTS lobby_members (
+ lobby_id uuid NOT NULL REFERENCES lobbies(id) ON DELETE CASCADE,
+ account_id uuid NOT NULL REFERENCES accounts(id) ON DELETE CASCADE,
+ accepted boolean NOT NULL DEFAULT false, PRIMARY KEY(lobby_id,account_id)
+);
