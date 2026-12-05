@@ -1,0 +1,22 @@
+# Test- und Freigaberegeln
+## Bestehende CI
+.github/workflows/live-stability.yml: Push auf develop/live-stabilisierung, PR auf main; andere Arbeitsbranches benötigen lokale Tests bzw. geeigneten CI-Trigger. Überholte Runs werden abgebrochen. Preview benötigt test und browser.
+## Reproduktion (Linux/Cloud)
+Node 22; Browser-Runner Ubuntu 24.04.
+```sh
+node --check sw.js
+node --test tests/live.test.cjs
+npm install --no-save --package-lock=false @playwright/test@1.51.1
+npx playwright install --with-deps chromium
+python3 -m http.server 8765 --bind 127.0.0.1 &
+npx playwright test tests/browser.spec.cjs --workers=1 --timeout=180000
+```
+Serverbereitschaft sicherstellen; nach Tests Prozess beenden. Lokaler HTTP-Server ist kein eigener Gameserver.
+## Pflichtprüfungen
+Bestehende Tests erhalten; bei jeder Änderung passende Regression ergänzen. Desktop und Touch-Smoke, native Spielstände und Import/Export/Reload/Start; fehlerhafte Saves, Quota, Rollback, Migration, Offline, Netzwerkgrenzen und Verbindungsabbrüche. Gameplay-Änderungen mit tatsächlicher Interaktion prüfen; Grafik mit Screenshots und visueller Kontrolle. Browser-Simulation ersetzt keine reale Geräteprüfung. FPS/Framezeiten und Speicher mit reproduzierbarer Szene messen; keine erfundenen Grenzwerte. Multiplayer mit echten Host/Client-Sitzungen verifizieren, soweit Umgebung erlaubt.
+## Freigabe
+Beide Jobs am selben Code-Stand grün; relevante Gameplay-Prüfungen bestanden; Vorschau-Artefakt tatsächlich starten, notwendige Assets prüfen; bekannte Grenzen dokumentieren. Keine Fehler durch Entfernen von Tests verstecken. Keine Live-Veröffentlichung ohne ausdrückliche Freigabe.
+## Aktueller Blocker
+Run 47571662107: 2 Browser-Tests bestanden, Save-Roundtrip scheitert an fehlender ingame-Klasse nach Slot-Auswahl. Ursache offen; Logs und Spielzustand untersuchen. Siehe PROJECT_STATUS.md.
+## Ergebnisprotokoll
+SHA, Datum, Testbefehle, Run-ID, Ergebnisse, Reproduktion, Änderungen, Vorschau-Link, offene Risiken. Status implementiert != getestet != freigegeben.
