@@ -109,3 +109,24 @@ Die Service-Worker-Syntax, alle 15 Funktionstests und alle 6
 Playwright-Tests bestanden unter Node 22.23.5 und System-Chromium 156.
 Der Mehrtab-Test bestätigt, dass nach dem Schließen des ersten Tabs
 derselbe Stand im zweiten tatsächlich ins Spiel führt.
+
+## 06.12.2026 · Aktive Stände vor Löschen und Ersetzen schützen
+
+Das Slotmenü verwendet für Löschungen und für die beim Start eines
+neuen Spiels zu ersetzenden Einzelspielerstände dieselben Web Locks
+wie der Spielstart. Ist ein betroffener Stand geöffnet, bricht der
+Vorgang vor Backup und Löschung ab. Ändert sich die Reihenfolge der
+Slots seit der Auswahl, bricht die Ersetzung ebenfalls ab. Die
+Ersetzung über „Neues Spiel+“ verwendet dieselbe Prüfung.
+
+Die Schutzmaßnahme gilt in Browsern mit Web Locks für Einzelspielerstände
+auf demselben Ursprung. Die Schreibkoordination im Mehrspielermodus
+bleibt ein eigener Prüfpunkt. Im vorherigen lokalen MQTT-Test starteten
+Host und Gast gemeinsam eine Partie, sendeten Positionsdaten und der Gast
+nahm nach einem erzwungenen Abbruch die Verbindung wieder auf. Die
+öffentlichen Relays waren über den Cloud-Proxy gesperrt.
+
+Der erweiterte Browserfall prüft, dass beim Löschen und Ersetzen
+die Sperrmeldung erscheint, der aktive Stand erhalten bleibt und
+nach Schließen des ersten Tabs im zweiten gestartet werden kann.
+Die übrigen fünf Browserfälle und alle 16 Funktionstests bestanden.

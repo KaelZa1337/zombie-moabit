@@ -1,5 +1,5 @@
 # Projektstatus / Codex-Übergabe
-Stand 05.12.2026. Repository KaelZa1337/zombie-moabit, Entwicklungsbranch develop/live-stabilisierung; main bleibt unberührt.
+Stand 06.12.2026. Repository KaelZa1337/zombie-moabit, Entwicklungsbranch develop/live-stabilisierung; main bleibt unberührt.
 ## Verifizierter historischer CI-Stand
 [Run 47571662107](https://github.com/KaelZa1337/zombie-moabit/actions/runs/47571662107): Funktionstest und SW-Syntax erfolgreich, Browser 2 bestanden / 1 fehlgeschlagen, Vorschau übersprungen. Desktop- und mobile Menü-Smokes bestanden. Portable-save-Test erreicht Import, Export und Reload, scheitert nach Auswahl des importierten Slots an body-Klasse /ingame/ (Zeile 44, 30 Sekunden, tatsächliche Klasse leer). Ursache noch nicht nachgewiesen. Neuere Runs vor Arbeitsbeginn abrufen.
 ## P0 · Importstart lokal korrigiert
@@ -17,7 +17,9 @@ Die Cloud-Baseline erfasst Bildintervalle und JS-Heap im Desktop- und Touch-Prof
 Cache-Scope/Offline-Fallback; Speicherwarnung, fünf lokale Backups, Rollback, JSON-Import/Export v1, Legacy-Migration, Slotmenü-Rückkehr, Schutz vor verspäteten Netzwerkpaketen, grundlegende Paketvalidierung, begrenzte Benchmark-Daten. Grafik: Licht/Nebel/Taschenlampe, Zombie-Sway/Trefferfarbe/HP-Balken, Basisgebäudedetails, Asphalttextur und Waffenrückstoß. Letztere visuell nicht verifiziert. Siehe CHANGELOG.md und docs/LIVE-STABILISIERUNG.md.
 ## P0 · Einzelspielerstand exklusiv öffnen
 Auf Basis von `e7878c6` erhält in Browsern mit Web Locks nur ein Tab Zugriff auf einen laufenden Einzelspielerstand. Der neue Browser-Test prüft die Ablehnung im zweiten Tab und den erfolgreichen Start nach Schließen des ersten. Service-Worker-Syntax, 15 Funktionstests und 6 Browser-Tests bestanden lokal.
+## P0 · Aktive Einzelspielerstände beim Löschen und Ersetzen geschützt
+Auch Löschung und Ersetzung erwerben den Web Lock des betroffenen Slots. Die Ersetzung gleicht danach den vorgesehenen mit dem aktuellen Löschkandidaten ab. Alle 16 Funktionstests bestanden. Fünf Browserfälle bestanden im Gesamtlauf. Der erweiterte Mehrtab-Fall bestand in der gezielten Wiederholung nach Anpassung der Wartezeit und Rendergröße.
 ## Risiken/offen
-Lokale Backups schützen nicht vor Löschung sämtlicher Browserdaten. Importvalidierung und Migration haben gezielte Regressionstests. Offen sind längere Speichermessungen, echte Mobilgeräte, eine reale Multiplayer-Sitzung sowie konkurrierende Mehrspieler-Schreibzugriffe und das Löschen oder Ersetzen aktiver Stände in einem anderen Tab. Die Proxy-Verbindungen zu allen drei MQTT-Relays scheiterten mit HTTP 403. GitHub Actions erzeugt ein ZIP-Artefakt. Eine spielbare Online-Vorschau setzt eine gesonderte Bereitstellung voraus.
+Lokale Backups schützen nicht vor Löschung sämtlicher Browserdaten. Importvalidierung und Migration haben gezielte Regressionstests. Offen sind längere Speichermessungen, echte Mobilgeräte, eine reale Multiplayer-Sitzung sowie konkurrierende Mehrspieler-Schreibzugriffe. Der neue Lösch- und Ersetzungsschutz für Einzelspieler benötigt Web Locks. Die Proxy-Verbindungen zu allen drei MQTT-Relays scheiterten mit HTTP 403. GitHub Actions erzeugt ein ZIP-Artefakt. Eine spielbare Online-Vorschau setzt eine gesonderte Bereitstellung voraus.
 ## Orientierung
 index.html: Spiel; sw.js: Service Worker; tests/live.test.cjs: Funktionstests; tests/browser.spec.cjs: Playwright; .github/workflows/live-stability.yml: CI. Keine umfassende Architekturprüfung in dieser Übergabe. Nach jedem Arbeitspaket Status, SHA, Testlauf und nächste Aufgabe aktualisieren.

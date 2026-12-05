@@ -15,7 +15,7 @@ Serverbereitschaft sicherstellen; nach Tests Prozess beenden. Der Offline-Test n
 ## Pflichtprüfungen
 Bestehende Tests erhalten; bei jeder Änderung passende Regression ergänzen. Desktop und Touch-Smoke, native Spielstände und Import/Export/Reload/Start; fehlerhafte Saves, Quota, Rollback, Migration, Offline, Netzwerkgrenzen und Verbindungsabbrüche. Gameplay-Änderungen mit tatsächlicher Interaktion prüfen; Grafik mit Screenshots und visueller Kontrolle. Browser-Simulation ersetzt keine reale Geräteprüfung. FPS/Framezeiten und Speicher mit reproduzierbarer Szene messen; keine erfundenen Grenzwerte. Multiplayer mit echten Host/Client-Sitzungen verifizieren, soweit Umgebung erlaubt.
 ## Mehrtab-Regression
-Der Browser-Test verwendet zwei Tabs im selben Browserkontext. Ein belegter Einzelspielerstand wird im zweiten Tab abgewiesen. Nach Schließen des ersten Tabs kann der zweite denselben Stand starten. Die Exklusivität verwendet Web Locks und wird über sicheres localhost getestet.
+Der Browser-Test verwendet zwei Tabs im selben Browserkontext. Ein belegter Einzelspielerstand lässt sich im zweiten Tab weder starten noch löschen oder durch ein neues Spiel ersetzen. Nach Schließen des ersten Tabs kann der zweite denselben Stand starten. Die Exklusivität verwendet Web Locks und wird über sicheres localhost getestet.
 ## Freigabe
 Beide Jobs am selben Code-Stand grün; relevante Gameplay-Prüfungen bestanden; Vorschau-Artefakt tatsächlich starten, notwendige Assets prüfen; bekannte Grenzen dokumentieren. Keine Fehler durch Entfernen von Tests verstecken. Keine Live-Veröffentlichung ohne ausdrückliche Freigabe.
 ## Regression aus Run 47571662107

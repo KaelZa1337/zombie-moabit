@@ -51,3 +51,15 @@ test('slot creation without confirmation cannot replace a save added by another 
  });
  assert.equal(create('solo',false),null);
 });
+
+test('slot replacement stops when the locked target is no longer the oldest',()=>{
+ const source=h.slice(h.indexOf('function slotNew('),h.indexOf('function loadSlot('));
+ const create=vm.runInNewContext(source+';slotNew',{
+  legacyMigrationFailed:false,
+  slotsGet:()=>[{id:'previous-target',mode:'solo',t:3},{id:'other',mode:'solo',t:2}],
+  backupSlot:()=>assert.fail('an unlocked save would be replaced'),
+  LS:{set:()=>assert.fail('slot metadata was overwritten')},
+  ri:()=>10
+ });
+ assert.equal(create('solo',true,['previous-target']),null);
+});

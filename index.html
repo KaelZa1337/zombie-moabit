@@ -2078,13 +2078,48 @@ function slotsGet(){const a=LS.get('za_slots');if(Array.isArray(a)){legacyMigrat
 function slotTouch(){if(!GID)return;const a=slotsGet();if(legacyMigrationFailed)return;const o=a.find(q=>q.id===GID);if(o){o.t=Date.now();o.wave=base.wave;o.lvl=me.lvl;LS.set('za_slots',a)}}
 function restoreLiveBackup(v,id){if(!v?.slot||!v.base?.res)return false;const slots=slotsGet();if(legacyMigrationFailed)return false;if(slots.some(q=>q.id===id))return false;const keys=['za_base_'+id,'za_me_'+id,'za_story_'+id];let ok=false;try{if(keys.some(k=>localStorage.getItem(k)!==null))return false;try{if(!LS.set(keys[0],v.base)||!LS.set(keys[1],v.me))return false;if(v.story==='1')localStorage.setItem(keys[2],'1');ok=LS.set('za_slots',[...slots,{...v.slot,id}]);return ok}finally{if(!ok)for(const k of keys)LS.del(k)}}catch{storageFail();return false}}
 function backupSlot(q){try{const a=LS.get('za_live_backups_v1');return LS.set('za_live_backups_v1',[{slot:q,base:LS.get('za_base_'+q.id),me:LS.get('za_me_'+q.id),story:localStorage.getItem('za_story_'+q.id)},...(Array.isArray(a)?a:[])].slice(0,5))}catch{storageFail();return false}}
-function slotNew(md,allowReplace=true){
+function slotNew(md,allowReplace=true,expectedRemovals){
  const a=slotsGet();
  if(legacyMigrationFailed)return null;
  const mine=a.filter(q=>q.mode===md).sort((x,y)=>y.t-x.t);
  if(!allowReplace&&mine.length>=2)return null;
- for(const q of mine.slice(1))if(!backupSlot(q))return null;const keep=a.filter(q=>q.mode!==md||q===mine[0]),id='g'+Date.now().toString(36)+ri(10,99);keep.push({id,mode:md,t:Date.now(),wave:1,lvl:1});if(!LS.set('za_slots',keep))return null;for(const q of mine.slice(1)){LS.del('za_base_'+q.id);LS.del('za_me_'+q.id)}return id}
+ const removed=mine.slice(1);
+ if(expectedRemovals&&(removed.length!==expectedRemovals.length||
+    removed.some(slot=>!expectedRemovals.includes(slot.id))))return null;
+ for(const q of removed)if(!backupSlot(q))return null;const keep=a.filter(q=>q.mode!==md||q===mine[0]),id='g'+Date.now().toString(36)+ri(10,99);keep.push({id,mode:md,t:Date.now(),wave:1,lvl:1});if(!LS.set('za_slots',keep))return null;for(const q of removed){LS.del('za_base_'+q.id);LS.del('za_me_'+q.id)}return id}
 function loadSlot(id){GID=id;const b=LS.get('za_base_'+id);base=fixBase(b&&b.res?b:defBase());base.gid=id;const m0=LS.get('za_me_'+id);me=Object.assign(defMe(),m0&&m0.lvl?m0:{});normMe();P.hp=S().maxHp;P.sh=0;applyOpts();LS.set('za_base_'+id,base);slotTouch()}
+const soloLockName=id=>'zombie-moabit:solo:'+id;
+function withSoloSlotLocks(ids,run){
+ if(!navigator.locks||ids.length===0)return run();
+ const [id,...rest]=ids;
+ return navigator.locks.request(soloLockName(id),{ifAvailable:true},lock=>{
+  if(lock)return withSoloSlotLocks(rest,run);
+  alert('Dieser Spielstand ist in einem anderen Tab geöffnet oder wird gerade gespielt.');
+  return null;
+ }).catch(error=>{
+  console.error(error);
+  alert('Der Spielstand konnte nicht geändert werden.');
+  return null;
+ });
+}
+function createSlot(md,allowReplace=true){
+ if(md!=='solo'||!navigator.locks)return slotNew(md,allowReplace);
+ const removals=slotsGet().filter(slot=>slot.mode===md).sort((a,b)=>b.t-a.t)
+  .slice(1).map(slot=>slot.id);
+ return withSoloSlotLocks(removals,()=>slotNew(md,allowReplace,removals));
+}
+function deleteSlot(md,id){
+ const remove=()=>{
+  const slots=slotsGet(),slot=slots.find(q=>q.id===id&&q.mode===md);
+  if(legacyMigrationFailed||!slot||!backupSlot(slot)||
+     !LS.set('za_slots',slots.filter(q=>q!==slot)))return false;
+  LS.del('za_base_'+id);
+  LS.del('za_me_'+id);
+  LS.del('za_story_'+id);
+  return true;
+ };
+ return md==='solo'?withSoloSlotLocks([id],remove):remove();
+}
 async function openSoloSlot(id){
  const open=()=>{
   if(started||!slotsGet().some(slot=>slot.id===id&&slot.mode==='solo'))return false;
@@ -2095,7 +2130,7 @@ async function openSoloSlot(id){
  if(!navigator.locks)return open();
  try{
   return await new Promise((resolve,reject)=>{
-   navigator.locks.request('zombie-moabit:solo:'+id,{ifAvailable:true},lock=>{
+   navigator.locks.request(soloLockName(id),{ifAvailable:true},lock=>{
     if(!lock){
      alert('Dieser Spielstand ist in einem anderen Tab geöffnet.');
      resolve(false);
@@ -2126,9 +2161,37 @@ function pickSlot(md,cb){const a=slotsGet().filter(q=>q.mode===md).sort((x,y)=>y
  el.innerHTML=`<h2>${md==='solo'?'Singleplayer':'Multiplayer hosten'}</h2><div class="small" style="margin-bottom:8px">Es werden höchstens 2 Spielstände gespeichert. Ein neues Spiel löscht den ältesten.</div>`+a.map(q=>`<div class="slotr"><button class="btn slotb" data-s="${q.id}"><b>Weiterspielen</b><span>Welle ${q.wave||1} · Level ${q.lvl||1} · ${fmt(q.t)}${q.old?' · alter Spielstand':''}</span></button><button class="btn alt sdel" data-s="del:${q.id}" aria-label="Spielstand löschen"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="#ff8a7a" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6"/></svg></button></div>`).join('')+`<button class="btn slotb newb" data-s="new"><b>Neues Spiel</b><span>Alle starten in Unterhose mit Messer und Rucksack${a.length>=2?' · ältester Spielstand wird gelöscht':''}</span></button><button class="btn alt" data-s="x" style="width:100%;margin-top:8px">Zurück</button>`;
  const backups=LS.get('za_live_backups_v1');if(Array.isArray(backups)){for(const [i,v] of backups.entries()){if(v?.slot?.mode!==md)continue;const b=document.createElement('button');b.className='btn alt';b.textContent='Sicherung wiederherstellen · '+fmt(v.slot.t);b.onclick=()=>{if(slotsGet().filter(q=>q.mode===md).length>=2){alert('Bitte zuerst einen Spielstandplatz freigeben.');return}const id='g'+Date.now().toString(36)+ri(10,99);if(!restoreLiveBackup(v,id))return;pickSlot(md,cb)};el.appendChild(b)}}
  portableSaveControls(el,md,cb);
- el.style.display='block';const mo=$('#modes'),lb=$('#lobby');if(!el._slotReturn)el._slotReturn=[mo.style.display,lb.style.display];const [mwas,lwas]=el._slotReturn;mo.style.display='none';lb.style.display='none';el.onclick=e=>{const b=e.target.closest('[data-s]');if(!b)return;const v=b.dataset.s;if(v.startsWith('del:')){const id=v.slice(4);if(!confirm('Diesen Spielstand wirklich löschen? Eine automatische Sicherung wird angelegt.'))return;const q=slotsGet().find(q=>q.id===id);if(legacyMigrationFailed||!q||!backupSlot(q)||!LS.set('za_slots',slotsGet().filter(q=>q.id!==id)))return;LS.del('za_base_'+id);LS.del('za_me_'+id);try{localStorage.removeItem('za_story_'+id)}catch(e){}toast('Spielstand gelöscht.');el.style.display='none';mo.style.display=mwas;lb.style.display=lwas;pickSlot(md,cb);return}el.style.display='none';mo.style.display=mwas;lb.style.display=lwas;if(v==='x'){el._slotReturn=null;NET.picking=false;return}const replacing=v==='new'&&slotsGet().filter(q=>q.mode===md).length>=2;
+ el.style.display='block';const mo=$('#modes'),lb=$('#lobby');if(!el._slotReturn)el._slotReturn=[mo.style.display,lb.style.display];const [mwas,lwas]=el._slotReturn;mo.style.display='none';lb.style.display='none';el.onclick=async e=>{
+ const b=e.target.closest('[data-s]');
+ if(!b||el._slotBusy)return;
+ const v=b.dataset.s;
+ if(v.startsWith('del:')){
+  if(!confirm('Diesen Spielstand wirklich löschen? Eine automatische Sicherung wird angelegt.'))return;
+  el._slotBusy=true;
+  try{
+   if(await deleteSlot(md,v.slice(4)))toast('Spielstand gelöscht.');
+  }finally{el._slotBusy=false}
+  pickSlot(md,cb);
+  return;
+ }
+ if(v==='x'){
+  el.style.display='none';mo.style.display=mwas;lb.style.display=lwas;
+  el._slotReturn=null;NET.picking=false;return;
+ }
+ const replacing=v==='new'&&slotsGet().filter(q=>q.mode===md).length>=2;
  if(replacing&&!confirm('Neues Spiel starten? Der älteste Spielstand wird gelöscht.')){pickSlot(md,cb);return}
- const id=v==='new'?slotNew(md,replacing):v;if(id&&!legacyMigrationFailed){el._slotReturn=null;cb(id)}else{if(legacyMigrationFailed)alert('Spielstandmigration fehlgeschlagen. Bitte Browserspeicher freigeben.');pickSlot(md,cb)}}}
+ el._slotBusy=true;
+ let id;
+ try{id=v==='new'?await createSlot(md,replacing):v}
+ finally{el._slotBusy=false}
+ if(id&&!legacyMigrationFailed){
+  el.style.display='none';mo.style.display=mwas;lb.style.display=lwas;
+  el._slotReturn=null;cb(id);
+ }else{
+  if(legacyMigrationFailed)alert('Spielstandmigration fehlgeschlagen. Bitte Browserspeicher freigeben.');
+  pickSlot(md,cb);
+ }
+}}
 function netName(){const v=($('#netName')&&$('#netName').value.trim().slice(0,16))||'Spieler';uid=v;try{localStorage.setItem('za_name',v)}catch(e){}return v}
 /* ---------- Mehrspieler über MQTT-Relais (funktioniert auch im Mobilfunk) ---------- */
 const MQB=window.__MQB||['wss://broker.emqx.io:8084/mqtt','wss://broker.hivemq.com:8884/mqtt','wss://mqtt.eclipseprojects.io:443/mqtt'];
@@ -2545,7 +2608,7 @@ function endScreen(won){if($('#endS'))return;const C=base.camp,team=[uid||'Du',.
  <div class="ends"><div><b>${Math.min(base.wave,GOALW)}</b><span>Wellen</span></div><div><b>${Math.floor(C.t/3600)}h ${Math.floor(C.t/60)%60}m</b><span>Spielzeit</span></div><div><b>${me.kills}</b><span>deine Kills</span></div><div><b>${(me.st&&me.st.death)||0}</b><span>deine Tode</span></div><div><b>${(base.surv||[]).length}</b><span>Gerettete</span></div></div>
  <p class="small">Team: ${team.map(esc).join(', ')}</p>${won?`<button class="btn" id="enEnd">Endlos weiterspielen</button><button class="btn alt" id="enNG">Neues Spiel+${C.ng+1} (schwerer, Charakter bleibt)</button>`:`<button class="btn" id="enNew">Neues Spiel starten</button>`}<button class="btn alt" id="enX">Schließen</button></div>`;document.body.appendChild(d);
  const q=i=>d.querySelector(i);if(q('#enEnd'))q('#enEnd').onclick=()=>d.remove();if(q('#enX'))q('#enX').onclick=()=>d.remove();
- if(q('#enNG'))q('#enNG').onclick=()=>{if(NET.on&&!NET.host){toast('Nur der Host kann ein neues Spiel starten.');return}const ng=C.ng+1,keep=JSON.stringify(me),md=mode==='solo'?'solo':'multi',id=slotNew(md);LS.set('za_me_'+id,JSON.parse(keep));const nb=fixBase(defBase());nb.gid=id;nb.camp.ng=ng;LS.set('za_base_'+id,nb);location.reload()};
+ if(q('#enNG'))q('#enNG').onclick=async()=>{if(NET.on&&!NET.host){toast('Nur der Host kann ein neues Spiel starten.');return}const button=q('#enNG');button.disabled=true;const ng=C.ng+1,keep=JSON.stringify(me),md=mode==='solo'?'solo':'multi',id=await createSlot(md);if(!id){button.disabled=false;return}LS.set('za_me_'+id,JSON.parse(keep));const nb=fixBase(defBase());nb.gid=id;nb.camp.ng=ng;LS.set('za_base_'+id,nb);location.reload()};
  if(q('#enNew'))q('#enNew').onclick=()=>location.reload()}
 let lastTab='char';const SLOTN={w:'Waffe',h:'Helm',b:'Oberteil',j:'Jacke',v:'Weste',l:'Hose'};
 const islot=it=>it.k==='w'?'w':(ARM[it.b]||{}).sl;

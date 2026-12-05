@@ -152,26 +152,55 @@ test('a stale slot menu asks before replacement and preserves a deleted save in 
 });
 
 test('only one tab can play the same solo save at a time',async({page,context})=>{
+ const viewport={width:800,height:500};
+ await page.setViewportSize(viewport);
  const url='http://127.0.0.1:8765/';
- await page.addInitScript(()=>localStorage.setItem('za_help','1'));
+ await page.addInitScript(()=>{
+  localStorage.setItem('za_help','1');
+  localStorage.setItem('za_devopt',JSON.stringify({q:0}));
+ });
  await page.goto(url,{waitUntil:'domcontentloaded'});
  await page.locator('#goSolo').click({timeout:120000});
  await page.locator('#slotP [data-s="new"]').click();
  await expect(page.locator('body')).toHaveClass(/ingame/,{timeout:30000});
+ const activeId=await page.evaluate(()=>JSON.parse(localStorage.getItem('za_slots'))[0].id);
  const second=await context.newPage();
+ await second.setViewportSize(viewport);
  const errors=[];
  second.on('pageerror',error=>errors.push(error.message));
  await second.goto(url,{waitUntil:'domcontentloaded'});
  await second.locator('#goSolo').click({timeout:120000});
- const saved=second.locator('#slotP .slotr .slotb');
- const blocked=second.waitForEvent('dialog').then(async dialog=>{
+ const saved=second.locator('#slotP .slotb[data-s="'+activeId+'"]');
+ const acceptDialog=async()=>{
+  const dialog=await second.waitForEvent('dialog');
   const message=dialog.message();
   await dialog.accept();
   return message;
- });
+ };
+ const blocked=acceptDialog();
  await saved.click();
  expect(await blocked).toContain('in einem anderen Tab geöffnet');
  await expect(second.locator('body')).not.toHaveClass(/ingame/);
+
+ for(const selector of ['[data-s="del:'+activeId+'"]','[data-s="new"]']){
+  if(selector==='[data-s="new"]'){
+   await second.evaluate(()=>{
+    const slots=JSON.parse(localStorage.getItem('za_slots'));
+    slots.push({id:'recent',mode:'solo',wave:2,lvl:1,t:Date.now()+60000});
+    localStorage.setItem('za_slots',JSON.stringify(slots));
+   });
+  }
+  const dialogs=[];
+  const onDialog=async dialog=>{dialogs.push(dialog.message());await dialog.accept()};
+  second.on('dialog',onDialog);
+  await second.locator('#slotP '+selector).click();
+  await expect.poll(()=>dialogs.length).toBe(2);
+  expect(dialogs[1]).toContain('in einem anderen Tab geöffnet');
+  second.off('dialog',onDialog);
+  await expect.poll(()=>second.evaluate(()=>!document.querySelector('#slotP')._slotBusy),{timeout:30000}).toBe(true);
+  await expect(saved).toBeVisible();
+  expect(await second.evaluate(id=>localStorage.getItem('za_base_'+id)!==null,activeId)).toBe(true);
+ }
  await page.close();
  await saved.click();
  await expect(second.locator('body')).toHaveClass(/ingame/,{timeout:30000});
