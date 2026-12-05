@@ -35,3 +35,10 @@ CREATE TABLE IF NOT EXISTS lobby_worlds (
  lobby_id uuid PRIMARY KEY REFERENCES lobbies(id) ON DELETE CASCADE,
  payload jsonb NOT NULL, updated_at timestamptz NOT NULL DEFAULT now()
 );
+
+CREATE TABLE IF NOT EXISTS lobby_characters (
+ lobby_id uuid NOT NULL REFERENCES lobbies(id) ON DELETE CASCADE,
+ account_id uuid NOT NULL REFERENCES accounts(id) ON DELETE CASCADE,
+ payload jsonb NOT NULL, updated_at timestamptz NOT NULL DEFAULT now(),
+ PRIMARY KEY(lobby_id,account_id)
+);
