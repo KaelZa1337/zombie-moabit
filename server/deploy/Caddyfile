@@ -1,0 +1,9 @@
+{$GAME_DOMAIN} {
+ handle /api/* {
+  reverse_proxy 127.0.0.1:3000
+ }
+ handle {
+  root * /srv/zombie-moabit/public
+  file_server
+ }
+}
