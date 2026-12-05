@@ -1,0 +1,24 @@
+# Zombie Moabit 2.0 – Roadmap
+Stand 05.12.2026. Reihenfolge verbindlich, Detailvorschläge keine bereits implementierten Features. Siehe PROJECT_STATUS.md und TESTING.md.
+## P0 Stabilisierung – blockiert
+- [ ] Importierten Spielstand nach Reload tatsächlich starten; Browserfehler #47571662107 reproduzieren und beheben.
+- [ ] Native und alte Spielstände, Backup-Rollback, Quota, Offline, Mehrtab-Verhalten prüfen.
+- [ ] Multiplayer-Nachrichten und echte Host/Client-Kompatibilität prüfen; keine Servermigration.
+- [ ] Performance-Baseline auf Desktop und mobilem Gerät erheben; Speicherwachstum prüfen.
+- [ ] Beide CI-Jobs grün, spielbare Vorschau prüfen.
+## P1 Grafik und Atmosphäre – teilweise implementiert, nicht freigegeben
+Fassaden, Fenster, Dachdetails, beschädigte Fahrzeuge, Straßenverschmutzung, Vegetation, Licht/Schatten, Wetter und Sound. Bestehende Moabit-Karte erhalten. Zuerst vorhandene Änderungen visuell prüfen; kleine sichtbare Pakete, keine pauschale Neugestaltung.
+## P2 Zombie-KI und Animation
+Geräusch/Sicht, Hindernisse, Gruppenverhalten, unterschiedliche Gegner und Angriffsmuster; Lauf- und Trefferanimationen prüfen.
+## P3 Kampf
+Mündungsfeuer, Einschläge, Rückstoß, Nachladen, Nahkampf, Waffenunterschiede und Trefferfeedback. Bestehende Balance nicht ungeprüft verändern.
+## P4 Basisbau
+Platzierung, Verteidigung, Fallen, Ressourcenproduktion und Gebäudeschäden; Speicherkompatibilität und Multiplayer prüfen.
+## P5 Welt
+Zufallsereignisse, Überlebende, NPC-Gruppen, Missionen, seltene Beute und besondere Orte.
+## P6 UI
+Inventar, Karte, HUD, Schnellzugriffe und Touch-Steuerung.
+## P7 Freigabe
+Performance, Regression, reale Multiplayer-Prüfung, Vorschau; main nur mit ausdrücklicher Freigabe.
+## Arbeitsweise
+Je Paket implementieren, testen, korrigieren, erneut testen, dokumentieren und erst dann weiter. Kein eigener Gameserver bis zu gesonderter Entscheidung. Status nach jedem Paket aktualisieren.
