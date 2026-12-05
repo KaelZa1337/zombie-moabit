@@ -35,3 +35,6 @@ CI #91 (47566077556) scheiterte am alten Zombie-Verfolgungstest nach Kartenumste
 
 ## Interaktive 2D-Beta
 Account > private Lobby > Beta spielen öffnet einen getrennten Canvas-Prototyp mit identischer Gebäudegeometrie, serverseitigen Spieler-/Zombie-Snapshots, WASD/Pfeiltasten, Touch-Tasten, Nahkampf und Respawn. Kein Eingriff in die vorhandene 3D-Simulation oder lokale Saves. beta.js und beta-map.json zusätzlich veröffentlichen. CI prüft Syntax und identische Kartenkopien. Browser-, Touch- und Mehrspieler-Praxistests fehlen; keine Freigabe. Vorheriger WebSocket-Test #105 erfolgreich.
+
+## Ausrüstung und KI
+Server vergibt Messer und Schläger als feste Starterausrüstung; Auswahl wird mit Charakter gespeichert. Messer 20 Schaden/600 ms/65 Reichweite, Schläger 30/850 ms/80. Keine frei übermittelten Items, kein Loot oder vollständiges Inventar. Zombie-Spieleriterator wird einmal materialisiert, damit alle Zombies Ziele prüfen; lokale Ausweichwinkel bei Hindernissen, kein globales A*. 2D-Beta erhält Waffenauswahl. 3D-Integration weiterhin offen. CI #116 erfolgreich vor diesen Änderungen.
