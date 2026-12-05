@@ -23,6 +23,9 @@ test('portable save import export and reload',async({page})=>{
  await page.getByRole('button',{name:'Spielstand importieren'}).click();
  await (await chooser).setFiles({name:'save.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(payload))});
  await expect(page.locator('#slotP .slotb').filter({hasText:'Welle 7'})).toBeVisible();
+ await page.locator('#slotP [data-s="x"]').click();
+ await expect(page.locator('#goSolo')).toBeVisible();
+ await page.locator('#goSolo').click();
  const download=page.waitForEvent('download');
  await page.getByRole('button',{name:/Export · Welle 7/}).click();
  const d=await download;const data=JSON.parse(require('node:fs').readFileSync(await d.path(),'utf8'));
