@@ -6,6 +6,8 @@ import {createApi} from './api.mjs';
 const pool=new pg.Pool({connectionString:process.env.DATABASE_URL,max:10});
 const one=async(q,p)=>(await pool.query(q,p)).rows[0];
 const db={
+ loadWorld:async id=>(await one('SELECT payload FROM lobby_worlds WHERE lobby_id=$1',[id]))?.payload,
+ saveWorld:(id,p)=>pool.query('INSERT INTO lobby_worlds(lobby_id,payload) VALUES($1,$2) ON CONFLICT(lobby_id) DO UPDATE SET payload=EXCLUDED.payload,updated_at=now()',[id,p]),
  canJoin:async(id,l)=>!!await one('SELECT l.id FROM lobbies l WHERE l.id=$2 AND (l.owner=$1 OR EXISTS(SELECT 1 FROM lobby_members m WHERE m.lobby_id=l.id AND m.account_id=$1 AND m.accepted))',[id,l]),
  createAccount:async(id,u,p)=>!!await one('INSERT INTO accounts(id,username,password_hash) VALUES($1,$2,$3) ON CONFLICT(username) DO NOTHING RETURNING id',[id,u,p]),
  account:u=>one('SELECT id,password_hash FROM accounts WHERE username=$1',[u]),
