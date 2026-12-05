@@ -1,0 +1,42 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {createApi,validSave} from './api.mjs';
+const accounts=new Map(),sessions=new Map(),saves=new Map();
+const db={createAccount:async(id,u,p)=>{if(accounts.has(u))return false;accounts.set(u,{id,username:u,password_hash:p});return true},account:async u=>accounts.get(u),createSession:async(t,id,e)=>sessions.set(t,{id,e}),session:async(t,n)=>{const s=sessions.get(t);return s&&s.e>n?[...accounts.values()].find(a=>a.id===s.id):null},deleteSession:async t=>sessions.delete(t),listSaves:async id=>[...saves.entries()].filter(([k])=>k.startsWith(id+':')).map(([,v])=>v),getSave:async(id,s)=>saves.get(id+':'+s),putSave:async(id,s,r,p)=>{const k=id+':'+s,old=saves.get(k);if((old?.revision??0)!==r)return null;const v={slot:s,revision:r+1,payload:p};saves.set(k,v);return v}};
+const origin='https://game.example',invite='a-long-private-invite-code-12345',password='long-test-password';
+const api=createApi({db,password:{hash:async p=>'test:'+p,verify:async(h,p)=>h==='test:'+p},origin,invite});
+const call=(method,path,body={},cookie='',ip='test',o=origin)=>api({method,path,body,headers:{origin:o,cookie},ip});
+const payload={format:'zombie-moabit-save',version:1,mode:'solo',base:{res:{},b:{},wave:2},me:{lvl:3,inv:[],eq:{}}};
+test('account lifecycle and isolated saves',async()=>{
+ assert.equal((await call('GET','/api/me')).status,401);
+ assert.equal((await call('POST','/api/register',{username:'alice',password,invite:'wrong'})).status,403);
+ const a=await call('POST','/api/register',{username:'alice',password,invite});assert.equal(a.status,200);assert.match(a.headers['Set-Cookie'],/HttpOnly; Secure; SameSite=Strict/);
+ const ac=a.headers['Set-Cookie'].split(';')[0];
+ assert.equal((await call('POST','/api/login',{username:'alice',password:'incorrect-password'})).status,401);
+ assert.equal((await call('POST','/api/login',{username:'alice',password})).status,200);
+ assert.equal((await call('PUT','/api/saves/slot1',{revision:0,payload},ac)).status,200);
+ assert.equal((await call('PUT','/api/saves/slot1',{revision:0,payload},ac)).status,409);
+ assert.equal((await call('PUT','/api/saves/slot1',{revision:1,payload},ac,'test','https://evil.example')).status,403);
+ const b=await call('POST','/api/register',{username:'bob',password,invite});const bc=b.headers['Set-Cookie'].split(';')[0];
+ assert.equal((await call('GET','/api/saves/slot1',{},bc)).status,404);
+ assert.equal((await call('POST','/api/logout',{},ac)).status,200);
+ assert.equal((await call('GET','/api/me',{},ac)).status,401);
+});
+test('save validation',()=>{assert.equal(validSave(payload),true);assert.equal(validSave({...payload,version:2}),false);assert.equal(validSave(JSON.parse(JSON.stringify(payload).replace('"res":{}','"res":{"__proto__":{}}'))),false)});
+test('authentication rate limit',async()=>{for(let i=0;i<8;i++)await call('POST','/api/login',{username:'nobody',password},'','rate');assert.equal((await call('POST','/api/login',{username:'nobody',password},'','rate')).status,429)});
+
+test('social routes require authentication and delegate account identity',async()=>{
+ assert.equal((await call('GET','/api/friends')).status,401);
+ const a=await call('POST','/api/login',{username:'alice',password},'','social');
+ const cookie=a.headers['Set-Cookie'].split(';')[0];
+ const id=accounts.get('alice').id;
+ db.friends=async who=>{assert.equal(who,id);return []};
+ db.friendAction=async(who,u,accept)=>{assert.equal(who,id);assert.equal(u,'bob');assert.equal(accept,false);return true};
+ db.createLobby=async(l,who)=>assert.equal(who,id);
+ db.lobbyAction=async(who,l,action,u)=>{assert.equal(who,id);assert.equal(action,'invite');assert.equal(u,'bob');return false};
+ assert.equal((await call('GET','/api/friends',{},cookie)).status,200);
+ assert.equal((await call('POST','/api/friends/request',{username:'alice'},cookie)).status,400);
+ assert.equal((await call('POST','/api/friends/request',{username:'bob'},cookie)).status,200);
+ const l=await call('POST','/api/lobbies',{},cookie);assert.equal(l.status,201);
+ assert.equal((await call('POST','/api/lobbies/'+l.body.id+'/invite',{username:'bob'},cookie)).status,403);
+});

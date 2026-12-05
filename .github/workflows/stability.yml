@@ -1,0 +1,48 @@
+name: Stability checks
+on:
+  push:
+    branches: ['develop/**']
+  pull_request:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: test-only
+          POSTGRES_DB: zombie_test
+        ports:
+          - 5432:5432
+        options: --health-cmd pg_isready --health-interval 5s --health-timeout 5s --health-retries 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --check sw.js
+      - run: node --test tests/stability.test.cjs
+
+      - run: node --check server/app.mjs
+      - run: node --test server/api.test.mjs
+
+      - run: node --check account.js
+
+      - run: node --check realtime.js && node --check server/realtime.mjs
+      - run: npm install --no-audit --no-fund
+        working-directory: server
+      - run: node --test server/postgres.integration.test.mjs
+        env:
+          TEST_DATABASE_URL: postgresql://postgres:test-only@localhost:5432/zombie_test
+
+      - run: node --test server/world.test.mjs
+
+      - run: node --test server/realtime.test.mjs
+
+      - run: node --check beta.js
+      - run: cmp beta-map.json server/moabit-map.json
+
+      - run: node --test tests/private3.test.cjs

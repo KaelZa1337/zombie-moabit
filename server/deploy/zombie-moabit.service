@@ -1,0 +1,16 @@
+[Unit]
+Description=Zombie Moabit API
+After=network.target postgresql.service
+[Service]
+User=zombie-moabit
+Group=zombie-moabit
+WorkingDirectory=/srv/zombie-moabit/server
+EnvironmentFile=/etc/zombie-moabit/server.env
+ExecStart=/usr/bin/node app.mjs
+Restart=on-failure
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+[Install]
+WantedBy=multi-user.target

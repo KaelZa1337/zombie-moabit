@@ -1,0 +1,18 @@
+{
+  "name": "zombie-moabit-server",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "start": "node app.mjs",
+    "test": "node --test"
+  },
+  "dependencies": {
+    "pg": "^8.13.0",
+    "argon2": "^0.41.1",
+    "ws": "^8.18.0"
+  }
+}
