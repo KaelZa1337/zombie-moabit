@@ -22,3 +22,16 @@ Playwright 1.51.1 mit Chromium auf Ubuntu 24.04; Desktop- und Touch-Smoke-Tests 
 
 ## Integrationskorrekturen
 Chromium-Installation auf Ubuntu 24.04 bestätigt. Slotmenü erhält Rückkehrzustand nach Import/Wiederherstellung; geschlossene Verbindungen verarbeiten keine verspäteten Pakete. Charakterbereinigung bei fehlgeschlagener Migration ausgesetzt; Slotliste nur einmal gelesen. Browser-Endergebnisse und neuester Regressionstest noch offen.
+
+## 05.12.2026 · Absturz beim Start importierter Spielstände
+
+Ausgangsstand `f36ee182`. Ein im Browser vorbereiteter Slot mit dem
+Import-Fixture aus dem Roundtrip-Test reproduzierte den Absturz: `loadSlot`
+ruft `S` auf, und `imul` liest `RAR[it.r].m` für das ausgerüstete Messer
+ohne Seltenheitsstufe. Der Fehler tritt vor dem Wechsel in den Spielmodus
+auf und unterbricht danach auch die Darstellung.
+
+Die gemeinsame Ladenormalisierung setzt fehlende oder ungültige Seltenheits-
+und Aufwertungswerte auf 0. Vorhandene gültige Werte bleiben erhalten. Der
+Funktionstest schlägt auf dem alten Code fehl und besteht mit der Korrektur.
+Der Browser-Roundtrip prüft zusätzlich die Lebensanzeige und JavaScript-Fehler.

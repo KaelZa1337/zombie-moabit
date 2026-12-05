@@ -18,6 +18,8 @@ for(const mobile of [false,true])test('menu and save slot smoke '+(mobile?'mobil
 });
 
 test('portable save import export and reload',async({page})=>{
+ const errors=[];
+ page.on('pageerror',e=>errors.push(e.message));
  await page.goto('http://127.0.0.1:8765/',{waitUntil:'domcontentloaded'});
  await expect(page.locator('#help')).toHaveClass(/on/,{timeout:120000});
  await page.locator('#helpX').click();
@@ -42,4 +44,6 @@ test('portable save import export and reload',async({page})=>{
  await expect(page.locator('#slotP .slotb').filter({hasText:'Welle 7'})).toBeVisible();
  await page.locator('#slotP .slotb').filter({hasText:'Welle 7'}).click();
  await expect(page.locator('body')).toHaveClass(/ingame/,{timeout:30000});
+ await expect(page.locator('#hpT')).toContainText('100');
+ expect(errors).toEqual([]);
 });

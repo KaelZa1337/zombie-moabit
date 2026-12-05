@@ -21,3 +21,19 @@ test('network packet schemas reject malformed rows and state containers',()=>{co
 test('closed connections cannot dispatch late packets',()=>{const src=h.slice(h.indexOf('function netMsg('),h.indexOf('/* ---------- Spielstände'));const c={netSafe:()=>true};const f=vm.runInNewContext(src+';netMsg',c);assert.doesNotThrow(()=>f({t:'pos'},null));assert.doesNotThrow(()=>f({t:'pos'},{open:false}));});
 
 test('character cleanup is suspended when migration fails',()=>{const src=h.slice(h.indexOf('const keys=[],savedSlots=slotsGet();'),h.indexOf("if(!m0)toast('Neuer Charakter"));let reads=0,deletes=0;const c={slotsGet:()=>{reads++;return []},legacyMigrationFailed:true,localStorage:{length:5,key:i=>'za_me_'+i},LS:{get:()=>({t:0}),del:()=>deletes++},gid:'current'};vm.runInNewContext(src,c);assert.equal(reads,1);assert.equal(deletes,0)});
+
+test('loaded inventory defaults missing or invalid rarity and upgrade',()=>{
+ const source=h.slice(h.indexOf('function normMe('),h.indexOf('let base=fixBase(defBase())'));
+ const inv=[
+  {id:'s1',k:'w',b:'knife'},
+  {id:'s2',k:'w',b:'knife',r:2,u:7},
+  {id:'s3',k:'w',b:'knife',r:99,u:-1}
+ ];
+ const me={inv};
+ const normalize=vm.runInNewContext(source+';normMe',{
+  me, OLDW:{}, WPN:{knife:{}}, RAR:[{},{},{},{}],
+  clamp:(n,min,max)=>Math.max(min,Math.min(max,n))
+ });
+ normalize();
+ assert.deepEqual(inv.map(({r,u})=>[r,u]),[[0,0],[2,7],[0,0]]);
+});

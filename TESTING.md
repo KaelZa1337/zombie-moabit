@@ -16,7 +16,7 @@ Serverbereitschaft sicherstellen; nach Tests Prozess beenden. Lokaler HTTP-Serve
 Bestehende Tests erhalten; bei jeder Änderung passende Regression ergänzen. Desktop und Touch-Smoke, native Spielstände und Import/Export/Reload/Start; fehlerhafte Saves, Quota, Rollback, Migration, Offline, Netzwerkgrenzen und Verbindungsabbrüche. Gameplay-Änderungen mit tatsächlicher Interaktion prüfen; Grafik mit Screenshots und visueller Kontrolle. Browser-Simulation ersetzt keine reale Geräteprüfung. FPS/Framezeiten und Speicher mit reproduzierbarer Szene messen; keine erfundenen Grenzwerte. Multiplayer mit echten Host/Client-Sitzungen verifizieren, soweit Umgebung erlaubt.
 ## Freigabe
 Beide Jobs am selben Code-Stand grün; relevante Gameplay-Prüfungen bestanden; Vorschau-Artefakt tatsächlich starten, notwendige Assets prüfen; bekannte Grenzen dokumentieren. Keine Fehler durch Entfernen von Tests verstecken. Keine Live-Veröffentlichung ohne ausdrückliche Freigabe.
-## Aktueller Blocker
-Run 47571662107: 2 Browser-Tests bestanden, Save-Roundtrip scheitert an fehlender ingame-Klasse nach Slot-Auswahl. Ursache offen; Logs und Spielzustand untersuchen. Siehe PROJECT_STATUS.md.
+## Regression aus Run 47571662107
+Der Import-Roundtrip mit einem Messer ohne Seltenheitsstufe bleibt als Regressionstest erhalten. Der Browser prüft Start und Lebensanzeige und meldet JavaScript-Fehler. Aktuelle Ergebnisse stehen in PROJECT_STATUS.md.
 ## Ergebnisprotokoll
 SHA, Datum, Testbefehle, Run-ID, Ergebnisse, Reproduktion, Änderungen, Vorschau-Link, offene Risiken. Status implementiert != getestet != freigegeben.

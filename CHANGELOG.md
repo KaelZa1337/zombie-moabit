@@ -1,6 +1,7 @@
 # Entwicklungschronik
 Unreleased – Entwicklungsbranch, keine Live-Freigabe. Auswahl aus bisherigen Projektarbeiten; Git-Historie ist maßgeblich.
 ## Stabilisierung
+- 05.12.2026 · Importstart: Inventargegenstände beim Laden normalisiert. 14 Funktionstests und 3 Browser-Tests lokal grün.
 - Cache- und Offline-Schutz, lokale Backups und Speicherwarnungen (docs/LIVE-STABILISIERUNG.md).
 - bc79f729: Wiederherstellung mit Rollback; 533ef8be: portable JSON-Saves.
 - 236c4531: Legacy-Migration; cdfcbbc1: Cache-Ausfälle; 9dbe6dd2: Benchmark-Intervalle.

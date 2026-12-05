@@ -2,8 +2,9 @@
 Stand 05.12.2026. Repository KaelZa1337/zombie-moabit, Entwicklungsbranch develop/live-stabilisierung; main bleibt unberührt.
 ## Verifizierter historischer CI-Stand
 [Run 47571662107](https://github.com/KaelZa1337/zombie-moabit/actions/runs/47571662107): Funktionstest und SW-Syntax erfolgreich, Browser 2 bestanden / 1 fehlgeschlagen, Vorschau übersprungen. Desktop- und mobile Menü-Smokes bestanden. Portable-save-Test erreicht Import, Export und Reload, scheitert nach Auswahl des importierten Slots an body-Klasse /ingame/ (Zeile 44, 30 Sekunden, tatsächliche Klasse leer). Ursache noch nicht nachgewiesen. Neuere Runs vor Arbeitsbeginn abrufen.
-## Nächster Auftrag (P0)
-Reproduzieren; pageerror, Konsolenlogs und UI-Zustand erfassen; Import-Payload, Normalisierung, Slot-Auswahl und Startpfad prüfen. Unterscheiden, ob Testannahme oder Spielfehler; echte Spielbarkeit sicherstellen, keine bloße Abschwächung der Assertion. Native Saves und vollständige sowie fehlerhafte Importdaten testen. Erst nach grünen Funktions- und Browser-Tests weiter.
+## P0 · Importstart lokal korrigiert
+Auf Ausgangsstand `f36ee182` im Browser reproduziert. Ein ausgerüstetes Messer ohne Seltenheitsstufe brachte die Schadensberechnung vor dem Spielstart zum Absturz. Beim Laden werden fehlende bzw. ungültige Seltenheits- und Aufwertungswerte ergänzt.
+Node 22.23.5: Service-Worker-Syntax und 14 Funktionstests bestanden. Playwright 1.51.1 mit System-Chromium 156: 3/3 bestanden, einschließlich Import, Export, Reload und Spielstart. Der Playwright-Browserdownload war durch den Cloud-Proxy gesperrt. [Run 47573714286](https://github.com/KaelZa1337/zombie-moabit/actions/runs/47573714286) prüft den Ausgangsstand. Nächstes Paket: native und alte Spielstände sowie Offline-Neustart im Browser.
 ## Implementiert laut bisheriger Entwicklungsdokumentation und Übergabe
 Cache-Scope/Offline-Fallback; Speicherwarnung, fünf lokale Backups, Rollback, JSON-Import/Export v1, Legacy-Migration, Slotmenü-Rückkehr, Schutz vor verspäteten Netzwerkpaketen, grundlegende Paketvalidierung, begrenzte Benchmark-Daten. Grafik: Licht/Nebel/Taschenlampe, Zombie-Sway/Trefferfarbe/HP-Balken, Basisgebäudedetails, Asphalttextur und Waffenrückstoß. Letztere visuell nicht verifiziert. Siehe CHANGELOG.md und docs/LIVE-STABILISIERUNG.md.
 ## Risiken/offen
