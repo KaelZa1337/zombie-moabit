@@ -1,0 +1,12 @@
+# Zombie Moabit – Standalone-Stabilisierung
+
+Basis: main, kein eigener Server. Serverentwicklung bleibt separat. Bestehende Funktionen und Speicherformat erhalten; keine ungeprüfte Live-Veröffentlichung; Änderungen dokumentieren; PC und Smartphone berücksichtigen; größere Designänderungen abstimmen.
+
+## Änderungen
+Cache auf Spielscope begrenzt, nur erfolgreiche Antworten speichern, Offline-HTML nur für Navigation. Speicherwarnung, fünf lokale Sicherungen vor Slot-Löschung, Wiederherstellung im Slotmenü. Benchmark auf 120000 Werte begrenzt, Messfenster bei Unterbrechung zurückgesetzt. Netzwerkstruktur, Koordinaten und Schadenswerte validiert; kein vollständiger Cheat-Schutz.
+
+## Prüfungen
+CI: JavaScript-Syntax, Netzwerkvalidator, Abbruch bei fehlgeschlagenem Backup. Noch offen: Browserprüfung der Wiederherstellung, Speicherquota, Migration, Offline-Modus, Multiplayer-Kompatibilität und FPS auf PC/Smartphone. Backups liegen im selben Browser und schützen nicht vor Löschen aller Browserdaten. Kein Live-Merge.
+
+## Nächste Schritte
+Export/Import und robuste Wiederherstellung, Cache-Tests, Multiplayer-Nachrichtenschemata; danach Grafikprofile, Beleuchtung, Effekte und Gameplay nach Abstimmung.
