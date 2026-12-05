@@ -8,15 +8,17 @@ export function move(p,x,y,now){
  if(Math.hypot(x-p.x,y-p.y)>max||!clearPath(p.x,p.y,x,y))return false;
  p.x=x;p.y=y;p.movedAt=now;return true;
 }
+export function equipment(saved){return {inventory:['knife','bat'],equipped:saved?.equipped==='bat'?'bat':'knife'}}
+export function equip(p,id){if(!p.inventory?.includes(id)||p.hp<=0)return false;p.equipped=id;return true}
 export function attack(world,p,id,now){
- if(p.hp<=0||now-p.attackedAt<600)return false;
+ const bat=p.equipped==='bat';if(p.hp<=0||now-p.attackedAt<(bat?850:600))return false;
  const z=world.zombies.find(z=>z.id===id&&z.hp>0);
- if(!z||Math.hypot(z.x-p.x,z.y-p.y)>65||!clearPath(p.x,p.y,z.x,z.y))return false;
- p.attackedAt=now;z.hp=Math.max(0,z.hp-20);if(!z.hp)world.kills++;return true;
+ if(!z||Math.hypot(z.x-p.x,z.y-p.y)>(bat?80:65)||!clearPath(p.x,p.y,z.x,z.y))return false;
+ p.attackedAt=now;z.hp=Math.max(0,z.hp-(bat?30:20));if(!z.hp)world.kills++;return true;
 }
 export function step(world,players,dt){
- for(const z of world.zombies){if(z.hp<=0)continue;let target=null,best=350;for(const p of players){if(p.hp<=0)continue;const d=Math.hypot(p.x-z.x,p.y-z.y);if(d<best){best=d;target=p}}
+ const list=Array.from(players);for(const z of world.zombies){if(z.hp<=0)continue;let target=null,best=350;for(const p of list){if(p.hp<=0)continue;const d=Math.hypot(p.x-z.x,p.y-z.y);if(d<best){best=d;target=p}}
  if(!target)continue;if(best<=20&&clearPath(z.x,z.y,target.x,target.y)){target.hp=Math.max(0,target.hp-8*dt);continue}
- const d=Math.max(0,Math.min(best-20,45*dt));const x=z.x+(target.x-z.x)*d/best,y=z.y+(target.y-z.y)*d/best;if(clearPath(z.x,z.y,x,y)){z.x=x;z.y=y}
+ const d=Math.max(0,Math.min(best-20,45*dt));const x=z.x+(target.x-z.x)*d/best,y=z.y+(target.y-z.y)*d/best;if(clearPath(z.x,z.y,x,y)){z.x=x;z.y=y}else{const angle=Math.atan2(target.y-z.y,target.x-z.x);for(const offset of [Math.PI/4,-Math.PI/4,Math.PI/2,-Math.PI/2,Math.PI]){const a=z.x+Math.cos(angle+offset)*45*dt,b=z.y+Math.sin(angle+offset)*45*dt;if(clearPath(z.x,z.y,a,b)){z.x=a;z.y=b;break}}}
  }
 }
