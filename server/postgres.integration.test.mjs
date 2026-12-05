@@ -16,6 +16,7 @@ test('PostgreSQL constraints and Argon2id', {skip:!process.env.TEST_DATABASE_URL
  await c.query('INSERT INTO lobby_members(lobby_id,account_id) VALUES($1,$2)',[l,b]);
  const can=()=>c.query('SELECT l.id FROM lobbies l WHERE l.id=$2 AND (l.owner=$1 OR EXISTS(SELECT 1 FROM lobby_members m WHERE m.lobby_id=l.id AND m.account_id=$1 AND m.accepted))',[b,l]);
  assert.equal((await can()).rowCount,0);await c.query('UPDATE lobby_members SET accepted=true WHERE lobby_id=$1 AND account_id=$2',[l,b]);assert.equal((await can()).rowCount,1);
- await c.query('DELETE FROM lobbies WHERE id=$1',[l]);assert.equal((await c.query('SELECT * FROM lobby_members')).rowCount,0);
+ await c.query('INSERT INTO lobby_worlds(lobby_id,payload) VALUES($1,$2)',[l,{version:1,kills:3}]);assert.equal((await c.query('SELECT payload FROM lobby_worlds WHERE lobby_id=$1',[l])).rows[0].payload.kills,3);
+ await c.query('DELETE FROM lobbies WHERE id=$1',[l]);assert.equal((await c.query('SELECT * FROM lobby_members')).rowCount,0);assert.equal((await c.query('SELECT * FROM lobby_worlds')).rowCount,0);
  }finally{await c.query('ROLLBACK');c.release();await pool.end()}
 });
