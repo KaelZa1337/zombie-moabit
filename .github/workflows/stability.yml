@@ -37,3 +37,5 @@ jobs:
       - run: node --test server/postgres.integration.test.mjs
         env:
           TEST_DATABASE_URL: postgresql://postgres:test-only@localhost:5432/zombie_test
+
+      - run: node --test server/world.test.mjs
