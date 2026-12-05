@@ -36,3 +36,6 @@ Offene Tests: alte Spielstände, Export/Import-Rundlauf, beschädigte JSON-Datei
 
 ## Zielarchitektur für privaten Betrieb
 Installierbare PWA über HTTPS, eigener authentifizierter Backend-Dienst, private Lobbys, serverseitig validierte Spielaktionen, persistente Datenbank und externe Backups. Migration schrittweise; bestehender Solo-Modus bleibt verfügbar. Keine öffentliche Store-Veröffentlichung erforderlich. Server, Domain, Zugangsdaten und laufende Kosten sind noch nicht eingerichtet. Keine Zugangsdaten in Git speichern.
+
+### Schritt 3: Multiplayer-Eingabevalidierung
+Netzwerkpakete werden auf Typ, Tiefe, Anzahl der Elemente, Stringlänge, endliche Zahlen und gefährliche Objektschlüssel geprüft. Positions- und Schadensnachrichten erhalten zusätzliche Prüfungen. Protokoll und öffentliche MQTT-Relais bleiben unverändert. Kein vollständiger Cheat-Schutz: Client-Schaden und Base-Diffs bleiben grundsätzlich manipulierbar; serverseitige Autorität und Authentifizierung sind offen. Laufzeit-, Last- und Kompatibilitätstests mit alten Clients stehen aus.
