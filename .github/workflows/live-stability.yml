@@ -4,6 +4,9 @@ on:
     branches: [develop/live-stabilisierung]
   pull_request:
     branches: [main]
+concurrency:
+  group: stability-${{ github.ref }}
+  cancel-in-progress: true
 permissions:
   contents: read
 jobs:
@@ -30,6 +33,7 @@ jobs:
           python3 -m http.server 8765 --bind 127.0.0.1 > /tmp/zombie-http.log 2>&1 &
           npx playwright test tests/browser.spec.cjs --workers=1 --timeout=180000
   preview:
+    needs: [test, browser]
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
