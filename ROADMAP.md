@@ -4,9 +4,11 @@ Stand 05.12.2026. Reihenfolge verbindlich, Detailvorschläge keine bereits imple
 - [x] Importierten Spielstand nach Reload starten. Absturz aus #47571662107 lokal reproduziert und behoben.
 - [x] Nativen Spielstand nach Offline-Reload starten und migrierten Altstand im Slotmenü wiederfinden.
 - [x] Fehlerhafte Importdateien im Browser ablehnen und Teilimport bei simulierter Speicherquota vollständig zurückrollen.
-- [ ] Backup-Wiederherstellung im Browser und Mehrtab-Verhalten prüfen.
+- [x] Backup im Browser wiederherstellen und bestätigungspflichtige Ersetzung aus einem veralteten Slotmenü absichern.
+- [ ] Gleichzeitiges Speichern desselben laufenden Spiels in mehreren Tabs prüfen.
 - [ ] Multiplayer-Nachrichten und echte Host/Client-Kompatibilität prüfen; keine Servermigration.
-- [ ] Performance-Baseline auf Desktop und mobilem Gerät erheben; Speicherwachstum prüfen.
+- [x] Kurze Cloud-Baseline für Desktop und Touch-Simulation dokumentieren.
+- [ ] Performance auf echter Mobilhardware und Speicherwachstum über längere Sitzungen prüfen.
 - [ ] Beide CI-Jobs grün, spielbare Vorschau prüfen.
 ## P1 Grafik und Atmosphäre – teilweise implementiert, nicht freigegeben
 Fassaden, Fenster, Dachdetails, beschädigte Fahrzeuge, Straßenverschmutzung, Vegetation, Licht/Schatten, Wetter und Sound. Bestehende Moabit-Karte erhalten. Zuerst vorhandene Änderungen visuell prüfen; kleine sichtbare Pakete, keine pauschale Neugestaltung.

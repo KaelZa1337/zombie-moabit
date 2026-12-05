@@ -68,3 +68,25 @@ Der erweiterte Parser-Test war vor der Korrektur rot. Der Komplettlauf
 danach war grün (14 Funktionstests, 4 Browser-Tests). Im Browser blieben
 nach dem Quota-Fehler keine Einträge des Teilimports zurück. Derselbe
 Dialog nahm anschließend den gültigen Spielstand an.
+
+## 05.12.2026 · Speicherplätze in mehreren Tabs und Vorschau
+
+Das Slotmenü kann geöffnet bleiben, während ein zweiter Tab einen
+Spielstand anlegt. Die Rückfrage vor dem Ersetzen verwendet jetzt die
+aktuelle Slotliste. Wenn beim erneuten Lesen zur Erstellung ein zweiter
+Slot inzwischen existiert, wird ohne Bestätigung kein Backup und keine
+Ersetzung ausgeführt. Nach dem Abbruch zeigt das Menü die aktuelle
+Liste. Das ist keine allgemeine Koordination gleichzeitiger
+Schreibzugriffe mehrerer Tabs.
+
+Der Browser-Test fügt einen Slot in einem zweiten Tab hinzu, bricht
+das Ersetzen ab und startet danach einen ausdrücklich gelöschten
+und aus dem lokalen Backup wiederhergestellten Stand. Die
+Vorschau-Zusammenstellung enthält jetzt auch das in `index.html`
+referenzierte Apple-Touch-Icon.
+
+Der Funktionstest zur unbestätigten Ersetzung schlug vor der Korrektur
+fehl. Danach bestanden 15 Funktionstests und alle 5 Browser-Tests.
+Die Browser-Suite startete Spiele direkt aus der lokalen
+Vorschau-Zusammenstellung. Alle sechs HTTP-Dateien wurden byteweise
+mit dem Checkout verglichen.

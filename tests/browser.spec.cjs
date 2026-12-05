@@ -108,3 +108,45 @@ test('native save and legacy migration survive an offline reload',async({page,co
  expect(await page.evaluate(id=>JSON.parse(localStorage.getItem('za_base_'+id)).gid,slotId)).toBe(slotId);
  expect(errors).toEqual([]);
 });
+
+test('a stale slot menu asks before replacement and preserves a deleted save in its backup',async({page,context})=>{
+ const url='http://127.0.0.1:8765/';
+ await page.addInitScript(()=>{
+  localStorage.setItem('za_help','1');
+  localStorage.setItem('za_slots',JSON.stringify([{id:'first',mode:'solo',wave:4,lvl:3,t:1}]));
+  localStorage.setItem('za_base_first',JSON.stringify({res:{wood:39},wave:4}));
+  localStorage.setItem('za_me_first',JSON.stringify({lvl:3}));
+ });
+ await page.goto(url,{waitUntil:'domcontentloaded'});
+ await page.locator('#goSolo').click({timeout:120000});
+ await expect(page.locator('#slotP .slotr')).toHaveCount(1);
+
+ const otherTab=await context.newPage();
+ await otherTab.goto(url+'sw.js');
+ await otherTab.evaluate(()=>{
+  const slots=JSON.parse(localStorage.getItem('za_slots'));
+  slots.push({id:'other',mode:'solo',wave:2,lvl:1,t:2});
+  localStorage.setItem('za_base_other',JSON.stringify({res:{wood:13},wave:2}));
+  localStorage.setItem('za_slots',JSON.stringify(slots));
+ });
+ await otherTab.close();
+
+ const confirmation=page.waitForEvent('dialog',{timeout:15000}).then(async dialog=>{
+  const message=dialog.message();
+  await dialog.dismiss();
+  return message;
+ });
+ await page.locator('#slotP [data-s="new"]').click();
+ expect(await confirmation).toContain('älteste Spielstand');
+ expect(await page.evaluate(()=>JSON.parse(localStorage.getItem('za_slots')).map(s=>s.id))).toEqual(['first','other']);
+ expect(await page.evaluate(()=>JSON.parse(localStorage.getItem('za_base_first')).res.wood)).toBe(39);
+ await expect(page.locator('body')).not.toHaveClass(/ingame/);
+ await expect(page.locator('#slotP .slotr')).toHaveCount(2);
+ page.once('dialog',dialog=>dialog.accept());
+ await page.locator('[data-s="del:first"]').click();
+ await expect(page.locator('#slotP .slotr')).toHaveCount(1);
+ await page.getByRole('button',{name:/Sicherung wiederherstellen/}).click();
+ await page.locator('#slotP .slotb').filter({hasText:'Welle 4'}).click();
+ await expect(page.locator('body')).toHaveClass(/ingame/,{timeout:30000});
+ await expect(page.locator('#lv')).toHaveText('Lv 3');
+});

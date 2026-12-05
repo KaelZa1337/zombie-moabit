@@ -38,3 +38,16 @@ test('loaded characters default malformed skills and inventory fields',()=>{
  assert.equal(Object.keys(me.sk).length,0);
  assert.deepEqual(inv.map(({r,u})=>[r,u]),[[0,0],[2,7],[0,0]]);
 });
+
+test('slot creation without confirmation cannot replace a save added by another tab',()=>{
+ const slots=[{id:'one',mode:'solo',t:1},{id:'two',mode:'solo',t:2}];
+ const source=h.slice(h.indexOf('function slotNew('),h.indexOf('function loadSlot('));
+ const create=vm.runInNewContext(source+';slotNew',{
+  legacyMigrationFailed:false,
+  slotsGet:()=>slots,
+  backupSlot:()=>assert.fail('replacement was not confirmed'),
+  LS:{set:()=>assert.fail('slot metadata was overwritten')},
+  ri:()=>10
+ });
+ assert.equal(create('solo',false),null);
+});
