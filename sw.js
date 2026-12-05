@@ -1,4 +1,4 @@
-const C = 'zombie-moabit-v74-stability-1';
+const C = 'zombie-moabit-v74-stability-2';
 const PREFIX = 'zombie-moabit-';
 const ASSETS = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png'];
 self.addEventListener('install', e => {
@@ -11,11 +11,12 @@ self.addEventListener('activate', e => {
 });
 self.addEventListener('fetch', e => {
   const u = new URL(e.request.url);
+  if (u.pathname === '/api' || u.pathname.startsWith('/api/')) return;
   if (e.request.method !== 'GET' || u.origin !== location.origin ||
       !u.href.startsWith(self.registration.scope) || e.request.headers.has('range')) return;
   const network = fetch(e.request);
   const cacheWrite = network.then(r => {
-    if (!r.ok || r.status === 206 || r.type !== 'basic') return;
+    if (!r.ok || r.status === 206 || r.type !== 'basic' || /no-store|private/i.test(r.headers.get('Cache-Control') || '')) return;
     const copy = r.clone();
     return caches.open(C).then(c => c.put(e.request, copy));
   }).catch(() => {});
