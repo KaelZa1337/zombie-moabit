@@ -1,8 +1,10 @@
+import {newWorld,move,attack,step} from './world.mjs';
 import {WebSocketServer,WebSocket} from 'ws';
 import {createHash} from 'node:crypto';
 export function attachRealtime(server,{db,origin}){
  const wss=new WebSocketServer({noServer:true,maxPayload:4096,perMessageDeflate:false});
- const rooms=new Map();
+ const rooms=new Map(), worlds=new Map(), loading=new Map();
+ async function worldFor(id){if(worlds.has(id))return worlds.get(id);if(!loading.has(id))loading.set(id,Promise.resolve(db.loadWorld(id)).then(v=>{const w=v?.version===1?v:newWorld();worlds.set(id,w);return w}).finally(()=>loading.delete(id)));return loading.get(id)}
  const reject=(s,code=403)=>{s.end('HTTP/1.1 '+code+' Forbidden\r\nConnection: close\r\n\r\n')};
  server.on('upgrade',async(req,socket,head)=>{
  socket.on('error',()=>{});socket.setTimeout(5000,()=>socket.destroy());
@@ -13,20 +15,21 @@ export function attachRealtime(server,{db,origin}){
  if(!token)return reject(socket,401);
  const h=createHash('sha256').update(token).digest('hex'),a=await db.session(h,new Date());
  if(!a||!await db.canJoin(a.id,id))return reject(socket);
- if(socket.destroyed)return;socket.setTimeout(0);
+ if(!rooms.has(id)&&!worlds.has(id)&&worlds.size+loading.size>=100)return reject(socket,503);
+ await worldFor(id);if(socket.destroyed)return;socket.setTimeout(0);
  wss.handleUpgrade(req,socket,head,ws=>join(ws,id,a,h));
  }catch{socket.destroy()}
  });
  function join(ws,id,a,h){
  let room=rooms.get(id);if(!room){if(rooms.size>=100){ws.close(1013,'capacity');return}room=new Map();rooms.set(id,room)}
  const old=room.get(a.id);if(!old&&room.size>=8){ws.close(1013,'capacity');return}
- const p={ws,id:a.id,name:a.username,x:old?.x??0,y:old?.y??0,last:0,alive:true,h,seq:0};room.set(a.id,p);if(old)old.ws.close(4001,'replaced');
+ const p={ws,id:a.id,name:a.username,x:old?.x??2000,y:old?.y??2000,hp:old?.hp??100,movedAt:Date.now(),attackedAt:0,last:0,alive:true,h,seq:0};room.set(a.id,p);if(old)old.ws.close(4001,'replaced');
  ws.on('error',()=>{});ws.on('pong',()=>p.alive=true);
- ws.on('message',raw=>{if(room.get(a.id)!==p)return;const t=Date.now();if(t-p.last<50)return;p.last=t;try{const m=JSON.parse(raw.toString());if(m.t!=='position'||!Number.isFinite(m.x)||!Number.isFinite(m.y)||Math.abs(m.x)>100000||Math.abs(m.y)>100000)return;p.x=m.x;p.y=m.y;p.seq++}catch{}});
+ ws.on('message',raw=>{if(room.get(a.id)!==p)return;const t=Date.now();if(t-p.last<50)return;p.last=t;try{const m=JSON.parse(raw.toString());if(m.t==='position'&&move(p,m.x,m.y,t))p.seq++;else if(m.t==='attack'&&typeof m.id==='string')attack(worlds.get(id),p,m.id,t)}catch{}});
  ws.on('close',()=>{if(room.get(a.id)===p)room.delete(a.id);if(!room.size)rooms.delete(id)});
  ws.send(JSON.stringify({t:'welcome',id:a.id,lobby:id}));
  }
- const tick=setInterval(()=>{for(const room of rooms.values()){const msg=JSON.stringify({t:'snapshot',players:[...room.values()].map(({id,name,x,y,seq})=>({id,name,x,y,seq}))});for(const p of room.values())if(p.ws.readyState===WebSocket.OPEN&&p.ws.bufferedAmount<65536)p.ws.send(msg)}},100);
+ const tick=setInterval(()=>{for(const [id,room] of rooms){const world=worlds.get(id);step(world,room.values(),0.1);const msg=JSON.stringify({t:'snapshot',world,players:[...room.values()].map(({id,name,x,y,seq,hp})=>({id,name,x,y,seq,hp}))});for(const p of room.values())if(p.ws.readyState===WebSocket.OPEN&&p.ws.bufferedAmount<65536)p.ws.send(msg)}},100);
  let checking=false;const heartbeat=setInterval(async()=>{if(checking)return;checking=true;try{for(const [id,room] of rooms)for(const p of room.values()){if(!p.alive){p.ws.terminate();continue}try{if(!await db.session(p.h,new Date())||!await db.canJoin(p.id,id)){p.ws.close(4003,'access revoked');continue}p.alive=false;p.ws.ping()}catch{p.ws.close(1011,'authorization unavailable')}}}finally{checking=false}},15000);
- tick.unref();heartbeat.unref();wss.on('close',()=>{clearInterval(tick);clearInterval(heartbeat)});return wss;
+ let saving=false;const persist=setInterval(async()=>{if(saving)return;saving=true;try{for(const [id,w] of worlds){try{await db.saveWorld(id,w);if(!rooms.has(id)&&worlds.get(id)===w)worlds.delete(id)}catch(e){if(e.code==='23503'&&!rooms.has(id))worlds.delete(id)}}}finally{saving=false}},5000);persist.unref();tick.unref();heartbeat.unref();wss.on('close',()=>{clearInterval(tick);clearInterval(heartbeat);clearInterval(persist)});return wss;
 }
