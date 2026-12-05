@@ -19,3 +19,5 @@ jobs:
 
       - run: node --check server/app.mjs
       - run: node --test server/api.test.mjs
+
+      - run: node --check account.js
