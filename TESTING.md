@@ -17,6 +17,6 @@ Bestehende Tests erhalten; bei jeder Änderung passende Regression ergänzen. De
 ## Freigabe
 Beide Jobs am selben Code-Stand grün; relevante Gameplay-Prüfungen bestanden; Vorschau-Artefakt tatsächlich starten, notwendige Assets prüfen; bekannte Grenzen dokumentieren. Keine Fehler durch Entfernen von Tests verstecken. Keine Live-Veröffentlichung ohne ausdrückliche Freigabe.
 ## Regression aus Run 47571662107
-Der Import-Roundtrip mit einem Messer ohne Seltenheitsstufe bleibt als Regressionstest erhalten. Der Browser prüft Start und Lebensanzeige und meldet JavaScript-Fehler. Aktuelle Ergebnisse stehen in PROJECT_STATUS.md.
+Der Import-Roundtrip mit einem Messer ohne Seltenheitsstufe bleibt als Regressionstest erhalten. Der Browser prüft Start und Lebensanzeige und meldet JavaScript-Fehler. Der Roundtrip prüft auch einen ungültigen Fertigkeitscontainer und vergleicht den Speicherzustand vor und nach einem simulierten Quota-Fehler. Aktuelle Ergebnisse stehen in PROJECT_STATUS.md.
 ## Ergebnisprotokoll
 SHA, Datum, Testbefehle, Run-ID, Ergebnisse, Reproduktion, Änderungen, Vorschau-Link, offene Risiken. Status implementiert != getestet != freigegeben.

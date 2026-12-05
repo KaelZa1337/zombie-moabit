@@ -49,3 +49,22 @@ Der neue Test war vor der Korrektur rot und danach grün. Komplettlauf
 mit Node 22.23.5, Playwright 1.51.1 und Chromium 156: 14/14
 Funktionstests und 4/4 Browser-Tests bestanden. Der neue Slot startete
 nach Offline-Reload. Der migrierte Slot blieb im Menü sichtbar.
+
+## 05.12.2026 · Beschädigte Importdaten und Speicherquota
+
+Ein v1-Import mit `me.sk: null` passierte zuvor die Validierung. Die
+Startberechnung brach danach beim Lesen von `vit` ab. Neue Importe
+weisen vorhandene ungültige Fertigkeitsdaten zurück. Beim Laden bereits
+vorhandener Stände wird ein fehlender oder ungültiger Fertigkeitscontainer
+durch leere Fertigkeiten ersetzt. Ein v1-Export ohne Fertigkeitsfeld
+bleibt kompatibel.
+
+Der Browser-Roundtrip prüft zusätzlich die Fehlermeldung im Dateidialog
+und simuliert `QuotaExceededError` beim Schreiben des Charakters. Nach
+der Fehlermeldung müssen Slotliste, Basis, Charakter und Story-Daten
+dem Zustand vor dem Import entsprechen.
+
+Der erweiterte Parser-Test war vor der Korrektur rot. Der Komplettlauf
+danach war grün (14 Funktionstests, 4 Browser-Tests). Im Browser blieben
+nach dem Quota-Fehler keine Einträge des Teilimports zurück. Derselbe
+Dialog nahm anschließend den gültigen Spielstand an.

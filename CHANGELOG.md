@@ -1,6 +1,7 @@
 # Entwicklungschronik
 Unreleased – Entwicklungsbranch, keine Live-Freigabe. Auswahl aus bisherigen Projektarbeiten; Git-Historie ist maßgeblich.
 ## Stabilisierung
+- 05.12.2026 · Fehlerhafte Fertigkeitsdaten beim Import zurückgewiesen. Browser-Regression für Quota-Fehler und Rollback ergänzt.
 - 05.12.2026 · Service Worker auch im sicheren Loopback-Kontext. Offline-Reload mit neuem und migriertem Slot im Browser geprüft.
 - 05.12.2026 · Importstart: Inventargegenstände beim Laden normalisiert. 14 Funktionstests und 3 Browser-Tests lokal grün.
 - Cache- und Offline-Schutz, lokale Backups und Speicherwarnungen (docs/LIVE-STABILISIERUNG.md).

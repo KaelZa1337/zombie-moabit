@@ -27,9 +27,39 @@ test('portable save import export and reload',async({page})=>{
  await expect(page.locator('#goSolo')).toBeEnabled({timeout:120000});
  await page.locator('#goSolo').click();
  const payload={format:'zombie-moabit-save',version:1,slot:{mode:'solo'},base:{res:{wood:42},wave:7},me:{lvl:3,inv:[{id:'s1',k:'w',b:'knife'}]},story:'1'};
- const chooser=page.waitForEvent('filechooser');
- await page.getByRole('button',{name:'Spielstand importieren'}).click();
- await (await chooser).setFiles({name:'save.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(payload))});
+ const importSave=async data=>{
+  const chooser=page.waitForEvent('filechooser');
+  await page.getByRole('button',{name:'Spielstand importieren'}).click();
+  await (await chooser).setFiles({name:'save.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(data))});
+ };
+ const rejectedImport=async(data,message)=>{
+  const dialog=page.waitForEvent('dialog').then(async alert=>{
+   const text=alert.message();
+   await alert.accept();
+   return text;
+  });
+  await importSave(data);
+  expect(await dialog).toContain(message);
+ };
+ await rejectedImport({...payload,me:{...payload.me,sk:null}},'Ungültige Fertigkeiten im Spielstand');
+ const saveData=()=>page.evaluate(()=>Object.fromEntries(
+  Object.keys(localStorage).filter(key=>/^za_(slots$|base_|me_|story_)/.test(key))
+   .map(key=>[key,localStorage.getItem(key)])
+ ));
+ const before=await saveData();
+ await page.evaluate(()=>{
+  const setItem=Storage.prototype.setItem;
+  Storage.prototype.setItem=function(key,value){
+   if(this===localStorage&&key.startsWith('za_me_')){
+    Storage.prototype.setItem=setItem;
+    throw new DOMException('Test quota error','QuotaExceededError');
+   }
+   return setItem.call(this,key,value);
+  };
+ });
+ await rejectedImport(payload,'Speichern fehlgeschlagen');
+ expect(await saveData()).toEqual(before);
+ await importSave(payload);
  await expect(page.locator('#slotP .slotb').filter({hasText:'Welle 7'})).toBeVisible();
  await page.locator('#slotP [data-s="x"]').click();
  await expect(page.locator('#goSolo')).toBeVisible();
@@ -68,7 +98,8 @@ test('native save and legacy migration survive an offline reload',async({page,co
  const slotId=await page.evaluate(()=>JSON.parse(localStorage.getItem('za_slots')).find(s=>!s.old).id);
  await expect.poll(()=>page.evaluate(()=>Boolean(navigator.serviceWorker.controller)),{timeout:30000}).toBe(true);
  await context.setOffline(true);
- await page.reload({waitUntil:'domcontentloaded'});
+ const offlineResponse=await page.reload({waitUntil:'domcontentloaded'});
+ expect(offlineResponse?.fromServiceWorker()).toBe(true);
  await page.locator('#goSolo').click({timeout:120000});
  await expect(legacy).toBeVisible();
  await page.locator('#slotP .slotb').filter({hasText:'Welle 1'}).click();

@@ -8,7 +8,7 @@ test('failed slot metadata write never deletes existing saves',()=>{let deleted=
 
 test('backup restoration rolls back every failed write and preserves old saves',()=>{for(const fail of ['za_base_new','za_me_new','za_story_new','za_slots',null]){const data=new Map([['za_slots',[{id:'old'}]],['za_base_old',{res:{wood:9}}]]);const c={legacyMigrationFailed:false,slotsGet:()=>data.get('za_slots'),storageFail:()=>{},localStorage:{getItem:k=>data.has(k)?data.get(k):null,setItem:(k,v)=>{if(k===fail)throw Error('quota');data.set(k,v)}},LS:{set:(k,v)=>{if(k===fail)return false;data.set(k,v);return true},del:k=>data.delete(k)}};const f=vm.runInNewContext(h.slice(h.indexOf('function restoreLiveBackup('),h.indexOf('function backupSlot('))+';restoreLiveBackup',c);assert.equal(f({slot:{id:'backup'},base:{res:{}},me:{lvl:1},story:'1'},'new'),fail===null);assert.equal(data.get('za_base_old').res.wood,9);assert.equal(data.get('za_slots').length,fail===null?2:1);for(const k of ['za_base_new','za_me_new','za_story_new'])assert.equal(data.has(k),fail===null)}});
 
-test('portable save roundtrip and legacy base without version',()=>{const parse=vm.runInNewContext(h.slice(h.indexOf('function parsePortableSave('),h.indexOf('function portableSaveControls('))+';parsePortableSave');const p={format:'zombie-moabit-save',version:1,slot:{id:'old',mode:'solo'},base:{res:{wood:42},wave:7},me:{lvl:3,inv:[{id:'s1',k:'w',b:'knife'}]},story:'1'};const v=parse(JSON.stringify(p),'solo');assert.equal(v.base.res.wood,42);assert.equal(v.slot.wave,7);assert.equal(v.slot.id,undefined);assert.equal(v.story,'1');for(const bad of [{...p,version:2},{...p,me:{lvl:1,inv:[null]}},{...p,base:{res:{wood:-1}}},{...p,slot:{mode:'multi'}}])assert.throws(()=>parse(JSON.stringify(bad),'solo'));assert.throws(()=>parse('{','solo'));assert.throws(()=>parse(' '.repeat(2000001),'solo'));assert.throws(()=>parse(JSON.stringify(p).replace('"wood":42','"__proto__":{}'),'solo'));});
+test('portable save roundtrip and legacy base without version',()=>{const parse=vm.runInNewContext(h.slice(h.indexOf('function parsePortableSave('),h.indexOf('function portableSaveControls('))+';parsePortableSave');const p={format:'zombie-moabit-save',version:1,slot:{id:'old',mode:'solo'},base:{res:{wood:42},wave:7},me:{lvl:3,inv:[{id:'s1',k:'w',b:'knife'}]},story:'1'};const v=parse(JSON.stringify(p),'solo');assert.equal(v.base.res.wood,42);assert.equal(v.slot.wave,7);assert.equal(v.slot.id,undefined);assert.equal(v.story,'1');for(const bad of [{...p,version:2},{...p,me:{lvl:1,inv:[null]}},{...p,me:{...p.me,sk:null}},{...p,me:{...p.me,sk:{vit:'3'}}},{...p,base:{res:{wood:-1}}},{...p,slot:{mode:'multi'}}])assert.throws(()=>parse(JSON.stringify(bad),'solo'));assert.throws(()=>parse('{','solo'));assert.throws(()=>parse(' '.repeat(2000001),'solo'));assert.throws(()=>parse(JSON.stringify(p).replace('"wood":42','"__proto__":{}'),'solo'));});
 
 test('legacy migration retries without committing partial slot metadata',()=>{for(const key of ['za_base_gsoloold','za_me_gsoloold','za_slots']){const data=new Map([['za_base_solo',{res:{wood:8}}],['za_me',{lvl:4}]]);let fail=key;const c={LS:{get:k=>data.get(k),set:(k,v)=>{if(k===fail)return false;data.set(k,v);return true}}};const f=vm.runInNewContext(h.slice(h.indexOf('let legacyMigrationFailed='),h.indexOf('function slotTouch('))+';({get:slotsGet,failed:()=>legacyMigrationFailed})',c);f.get();assert.equal(f.failed(),true);assert.equal(data.has('za_slots'),false);assert.equal(data.get('za_base_solo').res.wood,8);fail=null;assert.equal(f.get().length,1);assert.equal(f.failed(),false);assert.equal(data.get('za_me_gsoloold').lvl,4);assert.equal(data.get('za_slots').length,1)}});
 
@@ -22,18 +22,19 @@ test('closed connections cannot dispatch late packets',()=>{const src=h.slice(h.
 
 test('character cleanup is suspended when migration fails',()=>{const src=h.slice(h.indexOf('const keys=[],savedSlots=slotsGet();'),h.indexOf("if(!m0)toast('Neuer Charakter"));let reads=0,deletes=0;const c={slotsGet:()=>{reads++;return []},legacyMigrationFailed:true,localStorage:{length:5,key:i=>'za_me_'+i},LS:{get:()=>({t:0}),del:()=>deletes++},gid:'current'};vm.runInNewContext(src,c);assert.equal(reads,1);assert.equal(deletes,0)});
 
-test('loaded inventory defaults missing or invalid rarity and upgrade',()=>{
+test('loaded characters default malformed skills and inventory fields',()=>{
  const source=h.slice(h.indexOf('function normMe('),h.indexOf('let base=fixBase(defBase())'));
  const inv=[
   {id:'s1',k:'w',b:'knife'},
   {id:'s2',k:'w',b:'knife',r:2,u:7},
   {id:'s3',k:'w',b:'knife',r:99,u:-1}
  ];
- const me={inv};
+ const me={inv,sk:null};
  const normalize=vm.runInNewContext(source+';normMe',{
   me, OLDW:{}, WPN:{knife:{}}, RAR:[{},{},{},{}],
   clamp:(n,min,max)=>Math.max(min,Math.min(max,n))
  });
  normalize();
+ assert.equal(Object.keys(me.sk).length,0);
  assert.deepEqual(inv.map(({r,u})=>[r,u]),[[0,0],[2,7],[0,0]]);
 });
