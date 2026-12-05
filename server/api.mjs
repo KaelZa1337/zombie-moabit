@@ -39,6 +39,15 @@ export function createApi({db,password,origin,invite,now=()=>Date.now()}){
  if(method==='POST'&&path==='/api/logout'){await db.deleteSession(hash(token));return response(200,{ok:true},{'Set-Cookie':cookie('',0)})}
  if(method==='GET'&&path==='/api/me')return response(200,{username:account.username});
  if(method==='GET'&&path==='/api/saves')return response(200,{saves:await db.listSaves(account.id)});
+ if(method==='GET'&&path==='/api/friends')return response(200,{friends:await db.friends(account.id)});
+ if(method==='POST'&&['/api/friends/request','/api/friends/accept'].includes(path)){
+ const u=body.username;if(typeof u!=='string'||!/^[a-z0-9_]{3,24}$/.test(u)||u===account.username)return response(400,{error:'username'});
+ const ok=await db.friendAction(account.id,u,path.endsWith('/accept'));return response(ok?200:409,{ok});
+ }
+ if(method==='GET'&&path==='/api/lobbies')return response(200,{lobbies:await db.lobbies(account.id)});
+ if(method==='POST'&&path==='/api/lobbies'){const id=randomUUID();await db.createLobby(id,account.id);return response(201,{id})}
+ const lobby=/^\/api\/lobbies\/([0-9a-f-]{36})\/(invite|accept|leave)$/.exec(path);
+ if(method==='POST'&&lobby){const [,id,action]=lobby;if(action==='invite'&&(typeof body.username!=='string'||!/^[a-z0-9_]{3,24}$/.test(body.username)))return response(400,{error:'username'});const ok=await db.lobbyAction(account.id,id,action,body.username);return response(ok?200:403,{ok})}
  const slot=/^\/api\/saves\/([a-zA-Z0-9_-]{1,48})$/.exec(path)?.[1];
  if(slot&&method==='GET'){const v=await db.getSave(account.id,slot);return v?response(200,v):response(404,{error:'not_found'})}
  if(slot&&method==='PUT'){
