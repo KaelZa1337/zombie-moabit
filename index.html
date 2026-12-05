@@ -2092,6 +2092,7 @@ function bkPanel(el,md,refresh){const p=document.createElement('div');p.style.cs
  for(const q of slotsGet().filter(q=>q.mode===md))button('Export · Welle '+(q.wave||1),()=>bkDownload(bkRead(q.id,md)));
  const input=document.createElement('input');input.type='file';input.accept='.json,application/json';input.hidden=true;input.onchange=async()=>{try{const f=input.files[0];if(!f)return;if(f.size>2000000)throw Error('Datei zu groß');bkRestore(JSON.parse(await f.text()),md);refresh()}catch(e){alert('Import: '+e.message)}finally{input.value=''}};p.appendChild(input);button('Importieren',()=>input.click());
  for(const v of bkList().filter(v=>v&&v.mode===md)){button('Backup exportieren · '+new Date(v.created).toLocaleString('de-DE'),()=>bkDownload(bkValidate(v)));button('Backup wiederherstellen · Welle '+(v.base?.wave||'?'),()=>{bkRestore(v,md);refresh()})}el.appendChild(p)}
+window.ZMBackup=Object.freeze({list:slotsGet,read:bkRead,restore:bkRestore});
 function slotNew(md){const a=slotsGet(),mine=a.filter(q=>q.mode===md).sort((x,y)=>y.t-x.t);for(const q of mine.slice(1)){try{bkAuto(q.id,md)}catch(e){alert('Neues Spiel abgebrochen: Sicherung fehlgeschlagen.');throw e}}for(const q of mine.slice(1)){LS.del('za_base_'+q.id);LS.del('za_me_'+q.id)}const keep=a.filter(q=>q.mode!==md||q===mine[0]),id='g'+Date.now().toString(36)+ri(10,99);keep.push({id,mode:md,t:Date.now(),wave:1,lvl:1});LS.set('za_slots',keep);return id}
 function loadSlot(id){GID=id;const b=LS.get('za_base_'+id);base=fixBase(b&&b.res?b:defBase());base.gid=id;const m0=LS.get('za_me_'+id);me=Object.assign(defMe(),m0&&m0.lvl?m0:{});normMe();P.hp=S().maxHp;P.sh=0;applyOpts();LS.set('za_base_'+id,base);slotTouch()}
 function clientChar(gid){GID=gid;const m0=LS.get('za_me_'+gid);me=Object.assign(defMe(),m0&&m0.lvl?m0:{});normMe();P.hp=S().maxHp;P.sh=0;
@@ -3605,5 +3606,6 @@ requestAnimationFrame(loop);connect();
 addEventListener('visibilitychange',()=>{if(document.hidden)saveMe(true);else setTimeout(gfxCheck,600)});
 }
 </script>
+<script src="./account.js" defer></script>
 </body>
 </html>
