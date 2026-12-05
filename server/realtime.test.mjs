@@ -7,7 +7,7 @@ import {attachRealtime} from './realtime.mjs';
 import {createHash} from 'node:crypto';
 test('private websocket rejects outsiders and delivers authoritative snapshots',{timeout:10000},async()=>{
  const token='a'.repeat(64),hash=createHash('sha256').update(token).digest('hex'),lobby='12345678-1234-1234-1234-123456789abc',origin='https://game.example';
- const db={session:async h=>h===hash?{id:'a',username:'alice'}:null,canJoin:async(a,l)=>a==='a'&&l===lobby,loadWorld:async()=>null,loadCharacter:async()=>null,saveWorld:async()=>{},saveCharacter:async()=>{}};
+ const db={session:async h=>h===hash?{id:'a',username:'alice'}:null,canJoin:async(a,l)=>a==='a'&&l===lobby,loadWorld:async()=>null,loadCharacter:async()=>null,saveLobby:async()=>{}};
  const server=http.createServer(),wss=attachRealtime(server,{db,origin});server.listen(0,'127.0.0.1');await once(server,'listening');const url='ws://127.0.0.1:'+server.address().port+'/api/realtime?lobby='+lobby;
  let ws,bad;
  try{
