@@ -15,3 +15,12 @@ Zuerst aktuellen Git-Stand und CI prüfen (zuletzt bekannter Lauf 47571662107). 
 8. Abschließende Performance- und Integrationstests, separat spielbare Vorschau.
 
 Nach Stabilisierung sichtbare Verbesserungen priorisieren. Eigenständig innerhalb des Auftrags implementieren, testen, korrigieren und weiterarbeiten. Abschlussbericht mit tatsächlichen Änderungen, Testergebnissen, Commit, Vorschau und Blockern. Keine ungeprüfte Spielbarkeit behaupten.
+
+## Pflichtlektüre zu Beginn jeder Sitzung
+- ROADMAP.md: Prioritäten und nächste Arbeitspakete.
+- GAME_DESIGN.md: Gestaltungsrichtung und offene Designentscheidungen.
+- PROJECT_STATUS.md: aktueller Blocker und Übergabe.
+- CHANGELOG.md: bisherige Änderungen.
+- TESTING.md: Reproduktion und Freigabekriterien.
+- docs/LIVE-STABILISIERUNG.md: technische Vorgeschichte.
+Status und CI immer gegen aktuellen Git-Stand prüfen. ROADMAP, PROJECT_STATUS und CHANGELOG nach jedem Arbeitspaket pflegen.
