@@ -51,6 +51,8 @@ Der westliche Abschnitt der Birkenstraße hat Abläufe, Ablagerungen am Bordstei
 Der Referenzabschnitt der Birkenstraße trägt seinen Namen auf zwei Straßenplatten. Die Beschriftung auf der Fahrbahn entfällt an diesem Abschnitt. Ausgebesserte Platten und dunklere Fugen ergänzen die Gehwege.
 ## P1 · Stadtgrafik 07
 Vier neue Erdgeschossvarianten geben der Birkenstraße Glasfronten, Holztüren, Rollläden und Steinsockel. Die Varianten teilen eine Textur; vorhandene Eingänge bleiben im bestehenden Geometriepfad.
+## P1 · Stadtgrafik 08
+Schnee ist weicher und treibt mit einer zeitbasierten Bewegung durch die Szene. Verfügbare Ressourcen behalten eine schmale Bodenmarkierung. Nur das ausgewählte Objekt hebt sich mit hellerem Ton und Puls hervor.
 ## Risiken/offen
 Lokale Backups schützen nicht vor Löschung sämtlicher Browserdaten. Importvalidierung und Migration haben gezielte Regressionstests. Offen sind längere Speichermessungen, echte Mobilgeräte, eine reale Multiplayer-Sitzung sowie Mehrtab-Tests auf Browsern ohne Web Locks. Der Lösch- und Ersetzungsschutz sowie die Mehrtab-Exklusivität setzen Web Locks voraus. Die Proxy-Verbindungen zu allen drei MQTT-Relays scheiterten mit HTTP 403. GitHub Actions erzeugt ein ZIP-Artefakt. Eine spielbare Online-Vorschau setzt eine gesonderte Bereitstellung voraus.
 ## Orientierung

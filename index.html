@@ -521,7 +521,7 @@ details.fold{margin-top:10px;background:rgba(0,0,0,.18);border-radius:12px;paddi
 <div id="intro"><div class="in1">Ein Dank an <b>Omar</b>, <b>Kurosh</b>, <b>Yoshi</b> und <b>Ahmad</b><br>für das Testen des Games.</div><div class="in2">#free S</div><div class="in3">Tippen zum Überspringen</div></div>
 <div id="start"><div class="vig"></div><div class="moon"></div><div class="fog f1"></div><div class="fog f2"></div><div id="embers"></div>
  <svg class="sky" viewBox="0 0 400 150" preserveAspectRatio="none"><path fill="#140608" d="M0 150V100h14V78h18v22h8V64l10-6 12 8v30h10V84h14v12h8V30h4V14h2v16h4v66h10V70l14-8v34h8V78h22v18h10V56l6 4 8-6 10 8v34h12V86h18V52h10l4-8 8 6v46h14V72h18v24h12V90h14v60z"/><path fill="#0a0305" d="M0 150v-26c20-4 30 6 52 2s40-10 64-4 34 8 60 4 44-12 70-6 40 8 62 4 48-8 92 0v26z"/><g fill="#0a0305"><path d="M60 128l-3-14 3-8 2 6 1-9 2 8 2-6 1 10-3 13z"/><path d="M300 132l-2-12 3-7 1 5 2-8 2 7 2-5v9l-3 11z"/><path d="M182 136l-2-9 2-6 1 4 2-6 1 5 2-3-1 8-2 7z"/></g></svg>
- <div id="startL"><div class="tbox"><div class="tsub">Berlin · Moabit · Stadtgrafik 07</div>
+ <div id="startL"><div class="tbox"><div class="tsub">Berlin · Moabit · Stadtgrafik 08</div>
  <h1 id="title" data-t="ZOMBIE APOKALYPSE">ZOMBIE <br>APOKALYPSE</h1>
  <p id="areaT">Die Birkenstraße ist gefallen. Überlebe die Nacht.</p></div>
  <ul>
@@ -3494,7 +3494,18 @@ function build3(){if(!R3)return;const st={};W3=st;st.streetSigns=makeBirkenStree
  st.beamTex=(()=>{const c=document.createElement('canvas');c.width=32;c.height=128;const g=c.getContext('2d'),v=g.createLinearGradient(0,0,0,128);v.addColorStop(0,'rgba(255,255,255,0)');v.addColorStop(.55,'rgba(255,255,255,.35)');v.addColorStop(1,'rgba(255,255,255,1)');g.fillStyle=v;g.fillRect(0,0,32,128);g.globalCompositeOperation='destination-in';const h=g.createLinearGradient(0,0,32,0);h.addColorStop(0,'rgba(0,0,0,.25)');h.addColorStop(.5,'rgba(0,0,0,1)');h.addColorStop(1,'rgba(0,0,0,.25)');g.fillStyle=h;g.fillRect(0,0,32,128);return new T3.CanvasTexture(c)})();
  st.ringTex=(()=>{const c=document.createElement('canvas');c.width=c.height=64;const g=c.getContext('2d'),r=g.createRadialGradient(32,32,14,32,32,31);r.addColorStop(0,'rgba(255,210,90,0)');r.addColorStop(.6,'rgba(255,210,90,.95)');r.addColorStop(.8,'rgba(255,210,90,.35)');r.addColorStop(1,'rgba(255,210,90,0)');g.fillStyle=r;g.fillRect(0,0,64,64);return new T3.CanvasTexture(c)})();
  st.wRingTex=st.wRingTex||(()=>{const c=document.createElement('canvas');c.width=c.height=64;const g=c.getContext('2d'),r=g.createRadialGradient(32,32,13,32,32,31);r.addColorStop(0,'rgba(255,255,255,0)');r.addColorStop(.55,'rgba(255,255,255,1)');r.addColorStop(.78,'rgba(255,255,255,.4)');r.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=r;g.fillRect(0,0,64,64);return new T3.CanvasTexture(c)})();
- st.lootObjs=[...trees,...cars,...bushes,...dumps];st.lring=new T3.InstancedMesh(new T3.PlaneGeometry(1,1).rotateX(-Math.PI/2),new T3.MeshBasicMaterial({map:st.wRingTex,transparent:true,depthWrite:false}),st.lootObjs.length);st.lring.frustumCulled=false;st.lootObjs.forEach((o,i)=>st.lring.setColorAt(i,col3('#ffb000')));if(st.lring.instanceColor)st.lring.instanceColor.needsUpdate=true;scn.add(st.lring);
+ const interactionRing=document.createElement('canvas');
+ interactionRing.width=interactionRing.height=64;
+ const ringCtx=interactionRing.getContext('2d');
+ for(let i=0;i<4;i++){
+  const angle=i*Math.PI/2+.24;
+  ringCtx.beginPath();ringCtx.arc(32,32,27,angle,angle+1.09);
+  ringCtx.strokeStyle='rgba(255,255,255,.26)';ringCtx.lineWidth=7;ringCtx.stroke();
+  ringCtx.strokeStyle='#fff';ringCtx.lineWidth=2.8;ringCtx.stroke();
+ }
+ const interactionMap=new T3.CanvasTexture(interactionRing);
+ st.idleLootColor=col3('#bd9b64');st.activeLootColor=col3('#ffcb75');
+ st.lootObjs=[...trees,...cars,...bushes,...dumps];st.lring=new T3.InstancedMesh(new T3.PlaneGeometry(1,1).rotateX(-Math.PI/2),new T3.MeshBasicMaterial({map:interactionMap,transparent:true,depthWrite:false}),st.lootObjs.length);st.lring.frustumCulled=false;st.lootObjs.forEach((o,i)=>st.lring.setColorAt(i,st.idleLootColor));if(st.lring.instanceColor)st.lring.instanceColor.needsUpdate=true;scn.add(st.lring);
  st.signTex=(()=>{const c=document.createElement('canvas');c.width=c.height=128;const g=c.getContext('2d');const rr2=(x,y,w,h,r)=>{g.beginPath();g.moveTo(x+r,y);g.arcTo(x+w,y,x+w,y+h,r);g.arcTo(x+w,y+h,x,y+h,r);g.arcTo(x,y+h,x,y,r);g.arcTo(x,y,x+w,y,r);g.closePath()};
   rr2(6,6,116,116,22);g.fillStyle='#1a1a1a';g.fill();rr2(14,14,100,100,16);g.fillStyle='#ffc23b';g.fill();g.fillStyle='#ffe58a';rr2(14,14,100,40,16);g.fill();
   g.fillStyle='#8a4f22';g.fillRect(34,46,60,46);g.fillStyle='#b8702f';g.fillRect(34,46,60,14);g.strokeStyle='#1a1a1a';g.lineWidth=6;g.strokeRect(34,46,60,46);g.beginPath();g.moveTo(34,60);g.lineTo(94,60);g.moveTo(64,60);g.lineTo(64,92);g.stroke();
@@ -4124,7 +4135,26 @@ let SMDT=.016,SML=0;function render3(){if(!R3||!W3)return;const st=W3;st.frame=(
   cars.forEach((c,i)=>{st.carB.setColorAt(i,col3(c.burnt?'#2a2420':c.cd>0?'#6a6a6a':shade(c.col,c.col>'#c'?-75:-35)))});st.carB.instanceColor.needsUpdate=true;
   bushes.forEach((b,i)=>{const sc=b.cd>0?.55:1;Q.setFromAxisAngle(UP,b.x*.1);M4.compose(P3.set(b.x,0,b.y),Q,S3.set(sc,sc,sc));st.bush.setMatrixAt(i,M4);if(b.cd>0)M4.compose(P3.set(b.x,-40,b.y),Q,Z0);st.bud.setMatrixAt(i,M4)});st.bush.instanceMatrix.needsUpdate=st.bud.instanceMatrix.needsUpdate=true}
  dumps.forEach((o,i)=>{Q.setFromAxisAngle(UP,-o.a);const lq=new T3.Quaternion().setFromAxisAngle(V3.set(Math.cos(o.a),0,Math.sin(o.a)).normalize(),o.open?-1.1:0);lq.premultiply(Q);M4.compose(P3.set(o.x+(o.open?Math.sin(o.a)*-7:0),o.open?21:16.9,o.y+(o.open?Math.cos(o.a)*7:0)),Q.clone().multiply(new T3.Quaternion().setFromAxisAngle(V3.set(1,0,0),o.open?1.1:0)),S3.set(1,1,1));st.dmpL.setMatrixAt(i,M4)});st.dmpL.instanceMatrix.needsUpdate=true;
- {const pulse=1+Math.sin(gt*3)*.05;let k=0;for(const o of st.lootObjs){const ok=!(o.cd>0)&&dist(o.x,o.y,P.x,P.y)<380&&!st.inB;const sz=(o.t==='car'?50:o.t==='tree'?34:o.t==='dump'?36:22)*.85;M4.compose(P3.set(o.x,.9,o.y),Q.identity(),ok?S3.set(sz*pulse,1,sz*pulse):Z0);st.lring.setMatrixAt(k++,M4)}st.lring.instanceMatrix.needsUpdate=true;st.lring.material.opacity=.78+Math.sin(gt*3)*.14;
+ {
+  const pulse=1+Math.sin(gt*3)*.055;
+  const target=near?.o;
+  if(st.markedLoot!==target){
+   const old=st.lootObjs.indexOf(st.markedLoot),current=st.lootObjs.indexOf(target);
+   if(old>=0)st.lring.setColorAt(old,st.idleLootColor);
+   if(current>=0)st.lring.setColorAt(current,st.activeLootColor);
+   if(st.lring.instanceColor)st.lring.instanceColor.needsUpdate=true;
+   st.markedLoot=target;
+  }
+  for(let i=0;i<st.lootObjs.length;i++){
+   const o=st.lootObjs[i];
+   const ok=!(o.cd>0)&&dist(o.x,o.y,P.x,P.y)<380&&!st.inB;
+   const size=(o.t==='car'?50:o.t==='tree'?34:o.t==='dump'?36:22)*.85*(o===target?pulse:1);
+   M4.compose(P3.set(o.x,.9,o.y),Q.identity(),ok?S3.set(size,1,size):Z0);
+   st.lring.setMatrixAt(i,M4);
+  }
+  st.lring.instanceMatrix.needsUpdate=true;
+  st.lring.material.opacity=.57+nA*.14;
+
   st.lootB.forEach((b,i)=>{const sp=st.signP[i],ok=!st.inB&&dist(sp.x,sp.y,P.x,P.y)<600,off=b.cd>0,pu=.62;Q.setFromAxisAngle(st.yax,sp.a);
    M4.compose(P3.set(sp.x,sp.h,sp.y),Q,ok?S3.set(24*pu,24*pu,1):Z0);st.sign.setMatrixAt(i,M4);st.sign.setColorAt(i,col3(off?'#4a4a4a':'#a89c88'));
    M4.compose(P3.set(sp.x-Math.sin(sp.a)*.6,sp.h,sp.y-Math.cos(sp.a)*.6),Q,ok?S3.set(17,17,1):Z0);st.signB.setMatrixAt(i,M4);
@@ -4228,8 +4258,41 @@ let SMDT=.016,SML=0;function render3(){if(!R3||!W3)return;const st=W3;st.frame=(
  // Regen
  if(!st.rainM){const N=1600,g=new T3.BufferGeometry(),a=new Float32Array(N*6);for(let i=0;i<N;i++){const x=rr(-400,400),y=rr(0,320),z=rr(-400,400);a.set([x,y,z,x-2,y-14,z],i*6)}g.setAttribute('position',new T3.BufferAttribute(a,3));st.rainM=new T3.LineSegments(g,new T3.LineBasicMaterial({color:0xaab6c0,transparent:true,opacity:0,depthWrite:false}));st.rainM.frustumCulled=false;scn.add(st.rainM)}
  {const rm=st.rainM,sn=false,on=WX.rain>.03&&!st.ci&&SEASON!=='winter';rm.visible=on;rm.geometry.setDrawRange(0,[500,1000,1600][OPT('q')]*2);if(on){rm.material.color.set(sn?0xffffff:0xaab6c0);rm.material.opacity=(sn?.75:.32)*WX.rain;const a=rm.geometry.attributes.position.array,dy=Math.min(.05,1/60)*(sn?90:620);for(let i=0;i<a.length;i+=6){a[i+1]-=dy;a[i+4]-=dy;if(a[i+1]<0){a[i+1]+=320;a[i+4]+=320}if(sn){a[i+4]=a[i+1]-2.2;a[i]+=Math.sin(gt+i)*.15;a[i+3]=a[i]}}rm.geometry.attributes.position.needsUpdate=true;rm.position.set(P.x,0,P.y)}}
- if(SEASON==='winter'){if(!st.snowM){const N=1400,g=new T3.BufferGeometry(),a=new Float32Array(N*3);for(let i=0;i<N;i++)a.set([rr(-260,260),rr(0,220),rr(-260,260)],i*3);g.setAttribute('position',new T3.BufferAttribute(a,3));st.snowM=new T3.Points(g,new T3.PointsMaterial({color:0xffffff,size:2.6,sizeAttenuation:true,transparent:true,opacity:.9,depthWrite:false}));st.snowM.frustumCulled=false;scn.add(st.snowM)}
-  const sm=st.snowM,on=!st.ci;sm.visible=on;if(on){const n=Math.round([500,900,1400][OPT('q')]*(.45+WX.rain*.55));sm.geometry.setDrawRange(0,n);const a=sm.geometry.attributes.position.array;for(let i=0;i<n*3;i+=3){a[i+1]-=1.6+(i%7)*.12;a[i]+=Math.sin(gt*1.3+i)*.25;if(a[i+1]<0)a[i+1]+=220}sm.geometry.attributes.position.needsUpdate=true;sm.position.set(P.x,0,P.y)}}
+ if(SEASON==='winter'){
+  if(!st.snowM){
+   const count=1400,geometry=new T3.BufferGeometry(),positions=new Float32Array(count*3);
+   for(let i=0;i<count;i++)positions.set([rr(-260,260),rr(0,220),rr(-260,260)],i*3);
+   geometry.setAttribute('position',new T3.BufferAttribute(positions,3));
+   const flake=document.createElement('canvas');flake.width=flake.height=32;
+   const ctx=flake.getContext('2d'),fade=ctx.createRadialGradient(16,16,1,16,16,16);
+   fade.addColorStop(0,'rgba(255,255,255,.98)');
+   fade.addColorStop(.42,'rgba(255,255,255,.75)');
+   fade.addColorStop(1,'rgba(255,255,255,0)');
+   ctx.fillStyle=fade;ctx.fillRect(0,0,32,32);
+   const material=new T3.PointsMaterial({map:new T3.CanvasTexture(flake),color:'#e4edf1',size:2,
+    transparent:true,opacity:.8,alphaTest:.02,depthWrite:false});
+   st.snowM=new T3.Points(geometry,material);
+   st.snowM.frustumCulled=false;scn.add(st.snowM);
+  }
+  const sm=st.snowM,step=clamp(gt-(st.snowTime??gt),0,.05);
+  st.snowTime=gt;
+  sm.visible=!st.ci;
+  if(sm.visible){
+   const count=Math.round([500,900,1400][OPT('q')]*(.45+WX.rain*.55));
+   sm.geometry.setDrawRange(0,count);
+   const position=sm.geometry.attributes.position,a=position.array;
+   for(let i=0;i<count*3;i+=3){
+    a[i+1]-=(39+i%7*3)*step;
+    a[i]+=(8+Math.sin(gt*1.3+i)*12)*step;
+    if(a[i+1]<0)a[i+1]+=220;
+    if(a[i]>260)a[i]-=520;
+    if(a[i]<-260)a[i]+=520;
+   }
+   position.needsUpdate=true;
+   sm.position.set(P.x,0,P.y);
+  }
+ }
+
  // Blutflecken
  if(!st.bloodM){const c=document.createElement('canvas');c.width=c.height=64;const g=c.getContext('2d');g.fillStyle='rgba(90,6,6,.9)';for(let i=0;i<14;i++){g.beginPath();g.arc(32+rr(-14,14),32+rr(-14,14),rr(3,12),0,7);g.fill()}for(let i=0;i<10;i++){g.beginPath();g.arc(32+rr(-28,28),32+rr(-28,28),rr(1,3),0,7);g.fill()}const t=new T3.CanvasTexture(c);
   st.bloodM=new T3.InstancedMesh(new T3.PlaneGeometry(1,1).rotateX(-Math.PI/2),new T3.MeshLambertMaterial({map:t,transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2}),140);st.bloodM.frustumCulled=false;scn.add(st.bloodM)}

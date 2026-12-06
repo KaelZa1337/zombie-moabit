@@ -395,3 +395,14 @@ Gebäude und Blöcke verwenden getrennte Instanzen desselben
 Fassadenmaterials mit den bestehenden Tiefenregeln. Begehbare
 Gebäude behalten ihre Öffnungen. Ein Lichtatlas lässt ausgewählte
 Fenster nach Einbruch der Dunkelheit leuchten.
+
+
+## 06.12.2026 · Stadtgrafik 08
+
+Die Schneepartikel verwenden einen kleinen weichen Verlauf statt
+eines quadratischen Pixels. Die Bewegung skaliert mit vergangener
+Spielzeit und bleibt an die bestehenden Winter- und Qualitätsprofile
+gebunden. Ressourcenziele behalten ihre Reichweite und ihre Anzeige
+in der Oberfläche. Die Ringe sind feiner gezeichnet und nur der
+aktuelle Interaktionsgegenstand pulsiert. Beuteanimationen behalten
+ihre eigene Ringtextur.
