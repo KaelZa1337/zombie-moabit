@@ -15,6 +15,7 @@ Unreleased – Entwicklungsbranch, keine Live-Freigabe. Auswahl aus bisherigen P
 - 236c4531: Legacy-Migration; cdfcbbc1: Cache-Ausfälle; 9dbe6dd2: Benchmark-Intervalle.
 - 97500ed8: Netzwerk-Paketschemata; 895ccbb2: Slotmenü-Rückkehr; 513e9625: verspätete Pakete; fb288657: Charakterbereinigung.
 ## Grafik
+- 06.12.2026 · Dachlüfter mit getrenntem Gehäuse, Deckel und Schlitzen. Geparkte Autos mit Rostspuren, Türfugen, Rissen im Seitenglas und beschädigtem Scheinwerfer.
 - 06.12.2026 · Straßen mit einzelnen Bordsteinen, unregelmäßigen Asphaltflicken und feinen Rissen. Vorher und nachher im laufenden Chromium-Spiel verglichen.
 - 06.12.2026 · Altbaufassaden mit Rundbogenfenstern, Sprossen, Bruchglas, Holzverschlägen und vereinzelten freiliegenden Ziegeln. Wiederholungen zwischen Gebäuden variiert. Nachtlicht und Fensteröffnungen abgestimmt. Im Desktop-Spiel und in der Touch-Simulation betrachtet.
 

@@ -3083,8 +3083,20 @@ function budGeo(){const b=MB();for(const [x,y,z] of [[0,15.5,0],[2.4,11,1],[-2.2
 function carGeos(){const p=MB(),d=MB();
  mgAdd(p,GB.box,0,6.5,0,0,0,0,44,7,20,'#ffffff');mgAdd(p,GB.box,14,10.4,0,0,0,-.08,14,1.6,19.4,'#ffffff');mgAdd(p,GB.box,-15,10.2,0,0,0,.06,12,1.2,19.4,'#ffffff');mgAdd(p,GB.box,-1,15.5,0,0,0,0,18,7,17,'#ffffff');
  mgAdd(d,GB.box,8.6,15,0,0,0,-.55,1,7.4,15.6,'#1b2128');mgAdd(d,GB.box,-10.6,15,0,0,0,.45,1,7,15.6,'#1b2128');mgAdd(d,GB.box,-1,15.6,8.6,0,0,0,15,5,.6,'#1b2128');mgAdd(d,GB.box,-1,15.6,-8.6,0,0,0,15,5,.6,'#1b2128');
+ // Exposed metal, grime and broken glass are baked into the shared detail mesh.
+ for(const side of [-1,1]){
+  const z=side*10.08;
+  mgAdd(d,GB.box,-2,7.6,z,0,0,0,.45,4.7,.16,'#342c29');
+  mgAdd(d,GB.box,3,8.2,z,0,0,-.17,8,.35,.17,'#66534b');
+  mgAdd(d,GB.box,10.6,6.6,z,0,0,.28,4.4,.85,.18,'#53382d');
+  mgAdd(d,GB.box,-13.5,6.8,z,0,0,-.2,5.1,.7,.18,'#674538');
+ }
+ mgAdd(d,GB.box,1.8,15.9,8.93,0,0,.65,4.5,.24,.14,'#718283');
+ mgAdd(d,GB.box,2.1,14.7,8.93,0,0,-.56,3.8,.2,.14,'#607476');
  for(const [x,z] of [[13,9.6],[13,-9.6],[-13,9.6],[-13,-9.6]]){mgAdd(d,GB.cyl,x,4.4,z,Math.PI/2,0,0,4.4,3,4.4,'#151515');mgAdd(d,GB.cyl,x,4.4,z*1.06,Math.PI/2,0,0,2.4,3.1,2.4,'#7a7f86')}
- for(const z of [-6.5,6.5]){mgAdd(d,GB.box,22.1,7.5,z,0,0,0,.6,2.4,4,'#e8e4c8');mgAdd(d,GB.box,-22.1,7.5,z,0,0,0,.6,2.2,3.6,'#8a1e18')}mgAdd(d,GB.box,22.3,4.5,0,0,0,0,.8,2,19,'#2a2a2a');mgAdd(d,GB.box,-22.3,4.5,0,0,0,0,.8,2,19,'#2a2a2a');return[mbGeo(p),mbGeo(d)]}
+ for(const z of [-6.5,6.5]){mgAdd(d,GB.box,22.1,7.5,z,0,0,0,.6,2.4,4,'#e8e4c8');mgAdd(d,GB.box,-22.1,7.5,z,0,0,0,.6,2.2,3.6,'#8a1e18')}mgAdd(d,GB.box,22.3,4.5,0,0,0,0,.8,2,19,'#2a2a2a');mgAdd(d,GB.box,-22.3,4.5,0,0,0,0,.8,2,19,'#2a2a2a');
+ mgAdd(d,GB.box,22.53,7.5,6.5,0,0,0,.32,2.25,2.6,'#3b3a36');
+ return[mbGeo(p),mbGeo(d)]}
 function dumpGeos(){const p=MB(),d=MB();mgAdd(p,GB.box,0,9,0,0,0,0,26,14,15,'#ffffff');mgAdd(p,GB.box,0,16.3,0,0,0,0,27,.8,16,'#ffffff');for(const x of [-9,9])mgAdd(d,GB.cyl,x,1.6,5,Math.PI/2,0,0,1.6,1.4,1.6,'#151515'),mgAdd(d,GB.cyl,x,1.6,-5,Math.PI/2,0,0,1.6,1.4,1.6,'#151515');mgAdd(d,GB.box,0,13,7.7,0,0,0,24,1.2,.6,'#2a2a2a');return[mbGeo(p),mbGeo(d)]}
 function lidGeo(){const b=MB();mgAdd(b,GB.box,0,0,0,0,0,0,27,1.4,16,'#3a5a3a');return mbGeo(b)}
 // ---- Welt aufbauen ----
@@ -3150,7 +3162,14 @@ function build3(){if(!R3)return;const st={};W3=st;const mx=R3.capabilities.getMa
   // Dachrand + Dachaufbauten
   for(let i=0;i<n;i++){const j=(i+1)%n,x1=p[2*i],y1=p[2*i+1],x2=p[2*j],y2=p[2*j+1],L=Math.hypot(x2-x1,y2-y1);if(L<3)continue;mbBox(rp,(x1+x2)/2,h+1.6,(y1+y2)/2,L+2,3.2,2.4,-Math.atan2(y2-y1,x2-x1),shade(rc,18))}
   let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;for(let i=0;i<n;i++){x0=Math.min(x0,p[2*i]);x1=Math.max(x1,p[2*i]);y0=Math.min(y0,p[2*i+1]);y1=Math.max(y1,p[2*i+1])}const r=mulberry(Math.floor(x0*7+y0*13)),cnt=Math.min(7,Math.floor(Math.abs(ar)/2/2500)+1);
-  for(let k=0,pl=0;k<30&&pl<cnt;k++){const x=x0+r()*(x1-x0),y=y0+r()*(y1-y0);if(!inPoly(x,y,p)||polyDist(x,y,p)<10)continue;pl++;const t=r();if(t<.35){mbBox(rp,x,h+8,y,6,16,6,0,'#7a5a4a','#3a2a22')}else if(t<.65){mbBox(rp,x,h+4,y,13,8,10,r()*3,'#9a9b98','#b5b6b2')}else if(t<.8){mbBox(rp,x,h+9,y,10,14,10,0,'#6b6e70');mbBox(rp,x,h+17,y,11,2,11,0,'#55585a')}else{mbBox(rp,x,h+2.5,y,16,5,10,r()*3,'#5f5a52','#77706a')}}}
+  for(let k=0,pl=0;k<30&&pl<cnt;k++){const x=x0+r()*(x1-x0),y=y0+r()*(y1-y0);if(!inPoly(x,y,p)||polyDist(x,y,p)<10)continue;pl++;const t=r();if(t<.35){mbBox(rp,x,h+8,y,6,16,6,0,'#7a5a4a','#3a2a22')}else if(t<.65){
+   const angle=r()*3;
+   mbBox(rp,x,h+3.5,y,13,7,10,angle,'#777c7d');
+   mbBox(rp,x,h+7.5,y,13.4,1,10.4,angle,'#9b9e99');
+   for(const offset of [-3,0,3]){
+    mbBox(rp,x+Math.cos(angle)*offset,h+8.08,y-Math.sin(angle)*offset,1.05,.16,7.5,angle,'#4e5556');
+   }
+  }else if(t<.8){mbBox(rp,x,h+9,y,10,14,10,0,'#6b6e70');mbBox(rp,x,h+17,y,11,2,11,0,'#55585a')}else{mbBox(rp,x,h+2.5,y,16,5,10,r()*3,'#5f5a52','#77706a')}}}
  let BALC=true;
  for(const k of blocks){const sd=hsh('k'+k.x+','+k.y),zc={};for(const b of blds)if(b.z&&b.cx>k.x&&b.cx<k.x+k.w&&b.cy>k.y&&b.cy<k.y+k.h&&inPoly(b.cx,b.cy,k.p))zc[b.z]=(zc[b.z]||0)+1;const kz=Object.keys(zc).sort((a,c)=>zc[c]-zc[a])[0]||((k.y+k.h/2)>2050*WSC?'c':'');k.z=kz;const hh=kz==='c'?92+sd*40:kz==='p'?48+sd*14:kz==='i'?44+sd*10:58+sd*26;k.h3=hh;const wc=kz==='c'?CWALL[Math.floor(sd*CWALL.length)]:WALLC[Math.floor(sd*WALLC.length)];ext(bup,bgf,br,k.p,hh,wc,shade(wc,-12),'#46423e',sd)}
  st.ents=[];for(const b of blds){const hh=b.lm==='schult'?78+b.seed*10:b.lm?70:b.z==='c'?96+b.seed*56:b.z==='p'?50+b.seed*18:b.z==='i'?48+b.seed*10:(b.major?72:60)+b.seed*26;b.h3=hh;if(b.ent){mkEnt(b,st);continue}const wc=b.wc||(b.z==='c'?CWALL[Math.floor(b.seed*CWALL.length)]:WALLC[Math.floor(b.seed*WALLC.length)]);ext(up,gf,ro,b.p,hh,wc,b.loot&&KCOL[b.kind]?shade(KCOL[b.kind],30):shade(wc,-10),'#4d4843',b.seed)}

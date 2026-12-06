@@ -234,3 +234,26 @@ Lokal mit Node 22 und Chromium bestanden: Service-Worker-Syntax,
 decken Desktop- und Touch-Start, Speicherimport und -export,
 Offline-Start, Backup-Wiederherstellung und parallele Tabs ab.
 Die Touch-Prüfung wurde simuliert.
+
+
+## 06.12.2026 · Dachaufbauten und verlassene Autos
+
+Die Dachlüfter bestehen aus einem Gehäuse, einem Deckel und sichtbaren
+Lüftungsschlitzen. An den geparkten Autos markieren Türfugen,
+Rostspuren, Risse im Seitenglas und ein beschädigter Scheinwerfer den
+Verfall. Die Details nutzen die zusammengefasste Dachgeometrie und das
+vorhandene instanzierte Fahrzeugmesh. Fahrzeugpositionen, Suche, Beute
+und Autoalarm verwenden die bisherigen Spieldaten.
+
+
+Der lokale Chromium-Vergleich verwendete feste Kamerapositionen
+am Dach von Gebäude `b494` und an einem Auto im selben Stadtbereich.
+Die Desktop-Aufnahmen (1000 × 620) zeigen den direkten Vergleich.
+Die Touch-Simulation (844 × 390) zeigt den Stand nach der Änderung.
+Die Desktop-Prüfung bestätigte außerdem eine Tastaturbewegung nach
+dem regulären Einzelspielerstart.
+
+Die Service-Worker-Syntaxprüfung, alle 19 Funktionstests und alle
+sechs regulären Chromium-Browsertests bestanden lokal. In GitHub
+Actions ist das vorangehende Straßenpaket (`965abd5`, Lauf
+`47661526523`) grün und hat das Vorschau-Artefakt erzeugt.
