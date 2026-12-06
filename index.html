@@ -521,7 +521,7 @@ details.fold{margin-top:10px;background:rgba(0,0,0,.18);border-radius:12px;paddi
 <div id="intro"><div class="in1">Ein Dank an <b>Omar</b>, <b>Kurosh</b>, <b>Yoshi</b> und <b>Ahmad</b><br>für das Testen des Games.</div><div class="in2">#free S</div><div class="in3">Tippen zum Überspringen</div></div>
 <div id="start"><div class="vig"></div><div class="moon"></div><div class="fog f1"></div><div class="fog f2"></div><div id="embers"></div>
  <svg class="sky" viewBox="0 0 400 150" preserveAspectRatio="none"><path fill="#140608" d="M0 150V100h14V78h18v22h8V64l10-6 12 8v30h10V84h14v12h8V30h4V14h2v16h4v66h10V70l14-8v34h8V78h22v18h10V56l6 4 8-6 10 8v34h12V86h18V52h10l4-8 8 6v46h14V72h18v24h12V90h14v60z"/><path fill="#0a0305" d="M0 150v-26c20-4 30 6 52 2s40-10 64-4 34 8 60 4 44-12 70-6 40 8 62 4 48-8 92 0v26z"/><g fill="#0a0305"><path d="M60 128l-3-14 3-8 2 6 1-9 2 8 2-6 1 10-3 13z"/><path d="M300 132l-2-12 3-7 1 5 2-8 2 7 2-5v9l-3 11z"/><path d="M182 136l-2-9 2-6 1 4 2-6 1 5 2-3-1 8-2 7z"/></g></svg>
- <div id="startL"><div class="tbox"><div class="tsub">Berlin · Moabit · Stadtgrafik 04</div>
+ <div id="startL"><div class="tbox"><div class="tsub">Berlin · Moabit · Stadtgrafik 05</div>
  <h1 id="title" data-t="ZOMBIE APOKALYPSE">ZOMBIE <br>APOKALYPSE</h1>
  <p id="areaT">Die Birkenstraße ist gefallen. Überlebe die Nacht.</p></div>
  <ul>
@@ -655,6 +655,15 @@ function polyPathOn(c,p,ox=0,oy=0){c.beginPath();c.moveTo(p[0]+ox,p[1]+oy);for(l
 function inPoly(x,y,p){let c=false;for(let i=0,j=p.length-2;i<p.length;j=i,i+=2){const xi=p[i],yi=p[i+1],xj=p[j],yj=p[j+1];if((yi>y)!==(yj>y)&&x<(xj-xi)*(y-yi)/(yj-yi)+xi)c=!c}return c}
 function polyDist(x,y,p){let m=1e9;for(let i=0;i<p.length;i+=2){const ax=p[i],ay=p[i+1],bx=p[(i+2)%p.length],by=p[(i+3)%p.length],dx=bx-ax,dy=by-ay,l=dx*dx+dy*dy;let t=l?((x-ax)*dx+(y-ay)*dy)/l:0;t=t<0?0:t>1?1:t;const qx=ax+dx*t-x,qy=ay+dy*t-y,d=qx*qx+qy*qy;if(d<m)m=d}return Math.sqrt(m)}
 const RW=[60,53,46,39,30,32,18,6],WSC=1.35;
+// Original map coordinates: Birkenstraße west of the junction at 1813 / 541.
+const BIRKEN_STREET={
+ x:1529*WSC,z:424*WSC,dx:284*WSC,dz:117*WSC
+};
+function birkenStreetWeight(x,z){
+ const {x:ox,z:oz,dx,dz}=BIRKEN_STREET;
+ const t=clamp(((x-ox)*dx+(z-oz)*dz)/(dx*dx+dz*dz),0,1);
+ return 1-clamp((Math.hypot(x-ox-t*dx,z-oz-t*dz)-25)/105,0,1);
+}
 // Welt größer skalieren: Häuser und Räume werden geräumiger, Figuren bleiben gleich groß
 function scaleMap(d0){const k=WSC,d=JSON.parse(JSON.stringify(d0)),S2=a=>a.map(v=>v*k),P2=a=>a.map(q=>[q[0]*k,q[1]*k,...q.slice(2)]);d.W=Math.ceil(d.W*k);d.H=Math.ceil(d.H*k);d.base=[d.base[0]*k,d.base[1]*k,d.base[2]];for(const q of d.land||[])q.p=S2(q.p);d.water=(d.water||[]).map(S2);for(const r of d.roads)r.p=S2(r.p);d.labels=(d.labels||[]).map(q=>[q[0]*k,q[1]*k,...q.slice(2)]);d.blocks=(d.blocks||[]).map(S2);for(const q of d.b){if(!q.p)continue;q.p=S2(q.p);if(q.e)q.e=S2(q.e)}d.props=(d.props||[]).map(q=>{q=q.slice();if(Array.isArray(q[1]))q[1]=S2(q[1]);else{q[1]*=k;q[2]*=k;if(q[0]==='crane')q[4]*=k}return q});for(const key of ['trees','exits','cars','bushes','lamps'])d[key]=P2(d[key]||[]);return d}
 const LCOL={res:'#4f5e3c',com:'#6a6660',ind:'#625e58',park:'#4a6236',grass:'#526638',forest:'#34502c',rec:'#526638',allot:'#58663a',cem:'#46583a',rail:'#5e5a52'};
@@ -906,6 +915,47 @@ function buildWorld0(d){MAP=d;WW=d.W;WH=d.H;[BX,BY,BH]=d.base;BH0=BH;BHM=BH0+22;
  {const rs=mulberry(99);for(let k=0;k<22;k++){const x=BX+(rs()-.5)*BH*1.9,y=BY+(rs()-.5)*BH*1.9,r=35+rs()*70,rg=g.createRadialGradient(x,y,4,x,y,r);rg.addColorStop(0,'rgba(118,100,72,.5)');rg.addColorStop(1,'rgba(118,100,72,0)');g.fillStyle=rg;g.beginPath();g.arc(x,y,r,0,7);g.fill()}
   const rg=g.createRadialGradient(BX,BY,40,BX,BY,95);rg.addColorStop(0,'rgba(150,140,125,.9)');rg.addColorStop(.7,'rgba(150,140,125,.5)');rg.addColorStop(1,'rgba(150,140,125,0)');g.fillStyle=rg;g.beginPath();g.arc(BX,BY,95,0,7);g.fill();
   for(let k=0;k<70;k++){const a=rs()*6.283,d=BH+8+rs()*30;g.fillStyle=rs()<.5?'rgba(110,90,60,.35)':'rgba(60,80,40,.25)';g.beginPath();g.arc(BX+Math.cos(a)*d*(Math.abs(Math.cos(a))>.7?1:1.1),BY+Math.sin(a)*d,8+rs()*14,0,7);g.fill()}}
+ // Weathered wheel tracks, gutter deposits and drains along the reference street.
+ {
+  const {x,z,dx,dz}=BIRKEN_STREET,length=Math.hypot(dx,dz),half=RW[3]/2;
+  const wear=mulberry(2943);
+  g.save();g.translate(x,z);g.rotate(Math.atan2(dz,dx));
+  const roadFade=g.createLinearGradient(0,0,length,0);
+  roadFade.addColorStop(0,'rgba(70,62,47,0)');
+  roadFade.addColorStop(.13,'rgba(70,62,47,.49)');
+  roadFade.addColorStop(.87,'rgba(70,62,47,.49)');
+  roadFade.addColorStop(1,'rgba(70,62,47,0)');
+  g.fillStyle=roadFade;
+  for(const sign of [-1,1]){
+   g.fillRect(0,sign*(half-4)-1.5,length,3);
+  }
+  for(let i=0;i<520;i++){
+   const along=22+wear()*(length-44),side=wear()<.5?-1:1;
+   const across=side*(half-1-wear()*7);
+   g.fillStyle=i%4?'rgba(26,25,22,.20)':'rgba(151,129,91,.30)';
+   g.fillRect(along,across,1+wear()*4,.4+wear()*1.25);
+  }
+  for(let along=44;along<length-28;along+=79){
+   const side=along%2?-1:1,y=side*(half-2.7);
+   g.fillStyle='#252a2a';g.fillRect(along-4,y-1.6,8,3.2);
+   g.fillStyle='#828278';
+   for(let bar=-3;bar<=3;bar+=1.2)g.fillRect(along+bar,y-1.2,.35,2.4);
+  }
+  for(let along=32;along<length-18;along+=32){
+   g.fillStyle='rgba(201,196,171,.32)';g.fillRect(along,-.6,10,1.2);
+  }
+  g.restore();
+  for(const tree of trees){
+   const {x,y}=tree;
+   if(birkenStreetWeight(x,y)<.52)continue;
+   g.fillStyle='#443d31';g.beginPath();g.ellipse(x,y,9,7,.2,0,Math.PI*2);g.fill();
+   for(let i=0;i<22;i++){
+    const angle=wear()*Math.PI*2,r=3+wear()*8;
+    g.fillStyle=i%2?'#74624b':'#514c34';
+    g.fillRect(x+Math.cos(angle)*r,y+Math.sin(angle)*r,1.5,.9);
+   }
+  }
+ }
  // Baked contact shading anchors existing scenery without extra render passes.
  g.save();
  g.lineJoin='round';
@@ -3255,12 +3305,17 @@ function build3(){if(!R3)return;const st={};W3=st;const mx=R3.capabilities.getMa
  st.glowTex=(()=>{const c=document.createElement('canvas');c.width=c.height=64;const g=c.getContext('2d'),r=g.createRadialGradient(32,32,2,32,32,32);r.addColorStop(0,'rgba(255,230,160,1)');r.addColorStop(1,'rgba(255,230,160,0)');g.fillStyle=r;g.fillRect(0,0,64,64);return new T3.CanvasTexture(c)})();
  const FU=facadeTex('up',0),FUE=facadeTex('up',1),FG=facadeTex('gf',0),FGE=facadeTex('gf',1);
  const fm=(m,e,off)=>new T3.MeshLambertMaterial(Object.assign({map:m,vertexColors:true,emissiveMap:e,emissive:0xffcf80,emissiveIntensity:0,side:T3.DoubleSide},off?{polygonOffset:true,polygonOffsetFactor:2,polygonOffsetUnits:2}:{}));
+ st.birkenPlaster=col3('#b6a58e');st.birkenStone=col3('#776e60');st.birkenLight=col3('#f1c99a');
  st.facM=fm(FU,FUE);st.facB=fm(FU,FUE,1);st.gfM=fm(FG,FGE);st.gfB=fm(FG,FGE,1);st.facMs=[st.facM,st.facB,st.gfM,st.gfB];
  const mk=()=>({p:[],n:[],c:[],u:[]}),up=mk(),gf=mk(),ro=mk(),bup=mk(),bgf=mk(),br=mk(),rp=MB();const GF=20;
  function ext(U,Gf,R,p,h,wc,gc,rc,seed){const n=p.length/2;let ar=0;for(let i=0;i<n;i++){const j=(i+1)%n;ar+=p[2*i]*p[2*j+1]-p[2*j]*p[2*i+1]}const s=ar>0?1:-1;const cw=col3(wc),cm=cw.clone().multiplyScalar(.82),cg=col3(gc),cgb=cg.clone().multiplyScalar(.6),cr=col3(rc);let acc=0;const offset=facadeOffset(seed);
   for(let i=0;i<n;i++){const j=(i+1)%n,x1=p[2*i],y1=p[2*i+1],x2=p[2*j],y2=p[2*j+1],L=Math.hypot(x2-x1,y2-y1);if(L<.4)continue;const nx=s*(y2-y1)/L,nz=-s*(x2-x1)/L;
    const gu0=offset+Math.round(acc/64*4)/4,gu1=gu0+L/64,uu0=offset+Math.round(acc/56*4)/4,uu1=uu0+L/56;acc+=L;
-   quad(Gf,x1,y1,x2,y2,-1,GF,gu0,gu1,0,1,cgb,cg,nx,nz);quad(U,x1,y1,x2,y2,GF,h,uu0,uu1,0,(h-GF)/64,cm,cw,nx,nz);
+   const weather=birkenStreetWeight((x1+x2)/2,(y1+y2)/2);
+   const upperWall=weather>0?cw.clone().lerp(st.birkenPlaster,weather*.72):cw;
+   const lowerWall=weather>0?upperWall.clone().multiplyScalar(.71):cm;
+   const streetBase=weather>0?cg.clone().lerp(st.birkenStone,weather*.8):cg;
+   quad(Gf,x1,y1,x2,y2,-1,GF,gu0,gu1,0,1,cgb,streetBase,nx,nz);quad(U,x1,y1,x2,y2,GF,h,uu0,uu1,0,(h-GF)/64,lowerWall,upperWall,nx,nz);
    if(L>13){
     const ux=(x2-x1)/L,uz=(y2-y1)/L;
     facadeTrim(rp,x1,y1,ux,uz,nx,nz,L,uu0,GF,h);
@@ -3304,6 +3359,7 @@ function build3(){if(!R3)return;const st={};W3=st;const mx=R3.capabilities.getMa
  st.trunk=new T3.InstancedMesh(new T3.CylinderGeometry(2.2,3.8,30,7).translate(0,15,0),lam('#ffffff'),nT);
  st.crown=new T3.InstancedMesh(crownGeo,windMat(lam('#ffffff',{vertexColors:true}),.05,1),nT*4);
  st.branch=new T3.InstancedMesh(new T3.CylinderGeometry(.6,1.35,1,5).translate(0,.5,0),lam('#4a3a2a'),nT*4);
+ const oldLime='#75834f',winterLime='#929e8f';
  const autumnLeaves=['#985333','#bc873b','#827344','#a05b39'];
  const summerLeaves=['#527443','#6d8145','#3f6648'];
  trees.forEach((t,i)=>{
@@ -3312,9 +3368,11 @@ function build3(){if(!R3)return;const st={};W3=st;const mx=R3.capabilities.getMa
   const leaves=SEASON==='winter'?'#b8c5bd':SEASON==='autumn'
    ?autumnLeaves[i%autumnLeaves.length]:birch?'#83a157':summerLeaves[i%summerLeaves.length];
   const tone=SEASON==='winter'?t.tone*.4:t.tone;
+  const streetTree=birkenStreetWeight(t.x,t.y)>.45;
+  const crownColor=streetTree&&!birch?(SEASON==='winter'?winterLime:SEASON==='autumn'?leaves:oldLime):leaves;
   st.trunk.setColorAt(i,col3(birch?'#c9c3b6':t.dead?'#3e3226':'#4a3320'));
   for(let k=0;k<4;k++){
-   st.crown.setColorAt(i*4+k,col3(shade(leaves,tone+(k===0?15:k*8-23))));
+   st.crown.setColorAt(i*4+k,col3(shade(crownColor,tone+(k===0?15:k*8-23))));
   }
  });
  st.crown.instanceMatrix.setUsage(T3.DynamicDrawUsage);scn.add(st.trunk,st.crown,st.branch);
@@ -3898,7 +3956,10 @@ let SMDT=.016,SML=0;function render3(){if(!R3||!W3)return;const st=W3;st.frame=(
  hemi.intensity=(.78-nA*.49)*(1-rain*.3)+WX.flash*1.8;
  sun.intensity=(.72-nA*.65)*(1-rain*.6);
  hemi.color.copy(HDAY).lerp(HDUSK,Math.min(1,dA*1.2)).lerp(HNIGHT,nA);
- sun.color.copy(SDAY).lerp(HDUSK,dA*.6);
+ const streetLight=birkenStreetWeight(P.x,P.y)*openAir*(1-nA)*(1-rain*.67);
+ sun.color.copy(SDAY).lerp(HDUSK,dA*.6).lerp(st.birkenLight,streetLight*.75);
+ sun.intensity+=.22*streetLight;
+ hemi.intensity-=.16*streetLight;
  {const sk=typeof stonedK==='function'?stonedK():0;if(sk>0){scn.fog.near*=1-.65*sk;scn.fog.far*=1-.5*sk;scn.fog.color.lerp(STC.setHSL((gt*.025)%1,.3,.5),.5*sk)}}{const bm=typeof bmNight==='function'&&bmNight()&&nA>.1;if(bm&&!st.bmoon){const c=document.createElement('canvas');c.width=c.height=128;const g=c.getContext('2d'),gr=g.createRadialGradient(64,64,10,64,64,64);gr.addColorStop(0,'rgba(255,120,90,1)');gr.addColorStop(.38,'rgba(220,40,20,1)');gr.addColorStop(.45,'rgba(160,20,10,.55)');gr.addColorStop(1,'rgba(120,10,5,0)');g.fillStyle=gr;g.fillRect(0,0,128,128);st.bmoon=new T3.Sprite(new T3.SpriteMaterial({map:new T3.CanvasTexture(c),fog:false,depthWrite:false,transparent:true}));st.bmoon.scale.setScalar(260);scn.add(st.bmoon)}if(st.bmoon){st.bmoon.visible=bm;if(bm){{const dv=cam3.getWorldDirection(_v3a);const L=Math.hypot(dv.x,dv.z)||1;st.bmoon.position.set(cam3.position.x+dv.x/L*900+300,cam3.position.y+380,cam3.position.z+dv.z/L*900)}st.bmoon.material.opacity=Math.min(1,nA*1.5)}}hemi.color.lerp(BMC,bm?.5:0)}
  {const fr=Math.min(2400,scn.fog.far+160);if(Math.abs(cam3.far-fr)>20){cam3.far=fr;cam3.updateProjectionMatrix()}SKY.scale.setScalar(Math.min(1,(fr*.92)/2200))}SKY.position.set(P.x,0,P.y);SKY.material.color.setRGB(1-nA*.85,1-nA*.83,1-nA*.7).lerp(new T3.Color('#a05a40'),dA*.4);SKY.visible=ci<.6;
  plight.intensity=Math.max(nA*1.7,ci*1.4);plight.position.set(P.x+cfx*20,46,P.y+cfy*20);klight.intensity=nA*(1.25+Math.sin(gt*8)*.12)+(coreHit>0?2:0);klight.color.set(coreHit>0?'#ff6050':'#9dff7a');klight.position.set(CORE.x,60,CORE.y);

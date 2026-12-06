@@ -15,6 +15,7 @@ Unreleased – Entwicklungsbranch, keine Live-Freigabe. Auswahl aus bisherigen P
 - 236c4531: Legacy-Migration; cdfcbbc1: Cache-Ausfälle; 9dbe6dd2: Benchmark-Intervalle.
 - 97500ed8: Netzwerk-Paketschemata; 895ccbb2: Slotmenü-Rückkehr; 513e9625: verspätete Pakete; fb288657: Charakterbereinigung.
 ## Grafik
+- 06.12.2026 · Stadtgrafik 05 mit abgestimmtem Straßenbelag, Altbaufarben, Stadtbäumen und Licht am westlichen Abschnitt der Birkenstraße.
 - 06.12.2026 · Stadtgrafik 04 mit vorspringenden Fensterbänken und Gesimsen, ungleich gealtertem Putz und differenziert dargestelltem Fensterglas.
 - 06.12.2026 · Stadtgrafik 03 mit schrägen Autoscheiben, Dach, Spiegeln und Bodenschatten unter Fahrzeugen und Müllcontainern.
 - 06.12.2026 · Stadtgrafik 02 mit unregelmäßigen, weich schattierten Baumkronen und sichtbaren Astgabeln.

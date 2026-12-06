@@ -361,3 +361,17 @@ und dunklere Laibungen ergänzen die modellierten Fensterbänke.
 Die offenen Türen begehbarer Häuser bleiben frei. Für die neuen
 Bauteile werden die bestehenden Fassaden- und Dachgeometriegruppen
 verwendet. Kollision und Spielstand bleiben unabhängig davon.
+
+
+## 06.12.2026 · Stadtgrafik 05 an der Birkenstraße
+
+Die Koordinaten 1529/424 bis 1813/541 in der Originalkarte markieren
+den Referenzabschnitt. Entlang der Fahrbahn sind Abläufe,
+Ablagerungen und verblasste Markierungen eingezeichnet. Straßenbäume
+erhalten offene Baumscheiben und abgestimmte Kronenfarben. Nahe
+Fassaden nutzen wärmeren Putz und einen dunkleren Sockel. Die vorhandene
+Sonne und das Himmelslicht erhalten dort im Freien einen höheren
+Kontrast. Die Lichtwirkung blendet mit dem Abstand aus und ist bei
+Regen und nachts schwächer. Die Änderungen verwenden die bestehende
+Bodenkarte, Fassadenmeshes und Lichter. Spielregeln und Karte bleiben
+gesondert von der Darstellung.
