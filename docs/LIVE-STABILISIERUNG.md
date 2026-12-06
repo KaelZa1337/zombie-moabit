@@ -350,3 +350,14 @@ unter Fahrzeugen und Straßencontainern entstehen bei der
 Kartenerstellung und folgen der Fahrzeug- beziehungsweise
 Containerdrehung. Kollision, Suche und Beute nutzen dieselben
 Spieldaten. Menü und Offline-Cache kennzeichnen den neuen Stand.
+
+
+## 06.12.2026 · Stadtgrafik 04
+
+Vorspringende Fensterbänke folgen dem vorhandenen UV-Raster. Ein
+Gesims trennt das Erdgeschoss von den oberen Stockwerken. Streuung
+und Verlauf der Putzflecken sind deterministisch. Gealtertes Glas
+und dunklere Laibungen ergänzen die modellierten Fensterbänke.
+Die offenen Türen begehbarer Häuser bleiben frei. Für die neuen
+Bauteile werden die bestehenden Fassaden- und Dachgeometriegruppen
+verwendet. Kollision und Spielstand bleiben unabhängig davon.

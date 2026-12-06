@@ -43,6 +43,8 @@ Das Startmenü zeigt den Grafikstand. Im Winter bleibt Asphalt dunkel, und Schne
 Die Stadtbäume haben unregelmäßige, weich schattierte Kronen und sichtbare Verbindungen zum Stamm. Die vier Kronenteile nutzen weiter ein gemeinsames Instanzmesh. Tote und gefällte Bäume verwenden ihre bisherigen Zustände.
 ## P1 · Stadtgrafik 03
 Die Fahrzeugkabine hat geneigte Scheiben, einen eigenen Dachabschluss und sichtbare Türdetails. Autos und Müllcontainer werfen einen an ihrer Stellung ausgerichteten Bodenschatten. Die Fußabdrücke sind Teil der vorberechneten Bodenkarte.
+## P1 · Stadtgrafik 04
+Altbauten erhalten modellierte Fensterbänke und Gesimse. Putzstruktur, Feuchtigkeitsflecken und dunkle Fensterlaibungen erhöhen die Tiefenwirkung. Die Fensterbänke richten sich nach dem Raster der Fassadentextur.
 ## Risiken/offen
 Lokale Backups schützen nicht vor Löschung sämtlicher Browserdaten. Importvalidierung und Migration haben gezielte Regressionstests. Offen sind längere Speichermessungen, echte Mobilgeräte, eine reale Multiplayer-Sitzung sowie Mehrtab-Tests auf Browsern ohne Web Locks. Der Lösch- und Ersetzungsschutz sowie die Mehrtab-Exklusivität setzen Web Locks voraus. Die Proxy-Verbindungen zu allen drei MQTT-Relays scheiterten mit HTTP 403. GitHub Actions erzeugt ein ZIP-Artefakt. Eine spielbare Online-Vorschau setzt eine gesonderte Bereitstellung voraus.
 ## Orientierung

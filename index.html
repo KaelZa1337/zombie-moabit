@@ -521,7 +521,7 @@ details.fold{margin-top:10px;background:rgba(0,0,0,.18);border-radius:12px;paddi
 <div id="intro"><div class="in1">Ein Dank an <b>Omar</b>, <b>Kurosh</b>, <b>Yoshi</b> und <b>Ahmad</b><br>für das Testen des Games.</div><div class="in2">#free S</div><div class="in3">Tippen zum Überspringen</div></div>
 <div id="start"><div class="vig"></div><div class="moon"></div><div class="fog f1"></div><div class="fog f2"></div><div id="embers"></div>
  <svg class="sky" viewBox="0 0 400 150" preserveAspectRatio="none"><path fill="#140608" d="M0 150V100h14V78h18v22h8V64l10-6 12 8v30h10V84h14v12h8V30h4V14h2v16h4v66h10V70l14-8v34h8V78h22v18h10V56l6 4 8-6 10 8v34h12V86h18V52h10l4-8 8 6v46h14V72h18v24h12V90h14v60z"/><path fill="#0a0305" d="M0 150v-26c20-4 30 6 52 2s40-10 64-4 34 8 60 4 44-12 70-6 40 8 62 4 48-8 92 0v26z"/><g fill="#0a0305"><path d="M60 128l-3-14 3-8 2 6 1-9 2 8 2-6 1 10-3 13z"/><path d="M300 132l-2-12 3-7 1 5 2-8 2 7 2-5v9l-3 11z"/><path d="M182 136l-2-9 2-6 1 4 2-6 1 5 2-3-1 8-2 7z"/></g></svg>
- <div id="startL"><div class="tbox"><div class="tsub">Berlin · Moabit · Stadtgrafik 03</div>
+ <div id="startL"><div class="tbox"><div class="tsub">Berlin · Moabit · Stadtgrafik 04</div>
  <h1 id="title" data-t="ZOMBIE APOKALYPSE">ZOMBIE <br>APOKALYPSE</h1>
  <p id="areaT">Die Birkenstraße ist gefallen. Überlebe die Nacht.</p></div>
  <ul>
@@ -2932,6 +2932,20 @@ function facadeTex(kind,emis){const key=kind+emis;if(_fc[key])return _fc[key];co
     g.fillStyle=r()<.5?'rgba(75,63,51,.1)':'rgba(255,251,238,.18)';
     g.fillRect(r()*256,r()*256,2+r()*6,1+r()*4);
    }
+   const weather=mulberry(8374);
+   for(let i=0;i<115;i++){
+    const x=weather()*256,y=weather()*256,rx=3+weather()*17,ry=5+weather()*31;
+    const stain=g.createRadialGradient(0,0,0,0,0,1);
+    stain.addColorStop(0,i%5?'rgba(75,63,46,.23)':'rgba(72,79,63,.29)');
+    stain.addColorStop(1,'rgba(75,63,46,0)');
+    g.save();g.translate(x,y);g.scale(rx,ry);
+    g.fillStyle=stain;g.fillRect(-1,-1,2,2);g.restore();
+   }
+   for(let i=0;i<1450;i++){
+    g.fillStyle=i%3?'rgba(66,55,43,.12)':'rgba(255,251,238,.32)';
+    const x=weather()*256,y=weather()*256;
+    g.fillRect(x,y,.6+weather()*1.7,.6+weather()*1.7);
+   }
    for(let y=0;y<256;y+=64){
     g.fillStyle='#b8ad9c';g.fillRect(0,y+57,256,7);
     g.fillStyle='#f6eee0';g.fillRect(0,y+57,256,2);
@@ -2973,9 +2987,13 @@ function facadeTex(kind,emis){const key=kind+emis;if(_fc[key])return _fc[key];co
     }
    }
    opening();
-   g.lineWidth=6;g.strokeStyle=arched?'#f5e9d8':'#c6af92';g.stroke();
-   const glass=g.createLinearGradient(x,y,x+ww,bottom);
-   glass.addColorStop(0,'#495863');glass.addColorStop(1,'#172029');
+   g.lineWidth=7;g.strokeStyle='#8c8171';g.stroke();
+   g.lineWidth=4;g.strokeStyle=arched?'#ded2be':'#c3b39d';g.stroke();
+   const glass=g.createLinearGradient(x,y,x,bottom);
+   glass.addColorStop(0,'#1c252b');
+   glass.addColorStop(.38,'#526169');
+   glass.addColorStop(.54,'#333e43');
+   glass.addColorStop(1,'#20272b');
    g.fillStyle=type<.58?glass:'#141719';g.fill();
    g.save();g.clip();
    if(type<.58){
@@ -3108,6 +3126,22 @@ function quad(A,x1,y1,x2,y2,y0,yh,u0,u1,v0,v1,c0,c1,nx,nz){const V=[[x1,y0,y1,u0
 const WALLC=['#e0c696','#c4b8aa','#a9bcc0','#d69e83','#b2b99a','#ded6bb','#c1a17f','#a8b0b4','#d9be98','#a2b197','#c98e80','#c8c0b1'];
 // Shifts by whole window bays so the rhythm is continuous around corners.
 const facadeOffset=seed=>Math.floor(seed*16)%4/4;
+// Match the projected stone sills to the same UV grid as the window texture.
+function facadeTrim(mesh,x,z,ux,uz,nx,nz,length,u0,y0,height){
+ const angle=-Math.atan2(uz,ux);
+ const first=Math.ceil(4*u0-.5);
+ const last=Math.floor(4*(u0+length/56)-.5);
+ for(let column=first;column<=last;column++){
+  const along=((column+.5)/4-u0)*56;
+  const width=(column%2?42:35)*56/256;
+  if(along-width/2<1||along+width/2>length-1)continue;
+  const sx=x+ux*along+nx*.65,sz=z+uz*along+nz*.65;
+  for(let y=y0+2.35;y<height-3;y+=16){
+   mbBox(mesh,sx,y,sz,width,.75,2.1,angle,'#827768','#bfb19a');
+  }
+ }
+}
+
 function geoU(a){const g=new T3.BufferGeometry();g.setAttribute('position',new T3.Float32BufferAttribute(a.p,3));g.setAttribute('normal',new T3.Float32BufferAttribute(a.n,3));g.setAttribute('color',new T3.Float32BufferAttribute(a.c,3));g.setAttribute('uv',new T3.Float32BufferAttribute(a.u,2));return g}
 // ---- beliebige Geometrie in eine Sammel-Geometrie einfügen ----
 const _M4=new T3.Matrix4(),_Q=new T3.Quaternion(),_E=new T3.Euler(),_S=new T3.Vector3(),_P=new T3.Vector3();
@@ -3227,6 +3261,12 @@ function build3(){if(!R3)return;const st={};W3=st;const mx=R3.capabilities.getMa
   for(let i=0;i<n;i++){const j=(i+1)%n,x1=p[2*i],y1=p[2*i+1],x2=p[2*j],y2=p[2*j+1],L=Math.hypot(x2-x1,y2-y1);if(L<.4)continue;const nx=s*(y2-y1)/L,nz=-s*(x2-x1)/L;
    const gu0=offset+Math.round(acc/64*4)/4,gu1=gu0+L/64,uu0=offset+Math.round(acc/56*4)/4,uu1=uu0+L/56;acc+=L;
    quad(Gf,x1,y1,x2,y2,-1,GF,gu0,gu1,0,1,cgb,cg,nx,nz);quad(U,x1,y1,x2,y2,GF,h,uu0,uu1,0,(h-GF)/64,cm,cw,nx,nz);
+   if(L>13){
+    const ux=(x2-x1)/L,uz=(y2-y1)/L;
+    facadeTrim(rp,x1,y1,ux,uz,nx,nz,L,uu0,GF,h);
+    mbBox(rp,(x1+x2)/2+nx*.5,GF-1.6,(y1+y2)/2+nz*.5,L,1.7,2.4,-Math.atan2(uz,ux),'#7a7063','#aa9b85');
+   }
+
    if(L>46&&BALC){const ux=(x2-x1)/L,uy=(y2-y1)/L,ry=-Math.atan2(uy,ux),rb=mulberry(Math.floor(x1*3+y1*7));for(let f=GF+16;f<h-12;f+=16)for(let q=21;q<L-14;q+=28){if(rb()>.22)continue;const bx=x1+ux*q+nx*3.2,by=y1+uy*q+nz*3.2;mbBox(rp,bx,f-1.5,by,15,1.2,6,ry,'#8d877d');mbBox(rp,bx+nx*2.8,f+1.6,by+nz*2.8,15,4.4,.7,ry,'#3a3a3c');for(const sd of [-1,1])mbBox(rp,bx+ux*sd*7.2+nx*1.4,f+1.6,by+uy*sd*7.2+nz*1.4,.7,4.4,6,ry,'#3a3a3c');if(rb()<.3)mbBox(rp,bx+nx*1,f+1,by+nz*1,4,2.5,2.5,ry,['#7a3a2a','#3a6a3a','#d8d2c4'][Math.floor(rb()*3)])}}}
   const pts=[];for(let i=0;i<n;i++)pts.push(new T3.Vector2(p[2*i],p[2*i+1]));let tri=[];try{tri=T3.ShapeUtils.triangulateShape(pts,[])}catch(e){}
   for(const t0 of tri){const [a,b,c]=t0.map(k=>pts[k]);const t=((b.y-a.y)*(c.x-a.x)-(b.x-a.x)*(c.y-a.y))>0?t0:[t0[0],t0[2],t0[1]];for(const k of t){R.p.push(pts[k].x,h,pts[k].y);R.n.push(0,1,0);R.c.push(cr.r,cr.g,cr.b);R.u.push(0,0)}}
@@ -3345,7 +3385,12 @@ function mkEnt(b,st){const g=new T3.Group(),p=b.p,n=p.length/2,h=b.h3,[dx,dy]=b.
   const GP=[];for(const [gx,gy,gw] of GAPS){const t=(gx-x1)*ux+(gy-y1)*uy,dd=Math.abs((gx-x1)*uy-(gy-y1)*ux);if(dd<4&&t>-gw&&t<L+gw)GP.push([t,gw])}GP.sort((a,c)=>a[0]-c[0]);const segs=[];{let a0=0;for(const [t,gw] of GP){segs.push([a0,t-gw]);a0=t+gw}segs.push([a0,L])}const isD=GP.length>0;
   const put=(a,e,y0)=>{a=clamp(a,0,L);e=clamp(e,0,L);if(e-a<.3)return;const ax=x1+ux*a,ay=y1+uy*a,ex=x1+ux*e,ey=y1+uy*e,ga=offset+(acc+a)/64,ge=offset+(acc+e)/64,ua=offset+(acc+a)/56,ue=offset+(acc+e)/56;
    if(y0<GF)quad(Gf,ax,ay,ex,ey,y0,GF,ga,ge,(y0+1)/(GF+1),1,cgb,cg,nx,nz);const yu=Math.max(GF,y0);quad(U,ax,ay,ex,ey,yu,h,ua,ue,(yu-GF)/64,(h-GF)/64,cm,cw,nx,nz)};
-  for(const [a,e] of segs)put(a,e,-1);for(const [t,gw] of GP){put(t-gw,t+gw,DH);const a=clamp(t-gw,0,L),e=clamp(t+gw,0,L);for(const q of [a,e])mbBox(wb,x1+ux*q,DH/2,y1+uy*q,2.4,DH,4,-Math.atan2(uy,ux),'#3a3430')}acc+=L}
+  for(const [a,e] of segs){
+   put(a,e,-1);
+   const from=clamp(a,0,L),to=clamp(e,0,L);
+   if(to-from>13)facadeTrim(wb,x1+ux*from,y1+uy*from,ux,uy,nx,nz,to-from,offset+(acc+from)/56,GF,h);
+  }
+  for(const [t,gw] of GP){put(t-gw,t+gw,DH);const a=clamp(t-gw,0,L),e=clamp(t+gw,0,L);for(const q of [a,e])mbBox(wb,x1+ux*q,DH/2,y1+uy*q,2.4,DH,4,-Math.atan2(uy,ux),'#3a3430')}acc+=L}
  const walls=new T3.Group();walls.add(new T3.Mesh(geoU(U),st.facM),new T3.Mesh(geoU(Gf),st.gfM),new T3.Mesh(mbGeo(wb),VCM));g.add(walls);const wm=null;
  const rf=MB();triPoly(p,h,'#4d4843',rf);const roof=new T3.Mesh(mbGeo(rf),new T3.MeshLambertMaterial({vertexColors:true,side:T3.DoubleSide}));const rp2=MB();for(let i=0;i<n;i++){const j=(i+1)%n,x1=p[2*i],y1=p[2*i+1],x2=p[2*j],y2=p[2*j+1],L=Math.hypot(x2-x1,y2-y1);if(L<3)continue;mbBox(rp2,(x1+x2)/2,h+1.6,(y1+y2)/2,L+2,3.2,2.4,-Math.atan2(y2-y1,x2-x1),'#615b54')}const rim=new T3.Mesh(mbGeo(rp2),VCM);roof.add(rim);g.add(roof);
  const K=b.kind,shop=['super','spaeti','shop','mall','baumarkt','bakery','apo'].includes(K),eat=['bar','imbiss','hotel'].includes(K),off=['townhall','bank','police','court','school'].includes(K),gar=K==='garage'||K==='workshop';
