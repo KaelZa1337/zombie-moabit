@@ -196,3 +196,21 @@ regulären Chromium-Tests sind lokal grün. Der lokale Mehrspieler-Smoke
 prüft die Ablehnung des zweiten Gast-Tabs, dessen Beitritt nach
 Freigabe und die bisherigen Fälle für Gast-Ausstieg, Wiederverbindung
 sowie Host-Übernahme.
+
+## 06.12.2026 · Erste sichtbare Fassadenüberarbeitung
+
+Rundbogenfenster, unterschiedlich breite Fenster, Sprossen, Verschläge,
+Bruchglas, freiliegende Ziegel und Gesimse ergänzen die Altbau-Textur.
+Die Rasterphase variiert je Gebäude, auch bei begehbaren Häusern.
+Die Tages- und Leuchttexturen leiten Form und Zustand jedes Fensters
+aus demselben lokalen Zufallsstartwert ab. Kartenpolygone, Geometrie
+und Materialgruppen folgen dem bisherigen Aufbau.
+
+Im Chromium-Spiel wurde Gebäude `b490` aus derselben Kameraposition
+vorher und nachher betrachtet. Zusätzlich wurde die Nachtbeleuchtung
+in der Touch-Simulation geprüft. Für vergleichbare Ansichten setzte
+das lokale Testskript Kamera und Nachtlicht. Der reguläre
+Einzelspielerstart und eine Tastaturbewegung wurden im Spiel ausgeführt.
+
+Die Service-Worker-Syntaxprüfung, alle 19 Funktionstests und sechs
+reguläre Chromium-Browsertests bestanden lokal.

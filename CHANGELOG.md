@@ -14,7 +14,10 @@ Unreleased – Entwicklungsbranch, keine Live-Freigabe. Auswahl aus bisherigen P
 - bc79f729: Wiederherstellung mit Rollback; 533ef8be: portable JSON-Saves.
 - 236c4531: Legacy-Migration; cdfcbbc1: Cache-Ausfälle; 9dbe6dd2: Benchmark-Intervalle.
 - 97500ed8: Netzwerk-Paketschemata; 895ccbb2: Slotmenü-Rückkehr; 513e9625: verspätete Pakete; fb288657: Charakterbereinigung.
-## Grafik (implementiert, visuell nicht verifiziert)
+## Grafik
+- 06.12.2026 · Altbaufassaden mit Rundbogenfenstern, Sprossen, Bruchglas, Holzverschlägen und vereinzelten freiliegenden Ziegeln. Wiederholungen zwischen Gebäuden variiert. Nachtlicht und Fensteröffnungen abgestimmt. Im Desktop-Spiel und in der Touch-Simulation betrachtet.
+
+### Frühere Grafikpakete
 - b4c8656d: Licht, Nebel, Taschenlampe.
 - 1abbe63b: Zombie-Bewegung, Trefferfarbe, HP-Balken.
 - 8c7cc5fd: Basisgebäudedetails, Asphalt, Waffenrückstoß.
