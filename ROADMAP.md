@@ -15,7 +15,7 @@ Stand 06.12.2026. Reihenfolge verbindlich, Detailvorschläge keine bereits imple
 - [ ] Performance auf echter Mobilhardware und Speicherwachstum über längere Sitzungen prüfen.
 - [ ] Beide CI-Jobs grün, spielbare Vorschau prüfen.
 ## P1 Grafik und Atmosphäre
-Fassaden, Straßen, Dachdetails und geparkte Fahrzeuge sind überarbeitet. Als Nächstes folgen Vegetation, Licht und Nebel. Die bestehende Moabit-Karte bleibt die Grundlage.
+Fassaden, Straßen, Dachdetails, geparkte Fahrzeuge, Vegetationsfarben und Außenbeleuchtung sind überarbeitet. Der nächste Schwerpunkt ist P2 mit Zombie-Bewegung und -Verhalten. Die bestehende Moabit-Karte bleibt die Grundlage.
 
 ## P2 Zombie-KI und Animation
 Geräusch/Sicht, Hindernisse, Gruppenverhalten, unterschiedliche Gegner und Angriffsmuster; Lauf- und Trefferanimationen prüfen.

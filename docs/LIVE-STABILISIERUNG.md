@@ -257,3 +257,28 @@ Die Service-Worker-Syntaxprüfung, alle 19 Funktionstests und alle
 sechs regulären Chromium-Browsertests bestanden lokal. In GitHub
 Actions ist das vorangehende Straßenpaket (`965abd5`, Lauf
 `47661526523`) grün und hat das Vorschau-Artefakt erzeugt.
+
+
+## 06.12.2026 · Vegetation, Licht und Nebel
+
+Die Kronenfarben variieren nach Jahreszeit und Baumart. Die obere
+Kronenzone ist heller als die seitlichen Kronenteile. Dazu dienen
+dieselben vier Instanzen pro Baum wie bisher. Abend, Nacht und Regen
+verwenden getrennte Farbtöne für den Fernnebel. Regen verkürzt die
+Fernsicht im Freien, während die Innenraumdistanz aus dem bestehenden
+Kamerapfad kommt. Die Lichtberechnung nutzt vorberechnete Farbwerte.
+
+Im lokalen Chromium-Vergleich wurde derselbe Straßenabschnitt nach
+regulärem Einzelspielerstart mit fester Kamera in drei Zuständen
+aufgenommen. Die Testwerte für Nacht, Abend und Regen waren
+`[0, 0, 0]`, `[0.28, 0.9, 0]` und `[1, 0, 0.8]`.
+Verglichen wurden Desktop-Aufnahmen (1000 × 620) vor und nach der
+Änderung. Touch-Aufnahmen (844 × 390) zeigen den neuen Stand.
+Der Nahbereich blieb in der Regennacht sichtbar. Der gemessene
+Nebelfernwert sank im neuen Stand von 1080 am Tag auf 473,2 bei
+Regen und Nacht. Der Desktop-Test bestätigte eine Tastaturbewegung.
+
+Service-Worker-Syntax und alle 19 Funktionstests waren lokal grün.
+Im ersten Chromium-Lauf bestanden fünf Fälle. Der Speicher-Roundtrip
+erreichte parallel zu den Screenshots das Zeitlimit. Isoliert
+bestand er mit demselben Limit und unverändertem Spielcode.
