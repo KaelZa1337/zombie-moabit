@@ -339,3 +339,14 @@ Die vorhandenen Instanzgruppen werden weiterverwendet. Transparente
 Kronen zwischen Kamera und Spielfigur verwenden dasselbe neue Profil.
 Kollisionen, Ressourcen und Baumzustände verwenden die bisherigen
 Spieldaten. Der Grafikstand wird im Menü und im Offline-Cache geführt.
+
+
+## 06.12.2026 · Stadtgrafik 03
+
+Geparkte Autos haben geneigte Front-, Heck- und Seitenscheiben,
+Dach, Fensterpfosten, Außenspiegel und Türgriffe. Die bereits
+vorhandenen Instanzgruppen werden weiter genutzt. Weiche Schatten
+unter Fahrzeugen und Straßencontainern entstehen bei der
+Kartenerstellung und folgen der Fahrzeug- beziehungsweise
+Containerdrehung. Kollision, Suche und Beute nutzen dieselben
+Spieldaten. Menü und Offline-Cache kennzeichnen den neuen Stand.

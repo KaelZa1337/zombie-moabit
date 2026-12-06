@@ -521,7 +521,7 @@ details.fold{margin-top:10px;background:rgba(0,0,0,.18);border-radius:12px;paddi
 <div id="intro"><div class="in1">Ein Dank an <b>Omar</b>, <b>Kurosh</b>, <b>Yoshi</b> und <b>Ahmad</b><br>für das Testen des Games.</div><div class="in2">#free S</div><div class="in3">Tippen zum Überspringen</div></div>
 <div id="start"><div class="vig"></div><div class="moon"></div><div class="fog f1"></div><div class="fog f2"></div><div id="embers"></div>
  <svg class="sky" viewBox="0 0 400 150" preserveAspectRatio="none"><path fill="#140608" d="M0 150V100h14V78h18v22h8V64l10-6 12 8v30h10V84h14v12h8V30h4V14h2v16h4v66h10V70l14-8v34h8V78h22v18h10V56l6 4 8-6 10 8v34h12V86h18V52h10l4-8 8 6v46h14V72h18v24h12V90h14v60z"/><path fill="#0a0305" d="M0 150v-26c20-4 30 6 52 2s40-10 64-4 34 8 60 4 44-12 70-6 40 8 62 4 48-8 92 0v26z"/><g fill="#0a0305"><path d="M60 128l-3-14 3-8 2 6 1-9 2 8 2-6 1 10-3 13z"/><path d="M300 132l-2-12 3-7 1 5 2-8 2 7 2-5v9l-3 11z"/><path d="M182 136l-2-9 2-6 1 4 2-6 1 5 2-3-1 8-2 7z"/></g></svg>
- <div id="startL"><div class="tbox"><div class="tsub">Berlin · Moabit · Stadtgrafik 02</div>
+ <div id="startL"><div class="tbox"><div class="tsub">Berlin · Moabit · Stadtgrafik 03</div>
  <h1 id="title" data-t="ZOMBIE APOKALYPSE">ZOMBIE <br>APOKALYPSE</h1>
  <p id="areaT">Die Birkenstraße ist gefallen. Überlebe die Nacht.</p></div>
  <ul>
@@ -933,6 +933,27 @@ function buildWorld0(d){MAP=d;WW=d.W;WH=d.H;[BX,BY,BH]=d.base;BH0=BH;BHM=BH0+22;
   g.fillStyle=falloff;
   g.fillRect(8-radius,-radius,radius*2,radius*2);
   g.restore();
+ }
+ // The same ground texture receives shadows for parked cars and street containers.
+ const shadow=document.createElement('canvas');
+ shadow.width=64;shadow.height=32;
+ const shadeCtx=shadow.getContext('2d');
+ shadeCtx.scale(1,.5);
+ const footprint=shadeCtx.createRadialGradient(32,32,8,32,32,32);
+ footprint.addColorStop(0,'rgba(19,22,22,.72)');
+ footprint.addColorStop(.58,'rgba(19,22,22,.58)');
+ footprint.addColorStop(1,'rgba(19,22,22,0)');
+ shadeCtx.fillStyle=footprint;
+ shadeCtx.fillRect(0,0,64,64);
+ for(const objects of [cars,dumps]){
+  for(const o of objects){
+   if(o.k)continue;
+   const car=o.t==='car',width=car?62:40,depth=car?36:29;
+   g.save();
+   g.translate(o.x,o.y);g.rotate(o.a);
+   g.drawImage(shadow,-width/2,-depth/2,width,depth);
+   g.restore();
+  }
  }
  g.restore();
  g.font='700 19px Rubik,sans-serif';g.textAlign='center';g.textBaseline='middle';for(const [x,y,a,n] of d.labels){if(Math.abs(x-BX)<BH+50&&Math.abs(y-BY)<BH+50)continue;g.save();g.translate(x,y);g.rotate(a);g.lineWidth=4;g.strokeStyle='rgba(30,32,36,.6)';g.strokeText(n,0,0);g.fillStyle='rgba(255,255,255,.75)';g.fillText(n,0,0);g.restore()}
@@ -3110,8 +3131,27 @@ function plantGeo(){const b=MB();mgAdd(b,GB.cyl6,0,7,0,0,0,0,.6,14,.6,'#4a7a2a')
 const h2=i=>11+i%2*2;
 function budGeo(){const b=MB();for(const [x,y,z] of [[0,15.5,0],[2.4,11,1],[-2.2,12,-1.2],[1,9,-2.4]])mgAdd(b,GB.ico,x,y,z,0,0,0,1.5,2,1.5,'#7a4aa0');for(const [x,y,z] of [[.5,17,.6],[2.8,12.5,1.4],[-2.6,13.5,-.8]])mgAdd(b,GB.ico0,x,y,z,0,0,0,.5,.5,.5,'#ff9a3a');return mbGeo(b)}
 function carGeos(){const p=MB(),d=MB();
- mgAdd(p,GB.box,0,6.5,0,0,0,0,44,7,20,'#ffffff');mgAdd(p,GB.box,14,10.4,0,0,0,-.08,14,1.6,19.4,'#ffffff');mgAdd(p,GB.box,-15,10.2,0,0,0,.06,12,1.2,19.4,'#ffffff');mgAdd(p,GB.box,-1,15.5,0,0,0,0,18,7,17,'#ffffff');
- mgAdd(d,GB.box,8.6,15,0,0,0,-.55,1,7.4,15.6,'#1b2128');mgAdd(d,GB.box,-10.6,15,0,0,0,.45,1,7,15.6,'#1b2128');mgAdd(d,GB.box,-1,15.6,8.6,0,0,0,15,5,.6,'#1b2128');mgAdd(d,GB.box,-1,15.6,-8.6,0,0,0,15,5,.6,'#1b2128');
+ mgAdd(p,GB.box,0,6.5,0,0,0,0,44,7,20,'#ffffff');
+ mgAdd(p,GB.box,15,10.45,0,0,0,-.055,13,1.15,19.5,'#f4f4f4');
+ mgAdd(p,GB.box,-16,10.4,0,0,0,.045,10,1.05,19.5,'#e5e5e5');
+ const lower=[[-12,10,8.75],[10,10,8.75],[10,10,-8.75],[-12,10,-8.75]];
+ const upper=[[-7.5,18.3,6.8],[5.3,18.3,6.8],[5.3,18.3,-6.8],[-7.5,18.3,-6.8]];
+ const center=[-1,13.2,0];
+ const quad=(mesh,a,b,c,e,color)=>{
+  mbTri(mesh,a,b,c,center,color);
+  mbTri(mesh,a,c,e,center,color);
+ };
+ quad(p,...upper,'#ffffff');
+ for(let i=0;i<4;i++){
+  const j=(i+1)%4;
+  quad(d,lower[i],lower[j],upper[j],upper[i],i===1?'#354652':'#25343b');
+ }
+ for(const side of [-1,1]){
+  const tilt=-side*.23;
+  mgAdd(p,GB.box,0,14.1,side*7.84,tilt,0,0,.78,8.3,.52,'#d4d4d4');
+  mgAdd(d,GB.box,6.8,12.25,side*10,0,0,0,2.1,1.1,1.8,'#2b2d2c');
+  mgAdd(d,GB.box,-3.4,9.3,side*10.15,0,0,0,2.9,.45,.28,'#393c3a');
+ }
  // Exposed metal, grime and broken glass are baked into the shared detail mesh.
  for(const side of [-1,1]){
   const z=side*10.08;
@@ -3120,8 +3160,8 @@ function carGeos(){const p=MB(),d=MB();
   mgAdd(d,GB.box,10.6,6.6,z,0,0,.28,4.4,.85,.18,'#53382d');
   mgAdd(d,GB.box,-13.5,6.8,z,0,0,-.2,5.1,.7,.18,'#674538');
  }
- mgAdd(d,GB.box,1.8,15.9,8.93,0,0,.65,4.5,.24,.14,'#718283');
- mgAdd(d,GB.box,2.1,14.7,8.93,0,0,-.56,3.8,.2,.14,'#607476');
+ mgAdd(d,GB.box,1.8,15.35,7.63,-.24,0,.65,4.1,.19,.14,'#718283');
+ mgAdd(d,GB.box,2.1,14.48,7.83,-.24,0,-.56,3.2,.17,.14,'#607476');
  for(const [x,z] of [[13,9.6],[13,-9.6],[-13,9.6],[-13,-9.6]]){mgAdd(d,GB.cyl,x,4.4,z,Math.PI/2,0,0,4.4,3,4.4,'#151515');mgAdd(d,GB.cyl,x,4.4,z*1.06,Math.PI/2,0,0,2.4,3.1,2.4,'#7a7f86')}
  for(const z of [-6.5,6.5]){mgAdd(d,GB.box,22.1,7.5,z,0,0,0,.6,2.4,4,'#e8e4c8');mgAdd(d,GB.box,-22.1,7.5,z,0,0,0,.6,2.2,3.6,'#8a1e18')}mgAdd(d,GB.box,22.3,4.5,0,0,0,0,.8,2,19,'#2a2a2a');mgAdd(d,GB.box,-22.3,4.5,0,0,0,0,.8,2,19,'#2a2a2a');
  mgAdd(d,GB.box,22.53,7.5,6.5,0,0,0,.32,2.25,2.6,'#3b3a36');
