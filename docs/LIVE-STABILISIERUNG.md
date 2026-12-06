@@ -375,3 +375,12 @@ Kontrast. Die Lichtwirkung blendet mit dem Abstand aus und ist bei
 Regen und nachts schwächer. Die Änderungen verwenden die bestehende
 Bodenkarte, Fassadenmeshes und Lichter. Spielregeln und Karte bleiben
 gesondert von der Darstellung.
+
+
+## 06.12.2026 · Stadtgrafik 06 an der Birkenstraße
+
+Zwei Straßenschilder mit beidseitig lesbarer Beschriftung ersetzen
+die aufgemalte Beschriftung im Referenzabschnitt. Die Schilder teilen
+eine kleine Textur. Reparaturstellen und Fugen auf den Gehwegen
+werden in die vorhandene Bodenkarte gemalt. Andere Straßennamen
+und Kartenbereiche behalten ihre Darstellung.

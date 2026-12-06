@@ -47,6 +47,8 @@ Die Fahrzeugkabine hat geneigte Scheiben, einen eigenen Dachabschluss und sichtb
 Altbauten erhalten modellierte Fensterbänke und Gesimse. Putzstruktur, Feuchtigkeitsflecken und dunkle Fensterlaibungen erhöhen die Tiefenwirkung. Die Fensterbänke richten sich nach dem Raster der Fassadentextur.
 ## P1 · Stadtgrafik 05
 Der westliche Abschnitt der Birkenstraße hat Abläufe, Ablagerungen am Bordstein, verblasste Fahrbahnmarkierungen und offene Baumscheiben. Straßenseitige Fassaden, Kronenfarben und Tageslicht nutzen eine aufeinander abgestimmte Palette mit weichem Übergang zur Umgebung.
+## P1 · Stadtgrafik 06
+Der Referenzabschnitt der Birkenstraße trägt seinen Namen auf zwei Straßenplatten. Die Beschriftung auf der Fahrbahn entfällt an diesem Abschnitt. Ausgebesserte Platten und dunklere Fugen ergänzen die Gehwege.
 ## Risiken/offen
 Lokale Backups schützen nicht vor Löschung sämtlicher Browserdaten. Importvalidierung und Migration haben gezielte Regressionstests. Offen sind längere Speichermessungen, echte Mobilgeräte, eine reale Multiplayer-Sitzung sowie Mehrtab-Tests auf Browsern ohne Web Locks. Der Lösch- und Ersetzungsschutz sowie die Mehrtab-Exklusivität setzen Web Locks voraus. Die Proxy-Verbindungen zu allen drei MQTT-Relays scheiterten mit HTTP 403. GitHub Actions erzeugt ein ZIP-Artefakt. Eine spielbare Online-Vorschau setzt eine gesonderte Bereitstellung voraus.
 ## Orientierung

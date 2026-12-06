@@ -521,7 +521,7 @@ details.fold{margin-top:10px;background:rgba(0,0,0,.18);border-radius:12px;paddi
 <div id="intro"><div class="in1">Ein Dank an <b>Omar</b>, <b>Kurosh</b>, <b>Yoshi</b> und <b>Ahmad</b><br>für das Testen des Games.</div><div class="in2">#free S</div><div class="in3">Tippen zum Überspringen</div></div>
 <div id="start"><div class="vig"></div><div class="moon"></div><div class="fog f1"></div><div class="fog f2"></div><div id="embers"></div>
  <svg class="sky" viewBox="0 0 400 150" preserveAspectRatio="none"><path fill="#140608" d="M0 150V100h14V78h18v22h8V64l10-6 12 8v30h10V84h14v12h8V30h4V14h2v16h4v66h10V70l14-8v34h8V78h22v18h10V56l6 4 8-6 10 8v34h12V86h18V52h10l4-8 8 6v46h14V72h18v24h12V90h14v60z"/><path fill="#0a0305" d="M0 150v-26c20-4 30 6 52 2s40-10 64-4 34 8 60 4 44-12 70-6 40 8 62 4 48-8 92 0v26z"/><g fill="#0a0305"><path d="M60 128l-3-14 3-8 2 6 1-9 2 8 2-6 1 10-3 13z"/><path d="M300 132l-2-12 3-7 1 5 2-8 2 7 2-5v9l-3 11z"/><path d="M182 136l-2-9 2-6 1 4 2-6 1 5 2-3-1 8-2 7z"/></g></svg>
- <div id="startL"><div class="tbox"><div class="tsub">Berlin · Moabit · Stadtgrafik 05</div>
+ <div id="startL"><div class="tbox"><div class="tsub">Berlin · Moabit · Stadtgrafik 06</div>
  <h1 id="title" data-t="ZOMBIE APOKALYPSE">ZOMBIE <br>APOKALYPSE</h1>
  <p id="areaT">Die Birkenstraße ist gefallen. Überlebe die Nacht.</p></div>
  <ul>
@@ -941,6 +941,14 @@ function buildWorld0(d){MAP=d;WW=d.W;WH=d.H;[BX,BY,BH]=d.base;BH0=BH;BHM=BH0+22;
    g.fillStyle='#828278';
    for(let bar=-3;bar<=3;bar+=1.2)g.fillRect(along+bar,y-1.2,.35,2.4);
   }
+  for(const side of [-1,1]){
+   for(let along=33;along<length-25;along+=12+wear()*14){
+    const y=side*(half+4+wear()*4),w=3+wear()*6;
+    g.fillStyle='rgba(60,57,51,.24)';g.fillRect(along,y,w,2.1);
+    g.strokeStyle='rgba(24,28,25,.21)';g.lineWidth=.55;
+    g.beginPath();g.moveTo(along,y+2.1);g.lineTo(along+w,y+2.1);g.stroke();
+   }
+  }
   for(let along=32;along<length-18;along+=32){
    g.fillStyle='rgba(201,196,171,.32)';g.fillRect(along,-.6,10,1.2);
   }
@@ -1006,7 +1014,7 @@ function buildWorld0(d){MAP=d;WW=d.W;WH=d.H;[BX,BY,BH]=d.base;BH0=BH;BHM=BH0+22;
   }
  }
  g.restore();
- g.font='700 19px Rubik,sans-serif';g.textAlign='center';g.textBaseline='middle';for(const [x,y,a,n] of d.labels){if(Math.abs(x-BX)<BH+50&&Math.abs(y-BY)<BH+50)continue;g.save();g.translate(x,y);g.rotate(a);g.lineWidth=4;g.strokeStyle='rgba(30,32,36,.6)';g.strokeText(n,0,0);g.fillStyle='rgba(255,255,255,.75)';g.fillText(n,0,0);g.restore()}
+ g.font='700 19px Rubik,sans-serif';g.textAlign='center';g.textBaseline='middle';for(const [x,y,a,n] of d.labels){if(n==='Birkenstraße'&&birkenStreetWeight(x,y)>.7)continue;if(Math.abs(x-BX)<BH+50&&Math.abs(y-BY)<BH+50)continue;g.save();g.translate(x,y);g.rotate(a);g.lineWidth=4;g.strokeStyle='rgba(30,32,36,.6)';g.strokeText(n,0,0);g.fillStyle='rgba(255,255,255,.75)';g.fillText(n,0,0);g.restore()}
  for(const l of d.land)if(l.n&&(l.c==='park'||l.c==='rec')){let cx=0,cy=0;for(let i=0;i<l.p.length;i+=2){cx+=l.p[i];cy+=l.p[i+1]}cx/=l.p.length/2;cy/=l.p.length/2;if(Math.abs(cx-BX)<BH+40&&Math.abs(cy-BY)<BH+40)continue;g.font='italic 700 22px Rubik,sans-serif';g.fillStyle='rgba(255,255,255,.5)';g.fillText(l.n,cx,cy)}
  // Minikarte
  const mmc=$('#mm');MMB.width=Math.round(WW/2.2);MMB.height=Math.round(WH/2.2);const mb=MMB.getContext('2d');mb.save();mb.scale(MMB.width/WW,MMB.height/WH);mb.fillStyle='#262c24';mb.fillRect(0,0,WW,WH);
@@ -3272,7 +3280,40 @@ function cullInst(st,list,R){for(const im of list){if(!im)continue;const a=im.in
  for(let i=0;i<im.count;i++){const o=i*16,dx=m0[o+12]-P.x,dz=m0[o+14]-P.y,far=dx*dx+dz*dz>R*R;if(far){if(a[o]!==0||a[o+5]!==0||a[o+10]!==0){for(let j=0;j<11;j++)a[o+j]=0;ch=true}}else if(a[o]!==m0[o]||a[o+5]!==m0[o+5]){for(let j=0;j<16;j++)a[o+j]=m0[o+j];ch=true}}
  if(ch)im.instanceMatrix.needsUpdate=true}}
 function mob0(){return matchMedia('(pointer:coarse)').matches}
-function build3(){if(!R3)return;const st={};W3=st;const mx=R3.capabilities.getMaxAnisotropy();
+function makeBirkenStreetSigns(){
+ const {x,z,dx,dz}=BIRKEN_STREET,len=Math.hypot(dx,dz),ux=dx/len,uz=dz/len;
+ const signs=new T3.Group(),iron=MB();
+ const plate=document.createElement('canvas');
+ plate.width=384;plate.height=88;
+ const ctx=plate.getContext('2d');
+ ctx.fillStyle='#353f3d';ctx.fillRect(0,0,384,88);
+ ctx.fillStyle='#eee9da';ctx.fillRect(4,4,376,80);
+ ctx.strokeStyle='#373c38';ctx.lineWidth=2;ctx.strokeRect(10,10,364,68);
+ ctx.font='600 49px sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';
+ ctx.fillStyle='#252b28';ctx.fillText('Birkenstraße',192,44,352);
+ ctx.fillStyle='#555751';
+ for(const x of [18,366]){ctx.beginPath();ctx.arc(x,44,3,0,Math.PI*2);ctx.fill()}
+ const texture=new T3.CanvasTexture(plate);
+ texture.anisotropy=4;
+ const material=new T3.MeshLambertMaterial({map:texture});
+ const face=new T3.PlaneGeometry(24,5.5);
+ const turn=-Math.atan2(uz,ux);
+ for(const [along,side] of [[43,1],[len-40,-1]]){
+  const offset=(RW[3]/2+7)*side;
+  const px=x+ux*along-uz*offset,pz=z+uz*along+ux*offset;
+  mbBox(iron,px,11,pz,1,22,1,turn,'#4d5550');
+  mbBox(iron,px+ux*4,22,pz+uz*4,24,5.5,.38,turn,'#525953');
+  for(const direction of [-1,1]){
+   const board=new T3.Mesh(face,material);
+   board.position.set(px+ux*4-uz*.21*direction,22,pz+uz*4+ux*.21*direction);
+   board.rotation.y=turn+(direction<0?Math.PI:0);
+   signs.add(board);
+  }
+ }
+ signs.add(new T3.Mesh(mbGeo(iron),VCM));
+ return signs;
+}
+function build3(){if(!R3)return;const st={};W3=st;st.streetSigns=makeBirkenStreetSigns();scn.add(st.streetSigns);const mx=R3.capabilities.getMaxAnisotropy();
  // Boden
  let GSRC=G;{const mob=matchMedia('(pointer:coarse)').matches,mem=navigator.deviceMemory||4,lim=Math.min(R3.capabilities.maxTextureSize||4096,mob?(mem<=4?2048:2560):4096);if(Math.max(G.width,G.height)>lim){const k=lim/Math.max(G.width,G.height),c=document.createElement('canvas');c.width=Math.round(G.width*k);c.height=Math.round(G.height*k);c.getContext('2d').drawImage(G,0,0,c.width,c.height);GSRC=c;if(mob){G.width=1;G.height=1}}}const gt0=new T3.CanvasTexture(GSRC);gt0.anisotropy=Math.min(mob0()?4:8,mx);
  const gr=new T3.Mesh(new T3.PlaneGeometry(WW,WH),new T3.MeshPhongMaterial({map:gt0,shininess:0,specular:0}));gr.rotation.x=-Math.PI/2;gr.position.set(WW/2,0,WH/2);scn.add(gr);
@@ -3938,7 +3979,7 @@ let SMDT=.016,SML=0;function render3(){if(!R3||!W3)return;const st=W3;st.frame=(
  // Kamera
  let inB=null;for(const b of st.ents)if(P.x>b.x&&P.x<b.x+b.w&&P.y>b.y&&P.y<b.y+b.h&&inPoly(P.x,P.y,b.p)){inB=b;break}st.ci=(st.ci||0)+((inB||isUG(P.x)?1:0)-(st.ci||0))*.08;st.inB=inB;
  for(const b of st.ents){const sg=inB&&inB.grp&&b.grp===inB.grp,cut=inB&&(b===inB||sg||dist(b.cx,b.cy,P.x,P.y)<170),w=b.r3.walls,t=cut?Math.min(.5,22/(b.h3||60)):1;w.scale.y+=(t-w.scale.y)*.15;b.r3.roof.visible=w.scale.y>.95;if(b.r3.innerW)b.r3.innerW.visible=w.scale.y<.9;b.r3.g.visible=!(st.ci>.6&&b!==inB&&!sg)}
- {const out=!(st.ci>.6);if(st.city&&st.city.visible!==out){for(const o of [st.city,st.trunk,st.crown,st.branch,st.carB,st.carD,st.bush,st.bud,st.dmpB,st.dmpD,st.dmpL,st.lampP,st.bulb,st.glow,st.props,st.sign,st.signB,st.fring,st.lring])if(o)o.visible=out;for(const f of st.fires||[]){f.s.visible=out;if(f.gl)f.gl.visible=out}for(const q of st.smoke||[])q.s.visible=out}}
+ {const out=!(st.ci>.6);if(st.city&&st.city.visible!==out){for(const o of [st.city,st.trunk,st.crown,st.branch,st.carB,st.carD,st.bush,st.bud,st.dmpB,st.dmpD,st.dmpL,st.lampP,st.bulb,st.glow,st.props,st.sign,st.signB,st.streetSigns,st.fring,st.lring])if(o)o.visible=out;for(const f of st.fires||[]){f.s.visible=out;if(f.gl)f.gl.visible=out}for(const q of st.smoke||[])q.s.visible=out}}
  const pit=camS.pitch+(Math.max(camS.pitch,1.22)-camS.pitch)*st.ci;
  {let n=0;for(const z of zs)if(!z.dead&&Math.abs(z.x-P.x)<330&&Math.abs(z.y-P.y)<330)n++;st.czT=clamp((n-3)/10,0,1)*.24;st.cz=(st.cz||0)+((st.czT||0)-(st.cz||0))*.02;st.lx=(st.lx||0)+(P.vx*.16-(st.lx||0))*.05;st.ly=(st.ly||0)+(P.vy*.16-(st.ly||0))*.05}
  const zoom=(phase==='night'?.92:1)*(1-.28*st.ci)*(1+(st.cz||0)*(1-st.ci)),ds=camS.dist*zoom,cp=Math.cos(pit),sp=Math.sin(pit),cfx=Math.cos(camS.yaw),cfy=Math.sin(camS.yaw);cam.x=P.x;cam.y=P.y;
