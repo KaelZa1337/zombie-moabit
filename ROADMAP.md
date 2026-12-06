@@ -14,8 +14,9 @@ Stand 06.12.2026. Reihenfolge verbindlich, Detailvorschläge keine bereits imple
 - [x] Kurze Cloud-Baseline für Desktop und Touch-Simulation dokumentieren.
 - [ ] Performance auf echter Mobilhardware und Speicherwachstum über längere Sitzungen prüfen.
 - [ ] Beide CI-Jobs grün, spielbare Vorschau prüfen.
-## P1 Grafik und Atmosphäre – erstes Fassadenpaket umgesetzt
-Erstes Paket: Altbaufenster, Gesimse, Putz- und Ziegeldetails sowie gemeinsame Öffnungen für Fassaden- und Leuchttextur. Danach folgen Straßen, Dachdetails, beschädigte Fahrzeuge, Vegetation und weitere Beleuchtung. Die bestehende Moabit-Karte bleibt die Grundlage.
+## P1 Grafik und Atmosphäre
+Fassaden und Straßen sind überarbeitet. Als Nächstes folgen Dachdetails und beschädigte Fahrzeuge, danach Vegetation, Licht und Nebel. Die bestehende Moabit-Karte bleibt die Grundlage.
+
 ## P2 Zombie-KI und Animation
 Geräusch/Sicht, Hindernisse, Gruppenverhalten, unterschiedliche Gegner und Angriffsmuster; Lauf- und Trefferanimationen prüfen.
 ## P3 Kampf

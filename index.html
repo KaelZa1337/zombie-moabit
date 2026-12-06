@@ -844,6 +844,29 @@ function buildWorld0(d){MAP=d;WW=d.W;WH=d.H;[BX,BY,BH]=d.base;BH0=BH;BHM=BH0+22;
  for(const r of rd)if(r.c<7){g.strokeStyle='#7f7a72';g.lineWidth=RW[r.c]+(r.c<5?26:8);line(r.p)}
  {const pv=document.createElement('canvas');pv.width=24;pv.height=24;const q=pv.getContext('2d');q.fillStyle='#8c877d';q.fillRect(0,0,24,24);q.strokeStyle='rgba(40,38,34,.35)';q.lineWidth=1;q.strokeRect(.5,.5,12,12);q.strokeRect(12.5,.5,12,12);q.strokeRect(.5,12.5,12,12);q.strokeRect(12.5,12.5,12,12);g.strokeStyle=g.createPattern(pv,'repeat');for(const r of rd)if(r.c<5){g.lineWidth=RW[r.c]+22;line(r.p)}}
  for(const r of rd)if(r.c<5){g.strokeStyle='#b3afa6';g.lineWidth=RW[r.c]+3.4;line(r.p)}for(const r of rd)if(r.c<5){g.strokeStyle='#2a2b2e';g.lineWidth=RW[r.c]+.8;line(r.p)}
+ // Bordsteine underlay the carriageway, so intersecting roads cover the joints.
+ g.save();
+ g.lineCap='butt';
+ for(const r of rd)if(r.c<5){
+  const p=r.p,edge=RW[r.c]/2;
+  for(let i=0;i+3<p.length;i+=2){
+   const dx=p[i+2]-p[i],dy=p[i+3]-p[i+1],length=Math.hypot(dx,dy);
+   if(length<12)continue;
+   g.save();
+   g.translate(p[i],p[i+1]);g.rotate(Math.atan2(dy,dx));
+   for(const side of [-1,1]){
+    const y=side*edge;
+    g.fillStyle='#58544f';g.fillRect(0,y-3, length,6);
+    for(let t=0;t<length;t+=12){
+     const width=Math.min(11.2,length-t);
+     g.fillStyle=(t/12+i)%3?'#a8a095':'#8c8478';
+     g.fillRect(t,y-2.2,width,4.4);
+    }
+   }
+   g.restore();
+  }
+ }
+ g.restore();
  for(const r of rd)if(r.c<7){g.strokeStyle=r.c===5?'#8f8573':r.c===6?'#3e4044':'#2f3134';g.lineWidth=RW[r.c];line(r.p)}
  {const A=document.createElement('canvas');A.width=G.width;A.height=G.height;const a=A.getContext('2d');a.scale(GS,GS);a.lineCap='round';a.lineJoin='round';const lineA=p=>{a.beginPath();a.moveTo(p[0],p[1]);for(let i=2;i<p.length;i+=2)a.lineTo(p[i],p[i+1]);a.stroke()};
   const r3=mulberry(31);for(let i=0;i<9000;i++){a.fillStyle=r3()<.5?'rgba(0,0,0,.16)':'rgba(255,255,255,.05)';a.fillRect(r3()*WW,r3()*WH,1+r3()*3,1+r3()*3)}
@@ -856,7 +879,24 @@ function buildWorld0(d){MAP=d;WW=d.W;WH=d.H;[BX,BY,BH]=d.base;BH0=BH;BHM=BH0+22;
  // Fahrbahnränder, Zebrastreifen, Flickstellen
  {const r5=mulberry(77);g.lineCap='butt';
   for(const r of rd)if(r.c<=2){const p=r.p;for(const o of [-1,1]){g.strokeStyle='rgba(215,210,190,.32)';g.lineWidth=1.6;g.beginPath();for(let i=0;i<p.length-2;i+=2){const dx=p[i+2]-p[i],dy=p[i+3]-p[i+1],L=Math.hypot(dx,dy)||1,k=(RW[r.c]/2-3)*o,nx=-dy/L*k,ny=dx/L*k;if(i===0)g.moveTo(p[i]+nx,p[i+1]+ny);g.lineTo(p[i+2]+nx,p[i+3]+ny)}g.stroke()}}
-  for(const r of rd)if(r.c<5){const p=r.p;for(let i=0;i<p.length-2;i+=2){const L=Math.hypot(p[i+2]-p[i],p[i+3]-p[i+1]);for(let t=0;t<L;t+=60)if(r5()<.35){const x=p[i]+(p[i+2]-p[i])*t/L,y=p[i+1]+(p[i+3]-p[i+1])*t/L;g.fillStyle=r5()<.5?'rgba(25,25,28,.45)':'rgba(70,70,72,.35)';g.save();g.translate(x,y);g.rotate(Math.atan2(p[i+3]-p[i+1],p[i+2]-p[i])+(r5()-.5)*.3);g.fillRect(-8-r5()*10,-RW[r.c]*.3*r5(),16+r5()*24,6+r5()*RW[r.c]*.3);g.restore()}}}
+  for(const r of rd)if(r.c<5){
+   const p=r.p,width=RW[r.c];
+   for(let i=0;i+3<p.length;i+=2){
+    const dx=p[i+2]-p[i],dy=p[i+3]-p[i+1],length=Math.hypot(dx,dy);
+    if(length<34)continue;
+    g.save();g.translate(p[i],p[i+1]);g.rotate(Math.atan2(dy,dx));
+    for(let t=17+r5()*25;t<length-15;t+=44+r5()*30){
+     const y=(r5()-.5)*width*.43,w=12+r5()*15,h=5+r5()*7;
+     g.beginPath();g.moveTo(t-w/2,y-h/2);g.lineTo(t+w*.38,y-h/2-1);
+     g.lineTo(t+w/2,y+h*.32);g.lineTo(t-w*.37,y+h/2);g.closePath();
+     g.fillStyle=r5()<.58?'#202124':'#404043';g.fill();
+     g.strokeStyle='rgba(12,12,15,.55)';g.lineWidth=.9;g.stroke();
+     g.beginPath();g.moveTo(t+w*.4,y);g.lineTo(t+w*.62,y+2);
+     g.lineTo(t+w*.72,y+1);g.lineTo(t+w*.85,y+4);g.stroke();
+    }
+    g.restore();
+   }
+  }
   const V=new Map();for(const r of rd)if(r.c<5){const p=r.p;for(let i=0;i<p.length;i+=2){const k=Math.round(p[i]/6)+','+Math.round(p[i+1]/6);const a=V.get(k)||[];a.push([r,i]);V.set(k,a)}}
   const done=[];for(const [k,a] of V){const rs=new Set(a.map(q=>q[0]));if(rs.size<2)continue;const [r0,i0]=a[0],cx=r0.p[i0],cy=r0.p[i0+1];if(done.some(q=>dist(q[0],q[1],cx,cy)<60))continue;done.push([cx,cy]);if(r5()<.35)continue;
    for(const [r,i] of a){const p=r.p;for(const dir of [-2,2]){const j=i+dir;if(j<0||j>=p.length)continue;const dx=p[j]-p[i],dy=p[j+1]-p[i+1],L=Math.hypot(dx,dy);if(L<40)continue;const ux=dx/L,uy=dy/L,d0=Math.max(...[...rs].map(q=>RW[q.c]))/2+14,mx=p[i]+ux*d0,my=p[i+1]+uy*d0,W2=RW[r.c];

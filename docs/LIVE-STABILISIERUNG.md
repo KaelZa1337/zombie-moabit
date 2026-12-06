@@ -214,3 +214,23 @@ Einzelspielerstart und eine Tastaturbewegung wurden im Spiel ausgeführt.
 
 Die Service-Worker-Syntaxprüfung, alle 19 Funktionstests und sechs
 reguläre Chromium-Browsertests bestanden lokal.
+
+
+## 06.12.2026 · Straßen und Bordsteine
+
+Bordsteine und Asphaltflicken entstehen beim Aufbau der Kartentextur.
+Die Straßenfüllung überdeckt die Bordsteine an Einmündungen.
+Die Form der Flicken und die Risse werden aus dem vorhandenen
+Zufallsgenerator für Kartendetails abgeleitet.
+
+Ein lokaler Chromium-Vergleich zeigt denselben Straßenabschnitt vor
+und nach der Änderung bei 1000 × 620. Zusätzlich wurde der Abschnitt
+bei 844 × 390 in der Touch-Simulation betrachtet. Das Prüfskript
+startete das Spiel über das Menü, setzte für Vergleichsbilder die Kamera
+und prüfte auf dem Desktop eine Bewegung per Tastatur.
+
+Lokal mit Node 22 und Chromium bestanden: Service-Worker-Syntax,
+19 Funktionstests und sechs reguläre Browsertests. Die Browserfälle
+decken Desktop- und Touch-Start, Speicherimport und -export,
+Offline-Start, Backup-Wiederherstellung und parallele Tabs ab.
+Die Touch-Prüfung wurde simuliert.
