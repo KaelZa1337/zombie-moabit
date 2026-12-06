@@ -521,7 +521,7 @@ details.fold{margin-top:10px;background:rgba(0,0,0,.18);border-radius:12px;paddi
 <div id="intro"><div class="in1">Ein Dank an <b>Omar</b>, <b>Kurosh</b>, <b>Yoshi</b> und <b>Ahmad</b><br>für das Testen des Games.</div><div class="in2">#free S</div><div class="in3">Tippen zum Überspringen</div></div>
 <div id="start"><div class="vig"></div><div class="moon"></div><div class="fog f1"></div><div class="fog f2"></div><div id="embers"></div>
  <svg class="sky" viewBox="0 0 400 150" preserveAspectRatio="none"><path fill="#140608" d="M0 150V100h14V78h18v22h8V64l10-6 12 8v30h10V84h14v12h8V30h4V14h2v16h4v66h10V70l14-8v34h8V78h22v18h10V56l6 4 8-6 10 8v34h12V86h18V52h10l4-8 8 6v46h14V72h18v24h12V90h14v60z"/><path fill="#0a0305" d="M0 150v-26c20-4 30 6 52 2s40-10 64-4 34 8 60 4 44-12 70-6 40 8 62 4 48-8 92 0v26z"/><g fill="#0a0305"><path d="M60 128l-3-14 3-8 2 6 1-9 2 8 2-6 1 10-3 13z"/><path d="M300 132l-2-12 3-7 1 5 2-8 2 7 2-5v9l-3 11z"/><path d="M182 136l-2-9 2-6 1 4 2-6 1 5 2-3-1 8-2 7z"/></g></svg>
- <div id="startL"><div class="tbox"><div class="tsub">Berlin · Moabit · Stadtgrafik 08</div>
+ <div id="startL"><div class="tbox"><div class="tsub">Berlin · Moabit · Stadtgrafik 09</div>
  <h1 id="title" data-t="ZOMBIE APOKALYPSE">ZOMBIE <br>APOKALYPSE</h1>
  <p id="areaT">Die Birkenstraße ist gefallen. Überlebe die Nacht.</p></div>
  <ul>
@@ -4259,18 +4259,41 @@ let SMDT=.016,SML=0;function render3(){if(!R3||!W3)return;const st=W3;st.frame=(
  if(!st.rainM){const N=1600,g=new T3.BufferGeometry(),a=new Float32Array(N*6);for(let i=0;i<N;i++){const x=rr(-400,400),y=rr(0,320),z=rr(-400,400);a.set([x,y,z,x-2,y-14,z],i*6)}g.setAttribute('position',new T3.BufferAttribute(a,3));st.rainM=new T3.LineSegments(g,new T3.LineBasicMaterial({color:0xaab6c0,transparent:true,opacity:0,depthWrite:false}));st.rainM.frustumCulled=false;scn.add(st.rainM)}
  {const rm=st.rainM,sn=false,on=WX.rain>.03&&!st.ci&&SEASON!=='winter';rm.visible=on;rm.geometry.setDrawRange(0,[500,1000,1600][OPT('q')]*2);if(on){rm.material.color.set(sn?0xffffff:0xaab6c0);rm.material.opacity=(sn?.75:.32)*WX.rain;const a=rm.geometry.attributes.position.array,dy=Math.min(.05,1/60)*(sn?90:620);for(let i=0;i<a.length;i+=6){a[i+1]-=dy;a[i+4]-=dy;if(a[i+1]<0){a[i+1]+=320;a[i+4]+=320}if(sn){a[i+4]=a[i+1]-2.2;a[i]+=Math.sin(gt+i)*.15;a[i+3]=a[i]}}rm.geometry.attributes.position.needsUpdate=true;rm.position.set(P.x,0,P.y)}}
  if(SEASON==='winter'){
+  const radius=235,span=radius*2,ceiling=185;
   if(!st.snowM){
-   const count=1400,geometry=new T3.BufferGeometry(),positions=new Float32Array(count*3);
-   for(let i=0;i<count;i++)positions.set([rr(-260,260),rr(0,220),rr(-260,260)],i*3);
+   const count=1400,geometry=new T3.BufferGeometry();
+   const positions=new Float32Array(count*3),sizes=new Float32Array(count);
+   const variation=mulberry(93061);
+   for(let i=0;i<count;i++){
+    positions.set([P.x+(variation()-.5)*span,variation()*ceiling,P.y+(variation()-.5)*span],i*3);
+    sizes[i]=.46+Math.pow(variation(),2.2)*1.32;
+   }
    geometry.setAttribute('position',new T3.BufferAttribute(positions,3));
+   geometry.setAttribute('flakeSize',new T3.BufferAttribute(sizes,1));
    const flake=document.createElement('canvas');flake.width=flake.height=32;
-   const ctx=flake.getContext('2d'),fade=ctx.createRadialGradient(16,16,1,16,16,16);
-   fade.addColorStop(0,'rgba(255,255,255,.98)');
-   fade.addColorStop(.42,'rgba(255,255,255,.75)');
-   fade.addColorStop(1,'rgba(255,255,255,0)');
-   ctx.fillStyle=fade;ctx.fillRect(0,0,32,32);
+   const ctx=flake.getContext('2d');
+   for(const [x,y,r,a] of [[15,16,11,.68],[19,12,8,.35],[11,12,6,.45],[19,19,6,.32]]){
+    const fade=ctx.createRadialGradient(x,y,0,x,y,r);
+    fade.addColorStop(0,'rgba(255,255,255,'+a+')');
+    fade.addColorStop(.52,'rgba(255,255,255,'+a*.52+')');
+    fade.addColorStop(1,'rgba(255,255,255,0)');
+    ctx.fillStyle=fade;ctx.fillRect(x-r,y-r,r*2,r*2);
+   }
    const material=new T3.PointsMaterial({map:new T3.CanvasTexture(flake),color:'#e4edf1',size:2,
     transparent:true,opacity:.8,alphaTest:.02,depthWrite:false});
+   material.onBeforeCompile=shader=>{
+    shader.vertexShader=shader.vertexShader
+     .replace('#include <common>','#include <common>\nattribute float flakeSize; varying float flakeAlpha;')
+     .replace('#include <fog_vertex>',`
+      float flakeDepth = -mvPosition.z;
+      gl_PointSize = clamp(gl_PointSize * flakeSize, 1.0, 7.0);
+      flakeAlpha = smoothstep(13.0, 42.0, flakeDepth) *
+        (1.0 - smoothstep(180.0, 270.0, flakeDepth)) * mix(.65, 1.0, min(flakeSize, 1.0));
+      #include <fog_vertex>`);
+    shader.fragmentShader=shader.fragmentShader
+     .replace('#include <common>','#include <common>\nvarying float flakeAlpha;')
+     .replace('#include <alphatest_fragment>','diffuseColor.a *= flakeAlpha;\n#include <alphatest_fragment>');
+   };
    st.snowM=new T3.Points(geometry,material);
    st.snowM.frustumCulled=false;scn.add(st.snowM);
   }
@@ -4278,18 +4301,21 @@ let SMDT=.016,SML=0;function render3(){if(!R3||!W3)return;const st=W3;st.frame=(
   st.snowTime=gt;
   sm.visible=!st.ci;
   if(sm.visible){
-   const count=Math.round([500,900,1400][OPT('q')]*(.45+WX.rain*.55));
+   const count=Math.round([500,900,1400][OPT('q')]*(.3+WX.rain*.7));
    sm.geometry.setDrawRange(0,count);
-   const position=sm.geometry.attributes.position,a=position.array;
-   for(let i=0;i<count*3;i+=3){
-    a[i+1]-=(39+i%7*3)*step;
-    a[i]+=(8+Math.sin(gt*1.3+i)*12)*step;
-    if(a[i+1]<0)a[i+1]+=220;
-    if(a[i]>260)a[i]-=520;
-    if(a[i]<-260)a[i]+=520;
+   const position=sm.geometry.attributes.position,a=position.array,sizes=sm.geometry.attributes.flakeSize.array;
+   const gust=7+Math.sin(gt*.62)*6+WX.rain*8;
+   for(let i=0;i<count;i++){
+    const p=i*3,size=sizes[i],drift=gt*(.8+size*.35)+i*2.39;
+    a[p]+=(gust+Math.sin(drift)*size*9)*step;
+    a[p+1]-=(19+size*18)*step;
+    a[p+2]+=(gust*.42+Math.cos(drift)*size*7)*step;
+    if(a[p+1]<0)a[p+1]+=ceiling;
+    const dx=a[p]-P.x,dz=a[p+2]-P.y;
+    if(Math.abs(dx)>radius)a[p]-=Math.floor((dx+radius)/span)*span;
+    if(Math.abs(dz)>radius)a[p+2]-=Math.floor((dz+radius)/span)*span;
    }
    position.needsUpdate=true;
-   sm.position.set(P.x,0,P.y);
   }
  }
 

@@ -406,3 +406,14 @@ gebunden. Ressourcenziele behalten ihre Reichweite und ihre Anzeige
 in der Oberfläche. Die Ringe sind feiner gezeichnet und nur der
 aktuelle Interaktionsgegenstand pulsiert. Beuteanimationen behalten
 ihre eigene Ringtextur.
+
+
+## 06.12.2026 · Stadtgrafik 09
+
+Die Winterpartikel werden in Weltkoordinaten simuliert. Ein
+Bereich um die Spielfigur füllt Partikel am Rand wieder auf. Die
+Fallgeschwindigkeit folgt der Flockengröße. Eine langsam wechselnde
+Böe und individuelle Drift ergeben unterschiedliche Flugbahnen.
+Der Shader begrenzt die Bildschirmgröße jeder Flocke und blendet
+Partikel zu dicht an der Kamera oder in großer Entfernung weich aus.
+Der bestehende Partikelbudgetpfad für Desktop und Touch bleibt erhalten.
