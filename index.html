@@ -521,7 +521,7 @@ details.fold{margin-top:10px;background:rgba(0,0,0,.18);border-radius:12px;paddi
 <div id="intro"><div class="in1">Ein Dank an <b>Omar</b>, <b>Kurosh</b>, <b>Yoshi</b> und <b>Ahmad</b><br>für das Testen des Games.</div><div class="in2">#free S</div><div class="in3">Tippen zum Überspringen</div></div>
 <div id="start"><div class="vig"></div><div class="moon"></div><div class="fog f1"></div><div class="fog f2"></div><div id="embers"></div>
  <svg class="sky" viewBox="0 0 400 150" preserveAspectRatio="none"><path fill="#140608" d="M0 150V100h14V78h18v22h8V64l10-6 12 8v30h10V84h14v12h8V30h4V14h2v16h4v66h10V70l14-8v34h8V78h22v18h10V56l6 4 8-6 10 8v34h12V86h18V52h10l4-8 8 6v46h14V72h18v24h12V90h14v60z"/><path fill="#0a0305" d="M0 150v-26c20-4 30 6 52 2s40-10 64-4 34 8 60 4 44-12 70-6 40 8 62 4 48-8 92 0v26z"/><g fill="#0a0305"><path d="M60 128l-3-14 3-8 2 6 1-9 2 8 2-6 1 10-3 13z"/><path d="M300 132l-2-12 3-7 1 5 2-8 2 7 2-5v9l-3 11z"/><path d="M182 136l-2-9 2-6 1 4 2-6 1 5 2-3-1 8-2 7z"/></g></svg>
- <div id="startL"><div class="tbox"><div class="tsub">Berlin · Moabit · Stadtgrafik 06</div>
+ <div id="startL"><div class="tbox"><div class="tsub">Berlin · Moabit · Stadtgrafik 07</div>
  <h1 id="title" data-t="ZOMBIE APOKALYPSE">ZOMBIE <br>APOKALYPSE</h1>
  <p id="areaT">Die Birkenstraße ist gefallen. Überlebe die Nacht.</p></div>
  <ul>
@@ -3086,6 +3086,58 @@ function facadeTex(kind,emis){const key=kind+emis;if(_fc[key])return _fc[key];co
    g.fillStyle='rgba(20,18,15,.35)';g.fillRect(x-2,58,56,6)}
   if(!emis){for(let i=0;i<300;i++){g.fillStyle=`rgba(40,35,28,${.05+r()*.1})`;g.fillRect(r()*256,40+r()*24,2+r()*5,2+r()*4)}}}
  const t=new T3.CanvasTexture(c);t.wrapS=t.wrapT=T3.RepeatWrapping;t.anisotropy=4;return _fc[key]=t}
+const BIRKEN_FRONTS=[
+ {stone:'#c6b7a0',wood:'#344b41',sign:'BÄCKEREI',door:43},
+ {stone:'#ac9a83',wood:'#654c3e',sign:'',door:20},
+ {stone:'#b5b2a1',wood:'#3e4c57',sign:'KIOSK',door:7},
+ {stone:'#a49785',wood:'#4f5048',sign:'',door:23}
+];
+function birkenFrontTexture(emissive){
+ const canvas=document.createElement('canvas');
+ canvas.width=1024;canvas.height=256;
+ const g=canvas.getContext('2d'),wear=mulberry(60521);
+ g.scale(4,4);
+ for(const [i,front] of BIRKEN_FRONTS.entries()){
+  g.save();g.translate(i*64,0);g.beginPath();g.rect(0,0,64,64);g.clip();
+  g.fillStyle=emissive?'#000':front.stone;g.fillRect(0,0,64,64);
+  if(emissive){
+   if(i===2){g.fillStyle='#704822';g.fillRect(27,29,25,15)}
+   g.restore();continue;
+  }
+  for(let y=0;y<64;y+=9){
+   g.fillStyle='rgba(57,49,44,.22)';g.fillRect(0,y,64,.55);
+   g.fillStyle='rgba(242,224,193,.18)';g.fillRect(0,y+.6,64,.65);
+  }
+  if(front.sign){
+   const glassX=i===0?8:25,glassWidth=i===0?31:30;
+   g.fillStyle='#272e2c';g.fillRect(5,10,54,49);
+   g.fillStyle=front.wood;g.fillRect(6,11,52,47);
+   g.fillStyle='#d2c2a6';g.font='600 7px sans-serif';g.textAlign='center';
+   g.fillText(front.sign,32,20);
+   const glass=g.createLinearGradient(0,25,0,55);
+   glass.addColorStop(0,'#50656b');glass.addColorStop(.58,'#303b3f');glass.addColorStop(1,'#202727');
+   g.fillStyle=glass;g.fillRect(glassX,25,glassWidth,29);
+   g.fillStyle='rgba(177,196,192,.27)';g.beginPath();g.moveTo(glassX+3,26);
+   g.lineTo(glassX+15,26);g.lineTo(glassX+glassWidth-3,46);g.lineTo(glassX+glassWidth-3,52);g.closePath();g.fill();
+   g.fillStyle=front.wood;g.fillRect(glassX+glassWidth*.56,25,1.9,29);
+  }
+  const doorWidth=front.sign?12:22;
+  g.fillStyle='#252421';g.fillRect(front.door-2,front.sign?23:12,doorWidth+4,front.sign?38:49);
+  g.fillStyle=front.wood;g.fillRect(front.door,front.sign?25:15,doorWidth,44);
+  g.fillStyle=i===3?'#5c5b51':'#303739';g.fillRect(front.door+2,front.sign?28:20,doorWidth-4,i===3?32:17);
+  if(i===3){g.fillStyle='#32342f';for(let slat=0;slat<8;slat++)g.fillRect(front.door+2,22+slat*4,doorWidth-4,.85)}
+  g.fillStyle='#a29372';g.fillRect(front.door+doorWidth-3,44,1,3);
+  g.fillStyle='#75695c';g.fillRect(0,59,64,5);
+  for(let j=0;j<210;j++){
+   g.fillStyle=j%3?'rgba(42,36,31,.14)':'rgba(242,223,191,.2)';
+   g.fillRect(wear()*64,wear()*64,wear()*1.7+.3,.4+wear()*1.4);
+  }
+  g.restore();
+ }
+ const texture=new T3.CanvasTexture(canvas);
+ texture.wrapS=T3.RepeatWrapping;texture.anisotropy=4;
+ return texture;
+}
 // ---- Endzeit-Requisiten ----
 const CWALL=['#c8bca8','#b8aa94','#d4c8b4','#a89c8a','#c4b49c','#9a9488','#d8ccb8','#b4a48c'];
 const TXC=new Map();function txtTex(t,bg,fg,W=256,H=64){const k=t+bg+fg+W+H;if(TXC.has(k))return TXC.get(k);const c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d');g.fillStyle=bg;g.fillRect(0,0,W,H);g.strokeStyle='rgba(0,0,0,.35)';g.lineWidth=4;g.strokeRect(2,2,W-4,H-4);g.fillStyle=fg;let fs=Math.floor(H*.62);g.font=`800 ${fs}px Arial,sans-serif`;while(g.measureText(t).width>W*.9&&fs>8){fs--;g.font=`800 ${fs}px Arial,sans-serif`}g.textAlign='center';g.textBaseline='middle';g.fillText(t,W/2,H/2+2);const tx=new T3.CanvasTexture(c);tx.anisotropy=2;const m=new T3.MeshBasicMaterial({map:tx,side:T3.DoubleSide,fog:true});TXC.set(k,m);return m}
@@ -3348,7 +3400,10 @@ function build3(){if(!R3)return;const st={};W3=st;st.streetSigns=makeBirkenStree
  const fm=(m,e,off)=>new T3.MeshLambertMaterial(Object.assign({map:m,vertexColors:true,emissiveMap:e,emissive:0xffcf80,emissiveIntensity:0,side:T3.DoubleSide},off?{polygonOffset:true,polygonOffsetFactor:2,polygonOffsetUnits:2}:{}));
  st.birkenPlaster=col3('#b6a58e');st.birkenStone=col3('#776e60');st.birkenLight=col3('#f1c99a');
  st.facM=fm(FU,FUE);st.facB=fm(FU,FUE,1);st.gfM=fm(FG,FGE);st.gfB=fm(FG,FGE,1);st.facMs=[st.facM,st.facB,st.gfM,st.gfB];
- const mk=()=>({p:[],n:[],c:[],u:[]}),up=mk(),gf=mk(),ro=mk(),bup=mk(),bgf=mk(),br=mk(),rp=MB();const GF=20;
+ const streetFront=birkenFrontTexture(false),streetGlow=birkenFrontTexture(true);
+ st.streetFront=fm(streetFront,streetGlow);st.streetBlockFront=fm(streetFront,streetGlow,1);
+ st.facMs.push(st.streetFront,st.streetBlockFront);
+ const mk=()=>({p:[],n:[],c:[],u:[]}),up=mk(),gf=mk(),ro=mk(),bup=mk(),bgf=mk(),br=mk(),street=mk(),streetBlock=mk(),rp=MB();const GF=20;
  function ext(U,Gf,R,p,h,wc,gc,rc,seed){const n=p.length/2;let ar=0;for(let i=0;i<n;i++){const j=(i+1)%n;ar+=p[2*i]*p[2*j+1]-p[2*j]*p[2*i+1]}const s=ar>0?1:-1;const cw=col3(wc),cm=cw.clone().multiplyScalar(.82),cg=col3(gc),cgb=cg.clone().multiplyScalar(.6),cr=col3(rc);let acc=0;const offset=facadeOffset(seed);
   for(let i=0;i<n;i++){const j=(i+1)%n,x1=p[2*i],y1=p[2*i+1],x2=p[2*j],y2=p[2*j+1],L=Math.hypot(x2-x1,y2-y1);if(L<.4)continue;const nx=s*(y2-y1)/L,nz=-s*(x2-x1)/L;
    const gu0=offset+Math.round(acc/64*4)/4,gu1=gu0+L/64,uu0=offset+Math.round(acc/56*4)/4,uu1=uu0+L/56;acc+=L;
@@ -3356,7 +3411,15 @@ function build3(){if(!R3)return;const st={};W3=st;st.streetSigns=makeBirkenStree
    const upperWall=weather>0?cw.clone().lerp(st.birkenPlaster,weather*.72):cw;
    const lowerWall=weather>0?upperWall.clone().multiplyScalar(.71):cm;
    const streetBase=weather>0?cg.clone().lerp(st.birkenStone,weather*.8):cg;
-   quad(Gf,x1,y1,x2,y2,-1,GF,gu0,gu1,0,1,cgb,streetBase,nx,nz);quad(U,x1,y1,x2,y2,GF,h,uu0,uu1,0,(h-GF)/64,lowerWall,upperWall,nx,nz);
+   const heritage=weather>.42&&L>10;
+   if(heritage){
+    const block=Gf===bgf;
+    const bottom=streetBase.clone().multiplyScalar(.81);
+    quad(block?streetBlock:street,x1,y1,x2,y2,-1,GF,gu0,gu1,0,1,bottom,streetBase,nx,nz);
+    const ux=(x2-x1)/L,uz=(y2-y1)/L,angle=-Math.atan2(uz,ux);
+    mbBox(rp,(x1+x2)/2+nx*.42,.85,(y1+y2)/2+nz*.42,L,1.8,1.25,angle,'#665c50','#918471');
+   }else quad(Gf,x1,y1,x2,y2,-1,GF,gu0,gu1,0,1,cgb,streetBase,nx,nz);
+   quad(U,x1,y1,x2,y2,GF,h,uu0,uu1,0,(h-GF)/64,lowerWall,upperWall,nx,nz);
    if(L>13){
     const ux=(x2-x1)/L,uz=(y2-y1)/L;
     facadeTrim(rp,x1,y1,ux,uz,nx,nz,L,uu0,GF,h);
@@ -3382,7 +3445,7 @@ function build3(){if(!R3)return;const st={};W3=st;st.streetSigns=makeBirkenStree
  st.ents=[];for(const b of blds){const hh=b.lm==='schult'?78+b.seed*10:b.lm?70:b.z==='c'?96+b.seed*56:b.z==='p'?50+b.seed*18:b.z==='i'?48+b.seed*10:(b.major?72:60)+b.seed*26;b.h3=hh;if(b.ent){mkEnt(b,st);continue}const wc=b.wc||(b.z==='c'?CWALL[Math.floor(b.seed*CWALL.length)]:WALLC[Math.floor(b.seed*WALLC.length)]);ext(up,gf,ro,b.p,hh,wc,b.loot&&KCOL[b.kind]?shade(KCOL[b.kind],30):shade(wc,-10),'#4d4843',b.seed)}
  const geo=a=>{const g=new T3.BufferGeometry();g.setAttribute('position',new T3.Float32BufferAttribute(a.p,3));g.setAttribute('normal',new T3.Float32BufferAttribute(a.n,3));g.setAttribute('color',new T3.Float32BufferAttribute(a.c,3));g.setAttribute('uv',new T3.Float32BufferAttribute(a.u,2));return g};
  const roofM=new T3.MeshLambertMaterial({vertexColors:true,side:T3.DoubleSide});
- st.city=new T3.Group();st.city.add(new T3.Mesh(geo(up),st.facM),new T3.Mesh(geo(bup),st.facB),new T3.Mesh(geo(gf),st.gfM),new T3.Mesh(geo(bgf),st.gfB),new T3.Mesh(geo(ro),roofM),new T3.Mesh(geo(br),roofM),new T3.Mesh(mbGeo(rp),VCM));scn.add(st.city);
+ st.city=new T3.Group();st.city.add(new T3.Mesh(geo(up),st.facM),new T3.Mesh(geo(bup),st.facB),new T3.Mesh(geo(gf),st.gfM),new T3.Mesh(geo(bgf),st.gfB),new T3.Mesh(geo(street),st.streetFront),new T3.Mesh(geo(streetBlock),st.streetBlockFront),new T3.Mesh(geo(ro),roofM),new T3.Mesh(geo(br),roofM),new T3.Mesh(mbGeo(rp),VCM));scn.add(st.city);
  mkProps(st);try{mkZone(st)}catch(e){console.warn('zone',e)}try{mkTunnel(st)}catch(e){console.warn('tunnel',e)}
  // The crown lobes share one indexed mesh and the existing four instances per tree.
  const M4=new T3.Matrix4(),Q=new T3.Quaternion(),S3=new T3.Vector3(),P3=new T3.Vector3(),UP=new T3.Vector3(0,1,0);st.M4=M4;st.Q=Q;st.S3=S3;st.P3=P3;st.UP=UP;
@@ -3490,7 +3553,8 @@ function mkEnt(b,st){const g=new T3.Group(),p=b.p,n=p.length/2,h=b.h3,[dx,dy]=b.
    if(to-from>13)facadeTrim(wb,x1+ux*from,y1+uy*from,ux,uy,nx,nz,to-from,offset+(acc+from)/56,GF,h);
   }
   for(const [t,gw] of GP){put(t-gw,t+gw,DH);const a=clamp(t-gw,0,L),e=clamp(t+gw,0,L);for(const q of [a,e])mbBox(wb,x1+ux*q,DH/2,y1+uy*q,2.4,DH,4,-Math.atan2(uy,ux),'#3a3430')}acc+=L}
- const walls=new T3.Group();walls.add(new T3.Mesh(geoU(U),st.facM),new T3.Mesh(geoU(Gf),st.gfM),new T3.Mesh(mbGeo(wb),VCM));g.add(walls);const wm=null;
+ const frontMaterial=birkenStreetWeight(b.cx,b.cy)>.42?st.streetFront:st.gfM;
+ const walls=new T3.Group();walls.add(new T3.Mesh(geoU(U),st.facM),new T3.Mesh(geoU(Gf),frontMaterial),new T3.Mesh(mbGeo(wb),VCM));g.add(walls);const wm=null;
  const rf=MB();triPoly(p,h,'#4d4843',rf);const roof=new T3.Mesh(mbGeo(rf),new T3.MeshLambertMaterial({vertexColors:true,side:T3.DoubleSide}));const rp2=MB();for(let i=0;i<n;i++){const j=(i+1)%n,x1=p[2*i],y1=p[2*i+1],x2=p[2*j],y2=p[2*j+1],L=Math.hypot(x2-x1,y2-y1);if(L<3)continue;mbBox(rp2,(x1+x2)/2,h+1.6,(y1+y2)/2,L+2,3.2,2.4,-Math.atan2(y2-y1,x2-x1),'#615b54')}const rim=new T3.Mesh(mbGeo(rp2),VCM);roof.add(rim);g.add(roof);
  const K=b.kind,shop=['super','spaeti','shop','mall','baumarkt','bakery','apo'].includes(K),eat=['bar','imbiss','hotel'].includes(K),off=['townhall','bank','police','court','school'].includes(K),gar=K==='garage'||K==='workshop';
  {const sh=new T3.Shape();for(let i=0;i<n;i++){const x=p[2*i],y=-p[2*i+1];if(i)sh.lineTo(x,y);else sh.moveTo(x,y)}const fg=new T3.ShapeGeometry(sh);fg.rotateX(-Math.PI/2);const ft=floorTex(shop?'tile':off?'carpet':eat?'plank':gar?'concrete':'wood');const fm=new T3.MeshLambertMaterial({map:ft,color:'#b9b3a9',polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2});const floor=new T3.Mesh(fg,fm);floor.position.y=.5;g.add(floor)}

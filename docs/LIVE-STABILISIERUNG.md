@@ -384,3 +384,14 @@ die aufgemalte Beschriftung im Referenzabschnitt. Die Schilder teilen
 eine kleine Textur. Reparaturstellen und Fugen auf den Gehwegen
 werden in die vorhandene Bodenkarte gemalt. Andere Straßennamen
 und Kartenbereiche behalten ihre Darstellung.
+
+
+## 06.12.2026 · Stadtgrafik 07 an der Birkenstraße
+
+Vier Erdgeschossvarianten teilen eine Farbtextur. Die Scheiben haben
+abgestufte Spiegelungen, und Holz, Rollläden und Putz sind farblich
+unterscheidbar. Ladenbeschriftungen sind Teil der Szenerie.
+Gebäude und Blöcke verwenden getrennte Instanzen desselben
+Fassadenmaterials mit den bestehenden Tiefenregeln. Begehbare
+Gebäude behalten ihre Öffnungen. Ein Lichtatlas lässt ausgewählte
+Fenster nach Einbruch der Dunkelheit leuchten.
