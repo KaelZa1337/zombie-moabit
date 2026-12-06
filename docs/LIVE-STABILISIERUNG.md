@@ -175,3 +175,24 @@ denselben Slot erst nach Schließen des ersten hosten kann. Danach
 konnte ein Gast den Slot übernehmen und die Basis sichern, als
 der Host seinen Tab schloss. Auch 18 Funktionstests und alle
 sechs regulären Chromium-Tests sind grün.
+
+## 06.12.2026 · Gleichzeitige Gast-Tabs mit demselben Charakter
+
+Ein zweiter Gast-Tab im selben Browserprofil konnte vorher in dieselbe
+Partie eintreten und denselben Charakterschlüssel schreiben. Nach dem
+Empfang der ersten gültigen Basis reserviert der Gast jetzt denselben
+Web Lock wie der Host. Die Reservierung bleibt bei Wiederverbindung,
+Host-Übernahme und Rückkehr in die Gastrolle bestehen. Nach dem
+Verlassen der Lobby oder nach Schließen beziehungsweise Neuladen des
+Tabs wird sie freigegeben.
+
+Ein abgewiesener Tab meldet sich beim Host ab und bleibt im Menü.
+Der Funktionstest prüft zusätzlich die Freigabe einer verspäteten
+Reservierung nach Verbindungswechsel. Browser ohne Web Locks nutzen
+den bisherigen Speicherpfad.
+
+Die Service-Worker-Syntax, alle 19 Funktionstests und alle 6
+regulären Chromium-Tests sind lokal grün. Der lokale Mehrspieler-Smoke
+prüft die Ablehnung des zweiten Gast-Tabs, dessen Beitritt nach
+Freigabe und die bisherigen Fälle für Gast-Ausstieg, Wiederverbindung
+sowie Host-Übernahme.

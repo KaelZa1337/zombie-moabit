@@ -37,6 +37,7 @@ Der Test verwendet Chromium aus Playwright oder den über
 lokalen MQTT-Broker, verbindet zwei Chromium-Profile, erzwingt einen
 Verbindungsabbruch und prüft nach dem Beenden des Gasts sowohl dessen
 gespeicherten Charakter als auch die erhaltene Basisdatei. Er prüft
-außerdem den zweiten Host-Tab, die Freigabe des Slots und die Übernahme
+außerdem den zweiten Gast-Tab mit demselben Charakter, den zweiten
+Host-Tab, die Freigabe des Slots und die Übernahme
 durch einen Gast nach dem Schließen des Hosts. Die
 öffentlichen MQTT-WebSockets und reale Mobilgeräte werden dabei nicht geprüft.

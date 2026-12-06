@@ -55,6 +55,13 @@ broker.on('publish',(packet,client)=>{
   await guest.locator('#netCode').fill(code);
   await guest.locator('#netJoinB').click();
   await expect(guest.locator('#lobGo')).toHaveText('Bereit',{timeout:45000});
+  const duplicateGuest=await lobby('Zweiter Gast',guest.context());
+  await duplicateGuest.locator('#netCode').fill(code);
+  await duplicateGuest.locator('#netJoinB').click();
+  await expect(duplicateGuest.locator('#netStat')).toContainText('Charakter ist in einem anderen Tab geöffnet',{timeout:45000});
+  await expect(duplicateGuest.locator('#lobGo')).toBeDisabled();
+  await guest.bringToFront();
+
   await guest.locator('#lobGo').click();
   await expect(host.locator('#lobGo')).toHaveText(/alle bereit/,{timeout:45000});
   await host.bringToFront();
@@ -81,6 +88,14 @@ broker.on('publish',(packet,client)=>{
   assert.ok(await guest.evaluate(id=>localStorage.getItem('za_me_'+id),slotId));
   assert.deepEqual(errors,[]);
   console.log('Guest quit preserved the existing base and saved the character.');
+  await duplicateGuest.bringToFront();
+  await duplicateGuest.locator('#netJoinB').click();
+  await expect(duplicateGuest.locator('#lobGo')).toHaveText('Ins laufende Spiel',{timeout:45000});
+  await duplicateGuest.locator('#lobGo').click();
+  await expect(duplicateGuest.locator('body')).toHaveClass(/ingame/,{timeout:30000});
+  await duplicateGuest.close();
+  console.log('A second guest tab could play the character only after the first left.');
+
 
   const secondHost=await lobby('Zweiter Host',host.context());
   const existingSlot=secondHost.locator('#slotP .slotb[data-s="'+slotId+'"]');

@@ -92,7 +92,7 @@ test('host takeover releases the save lock if the previous host returns while it
  let released=false;
  const takeover=vm.runInNewContext(source+';netTakeover',{
   NET,base:{gid:'shared'},GID:'shared',
-  reserveHostSlot:async id=>{
+  reserveMultiplayerSlot:async id=>{
    assert.equal(id,'shared');
    NET.hostConn.last=2;
    return ()=>{released=true};
@@ -102,4 +102,25 @@ test('host takeover releases the save lock if the previous host returns while it
  assert.equal(released,true);
  assert.equal(NET.host,false);
  assert.equal(NET.busy,false);
+});
+
+test('guest releases a late slot reservation when its connection is no longer current',async()=>{
+ const source=h.slice(h.indexOf('function netClientSetup('),h.indexOf('function netLst('));
+ const NET={joining:true,on:false},MQ={};
+ let released=false;
+ const setup=vm.runInNewContext(source+';netClientSetup',{
+  NET,MQ,TOP:'test/',uid:'Tester',P:{col:'red'},me:{lvl:1},PV:7,GID:null,
+  mqPub(){},mqSub(){},netSafe:()=>true,
+  netMsg:()=>assert.fail('stale connection was allowed to load the save'),
+  reserveMultiplayerSlot:async id=>{
+   assert.equal(id,'shared');
+   NET.hostConn=null;
+   return ()=>{released=true};
+  }
+ });
+ setup('ROOM','guest');
+ await MQ.onMsg('test', {t:'base',b:{gid:'shared',res:{}}});
+ assert.equal(released,true);
+ assert.equal(NET.on,false);
+ assert.equal(NET.releaseMultiplayerSlot,undefined);
 });
