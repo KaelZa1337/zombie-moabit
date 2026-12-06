@@ -282,3 +282,35 @@ Service-Worker-Syntax und alle 19 Funktionstests waren lokal grün.
 Im ersten Chromium-Lauf bestanden fünf Fälle. Der Speicher-Roundtrip
 erreichte parallel zu den Screenshots das Zeitlimit. Isoliert
 bestand er mit demselben Limit und unverändertem Spielcode.
+
+
+## 06.12.2026 · Figurenproportionen und Zombieschritte
+
+Ein durchgehendes Rumpfprofil verbindet Hüfte, Taille und Schultern.
+Schulterkappen und Unterarme sind schmaler. Stiefel und Rucksack
+haben abgerundete Kanten. Spielerfiguren tragen als Grundmodell
+ein Shirt, eine Hose und Schuhe. Die Ausrüstung färbt dieselben
+Kleidungsteile und blendet weiterhin Helm und Weste ein.
+
+Die Animation aufrechter Zombies nutzt die im Renderer gemessene
+zurückgelegte Strecke. Läufer und große Gegner haben längere Schritte.
+Beim Anhalten klingt der Beinschwung ab, während Angriffs- und
+Trefferposen weiter verfügbar sind. Der Renderer ignoriert große
+Positionssprünge und Abstände zwischen sichtbaren Frames für die
+Schrittphase. Wegfindung, Schaden, Speicherung und Netzwerkformat
+folgen den bisherigen Pfaden.
+
+Im laufenden Chromium-Spiel wurden Desktop-Vergleiche mit 1000 × 620
+und eine Touch-Aufnahme mit 844 × 390 erstellt. Die Stellung der
+Kamera und der zusätzliche Zombie waren für den Vergleich vorgegeben.
+Der Browser prüfte nach dem Einzelspielerstart Tastaturbewegung,
+fortschreitende Schrittphase bei der Annäherung des Zombies und
+abklingende Beinschwungstärke beim Anhalten. Es gab keine JavaScript-
+Fehler in den visuellen Durchläufen.
+
+Die Service-Worker-Syntax, alle 19 Funktionstests und die sechs
+regulären Chromium-Tests sind lokal grün. Das Atmosphärenpaket
+(`293face`, GitHub-Lauf `47665995697`) ist ebenfalls in beiden
+CI-Jobs grün und hat ein Vorschau-Artefakt erzeugt. Echte Mobilgeräte
+und öffentliche Mehrspieler-Verbindungen wurden für diese beiden
+Grafikpakete nicht erneut geprüft.

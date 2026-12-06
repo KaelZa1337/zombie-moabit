@@ -35,6 +35,8 @@ Die vorberechnete Kartentextur zeigt einzelne Bordsteine, unregelmäßige Asphal
 Dachlüfter haben Gehäuse, Deckel und Schlitze. Geparkte Autos zeigen Rost, Risse im Seitenglas und verschlissene Leuchten. Ein Dach und ein Auto wurden während des laufenden Spiels bei 1000 × 620 und in der Touch-Simulation bei 844 × 390 betrachtet.
 ## P1 · Vegetationsfarben und Atmosphäre
 Die Kronen unterscheiden sich nach Jahreszeit, Baumart und Kronenteil. Die Außenbeleuchtung trennt Tageslicht, Abend und Regennacht klarer. Regen verändert die Fernsicht vor allem draußen. Das nächste Paket beginnt bei Zombie-Bewegung und -Verhalten.
+## P2 · Figuren und erster Bewegungsschritt
+Die Figuren haben einen zusammenhängenden Oberkörper statt separater Brust- und Bauchformen. Freizeitkleidung ist als Ausgangsmodell sichtbar. Ausgerüstete Schutzkleidung bleibt erkennbar. Aufrecht gehende Zombies setzen ihre Schritte nach zurückgelegter Strecke und lassen die Beinbewegung im Stand abklingen.
 ## Risiken/offen
 Lokale Backups schützen nicht vor Löschung sämtlicher Browserdaten. Importvalidierung und Migration haben gezielte Regressionstests. Offen sind längere Speichermessungen, echte Mobilgeräte, eine reale Multiplayer-Sitzung sowie Mehrtab-Tests auf Browsern ohne Web Locks. Der Lösch- und Ersetzungsschutz sowie die Mehrtab-Exklusivität setzen Web Locks voraus. Die Proxy-Verbindungen zu allen drei MQTT-Relays scheiterten mit HTTP 403. GitHub Actions erzeugt ein ZIP-Artefakt. Eine spielbare Online-Vorschau setzt eine gesonderte Bereitstellung voraus.
 ## Orientierung

@@ -3358,12 +3358,18 @@ function mkKnolle(){const g=new T3.Group();g.add(new T3.Mesh(new T3.CylinderGeom
 const FS=.72;
 const GEO={leg:roundGeo(4.8,11.4,4.8,1.9).translate(0,-5.5,0),shoe:roundGeo(6.6,2.8,5.2,1.2).translate(1,-12,0),chest:roundGeo(7.8,7.8,11.8,2.8),belly:roundGeo(7,5.8,10.4,2.3),neck:new T3.BoxGeometry(3,2,3),head:roundGeo(9,9.4,9,3),under:roundGeo(7.4,3.6,10.8,1.5),vest:roundGeo(9,8.8,12.8,2.4),helm:new T3.SphereGeometry(5.6,14,8,0,6.283,0,1.7),brim:new T3.CylinderGeometry(6.2,6.2,.8,16),
  sleeve:roundGeo(4,6.6,4,1.7).translate(0,-3.25,0),fore:roundGeo(3.4,5.6,3.4,1.5).translate(0,-9,0),handB:roundGeo(3.6,3.2,3.6,1.5).translate(0,-13,0),cap:new T3.BoxGeometry(8.6,2.6,8.6),visor:new T3.BoxGeometry(4,.8,7),hairZ:new T3.BoxGeometry(8.4,2,8.4),
- pack:new T3.BoxGeometry(4.6,9,8.6),roll:new T3.CylinderGeometry(2.2,2.2,9,8),sac:new T3.IcosahedronGeometry(3.4,0),wheel:new T3.TorusGeometry(6.5,1.3,5,12),shadow:new T3.CircleGeometry(1,14).rotateX(-Math.PI/2),mound:new T3.SphereGeometry(1,10,6,0,6.283,0,1.57)};
+ roll:new T3.CylinderGeometry(2.2,2.2,9,8),sac:new T3.IcosahedronGeometry(3.4,0),wheel:new T3.TorusGeometry(6.5,1.3,5,12),shadow:new T3.CircleGeometry(1,14).rotateX(-Math.PI/2),mound:new T3.SphereGeometry(1,10,6,0,6.283,0,1.57)};
 const SPH=(r,ws=12,hs=9)=>new T3.SphereGeometry(r,ws,hs),CAP=(r,l,a=8)=>new T3.CapsuleGeometry(r,l,3,a);
-const GEO2={pelvis:SPH(1,12,8).scale(3.9,3,5),belly:SPH(1,12,9).scale(3.9,3.8,5.2),chest:SPH(1,14,10).scale(4.3,4.8,6.5),neck:new T3.CylinderGeometry(1.5,1.8,3.2,10),head:SPH(1,16,12).scale(4.1,4.75,3.95),
- upper:CAP(1.8,4.4).translate(0,-3.9,0),fore:CAP(1.55,4).translate(0,-3.3,0),hand:SPH(1,8,6).scale(1.5,1.9,1.25).translate(0,-.6,0),
- thigh:CAP(2.35,3.8).translate(0,-3.3,0),shin:CAP(1.95,3.9).translate(0,-3.4,0),shoe:SPH(1,10,7).scale(3.4,1.45,2.15).translate(1.1,-6.5,0),
- under:SPH(1,12,8).scale(4.1,2.6,5.25),vest:SPH(1,14,10).scale(4.7,5.2,6.8),hair:new T3.SphereGeometry(4.35,16,10,0,6.283,0,1.45),hairZ:new T3.SphereGeometry(4.3,10,7,0,6.283,0,1.25),
+const torsoProfile=[
+ [0,12.9],[4.4,12.9],[5.25,14.2],[5.12,16.3],[5.45,19.1],
+ [6.25,22.1],[6.45,23.8],[5.72,24.9],[3.25,26],[1.6,26.35],[0,26.35]
+];
+const GEO2={pelvis:SPH(1,12,8).scale(3.65,2.85,4.85),
+ torso:new T3.LatheGeometry(torsoProfile.map(([radius,height])=>new T3.Vector2(radius,height)),16).scale(.7,1,1),
+ pack:roundGeo(4.6,9,8.6,1.25),neck:new T3.CylinderGeometry(1.5,1.8,3.2,10),head:SPH(1,16,12).scale(4.1,4.75,3.95),
+ upper:CAP(1.8,4.4).translate(0,-3.9,0),fore:CAP(1.43,4.35).scale(.92,1,1).translate(0,-3.34,0),hand:SPH(1,8,6).scale(1.5,1.9,1.25).translate(0,-.6,0),
+ thigh:CAP(2.35,3.8).translate(0,-3.3,0),shin:CAP(1.95,3.9).translate(0,-3.4,0),shoe:roundGeo(6.7,2.8,4.25,1.15).translate(1.1,-6.5,0),
+ shoulder:SPH(1,10,8).scale(1.85,1.65,1.75),vest:SPH(1,14,10).scale(4.7,5.2,6.8),hair:new T3.SphereGeometry(4.35,16,10,0,6.283,0,1.45),hairZ:new T3.SphereGeometry(4.3,10,7,0,6.283,0,1.25),
  eye:SPH(1,8,6).scale(.55,.75,.75),pupil:SPH(1,6,5).scale(.3,.38,.38),brow:new T3.BoxGeometry(.5,.45,1.7),nose:SPH(1,8,6).scale(.9,1.2,.7),mouth:new T3.BoxGeometry(.4,.35,1.9),ear:SPH(1,8,6).scale(.5,1.1,.8),
  cap:new T3.SphereGeometry(4.55,16,8,0,6.283,0,1.3),visor:new T3.BoxGeometry(4.2,.5,6.4)};
 const SHM=new T3.MeshBasicMaterial({color:0,transparent:true,opacity:.32,depthWrite:false});
@@ -3384,28 +3390,29 @@ const WINDU={value:0};function windMat(m,amp,off){m.onBeforeCompile=sh=>{sh.unif
  #endif
  float hgt=max(0.,position.y+${off.toFixed(2)});float sw=sin(uWT*1.6+wq.x*.013+wq.y*.011)*.6+sin(uWT*2.7+wq.x*.031)*.3;transformed.x+=sw*${amp.toFixed(3)}*hgt;transformed.z+=sw*${(amp*.55).toFixed(3)}*hgt;}`)};m.customProgramCacheKey=()=>'wind'+amp+off;return m}
 function mkFig(o){const g=new T3.Group(),body=new T3.Group();g.add(body);const zom=!!o.zom;
- const M={skin:lam(o.skin,{shininess:8}),shirt:new T3.MeshLambertMaterial({map:shirtTex(o.shirt,zom)}),pants:lam(o.pants||'#2b2f3a',{shininess:4}),hair:lam(o.hair||'#2a1d14',{shininess:20}),shoe:lam(zom?'#2a2420':'#1c1c1e',{shininess:30}),under:lam('#f4f4f0'),vest:lam('#4b5a35',{shininess:10}),helm:lam('#4b5a35',{shininess:40}),eyeW:lam(zom?'#c8c890':'#f2f0ea'),eyeP:new T3.MeshBasicMaterial({color:zom?0xffd23a:0x1c1610}),dark:lam('#2a1a14'),lip:lam(zom?'#3a1a14':shade(o.skin,-35))};
+ const M={skin:lam(o.skin,{shininess:8}),shirt:new T3.MeshLambertMaterial({map:shirtTex(o.shirt,zom)}),pants:lam(o.pants||'#2b2f3a',{shininess:4}),hair:lam(o.hair||'#2a1d14',{shininess:20}),shoe:lam(zom?'#2a2420':'#1c1c1e',{shininess:30}),vest:lam('#4b5a35',{shininess:10}),helm:lam('#4b5a35',{shininess:40}),eyeW:lam(zom?'#c8c890':'#f2f0ea'),eyeP:new T3.MeshBasicMaterial({color:zom?0xffd23a:0x1c1610}),dark:lam('#2a1a14'),lip:lam(zom?'#3a1a14':shade(o.skin,-35))};
  const add=(geo,m,x,y,z,par=body)=>{const q=new T3.Mesh(geo,m);q.position.set(x,y,z);par.add(q);return q};
- const hipL=new T3.Group(),hipR=new T3.Group();hipL.position.set(0,13,-2.5);hipR.position.set(0,13,2.5);body.add(hipL,hipR);const legs=[],shoes=[],knees=[];
- for(const h of [hipL,hipR]){legs.push(add(GEO2.thigh,M.pants,0,0,0,h));const kn=new T3.Group();kn.position.set(0,-6.6,0);h.add(kn);knees.push(kn);legs.push(add(GEO2.shin,M.pants,0,0,0,kn));shoes.push(add(GEO2.shoe,M.shoe,0,0,0,kn))}
- const pelvis=add(GEO2.pelvis,M.pants,0,13.4,0);legs.push(pelvis);
- const torso=[add(GEO2.belly,M.shirt,0,16.6,0),add(GEO2.chest,M.shirt,.1,21.6,0)];add(GEO2.neck,M.skin,.2,26.4,0);const under=add(GEO2.under,M.under,0,13.2,0);under.visible=false;const vest=add(GEO2.vest,M.vest,0,21.2,0);vest.visible=false;
+ const hipL=new T3.Group(),hipR=new T3.Group();hipL.position.set(0,13,-2.5);hipR.position.set(0,13,2.5);body.add(hipL,hipR);const shoes=[],knees=[];
+ for(const h of [hipL,hipR]){add(GEO2.thigh,M.pants,0,0,0,h);const kn=new T3.Group();kn.position.set(0,-6.6,0);h.add(kn);knees.push(kn);add(GEO2.shin,M.pants,0,0,0,kn);shoes.push(add(GEO2.shoe,M.shoe,0,0,0,kn))}
+ add(GEO2.pelvis,M.pants,0,13.4,0);
+ add(GEO2.torso,M.shirt,0,0,0);add(GEO2.neck,M.skin,.2,26.4,0);const vest=add(GEO2.vest,M.vest,0,21.2,0);vest.visible=false;
  const head=new T3.Group();head.position.set(.3,31.4,0);body.add(head);add(GEO2.head,M.skin,0,0,0,head);
  for(const z of [-1.45,1.45]){add(GEO2.eye,M.eyeW,3.55,.7,z,head);add(GEO2.pupil,M.eyeP,3.95,.7,z,head);const br=add(GEO2.brow,lam(o.brow||shade(o.hair||'#2a1d14',-10)),3.75,1.85,z,head);br.rotation.x=z>0?-.12:.12;add(GEO2.ear,M.skin,-.2,.2,z>0?3.95:-3.95,head)}
  add(GEO2.nose,M.skin,4.05,-.35,0,head);const mo=add(GEO2.mouth,M.lip,3.72,-2.05,0,head);if(zom){mo.scale.set(1,2.8,1.1);mo.material=M.dark}
  const helm=new T3.Group();helm.position.set(.3,32.7,0);helm.scale.set(.93,.95,.9);helm.add(new T3.Mesh(GEO.helm,M.helm));const br2=new T3.Mesh(GEO.brim,M.helm);br2.position.y=-.2;helm.add(br2);helm.visible=false;body.add(helm);
  const hairM=o.cap?add(GEO2.cap,M.hair,-.1,32.6,0):add(zom?GEO2.hairZ:GEO2.hair,M.hair,-.25,32.2,0);hairM.scale.set(1,1.02,.96);if(o.cap)add(GEO2.visor,M.hair,4.4,33.2,0);
- const shL=new T3.Group(),shR=new T3.Group();shL.position.set(.2,24.4,-6.9);shR.position.set(.2,24.4,6.9);body.add(shL,shR);const sleeves=[],fores=[],elbows=[];
- for(const sh2 of [shL,shR]){sleeves.push(add(GEO2.upper,M.shirt,0,0,0,sh2));add(SPH(1,10,8).scale(2.1,2,2.2),M.shirt,0,-.3,0,sh2).userData.sl=1;const el=new T3.Group();el.position.set(0,-7.9,0);sh2.add(el);elbows.push(el);fores.push(add(GEO2.fore,zom?M.skin:M.shirt,0,0,0,el));add(GEO2.hand,M.skin,0,-6.9,0,el)}
- sleeves.push(...body.children.filter(c=>0));for(const s2 of [shL,shR])for(const c of s2.children)if(c.userData.sl)sleeves.push(c);
+ const shL=new T3.Group(),shR=new T3.Group();shL.position.set(.2,24.4,-6.9);shR.position.set(.2,24.4,6.9);body.add(shL,shR);const fores=[],elbows=[];
+ for(const sh2 of [shL,shR]){add(GEO2.upper,M.shirt,0,0,0,sh2);add(GEO2.shoulder,M.shirt,0,-.45,0,sh2);const el=new T3.Group();el.position.set(0,-7.9,0);sh2.add(el);elbows.push(el);fores.push(add(GEO2.fore,zom?M.skin:M.shirt,0,0,0,el));add(GEO2.hand,M.skin,0,-6.9,0,el)}
  const hand=new T3.Group();hand.position.set(0,-6.1,0);elbows[1].add(hand);
- if(o.pack){add(GEO.pack,lam('#5a4630'),-5.6,20,0);const rl=add(GEO.roll,lam('#3d5a3a'),-5.6,25.6,0);rl.rotation.x=Math.PI/2}
+ if(o.pack){add(GEO2.pack,lam('#5a4630',{shininess:4}),-5.6,20,0);const rl=add(GEO.roll,lam('#3d5a3a'),-5.6,25.6,0);rl.rotation.x=Math.PI/2}
  const sh=new T3.Mesh(GEO.shadow,SHM);sh.scale.set(12,1,12);sh.position.y=.35;g.add(sh);
- g.userData={body,hipL,hipR,shL,shR,hand,head,M,sh,wpn:null,wk:'',torso,sleeves,fores,legs,shoes,under,vest,helm,hairM,dk:'',knL:knees[0],knR:knees[1],elL:elbows[0],elR:elbows[1]};
+ g.userData={body,hipL,hipR,shL,shR,hand,head,M,sh,wpn:null,wk:'',fores,shoes,vest,helm,hairM,dk:'',knL:knees[0],knR:knees[1],elL:elbows[0],elR:elbows[1]};
  return g}
 function dressFig(f,cl){const u=f.userData,k=cl.b+'|'+cl.l+'|'+cl.v+'|'+cl.h;if(u.dk===k)return;u.dk=k;const M=u.M,b=ARM[cl.b],l=ARM[cl.l],v=ARM[cl.v],h=ARM[cl.h];
- if(b){M.shirt.map=shirtTex(b.c,false);M.shirt.needsUpdate=true}for(const m of [...u.torso,...u.sleeves])m.material=b?M.shirt:M.skin;for(const m of u.fores)m.material=b&&b.ls?M.shirt:M.skin;
- if(l)M.pants.color.set(l.c);for(const m of u.legs)m.material=l?M.pants:M.skin;for(const m of u.shoes)m.material=l?M.shoe:M.skin;u.under.visible=!l;
+ M.shirt.map=shirtTex(b?b.c:'#6a6b55',false);
+ M.shirt.needsUpdate=true;
+ for(const m of u.fores)m.material=b&&b.ls?M.shirt:M.skin;
+ M.pants.color.set(l?l.c:'#373c3c');
  u.vest.visible=!!v;if(v)M.vest.color.set(v.c);u.helm.visible=!!h;if(h)M.helm.color.set(h.c);u.hairM.visible=!h}
 // ---- Waffen-Modelle (entlang +x gebaut, zeigt aus der Hand) ----
 const _wg={};
@@ -3828,7 +3835,22 @@ let SMDT=.016,SML=0;function render3(){if(!R3||!W3)return;const st=W3;st.frame=(
   if(z.type==='kriech'){u.body.rotation.z=-1.5;u.body.position.x=-15;const w=Math.sin(gt*3+z.id);u.shL.rotation.z=2.9+w*.45;u.shR.rotation.z=2.9-w*.45;u.shL.rotation.x=-.25;u.shR.rotation.x=.25;u.head.rotation.z=.9;u.hipL.visible=u.hipR.visible=false;u.body.position.y=3.5+Math.abs(w)*1.2}
   else if(z.type==='crawler'){u.body.rotation.z=-1.2;u.body.position.y=-6;u.body.position.x=-8;const w=Math.sin(z.wob*1.4);u.shL.rotation.z=2.6+w*.5;u.shR.rotation.z=2.6-w*.5;u.hipL.rotation.z=u.hipR.rotation.z=0}
   else if(z.type==='biker'){u.hipL.rotation.z=u.hipR.rotation.z=1.25;u.shL.rotation.z=u.shR.rotation.z=1.2;u.body.rotation.z=-.25;u.body.position.y=6+Math.abs(Math.sin(z.wob))*.8;for(const w of u.bike.children)if(w.geometry===GEO.wheel)w.rotation.z=-z.wob*2}
-  else{z.wuA=(z.wuA||0)+(((z.wu>0||z.wuV)?1:0)-(z.wuA||0))*.35;animHum(f,{zombie:1,mt:z.wob/11*1.2,mv:z.rise>=1?.8:0,wob:z.wob,lunge:z.lunge,id:z.id,hit:z.hit,wind:z.wuA})}if(!z.under&&z.rise>=1&&!['kriech','crawler','biker'].includes(z.type)){const sway=Math.sin(z.wob*.55+z.id*1.7);u.body.rotation.x=sway*(z.type==='runner'?.045:.085);u.head.rotation.x=Math.sin(z.wob*.38+z.id)*.09;u.body.rotation.z-=Math.min(1,Math.max(0,z.hit||0)*6)*.18;}flashFig(f,z.hit>0,'#ffb08a');
+  else{
+   const elapsed=gt-(u.gaitAt??gt);
+   if(elapsed>0||u.gaitAt===undefined){
+    const travel=Math.hypot(z.x-(u.gaitX??z.x),z.y-(u.gaitY??z.y));
+    const walking=z.rise>=1&&!z.under&&elapsed>0&&elapsed<.25&&travel<60;
+    const stride=z.type==='runner'?38:z.type==='brute'||z.type==='boss'?32:27;
+    const speed=walking?travel/elapsed:0;
+    const intensity=clamp((speed-4)/(z.type==='runner'?118:78),0,1);
+    u.gaitAmount=(u.gaitAmount??0)+(intensity-(u.gaitAmount??0))*(1-Math.exp(-elapsed*15));
+    u.gaitPhase=((u.gaitPhase??0)+(intensity>0?travel/stride*Math.PI*2:0))%(Math.PI*2);
+    u.gaitAt=gt;u.gaitX=z.x;u.gaitY=z.y;
+   }
+   z.wuA=(z.wuA||0)+(((z.wu>0||z.wuV)?1:0)-(z.wuA||0))*.35;
+   animHum(f,{zombie:1,mt:u.gaitPhase/11,mv:z.rise>=1&&!z.under?u.gaitAmount:0,
+    wob:z.wob,lunge:z.lunge,id:z.id,hit:z.hit,wind:z.wuA});
+  }if(!z.under&&z.rise>=1&&!['kriech','crawler','biker'].includes(z.type)){const sway=Math.sin(z.wob*.55+z.id*1.7);u.body.rotation.x=sway*(z.type==='runner'?.045:.085);u.head.rotation.x=Math.sin(z.wob*.38+z.id)*.09;u.body.rotation.z-=Math.min(1,Math.max(0,z.hit||0)*6)*.18;}flashFig(f,z.hit>0,'#ffb08a');
   if(z.hp<z.max&&z.hp>0&&!z.under){const [sx,sy,ok]=proj3(z.x,40*f.scale.x,z.y);if(ok&&sx>-20&&sx<W+20){const bw=Math.min(46,z.r*2.2);ctx.fillStyle='rgba(0,0,0,.55)';ctx.fillRect(sx-bw/2-1,sy-1,bw+2,6);ctx.fillStyle='rgba(100,30,26,.75)';ctx.fillRect(sx-bw/2,sy,bw,4);ctx.fillStyle=z.type==='boss'?'#c25bd6':'#e8453c';ctx.fillRect(sx-bw/2,sy,bw*clamp(z.hp/z.max,0,1),4);ctx.fillStyle='rgba(255,255,255,.25)';ctx.fillRect(sx-bw/2,sy,bw*clamp(z.hp/z.max,0,1),1)}}}
  if(eisten){const e=eisten;if(e.hidden){if(e.hideTree)npcBubble(e,e.hideTree.x,e.hideTree.y,'#2a2440',30)}else{const f=fig('eisten',()=>mkFig({skin:'#9cb57a',shirt:'#5b4a8a',pants:'#3a3550',hair:'#d8d0c0',eye:'#2a2a2a',outline:1}));const ly=e.mode==='lenny';f.position.set(e.x,ly?4:0,e.y);f.rotation.set(0,-(ly?.3:e.dir),ly?Math.PI/2:0);animHum(f,{mt:e.mt||0,mv:ly?0:e.mv||0,melee:1,sw:e.mode==='fight'&&e.atk>0?clamp(e.atk/.8,0,1):0});flashFig(f,e.hit>0);npcBubble(e,e.x,e.y,'#2a2440',40);npcTag(e,'rgba(60,40,100,.8)')}}
  if(barisch)drawBaris3('baris',barisch,false);
