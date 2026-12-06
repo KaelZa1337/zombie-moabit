@@ -85,3 +85,21 @@ test('a disconnected multiplayer guest cannot persist the shared base or host sl
   assert.deepEqual(writes,scenario.writes);
  }
 });
+
+test('host takeover releases the save lock if the previous host returns while it waits',async()=>{
+ const source=h.slice(h.indexOf('async function netTakeover('),h.indexOf('// Alter Host'));
+ const NET={busy:false,on:true,host:false,code:'ROOM',hostConn:{last:1}};
+ let released=false;
+ const takeover=vm.runInNewContext(source+';netTakeover',{
+  NET,base:{gid:'shared'},GID:'shared',
+  reserveHostSlot:async id=>{
+   assert.equal(id,'shared');
+   NET.hostConn.last=2;
+   return ()=>{released=true};
+  }
+ });
+ await takeover();
+ assert.equal(released,true);
+ assert.equal(NET.host,false);
+ assert.equal(NET.busy,false);
+});

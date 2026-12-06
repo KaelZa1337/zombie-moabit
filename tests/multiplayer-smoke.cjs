@@ -30,8 +30,8 @@ broker.on('publish',(packet,client)=>{
  });
  const errors=[];
  try {
-  async function lobby(name){
-   const context=await browser.newContext({viewport:{width:800,height:500}});
+  async function lobby(name,context){
+   context??=await browser.newContext({viewport:{width:800,height:500}});
    const page=await context.newPage();
    page.on('pageerror',e=>errors.push(name+': '+e.message));
    await page.addInitScript(endpoint=>{
@@ -81,6 +81,36 @@ broker.on('publish',(packet,client)=>{
   assert.ok(await guest.evaluate(id=>localStorage.getItem('za_me_'+id),slotId));
   assert.deepEqual(errors,[]);
   console.log('Guest quit preserved the existing base and saved the character.');
+
+  const secondHost=await lobby('Zweiter Host',host.context());
+  const existingSlot=secondHost.locator('#slotP .slotb[data-s="'+slotId+'"]');
+  await secondHost.locator('#netHostB').click();
+  await existingSlot.click();
+  await expect(secondHost.locator('#netStat')).toContainText('in einem anderen Tab geöffnet',{timeout:30000});
+  await host.close();
+  await secondHost.locator('#netHostB').click();
+  await existingSlot.click();
+  await expect(secondHost.locator('#netStat .code')).toBeVisible({timeout:45000});
+  const secondCode=await secondHost.locator('#netStat .code').textContent();
+  await secondHost.locator('#lobGo').click();
+  await expect(secondHost.locator('body')).toHaveClass(/ingame/,{timeout:30000});
+  assert.deepEqual(errors,[]);
+  console.log('A second tab could host the same save only after the first tab closed.');
+
+  await guest.bringToFront();
+  await guest.locator('#goMulti').click({timeout:120000});
+  await guest.locator('#netCode').fill(secondCode);
+  await guest.locator('#netJoinB').click();
+  await expect(guest.locator('#lobGo')).toHaveText('Ins laufende Spiel',{timeout:45000});
+  await guest.locator('#lobGo').click();
+  await expect(guest.locator('body')).toHaveClass(/ingame/,{timeout:30000});
+  await secondHost.close();
+  await expect.poll(()=>guest.evaluate(id=>{
+   const saved=JSON.parse(localStorage.getItem('za_base_'+id));
+   return saved?.res.wood;
+  },slotId),{timeout:60000}).not.toBe(99999);
+  assert.deepEqual(errors,[]);
+  console.log('The guest took over the save and became its writer after the host closed.');
   console.log('Guest reconnected after a forced broker disconnect and resumed publishing positions.');
   console.log('Host and guest joined, started, and both published positions via the local broker.');
  } finally {

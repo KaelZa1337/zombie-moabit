@@ -1607,7 +1607,7 @@ setInterval(()=>{try{if(started&&mode==='multi'&&NET.on&&NET.code)localStorage.s
 function rejoinBtn(){if(started||$('#goBack'))return;let L=null;try{L=JSON.parse(localStorage.getItem('za_last')||'null')}catch(e){}if(!L||!L.code||Date.now()-L.t>3*3600e3)return;const b=document.createElement('button');b.className='btn';b.id='goBack';b.innerHTML=`↩ Zurück ins Spiel <b>${esc(L.code)}</b>`+(L.host?' (als Host)':'');b.onclick=()=>{try{sessionStorage.setItem('za_resume',JSON.stringify({...L,t:Date.now(),why:'rejoin'}))}catch(e){}b.disabled=true;b.textContent='Verbinde …';tryResume().then(()=>setTimeout(()=>{if(!started){b.disabled=false;b.innerHTML='Spiel nicht erreichbar – Host offline?';setTimeout(()=>b.remove(),4000)}},22000))};const m=$('#modes');m.parentNode.insertBefore(b,m)}
 async function tryResume(){let R=null;try{R=JSON.parse(sessionStorage.getItem('za_resume')||'null');sessionStorage.removeItem('za_resume')}catch(e){}if(!R||Date.now()-R.t>180000)return;{const gb=$('#goBack');if(gb&&R.why!=='rejoin')gb.remove()}
  try{if(R.name){if($('#netName'))$('#netName').value=R.name;uid=R.name}if(R.m==='solo'&&R.gid){if(await openSoloSlot(R.gid))toast('Grafik neu geladen – weiter geht’s.','gold');return}
-  if(R.m==='multi'&&R.code){window.__resumeBR=1;if(!$('#lobGo')||!$('#netName')){try{$('#goMulti').click()}catch(e){}await new Promise(r=>setTimeout(r,400))}if($('#netName'))$('#netName').value=R.name||'';if(R.host&&R.gid){loadSlot(R.gid);window.__fixCode=R.code;await netHost()}else{$('#netCode').value=R.code;await netJoin()}
+  if(R.m==='multi'&&R.code){window.__resumeBR=1;if(!$('#lobGo')||!$('#netName')){try{$('#goMulti').click()}catch(e){}await new Promise(r=>setTimeout(r,400))}if($('#netName'))$('#netName').value=R.name||'';if(R.host&&R.gid){await netHost(R.gid,R.code)}else{$('#netCode').value=R.code;await netJoin()}
    const t0=Date.now();const w=setInterval(()=>{if(!$('#lobGo').disabled&&(NET.host||NET.hs)){clearInterval(w);$('#lobGo').click();setTimeout(()=>{toast(R.why==='rejoin'?'Du bist wieder im Spiel.':'Grafik neu geladen – du bist wieder im Spiel.','gold');const gb=$('#goBack');if(gb)gb.remove()},800)}else if(Date.now()-t0>20000)clearInterval(w)},300)}}catch(e){console.error(e)}}
 function txt(s,x,y,sz,col='#fff',bg){ctx.font=`700 ${sz}px Rubik,sans-serif`;ctx.textAlign='center';ctx.textBaseline='middle';{const hw=ctx.measureText(s).width/2+6;for(const r of HUDR)if(x+hw>r[0]&&x-hw<r[2]&&y+sz>r[1]&&y-sz<r[3])return}if(bg){const w=ctx.measureText(s).width+12,h=sz*1.5;for(let k=0;k<4;k++){const hit=TXR.find(r=>Math.abs(r[0]-x)<(r[2]+w)/2&&Math.abs(r[1]-y)<(r[3]+h)/2-1);if(!hit)break;y=hit[1]-(hit[3]+h)/2-1}if(TXR.length<120)TXR.push([x,y,w,h]);ctx.fillStyle=bg;rrect(x-w/2,y-sz*.75,w,sz*1.5,sz*.6);ctx.fill()}ctx.lineWidth=3;ctx.lineJoin='round';ctx.strokeStyle='rgba(0,0,0,.55)';if(!bg)ctx.strokeText(s,x,y);ctx.fillStyle=col;ctx.fillText(s,x,y)}
 function rrect(x,y,w,h,r){ctx.beginPath();if(ctx.roundRect)ctx.roundRect(x,y,w,h,r);else ctx.rect(x,y,w,h)}
@@ -2089,12 +2089,12 @@ function slotNew(md,allowReplace=true,expectedRemovals){
     removed.some(slot=>!expectedRemovals.includes(slot.id))))return null;
  for(const q of removed)if(!backupSlot(q))return null;const keep=a.filter(q=>q.mode!==md||q===mine[0]),id='g'+Date.now().toString(36)+ri(10,99);keep.push({id,mode:md,t:Date.now(),wave:1,lvl:1});if(!LS.set('za_slots',keep))return null;for(const q of removed){LS.del('za_base_'+q.id);LS.del('za_me_'+q.id)}return id}
 function loadSlot(id){GID=id;const b=LS.get('za_base_'+id);base=fixBase(b&&b.res?b:defBase());base.gid=id;const m0=LS.get('za_me_'+id);me=Object.assign(defMe(),m0&&m0.lvl?m0:{});normMe();P.hp=S().maxHp;P.sh=0;applyOpts();LS.set('za_base_'+id,base);slotTouch()}
-const soloLockName=id=>'zombie-moabit:solo:'+id;
-function withSoloSlotLocks(ids,run){
+const slotLockName=(mode,id)=>'zombie-moabit:'+mode+':'+id;
+function withSlotLocks(mode,ids,run){
  if(!navigator.locks||ids.length===0)return run();
  const [id,...rest]=ids;
- return navigator.locks.request(soloLockName(id),{ifAvailable:true},lock=>{
-  if(lock)return withSoloSlotLocks(rest,run);
+ return navigator.locks.request(slotLockName(mode,id),{ifAvailable:true},lock=>{
+  if(lock)return withSlotLocks(mode,rest,run);
   alert('Dieser Spielstand ist in einem anderen Tab geöffnet oder wird gerade gespielt.');
   return null;
  }).catch(error=>{
@@ -2104,10 +2104,10 @@ function withSoloSlotLocks(ids,run){
  });
 }
 function createSlot(md,allowReplace=true){
- if(md!=='solo'||!navigator.locks)return slotNew(md,allowReplace);
+ if(!navigator.locks)return slotNew(md,allowReplace);
  const removals=slotsGet().filter(slot=>slot.mode===md).sort((a,b)=>b.t-a.t)
   .slice(1).map(slot=>slot.id);
- return withSoloSlotLocks(removals,()=>slotNew(md,allowReplace,removals));
+ return withSlotLocks(md,removals,()=>slotNew(md,allowReplace,removals));
 }
 function deleteSlot(md,id){
  const remove=()=>{
@@ -2119,7 +2119,7 @@ function deleteSlot(md,id){
   LS.del('za_story_'+id);
   return true;
  };
- return md==='solo'?withSoloSlotLocks([id],remove):remove();
+ return withSlotLocks(md,[id],remove);
 }
 async function openSoloSlot(id){
  const open=()=>{
@@ -2131,7 +2131,7 @@ async function openSoloSlot(id){
  if(!navigator.locks)return open();
  try{
   return await new Promise((resolve,reject)=>{
-   navigator.locks.request(soloLockName(id),{ifAvailable:true},lock=>{
+   navigator.locks.request(slotLockName('solo',id),{ifAvailable:true},lock=>{
     if(!lock){
      alert('Dieser Spielstand ist in einem anderen Tab geöffnet.');
      resolve(false);
@@ -2241,19 +2241,80 @@ function netHostSetup(code){NET.me=NET.me&&NET.host?NET.me:'h'+Math.random().toS
  MQ.onDown=()=>{toast('Verbindung zum Server weg … verbinde neu','big2');setTimeout(async()=>{try{await mqConnect(MQ.idx);mqSub(TOP+code+'/h')}catch(e){}},1500)};
  mqSub(TOP+code+'/h')}
 // Host weg -> ein Gast übernimmt (alle wählen gleich: kleinste ID zuerst)
-function netTakeover(){const code=NET.code;zId=Math.max(zId,...zs.map(z=>z.id|0))+5000;NET.host=true;NET.on=true;NET.hostConn=null;NET.conns=[];peers.delete('host');NET.me=NET.me||('h'+Math.random().toString(36).slice(2,9));NET.nhT=0;
+async function reserveHostSlot(id){
+ if(!id||!navigator.locks)return ()=>{};
+ try{
+  return await new Promise((resolve,reject)=>{
+   navigator.locks.request(slotLockName('multi',id),{ifAvailable:true},lock=>{
+    if(!lock){resolve(null);return}
+    return new Promise(release=>resolve(release));
+   }).catch(reject);
+  });
+ }catch(error){console.error(error);return null}
+}
+async function netTakeover(){
+ if(NET.busy)return;
+ const code=NET.code,id=base.gid||GID,last=NET.hostConn?.last;
+ NET.busy=true;
+ const release=await reserveHostSlot(id);
+ NET.busy=false;
+ if(!release)return;
+ if(NET.host||!NET.on||NET.code!==code||(base.gid||GID)!==id||NET.hostConn?.last!==last){
+  release();
+  return;
+ }
+ NET.releaseHostSlot=release;
+ zId=Math.max(zId,...zs.map(z=>z.id|0))+5000;NET.host=true;NET.on=true;NET.hostConn=null;NET.conns=[];peers.delete('host');NET.me=NET.me||('h'+Math.random().toString(36).slice(2,9));NET.nhT=0;
  for(const z of zs){const t=mkZ(z.type,z.x,z.y,z.w?localWave:Math.max(1,base.wave),z.w);const pct=clamp(z.hp/(z.max||100),0,1);z.max=t.max;z.hp=Math.max(1,t.max*pct);z.dmg=t.dmg;z.sp=t.sp;z.xp=t.xp;z.cash=t.cash}
  if(phase==='night'){wallHp=wallHp||wallMax(base.b.wall);coreHp=coreHp||coreMax(base.b.hq)}
  netHostSetup(code);GID=base.gid||GID;try{const a=slotsGet();if(GID&&!a.some(q=>q.id===GID)){a.push({id:GID,mode:'multi',t:Date.now(),wave:base.wave,lvl:me.lvl});LS.set('za_slots',a)}LS.set('za_base_'+GID,base)}catch(e){}
  BR.on=0;BRseen=true;TM=null;TMT=20;mqPub(TOP+code+'/h',{f:NET.me,m:{t:'nh'}});toast('Der Host ist weg – du hast übernommen. Die Base läuft jetzt bei dir, die anderen bleiben im Spiel.','big2');vib([100,60,100])}
 // Alter Host wacht wieder auf, aber jemand hat übernommen -> wird Gast
-function netDemote(){NET.host=false;NET.conns=[];peers.clear();const me2='p'+Math.random().toString(36).slice(2,9);netClientSetup(NET.code,me2);NET.on=true;toast('Ein Freund hat das Spiel übernommen, während du weg warst – du bist jetzt Gast.','big2')}
-async function netHost(){netName();$('#netStat').textContent='Starte Spiel …';
- if(!GID){NET.picking=true;pickSlot('multi',id=>{NET.picking=false;loadSlot(id);netHost()});return}
- let idx;try{idx=await mqConnect()}catch(e){$('#netStat').textContent='Keine Verbindung zum Vermittlungsserver. Internet prüfen und nochmal versuchen.';return}
- const code=window.__fixCode||(codeGen()+(idx?String(idx):''));window.__fixCode=null;NET.code=code;NET.on=true;NET.host=true;NET.conns=[];
- netHostSetup(code);
- $('#netStat').innerHTML=`Dein Spiel-Code: <b class="code">${code}</b><br>Schick ihn deinen Freunden. Sie wählen „Beitreten“ und geben ihn ein. Du startest, sobald alle bereit sind.`;$('#lobGo').disabled=false;lobUpd()}
+function netDemote(){NET.host=false;NET.releaseHostSlot?.();NET.releaseHostSlot=null;NET.conns=[];peers.clear();const me2='p'+Math.random().toString(36).slice(2,9);netClientSetup(NET.code,me2);NET.on=true;toast('Ein Freund hat das Spiel übernommen, während du weg warst – du bist jetzt Gast.','big2')}
+async function netHost(id,previousCode){
+ if(NET.busy)return;
+ netName();
+ const status=$('#netStat');
+ status.textContent='Starte Spiel …';
+ if(!id){
+  NET.picking=true;
+  pickSlot('multi',slot=>{NET.picking=false;netHost(slot)});
+  return;
+ }
+ NET.busy=true;
+ const back=$('#lobBack');
+ back.disabled=true;
+ let release;
+ try{
+  release=await reserveHostSlot(id);
+  if(!release){
+   status.textContent='Dieser Spielstand ist in einem anderen Tab geöffnet.';
+   return;
+  }
+  if(!slotsGet().some(slot=>slot.id===id&&slot.mode==='multi')){
+   status.textContent='Dieser Spielstand ist nicht mehr verfügbar.';
+   return;
+  }
+  loadSlot(id);
+  let idx;
+  try{idx=await mqConnect()}catch{
+   status.textContent='Keine Verbindung zum Vermittlungsserver. Internet prüfen und nochmal versuchen.';
+   return;
+  }
+  const code=previousCode||(codeGen()+(idx?String(idx):''));
+  NET.code=code;NET.on=true;NET.host=true;NET.conns=[];
+  netHostSetup(code);
+  NET.releaseHostSlot=release;
+  release=null;
+  status.innerHTML=`Dein Spiel-Code: <b class="code">${code}</b><br>Schick ihn deinen Freunden. Sie wählen „Beitreten“ und geben ihn ein. Du startest, sobald alle bereit sind.`;
+  $('#lobGo').disabled=false;
+  lobUpd();
+ }finally{
+  if(release){release();GID=null}
+  back.disabled=false;
+  NET.busy=false;
+ }
+}
 async function netJoin(){let code=$('#netCode').value.trim().toUpperCase().replace(/[^A-Z0-9]/g,'');if(code.length<5){$('#netStat').textContent='Bitte den Code vom Host eingeben.';return}netName();$('#netStat').textContent='Verbinde …';
  const bi=/\d$/.test(code)?+code.slice(-1):0;let idx;try{idx=await mqConnect(bi<MQB.length?bi:0)}catch(e){$('#netStat').textContent='Keine Verbindung zum Vermittlungsserver. Internet prüfen und nochmal versuchen.';return}
  const me2='p'+Math.random().toString(36).slice(2,9);NET.code=code;NET.host=false;NET.joining=true;netClientSetup(code,me2);
@@ -2284,7 +2345,7 @@ function openNetLobby(){$('#modes').style.display='none';$('#lobby').style.displ
  <div class="lc"><div class="lobt lt0">Einem Spiel beitreten</div><div class="lnk"><input type="text" id="netCode" maxlength="6" placeholder="Code" style="text-transform:uppercase;letter-spacing:3px"><button class="btn alt" id="netJoinB">Beitreten</button></div>
  <div id="netStat" class="lobs" style="margin-top:8px"></div><div class="lobt">Spieler</div><div id="lobList"></div></div></div>
  <div class="lbtns"><button class="btn alt" id="lobBack">Zurück</button><button class="btn" id="lobGo" disabled>Los geht’s</button></div>`;
- $('#netHostB').onclick=()=>{if(!NET.on&&!NET.picking&&!NET.busy){netName();netHost()}};$('#netJoinB').onclick=()=>{if(!NET.peer)netJoin()};$('#lobGo').onclick=()=>lobGoClick();
+ $('#netHostB').onclick=()=>{if(!NET.on&&!NET.picking&&!NET.busy){netName();netHost()}};$('#netJoinB').onclick=()=>{if(!NET.peer&&!NET.busy)netJoin()};$('#lobGo').onclick=()=>lobGoClick();
  $('#lobBack').onclick=()=>{$('#lobby').style.display='none';$('#modes').style.display='flex';$('#net').style.display='block';document.querySelector('#start ul').style.display='block'};renderNetList()}
 setInterval(()=>{if(NET.on&&NET.host&&mode==='multi')try{localStorage.setItem(GID?'za_base_'+GID:'za_base_multi',JSON.stringify(base));slotTouch()}catch(e){}},5000);
 let lobPresT=null;

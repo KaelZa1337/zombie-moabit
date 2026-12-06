@@ -153,3 +153,25 @@ Node 22 und Chromium ergaben 17 erfolgreiche Funktionstests und
 die bereits vorhandene Basisdatei nach dem Beenden des Gasts erhalten
 und der Charakter wurde gespeichert. Der Einstieg für die Wiederholung
 steht in TESTING.md.
+
+## 06.12.2026 · Zwei Host-Tabs mit demselben Slot
+
+Reproduktion mit zwei Chromium-Tabs im selben Browserkontext und einem
+lokalen MQTT-Broker. Beide Tabs konnten denselben Mehrspielerslot
+öffnen, unterschiedliche Räume starten und denselben Basisschlüssel
+schreiben.
+
+Der Host belegt den Web Lock des Slots vor dem Laden. Löschen und
+Ersetzen erwerben denselben Lock. Ein neuer Host nach einem
+Verbindungsabbruch reserviert den Slot vor dem Rollenwechsel. Kommt
+der alte Host währenddessen zurück, wird die Reservierung freigegeben.
+Bei Verbindungsfehlern vor dem Host-Start und bei der Rückkehr zur
+Gastrolle wird der Lock ebenfalls freigegeben. Der Schutz setzt Web
+Locks und denselben Browser-Ursprung voraus. Das gleichzeitige
+Speichern desselben Gastcharakters bleibt offen.
+
+Der lokale Chromium/MQTT-Smoke bestätigt, dass ein zweiter Tab
+denselben Slot erst nach Schließen des ersten hosten kann. Danach
+konnte ein Gast den Slot übernehmen und die Basis sichern, als
+der Host seinen Tab schloss. Auch 18 Funktionstests und alle
+sechs regulären Chromium-Tests sind grün.

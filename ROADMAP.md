@@ -8,7 +8,8 @@ Stand 06.12.2026. Reihenfolge verbindlich, Detailvorschläge keine bereits imple
 - [x] Gleichzeitiges Spielen desselben Einzelspielerstands in Browsern mit Web Locks verhindern und die Freigabe nach dem Schließen des Tabs prüfen.
 - [x] Aktive Einzelspielerstände mit Web Locks vor tabübergreifendem Löschen und Ersetzen schützen.
 - [x] Mehrspielerbasis vor lokalen Schreibzugriffen verbundener und getrennter Gäste schützen.
-- [ ] Zwei Host-Tabs mit demselben Slot sowie zwei Gast-Tabs mit demselben Charakter prüfen und absichern.
+- [x] Zwei Host-Tabs mit demselben Slot absichern und Host-Übernahme am lokalen MQTT-Broker prüfen.
+- [ ] Zwei Gast-Tabs mit demselben gespeicherten Charakter prüfen und absichern.
 - [ ] Multiplayer-Nachrichten und echte Host/Client-Kompatibilität prüfen; keine Servermigration.
 - [x] Kurze Cloud-Baseline für Desktop und Touch-Simulation dokumentieren.
 - [ ] Performance auf echter Mobilhardware und Speicherwachstum über längere Sitzungen prüfen.

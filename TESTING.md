@@ -36,5 +36,7 @@ Der Test verwendet Chromium aus Playwright oder den über
 `ZOMBIE_CHROMIUM_PATH` angegebenen Pfad. Er startet einen temporären
 lokalen MQTT-Broker, verbindet zwei Chromium-Profile, erzwingt einen
 Verbindungsabbruch und prüft nach dem Beenden des Gasts sowohl dessen
-gespeicherten Charakter als auch die erhaltene Basisdatei. Die
+gespeicherten Charakter als auch die erhaltene Basisdatei. Er prüft
+außerdem den zweiten Host-Tab, die Freigabe des Slots und die Übernahme
+durch einen Gast nach dem Schließen des Hosts. Die
 öffentlichen MQTT-WebSockets und reale Mobilgeräte werden dabei nicht geprüft.
