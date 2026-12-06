@@ -15,7 +15,7 @@ Stand 06.12.2026. Reihenfolge verbindlich, Detailvorschläge keine bereits imple
 - [ ] Performance auf echter Mobilhardware und Speicherwachstum über längere Sitzungen prüfen.
 - [ ] Beide CI-Jobs grün, spielbare Vorschau prüfen.
 ## P1 Grafik und Atmosphäre
-Fassaden, Straßen, Dachdetails, geparkte Fahrzeuge, Vegetationsfarben und Außenbeleuchtung sind überarbeitet. Der nächste Schwerpunkt ist P2 mit Zombie-Bewegung und -Verhalten. Die bestehende Moabit-Karte bleibt die Grundlage. Für die nächste größere Grafiküberarbeitung dient ein kompletter Straßenabschnitt als Vergleichsszene. Fassaden, Vegetation und Boden sollen dort mit denselben Materialfarben und Kontaktverschattungen zusammenwirken.
+Fassaden, Straßen, Dachdetails, geparkte Fahrzeuge, Vegetationsfarben und Außenbeleuchtung sind überarbeitet. Der nächste Schwerpunkt ist P2 mit Zombie-Bewegung und -Verhalten. Die bestehende Moabit-Karte bleibt die Grundlage. Für die nächste größere Grafiküberarbeitung dient ein kompletter Straßenabschnitt als Vergleichsszene. Stadtgrafik 01 verbindet Fassaden, Vegetation und Boden mit Kontaktverschattung und einer flächenabhängigen Winterpalette.
 
 ## P2 Zombie-KI und Animation
 Erster Schritt: zusammenhängendes Figurenmodell und Laufbewegung anhand des tatsächlich zurückgelegten Wegs. Danach folgen lesbarere Angriffs- und Trefferbewegungen sowie kontrollierte Sicht- und Geräuschprüfungen.

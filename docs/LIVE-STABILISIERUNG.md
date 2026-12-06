@@ -314,3 +314,17 @@ regulären Chromium-Tests sind lokal grün. Das Atmosphärenpaket
 CI-Jobs grün und hat ein Vorschau-Artefakt erzeugt. Echte Mobilgeräte
 und öffentliche Mehrspieler-Verbindungen wurden für diese beiden
 Grafikpakete nicht erneut geprüft.
+
+
+## 06.12.2026 · Stadtgrafik 01
+
+Der Winterboden verwendet eine fleckige Schneefärbung auf Grünflächen
+und einen leichten Schneesaum auf Gehwegen. Die globale Eigenhelligkeit
+des Winterbodens wurde entfernt. Die Kartenzeichnung enthält weich
+auslaufende Bodenschatten unter Bäumen und an Gebäudekanten. Das
+Startmenü zeigt den Grafikstand „Stadtgrafik 01“.
+
+Der Service Worker lädt seinen neuen Offline-Cache beim Installieren
+neu und löst die URLs relativ zum Deploymentpfad auf. Ein Funktionstest
+prüft die URLs und den Cache-Modus für GitHub Pages im Unterverzeichnis.
+Spielstände bleiben im Browserspeicher desselben Ursprungs.
