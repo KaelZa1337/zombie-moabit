@@ -1,0 +1,93 @@
+const assert = require('node:assert/strict');
+const { chromium } = require('playwright');
+const { expect } = require('@playwright/test');
+const broker = require('aedes')();
+const { WebSocketServer, createWebSocketStream } = require('ws');
+const server = new WebSocketServer({host:'127.0.0.1', port:0});
+server.on('connection', socket => broker.handle(createWebSocketStream(socket)));
+const publishers = new Map();
+const guestPositions = new Set();
+broker.on('publish',(packet,client)=>{
+ if (!client) return;
+ try {
+  const payload = JSON.parse(packet.payload.toString());
+  const m = payload.m ?? payload;
+  if (!m?.t) return;
+  if (m.t==='pos'&&packet.topic.endsWith('/h')) guestPositions.add(client.id);
+  if (!publishers.has(m.t)) publishers.set(m.t,new Set());
+  publishers.get(m.t).add(client.id);
+ } catch {}
+});
+(async () => {
+ await new Promise((resolve,reject)=>{
+  server.once('listening',resolve);
+  server.once('error',reject);
+ });
+ const url = 'ws://127.0.0.1:'+server.address().port+'/mqtt';
+ const browser = await chromium.launch({
+  executablePath: process.env.ZOMBIE_CHROMIUM_PATH,
+  args: ['--enable-unsafe-swiftshader']
+ });
+ const errors=[];
+ try {
+  async function lobby(name){
+   const context=await browser.newContext({viewport:{width:800,height:500}});
+   const page=await context.newPage();
+   page.on('pageerror',e=>errors.push(name+': '+e.message));
+   await page.addInitScript(endpoint=>{
+    window.__MQB=[endpoint];
+    localStorage.setItem('za_help','1');
+    localStorage.setItem('za_setup','1');
+    localStorage.setItem('za_devopt',JSON.stringify({q:0}));
+   },url);
+   await page.goto('http://127.0.0.1:8765/',{waitUntil:'domcontentloaded',timeout:120000});
+   await page.locator('#goMulti').click({timeout:120000});
+   await page.locator('#netName').fill(name);
+   return page;
+  }
+  const guest=await lobby('Testgast');
+  const host=await lobby('Testhost');
+  await host.locator('#netHostB').click();
+  await host.locator('#slotP [data-s="new"]').click();
+  const code=await host.locator('#netStat .code').textContent({timeout:30000});
+  console.log('Host lobby ready');
+  await guest.bringToFront();
+  await guest.locator('#netCode').fill(code);
+  await guest.locator('#netJoinB').click();
+  await expect(guest.locator('#lobGo')).toHaveText('Bereit',{timeout:45000});
+  await guest.locator('#lobGo').click();
+  await expect(host.locator('#lobGo')).toHaveText(/alle bereit/,{timeout:45000});
+  await host.bringToFront();
+  await host.locator('#lobGo').click();
+  await expect(host.locator('body')).toHaveClass(/ingame/,{timeout:30000});
+  await expect(guest.locator('body')).toHaveClass(/ingame/,{timeout:45000});
+  await expect.poll(()=>publishers.get('pos')?.size||0,{timeout:45000}).toBe(2);
+  assert.equal(guestPositions.size,1);
+  const oldGuestId=[...guestPositions][0];
+  await new Promise(resolve=>broker.clients[oldGuestId].close(resolve));
+  await guest.bringToFront();
+  await expect.poll(()=>guestPositions.size,{timeout:45000}).toBe(2);
+  await expect(guest.locator('body')).toHaveClass(/ingame/);
+  const slotId=await host.evaluate(()=>JSON.parse(localStorage.getItem('za_slots')).find(s=>s.mode==='multi').id);
+  await guest.evaluate(id=>localStorage.setItem('za_base_'+id,JSON.stringify({res:{wood:99999},wave:42})),slotId);
+  if(await guest.locator('#stOk').isVisible())await guest.locator('#stOk').click();
+  await guest.locator('#bSet').click();
+  guest.once('dialog',dialog=>dialog.accept());
+  await Promise.all([
+   guest.waitForEvent('domcontentloaded',{timeout:120000}),
+   guest.locator('[data-a="quit"]').click()
+  ]);
+  assert.equal(await guest.evaluate(id=>JSON.parse(localStorage.getItem('za_base_'+id)).res.wood,slotId),99999);
+  assert.ok(await guest.evaluate(id=>localStorage.getItem('za_me_'+id),slotId));
+  assert.deepEqual(errors,[]);
+  console.log('Guest quit preserved the existing base and saved the character.');
+  console.log('Guest reconnected after a forced broker disconnect and resumed publishing positions.');
+  console.log('Host and guest joined, started, and both published positions via the local broker.');
+ } finally {
+  await browser.close();
+ }
+})().catch(error=>{console.error(error);process.exitCode=1;}).finally(()=>{
+ for(const socket of server.clients)socket.terminate();
+ server.close();
+ broker.close();
+});

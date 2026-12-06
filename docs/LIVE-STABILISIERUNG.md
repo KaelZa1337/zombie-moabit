@@ -130,3 +130,26 @@ Der erweiterte Browserfall prüft, dass beim Löschen und Ersetzen
 die Sperrmeldung erscheint, der aktive Stand erhalten bleibt und
 nach Schließen des ersten Tabs im zweiten gestartet werden kann.
 Die übrigen fünf Browserfälle und alle 16 Funktionstests bestanden.
+
+## 06.12.2026 · Lokale Basisdaten im Mehrspieler
+
+Der vorherige Stand konnte nach einem Verbindungsabbruch die lokale
+Basisdatei eines Mehrspielerslots mit dem Stand des Gasts überschreiben.
+Auch beim Beenden konnte ein verbundener Gast seine Kopie der Basis
+speichern. Die Speicherpfade für Basis und Slotmetadaten verwenden jetzt
+die Hostrolle. Sie bleibt für diese Entscheidung auch maßgeblich, wenn
+die Verbindung fehlt. Der Gast speichert weiterhin seinen Charakter und
+kann die laufende Sitzung nach einem Abbruch im Speicher fortsetzen.
+Einzelspieler und der ältere gemeinsame Speichermodus behalten ihre
+Speicherpfade.
+
+Ein Funktionstest reproduziert die Schreibpfade für getrennte Gäste
+und prüft dieselben Pfade für Host, Einzelspieler und älteren Modus.
+Konkurrierende Host-Tabs und konkurrierende Schreibzugriffe auf den
+Gastcharakter bleiben eigene Prüfpunkte.
+
+Node 22 und Chromium ergaben 17 erfolgreiche Funktionstests und
+6 erfolgreiche Browserfälle. Beim lokalen Mehrspieler-Smoke blieb
+die bereits vorhandene Basisdatei nach dem Beenden des Gasts erhalten
+und der Charakter wurde gespeichert. Der Einstieg für die Wiederholung
+steht in TESTING.md.

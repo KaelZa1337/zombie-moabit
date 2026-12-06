@@ -22,3 +22,19 @@ Beide Jobs am selben Code-Stand grün; relevante Gameplay-Prüfungen bestanden; 
 Der Import-Roundtrip mit einem Messer ohne Seltenheitsstufe bleibt als Regressionstest erhalten. Der Browser prüft Start und Lebensanzeige und meldet JavaScript-Fehler. Der Roundtrip prüft auch einen ungültigen Fertigkeitscontainer und vergleicht den Speicherzustand vor und nach einem simulierten Quota-Fehler. Aktuelle Ergebnisse stehen in PROJECT_STATUS.md.
 ## Ergebnisprotokoll
 SHA, Datum, Testbefehle, Run-ID, Ergebnisse, Reproduktion, Änderungen, Vorschau-Link, offene Risiken. Status implementiert != getestet != freigegeben.
+## Lokaler Mehrspieler-Smoke
+
+Node 22. In einem Terminal den HTTP-Server auf Port 8765 wie oben starten.
+In einem zweiten Terminal im Checkout ausführen.
+
+```sh
+npm install --no-save --package-lock=false @playwright/test@1.51.1 aedes@0.51.3 ws@8
+node tests/multiplayer-smoke.cjs
+```
+
+Der Test verwendet Chromium aus Playwright oder den über
+`ZOMBIE_CHROMIUM_PATH` angegebenen Pfad. Er startet einen temporären
+lokalen MQTT-Broker, verbindet zwei Chromium-Profile, erzwingt einen
+Verbindungsabbruch und prüft nach dem Beenden des Gasts sowohl dessen
+gespeicherten Charakter als auch die erhaltene Basisdatei. Die
+öffentlichen MQTT-WebSockets und reale Mobilgeräte werden dabei nicht geprüft.

@@ -1,6 +1,7 @@
 # Entwicklungschronik
 Unreleased – Entwicklungsbranch, keine Live-Freigabe. Auswahl aus bisherigen Projektarbeiten; Git-Historie ist maßgeblich.
 ## Stabilisierung
+- 06.12.2026 · Gast- und Host-Speicherung der Mehrspielerbasis abgegrenzt. Lokal Beitritt, Wiederverbindung und Beenden des Gasts mit Chromium geprüft.
 - 06.12.2026 · Aktive Einzelspielerstände in Browsern mit Web Locks vor Löschung und Ersetzung durch einen zweiten Tab geschützt.
 - 05.12.2026 · Einzelspielerstände werden in Browsern mit Web Locks pro Tab exklusiv geöffnet. Browser-Regression prüft Konflikt und Freigabe.
 - 05.12.2026 · Aktuelle Slotzahl vor Ersetzung in mehreren Tabs geprüft, Backup-Wiederherstellung im Browser verifiziert und Apple-Touch-Icon in der CI-Vorschau ergänzt.

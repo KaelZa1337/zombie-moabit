@@ -63,3 +63,25 @@ test('slot replacement stops when the locked target is no longer the oldest',()=
  });
  assert.equal(create('solo',true,['previous-target']),null);
 });
+
+test('a disconnected multiplayer guest cannot persist the shared base or host slot metadata',()=>{
+ const sync=h.slice(h.indexOf('function ownsLocalBase('),h.indexOf('async function flush('));
+ const touch=h.slice(h.indexOf('function slotTouch('),h.indexOf('function restoreLiveBackup('));
+ for(const scenario of [
+  {mode:'multi',standalone:true,host:false,writes:[]},
+  {mode:'multi',standalone:true,host:true,writes:['za_base_shared','za_slots']},
+  {mode:'solo',standalone:true,host:false,writes:['za_base_shared','za_slots']},
+  {mode:'multi',standalone:false,host:false,writes:['za_base_shared','za_slots']}
+ ]){
+  const writes=[];
+  const base={wave:1};
+  const save=(key)=>writes.push(key);
+  vm.runInNewContext(sync+touch+';op(base=>base.wave++);slotTouch()',{
+   mode:scenario.mode,window:{__SA:scenario.standalone},NET:{on:false,host:scenario.host},
+   GID:'shared',base,baseRef:null,fixBase(){},localStorage:{setItem:save},
+   legacyMigrationFailed:false,slotsGet:()=>[{id:'shared'}],me:{lvl:2},LS:{set:save}
+  });
+  assert.equal(base.wave,2);
+  assert.deepEqual(writes,scenario.writes);
+ }
+});
