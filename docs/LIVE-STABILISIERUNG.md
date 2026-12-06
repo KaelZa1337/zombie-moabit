@@ -328,3 +328,14 @@ Der Service Worker lädt seinen neuen Offline-Cache beim Installieren
 neu und löst die URLs relativ zum Deploymentpfad auf. Ein Funktionstest
 prüft die URLs und den Cache-Modus für GitHub Pages im Unterverzeichnis.
 Spielstände bleiben im Browserspeicher desselben Ursprungs.
+
+
+## 06.12.2026 · Stadtgrafik 02
+
+Unregelmäßige Kronenprofile und weichere Beleuchtung ersetzen die
+gleichförmigen Facetten. Birken bleiben schlanker als andere Bäume.
+Nahe lebende Bäume erhalten Astgabeln zwischen Stamm und Kronenteilen.
+Die vorhandenen Instanzgruppen werden weiterverwendet. Transparente
+Kronen zwischen Kamera und Spielfigur verwenden dasselbe neue Profil.
+Kollisionen, Ressourcen und Baumzustände verwenden die bisherigen
+Spieldaten. Der Grafikstand wird im Menü und im Offline-Cache geführt.

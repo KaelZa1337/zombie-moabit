@@ -39,6 +39,8 @@ Die Kronen unterscheiden sich nach Jahreszeit, Baumart und Kronenteil. Die Auße
 Die Figuren haben einen zusammenhängenden Oberkörper statt separater Brust- und Bauchformen. Freizeitkleidung ist als Ausgangsmodell sichtbar. Ausgerüstete Schutzkleidung bleibt erkennbar. Aufrecht gehende Zombies setzen ihre Schritte nach zurückgelegter Strecke und lassen die Beinbewegung im Stand abklingen.
 ## P1 · Stadtgrafik 01
 Das Startmenü zeigt den Grafikstand. Im Winter bleibt Asphalt dunkel, und Schnee liegt ungleichmäßig auf Grünflächen. Gebäudekanten und Bäume erhalten Schatten direkt auf der Bodenkarte. Der Service Worker lädt bei der Installation die Dateien aus dem aktuellen Deploymentscope neu.
+## P1 · Stadtgrafik 02
+Die Stadtbäume haben unregelmäßige, weich schattierte Kronen und sichtbare Verbindungen zum Stamm. Die vier Kronenteile nutzen weiter ein gemeinsames Instanzmesh. Tote und gefällte Bäume verwenden ihre bisherigen Zustände.
 ## Risiken/offen
 Lokale Backups schützen nicht vor Löschung sämtlicher Browserdaten. Importvalidierung und Migration haben gezielte Regressionstests. Offen sind längere Speichermessungen, echte Mobilgeräte, eine reale Multiplayer-Sitzung sowie Mehrtab-Tests auf Browsern ohne Web Locks. Der Lösch- und Ersetzungsschutz sowie die Mehrtab-Exklusivität setzen Web Locks voraus. Die Proxy-Verbindungen zu allen drei MQTT-Relays scheiterten mit HTTP 403. GitHub Actions erzeugt ein ZIP-Artefakt. Eine spielbare Online-Vorschau setzt eine gesonderte Bereitstellung voraus.
 ## Orientierung

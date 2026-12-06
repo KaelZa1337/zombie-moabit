@@ -521,7 +521,7 @@ details.fold{margin-top:10px;background:rgba(0,0,0,.18);border-radius:12px;paddi
 <div id="intro"><div class="in1">Ein Dank an <b>Omar</b>, <b>Kurosh</b>, <b>Yoshi</b> und <b>Ahmad</b><br>für das Testen des Games.</div><div class="in2">#free S</div><div class="in3">Tippen zum Überspringen</div></div>
 <div id="start"><div class="vig"></div><div class="moon"></div><div class="fog f1"></div><div class="fog f2"></div><div id="embers"></div>
  <svg class="sky" viewBox="0 0 400 150" preserveAspectRatio="none"><path fill="#140608" d="M0 150V100h14V78h18v22h8V64l10-6 12 8v30h10V84h14v12h8V30h4V14h2v16h4v66h10V70l14-8v34h8V78h22v18h10V56l6 4 8-6 10 8v34h12V86h18V52h10l4-8 8 6v46h14V72h18v24h12V90h14v60z"/><path fill="#0a0305" d="M0 150v-26c20-4 30 6 52 2s40-10 64-4 34 8 60 4 44-12 70-6 40 8 62 4 48-8 92 0v26z"/><g fill="#0a0305"><path d="M60 128l-3-14 3-8 2 6 1-9 2 8 2-6 1 10-3 13z"/><path d="M300 132l-2-12 3-7 1 5 2-8 2 7 2-5v9l-3 11z"/><path d="M182 136l-2-9 2-6 1 4 2-6 1 5 2-3-1 8-2 7z"/></g></svg>
- <div id="startL"><div class="tbox"><div class="tsub">Berlin · Moabit · Stadtgrafik 01</div>
+ <div id="startL"><div class="tbox"><div class="tsub">Berlin · Moabit · Stadtgrafik 02</div>
  <h1 id="title" data-t="ZOMBIE APOKALYPSE">ZOMBIE <br>APOKALYPSE</h1>
  <p id="areaT">Die Birkenstraße ist gefallen. Überlebe die Nacht.</p></div>
  <ul>
@@ -3208,9 +3208,22 @@ function build3(){if(!R3)return;const st={};W3=st;const mx=R3.capabilities.getMa
  const roofM=new T3.MeshLambertMaterial({vertexColors:true,side:T3.DoubleSide});
  st.city=new T3.Group();st.city.add(new T3.Mesh(geo(up),st.facM),new T3.Mesh(geo(bup),st.facB),new T3.Mesh(geo(gf),st.gfM),new T3.Mesh(geo(bgf),st.gfB),new T3.Mesh(geo(ro),roofM),new T3.Mesh(geo(br),roofM),new T3.Mesh(mbGeo(rp),VCM));scn.add(st.city);
  mkProps(st);try{mkZone(st)}catch(e){console.warn('zone',e)}try{mkTunnel(st)}catch(e){console.warn('tunnel',e)}
- // Bäume: Stamm + 4 Kronen-Kugeln, tote Bäume mit Ästen
+ // The crown lobes share one indexed mesh and the existing four instances per tree.
  const M4=new T3.Matrix4(),Q=new T3.Quaternion(),S3=new T3.Vector3(),P3=new T3.Vector3(),UP=new T3.Vector3(0,1,0);st.M4=M4;st.Q=Q;st.S3=S3;st.P3=P3;st.UP=UP;
- const nT=trees.length;st.trunk=new T3.InstancedMesh(new T3.CylinderGeometry(2.2,3.8,30,7).translate(0,15,0),lam('#ffffff'),nT);st.crown=new T3.InstancedMesh(GB.ico,windMat(lam('#ffffff',{flatShading:true}),.05,1),nT*4);st.branch=new T3.InstancedMesh(new T3.CylinderGeometry(.6,1.2,1,5).translate(0,.5,0),lam('#4a3a2a'),nT*4);
+ const crownGeo=new T3.SphereGeometry(1,10,5);
+ const crownPos=crownGeo.attributes.position,crownColors=new Float32Array(crownPos.count*3);
+ for(let i=0;i<crownPos.count;i++){
+  const x=crownPos.getX(i),y=crownPos.getY(i),z=crownPos.getZ(i);
+  const lobes=1+.09*Math.sin(x*9+z*4+y*7)+.07*Math.cos(z*11-x*5);
+  crownPos.setXYZ(i,x*lobes,y*lobes,z*lobes);
+  const shade=.83+y*.13+.04*Math.sin(x*12+z*9);
+  crownColors.fill(shade,i*3,i*3+3);
+ }
+ crownGeo.setAttribute('color',new T3.BufferAttribute(crownColors,3));
+ const nT=trees.length;
+ st.trunk=new T3.InstancedMesh(new T3.CylinderGeometry(2.2,3.8,30,7).translate(0,15,0),lam('#ffffff'),nT);
+ st.crown=new T3.InstancedMesh(crownGeo,windMat(lam('#ffffff',{vertexColors:true}),.05,1),nT*4);
+ st.branch=new T3.InstancedMesh(new T3.CylinderGeometry(.6,1.35,1,5).translate(0,.5,0),lam('#4a3a2a'),nT*4);
  const autumnLeaves=['#985333','#bc873b','#827344','#a05b39'];
  const summerLeaves=['#527443','#6d8145','#3f6648'];
  trees.forEach((t,i)=>{
@@ -3809,12 +3822,47 @@ let SMDT=.016,SML=0;function render3(){if(!R3||!W3)return;const st=W3;st.frame=(
  const {M4,Q,S3,P3,UP}=st;const Z0=S3.set(0,0,0).clone();
  // Bäume zwischen Kamera und Spieler: Krone durchsichtig
  const ocT=new Set();{const cx=cam3.position.x,cz=cam3.position.z,dx=P.x-cx,dz=P.y-cz,L2=dx*dx+dz*dz||1;for(const t of gq(P.x,P.y,260)){if(t.t!=='tree'||t.cd>0||t.dead)continue;const tt=((t.x-cx)*dx+(t.y-cz)*dz)/L2;if(tt<.05||tt>1.12)continue;const qx=cx+dx*tt,qz=cz+dz*tt;if(Math.hypot(t.x-qx,t.y-qz)<t.cr*1.25+16)ocT.add(t);if(ocT.size>=6)break}}
- if(!st.ghost){st.ghostM=new T3.MeshLambertMaterial({color:'#4f7a3a',transparent:true,opacity:.22,depthWrite:false,flatShading:true});st.ghost=[];for(let q=0;q<24;q++){const m=new T3.Mesh(GB.ico,st.ghostM);m.visible=false;scn.add(m);st.ghost.push(m)}}let gi=0;
+ if(!st.ghost){st.ghostM=new T3.MeshLambertMaterial({color:'#4f7a3a',transparent:true,opacity:.22,depthWrite:false});st.ghost=[];for(let q=0;q<24;q++){const m=new T3.Mesh(st.crown.geometry,st.ghostM);m.visible=false;scn.add(m);st.ghost.push(m)}}let gi=0;
  const cullR=(scn.fog?scn.fog.far:1050)+120,cullR2=cullR*cullR;if(!st.trC0){st.trC0=st.trunk.instanceColor?st.trunk.instanceColor.array.slice():null;st.crC0=st.crown.instanceColor?st.crown.instanceColor.array.slice():null}
  let sT=0,sC=0,sB=0;const tcA=st.trunk.instanceColor?st.trunk.instanceColor.array:null,ccA=st.crown.instanceColor?st.crown.instanceColor.array:null;
- trees.forEach((t,i)=>{if((t.x-P.x)**2+(t.y-P.y)**2>cullR2)return;const stump=t.cd>0,wob=t.sh>0?Math.sin(gt*60)*.06*t.sh*4:0,sway=Math.sin(gt*1.3+t.s)*.02;Q.setFromAxisAngle(V3.set(1,0,0),wob+sway);M4.compose(P3.set(t.x,0,t.y),Q,S3.set(1,stump?.15:1,1));st.trunk.setMatrixAt(sT,M4);if(tcA&&st.trC0){tcA[sT*3]=st.trC0[i*3];tcA[sT*3+1]=st.trC0[i*3+1];tcA[sT*3+2]=st.trC0[i*3+2]}sT++;
-  const cr=t.cr*1.25*(t.kind==='birch'?.85:1);for(let k=0;k<4;k++){if(!(stump||t.dead)){const a=k*1.9+t.s,rr2=k?cr*.55:0,hh=k?28+cr*.35:32+cr*.7,sc=k?cr*.62:cr*.78;M4.compose(P3.set(t.x+Math.cos(a)*rr2+sway*20,hh,t.y+Math.sin(a)*rr2),Q,S3.set(sc,sc*(t.kind==='birch'?1.2:.9),sc));if(ocT.has(t)&&gi<24){const g=st.ghost[gi++];g.visible=true;g.position.copy(P3);g.scale.copy(S3)}else{st.crown.setMatrixAt(sC,M4);if(ccA&&st.crC0){const s0=(i*4+k)*3;ccA[sC*3]=st.crC0[s0];ccA[sC*3+1]=st.crC0[s0+1];ccA[sC*3+2]=st.crC0[s0+2]}sC++}}
-   if(t.dead&&!stump){const a=k*1.57+t.s;V3.set(Math.cos(a),0,Math.sin(a));_bq.setFromUnitVectors(UP,_bv.copy(V3).multiplyScalar(.8).add(_bu).normalize());M4.compose(P3.set(t.x,16+k*3,t.y),_bq,S3.set(1,12+k*2,1));st.branch.setMatrixAt(sB++,M4)}}});
+ trees.forEach((t,i)=>{const distance2=(t.x-P.x)**2+(t.y-P.y)**2;if(distance2>cullR2)return;const stump=t.cd>0,wob=t.sh>0?Math.sin(gt*60)*.06*t.sh*4:0,sway=Math.sin(gt*1.3+t.s)*.02;Q.setFromAxisAngle(V3.set(1,0,0),wob+sway);M4.compose(P3.set(t.x,0,t.y),Q,S3.set(1,stump?.15:1,1));st.trunk.setMatrixAt(sT,M4);if(tcA&&st.trC0){tcA[sT*3]=st.trC0[i*3];tcA[sT*3+1]=st.trC0[i*3+1];tcA[sT*3+2]=st.trC0[i*3+2]}sT++;
+  const birch=t.kind==='birch',cr=t.cr*1.25*(birch?.85:1);
+  if(stump)return;
+  for(let k=0;k<4;k++){
+   const angle=t.s+k*2.08;
+   if(t.dead){
+    V3.set(Math.cos(angle),0,Math.sin(angle));
+    _bq.setFromUnitVectors(UP,_bv.copy(V3).multiplyScalar(.8).add(_bu).normalize());
+    M4.compose(P3.set(t.x,16+k*3,t.y),_bq,S3.set(1,12+k*2,1));
+    st.branch.setMatrixAt(sB++,M4);
+    continue;
+   }
+   const offset=k?cr*(.34+k*.08):0;
+   const height=k?27+cr*(.24+k*.08):31+cr*.67;
+   const x=t.x+Math.cos(angle)*offset+sway*20,z=t.y+Math.sin(angle)*offset;
+   const size=cr*(k?.54+k*.04:.74);
+   M4.compose(P3.set(x,height,z),Q,S3.set(size,size*(birch?1.32:.92),size*(k?.88:1)));
+   if(ocT.has(t)&&gi<24){
+    const ghost=st.ghost[gi++];
+    ghost.visible=true;ghost.position.copy(P3);ghost.scale.copy(S3);ghost.quaternion.copy(Q);
+   }else{
+    st.crown.setMatrixAt(sC,M4);
+    if(ccA&&st.crC0){
+     const src=(i*4+k)*3,dst=sC*3;
+     ccA[dst]=st.crC0[src];ccA[dst+1]=st.crC0[src+1];ccA[dst+2]=st.crC0[src+2];
+    }
+    sC++;
+   }
+   if(k&&distance2<420**2){
+    const startY=19+k*1.5;
+    _bv.set(x-t.x,height-startY,z-t.y);
+    const length=_bv.length();
+    _bq.setFromUnitVectors(UP,_bv.divideScalar(length));
+    M4.compose(P3.set(t.x,startY,t.y),_bq,S3.set(1,length,1));
+    st.branch.setMatrixAt(sB++,M4);
+   }
+  }
+ });
  st.trunk.count=sT;st.crown.count=sC;st.branch.count=sB;if(st.trunk.instanceColor)st.trunk.instanceColor.needsUpdate=true;if(st.crown.instanceColor)st.crown.instanceColor.needsUpdate=true;
  for(let q=gi;q<24;q++)st.ghost[q].visible=false;
  if(!(st.frame%20)){cullInst(st,[st.carB,st.dmpB,st.dmpD],cullR);cullPack([st.carD,st.lampP,st.bulb,st.glow],cullR)}
