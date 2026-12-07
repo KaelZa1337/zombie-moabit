@@ -10,6 +10,7 @@ Unreleased – Entwicklungsbranch, keine Live-Freigabe. Auswahl aus bisherigen P
 - 07.12.2026 · Kampf-Feedback 02: Nahkampftreffer mit Funke, Ring, Kamerastoß und Vibration. 23 Funktionstests und 6 Browser-Tests lokal grün.
 - 07.12.2026 · Kampf-Feedback 01: Trefferkreuz (weiß/rot beim Kill) und Nachladebewegung mit Magazinwechsel. 23 Funktionstests und 6 Browser-Tests lokal grün.
 ## Zombies
+- 07.12.2026 · Zombies alarmieren sich gegenseitig; neuer Gegner Kreischer ruft per Schrei Zombies herbei und treibt Wellen an. Auch im Mehrspieler. 27 Funktionstests, 6 Browser-Tests, beide Mehrspieler-Tests lokal grün.
 - 07.12.2026 · Zombie-Wahrnehmung 01: "!" beim Bemerken des Spielers, "?" beim Anlocken durch Geräusche, kurzes Aufrichten. Spielregeln unverändert. 22 Funktionstests und 6 Browser-Tests lokal grün.
 - 07.12.2026 · Zombie-Animation 01: geformter Zuschlag mit wechselndem Arm, richtungsabhängige Trefferreaktion mit Nachfedern, schwächer bei Brute/Boss. Nur Darstellung. 21 Funktionstests und 6 Browser-Tests lokal grün.
 ## HUD

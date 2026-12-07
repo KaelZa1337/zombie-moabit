@@ -490,3 +490,17 @@ etwa 14 % bzw. 28 % der Elemente aus und legt dafür teils Schutt; dazu
 kommen drei bzw. sechs Bruchflecken je Segment. Der Testzugang kann
 Nacht, Mauerwert und ausstehende Spawns setzen (`dbgSet`) und zählt
 kosmetische Mitspieler-Schüsse (`peerShotN`).
+
+
+## 07.12.2026 · Zombie-Alarm und Kreischer
+
+`zAlarm(src,R,tx,ty,scr)` setzt bei nicht jagenden Streunern `aggro`,
+`alF` und ein Geräuschziel; mit `scr` auch bei bereits jagenden und
+`frz=4` bei Wellenzombies (Tempo ×1,35 am Anfang der KI-Schleife).
+Der Übergang in die Jagd ruft `zAlarm(…,200,…,0)` nur auf, wenn der
+Zombie nicht selbst in den letzten 1,5 s alarmiert wurde. `screamAI`
+steuert Abstand und Schrei; `zScream` alarmiert, `zScreamFx` zeigt
+Ring, Ton und Pose (`z.scT`, Mund `u.mouth`). Gäste erhalten den Schrei
+über Bit 128 im `zs`-Paket. `screamer` steht am Ende von `ZT`, damit
+bestehende Typindizes im Netz gleich bleiben; ältere Clients zeigen ihn
+als Walker.

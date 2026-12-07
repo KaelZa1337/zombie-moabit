@@ -22,7 +22,9 @@ Stadtgrafik 05 behandelt den westlichen Abschnitt der Birkenstraße als zusammen
 - [x] Zusammenhängendes Figurenmodell und Laufbewegung anhand des tatsächlich zurückgelegten Wegs.
 - [x] Zombie-Animation 01: geformter Zuschlag mit wechselndem Arm und richtungsabhängige, nachfedernde Trefferreaktion (nur Darstellung).
 - [x] Zombie-Wahrnehmung 01: Bemerken ("!" und Aufrichten) und Hören ("?") werden sichtbar; Sicht-/Geräuschregeln unverändert.
-- [ ] Hindernisse und Gruppenverhalten, unterschiedliche Gegner und Angriffsmuster.
+- [x] Zombie-Alarm 01 (Freigabe 07.12.2026): Wer den Spieler bemerkt, ruft nicht jagende Zombies im Umkreis von 200 px herbei (keine Kettenreaktion).
+- [x] Neuer Gegner Kreischer: hält Abstand, schreit alle 7–9 s und alarmiert alle Zombies im Umkreis von 650 px; Wellenzombies werden 4 s um 35 % schneller. Ab Welle 4, selten auch tagsüber.
+- [ ] Hindernisse und weitere Angriffsmuster.
 Geräusch/Sicht, Hindernisse, Gruppenverhalten, unterschiedliche Gegner und Angriffsmuster; Lauf- und Trefferanimationen prüfen.
 ## P3 Kampf
 - [x] Kampf-Feedback 01: Trefferkreuz am getroffenen Zombie (weiß, beim Kill rot) und sichtbare Nachladebewegung für Schusswaffen außer RPG. Balance unverändert.

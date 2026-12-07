@@ -214,3 +214,20 @@ test('wall damage stages only at night and are part of the base rebuild signatur
  c.wallHp=20;c.phase='day';assert.equal(f(),0);
  assert.match(h.slice(h.indexOf('function baseSig('),h.indexOf('function wallDmgStage(')),/wallDmgStage\(\)/);
 });
+
+test('zombie alarm reaches idle roamers once, screamers rally waves, and scream cues sync',()=>{
+ const start=h.indexOf('function zAlarm(');const src=h.slice(start,h.indexOf('function zMark('));
+ const zs=[];const fx=[];const c={gt:5,zs,fx,P:{x:0,y:0},shake:0,dist:(a,b,x,y)=>Math.hypot(a-x,b-y),rr:()=>0,sfx:()=>{}};
+ const f=vm.runInNewContext(src+';({zAlarm,zScream,screamAI})',c);
+ const src0={x:0,y:0,rise:1},idle={x:100,y:0,rise:1},hunting={x:120,y:0,rise:1,hu:true,aggro:7},far={x:400,y:0,rise:1},wave={x:150,y:0,rise:1,w:true};
+ zs.push(src0,idle,hunting,far,wave);
+ assert.equal(f.zAlarm(src0,200,50,60,0),1);
+ assert.equal(idle.alF,5);assert.equal(idle.aggro,5);assert.equal(idle.nx,50);assert.ok(idle.nt>0);
+ assert.equal(far.aggro,undefined);assert.equal(wave.frz,undefined,'normal alarms leave wave zombies alone');assert.equal(hunting.alF,undefined);
+ const scr={x:0,y:0,rise:1,type:'screamer'};zs.push(scr);
+ const n=f.zScream(scr,10,10);assert.ok(n>=4);assert.equal(wave.frz,4);assert.equal(far.aggro,9);assert.equal(scr.scT,5);assert.equal(fx.length,1);
+ const s2={x:0,y:0,scr:-1};let sp=f.screamAI(s2,{x:100,y:0},100,true,60,.1);assert.ok(sp<0,'keeps its distance');
+ assert.equal(f.screamAI(s2,{x:200,y:0},200,true,60,.1),0);assert.equal(f.screamAI(s2,{x:400,y:0},400,true,60,.1),60);
+ const net=h.slice(h.indexOf('function zNetFx('),h.indexOf('function zAlarm('));assert.match(net,/scT\?\?-9\)<\.45\?128/);assert.match(net,/f&128&&!z\.fS/);
+ assert.match(h,/screamer:\{hp:40/);assert.ok(h.indexOf("screamer:{hp")>h.indexOf("biker:{hp"),'new type is appended so network type indices stay stable');
+});

@@ -86,6 +86,16 @@ const poll = (fn,timeout=20000) => expect.poll(fn,{timeout,intervals:[50]});
   await poll(()=>guest.evaluate(()=>__zdbg().hitMk.some(m=>m.k===1))).toBe(true);
   console.log('Guest hit reached the host and the guest saw its kill marker.');
 
+  // 3b. Kreischer: Schrei des Hosts erreicht den Gast (Typ, Schrei-Zeitpunkt) und alarmiert Zombies.
+  const sid=await host.evaluate(()=>{const d=__zdbg(),g=[...d.peers.values()].find(p=>!p.lob);const s=d.mkZ('screamer',g.x+80,g.y+40,1,false);s.rise=1;s.hp=s.max=1e7;d.zs.push(s);
+   const w=d.mkZ('walker',g.x+120,g.y+60,1,false);w.rise=1;w.hp=w.max=1e7;w.sp=0;d.zs.push(w);window.__sw=w;window.__ss=s;return s.id});
+  await poll(()=>guest.evaluate(id=>{const z=__zdbg().zs.find(q=>q.id===id);return z?z.type:''},sid)).toBe('screamer');
+  await host.evaluate(()=>{window.__alarmed=0;const t=setInterval(()=>{if(__sw.alF!=null)window.__alarmed=1},16);setTimeout(()=>clearInterval(t),20000);__ss.scr=0;__ss.scT=undefined});
+  await poll(()=>guest.evaluate(id=>{const z=__zdbg().zs.find(q=>q.id===id);return !!z&&z.scT!=null},sid)).toBe(true);
+  await poll(()=>host.evaluate(()=>window.__alarmed)).toBe(1);
+  await host.evaluate(()=>{__ss.dead=1;__sw.dead=1});
+  console.log('Guest saw the screamer scream and nearby zombies were alarmed.');
+
   // 4. Mauerschaden des Hosts ist beim Gast in derselben Stufe sichtbar.
   await host.evaluate(()=>{const d=__zdbg();d.dbgSet('toSpawn',50);d.dbgSet('phase','night');d.dbgSet('wallHp',d.wallMax(d.base.b.wall)*.2)});
   await poll(()=>guest.evaluate(()=>__zdbg().wallDmgStage())).toBe(2);
