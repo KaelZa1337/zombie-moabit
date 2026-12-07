@@ -274,6 +274,11 @@ const poll = (fn,timeout=20000) => expect.poll(fn,{timeout,intervals:[50]});
   assert.equal(await guest.evaluate(()=>__zdbg().me.med),0);
   await poll(()=>host.evaluate(()=>[...__zdbg().peers.values()].find(p=>!p.lob).hp),20000).toBeGreaterThan(hp0);
   console.log('Guest used the quick bar (weapon swap, heal) and the host saw both.');
+  // 3s. Zielvorschau 01: Ein Zombie des Hosts direkt vor dem Gast wird beim Gast als Ziel der Zielhilfe markiert.
+  await host.evaluate(()=>{const d=__zdbg(),g=[...d.peers.values()].find(p=>!p.lob),z=d.mkZ('walker',g.x+Math.cos(g.d||0)*40,g.y+Math.sin(g.d||0)*40,1,true);z.rise=1;z.hp=z.max=1e7;z.sp=0;d.zs.push(z);window.__az=z});
+  await poll(()=>guest.evaluate(()=>{const d=__zdbg();return !!(d.P.aimPv&&d.W3.aimPvM&&d.W3.aimPvM.some(m=>m.visible))}),20000).toBe(true);
+  await host.evaluate(()=>{const d=__zdbg(),i=d.zs.indexOf(window.__az);if(i>=0)d.zs.splice(i,1)});
+  console.log('Guest saw the aim preview ring on a host zombie in front.');
 
   // 4. Mauerschaden des Hosts ist beim Gast in derselben Stufe sichtbar.
   await host.evaluate(()=>{const d=__zdbg();d.dbgSet('toSpawn',50);d.dbgSet('phase','night');d.dbgSet('wallHp',d.wallMax(d.base.b.wall)*.2)});

@@ -32,6 +32,7 @@ Unreleased – Entwicklungsbranch, keine Live-Freigabe. Auswahl aus bisherigen P
 - 07.12.2026 · Produktion 01: Bewohner liefern Holz und Metall in eine sichtbare Abholkiste, auch im Mehrspieler. 28 Funktionstests, 6 Browser-Tests, beide Mehrspieler-Tests lokal grün.
 - 07.12.2026 · Basis 01: Mauer zeigt Schäden in zwei Stufen, auch bei Gästen. 26 Funktionstests, 6 Browser-Tests, Mehrspieler-Smoke und -Features lokal grün.
 ## Kampf
+- 07.12.2026 · Zielvorschau 01: Ein heller Ring am Boden zeigt schon vor dem Angriff, welchen Zombie die automatische Zielhilfe treffen würde – mit Schusswaffe (nur mit Munition) und im Nahkampf. Besonders am Handy weiß man so, wohin der nächste Schuss geht. Zielregeln unverändert.
 - 07.12.2026 · Kampf-Feedback 03: Einschläge je Waffe an Wänden und Zombies. 25 Funktionstests, 6 Browser-Tests, Mehrspieler-Smoke und -Features lokal grün.
 - 07.12.2026 · Kampf-Feedback 02: Nahkampftreffer mit Funke, Ring, Kamerastoß und Vibration. 23 Funktionstests und 6 Browser-Tests lokal grün.
 - 07.12.2026 · Kampf-Feedback 01: Trefferkreuz (weiß/rot beim Kill) und Nachladebewegung mit Magazinwechsel. 23 Funktionstests und 6 Browser-Tests lokal grün.

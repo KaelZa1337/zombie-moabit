@@ -55,7 +55,8 @@ Inventar, Karte, HUD, Schnellzugriffe und Touch-Steuerung.
 - [x] Beute-Markierung 03: enger 3D-Bodenkreis, von Gebäuden verdeckt.
 - [x] Beute-Markierung 02: nur Bodenkreis mit kräftig gelbem Rand (Rückmeldung Projektinhaber).
 - [x] Schnellzugriffe 01: Waffe wechseln, Essen & Trinken und Heilen als HUD-Knöpfe neben dem Menü (Touch) und Tasten 1–3 (PC), mit Zustandsanzeige; Host/Gast-Test 3r.
-- [ ] Touch-Steuerung: weitere Verbesserungen (Zielhilfe, Knopfgrößen nach Rückmeldung).
+- [x] Zielvorschau 01: Ring zeigt vor dem Angriff das Ziel der vorhandenen Zielhilfe (Schuss und Nahkampf), Host/Gast-Test 3s.
+- [ ] Touch-Steuerung: Knopfgrößen und weitere Anpassungen nach Rückmeldung vom echten Gerät.
 ## P7 Freigabe
 Performance, Regression, reale Multiplayer-Prüfung, Vorschau; main wird nach bestandenen Prüfungen automatisch aktualisiert (siehe AGENTS.md).
 ## Arbeitsweise

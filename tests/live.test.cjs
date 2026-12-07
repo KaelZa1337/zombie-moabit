@@ -431,6 +431,14 @@ test('animations 02: own gait per zombie type, idle look-around and step dust fo
  assert.match(h,/zGait\(z,u\);zPose\(z,u\);/);assert.match(h,/figDust\(P,'_sd'/);assert.match(h,/figDust\(p,'_sd'/,'peers kick up dust too');
  assert.match(h,/u\.head\.rotation\.y\+=\(Math\.sin\(q\)\*\.55/,'idle figures look around');
 });
+test('aim preview 01: shows beforehand which zombie the aim assist would pick, with the same rules',()=>{
+ assert.match(h,/function gunAim\(wd\)\{const z=gunPick\(wd\);if\(z\)\{P\.dir=Math\.atan2/,'shooting still turns to the same pick');
+ const a=h.indexOf('function aimPreview()'),src=h.slice(a,h.indexOf('\n',h.indexOf('let best=null',a)));assert.ok(a>0);
+ assert.match(src,/if\(wd\.ty==='r'\)\{[^}]*return null;return gunPick\(wd\)\}/,'guns use gunPick and need ammo');
+ assert.match(src,/if\(d>wd\.ra\+z\.r\+14\)continue;const da=angD\(Math\.atan2\(z\.y-P\.y,z\.x-P\.x\),P\.dir\),sc=d\+da\*40;if\(da<1\.9/,'melee preview uses the meleeSwing reach and cone');
+ assert.match(h,/function meleeSwing\(st,wd\)\{[^\n]*if\(d>wd\.ra\+z\.r\+14\)continue;[^\n]*sc=d\+da\*40;if\(da<1\.9/,'meleeSwing unchanged');
+ assert.match(h,/if\(!\(st\.frame%5\)\)P\.aimPv=aimPreview\(\);/);
+});
 test('quick bar 01: weapon swap, eat & drink and heal straight from the HUD and keys 1–3',()=>{
  for(const id of ['qW','qE','qM'])assert.match(h,new RegExp('<button class="qb" id="'+id+'"'),id+' button in the HUD bar');
  assert.match(h,/for\(const \[id,a\] of \[\['#qW','swap'\],\['#qE','qeat'\],\['#qM','med'\]\]\)/,'buttons run the same actions as the menu');
