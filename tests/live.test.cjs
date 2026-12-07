@@ -159,3 +159,16 @@ test('zombie strike and hit reaction animate smoothly without repeated retrigger
  c.gt=1.7;assert.equal(f.zReact(z,v),0);
  const b={};const boss={...z,type:'boss'};c.gt=2;boss.hit=.14;f.zReact(boss,b);c.gt=2.05;assert.ok(f.zReact(boss,b)<.5,'heavy zombies flinch less');
 });
+
+test('noise marks only zombies that start investigating and keeps wave zombies on their path',()=>{
+ const start=h.indexOf('function makeNoise(');const src=h.slice(start,h.indexOf('}}}',start)+3);
+ const zs=[{x:0,y:0},{x:10,y:0,nt:5,qT:-1},{x:20,y:0,aggro:3},{x:30,y:0,w:true},{x:900,y:0}];
+ const c={gt:4,CRIT:[],WX:{rain:0},isCl:()=>false,zs,dist:(a,b,x,y)=>Math.hypot(a-x,b-y),rr:(a,b)=>(a+b)/2};
+ vm.runInNewContext(src+';makeNoise(0,0,400)',c);
+ assert.equal(zs[0].qT,4,'idle zombie shows it heard the noise');
+ assert.equal(zs[1].qT,-1,'already investigating zombie is not marked again');
+ assert.equal(zs[2].qT,undefined,'aggressive zombie keeps hunting without a question mark');
+ assert.equal(zs[3].nt,undefined,'wave zombie ignores noise');
+ assert.equal(zs[4].nt,undefined,'zombie outside the radius ignores noise');
+ assert.ok(zs[0].nt>0&&zs[1].nt>0&&zs[2].nt>0);
+});

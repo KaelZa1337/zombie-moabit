@@ -429,3 +429,15 @@ Richtung und Stärke des letzten Treffers (`hkx`, `hky`, `hpw` aus
 `hurtZ`) und liefert eine gedämpfte Schwingung über 0,6 s. `zPose`
 wendet beides nach der Laufpose an. Die alte sprunghafte Trefferpose
 entfällt. Kriecher, Crawler und Biker behalten ihre Posen.
+
+
+## 07.12.2026 · Zombie-Wahrnehmung 01
+
+Der Host bzw. Einzelspieler setzt `z.alT`, wenn ein nicht zur Welle
+gehörender Zombie von "nicht jagend" auf "jagend" wechselt, und
+`z.qT` in `makeNoise`, wenn ein Zombie ohne Aggro und ohne laufende
+Geräuschsuche neu angelockt wird. `zMark` zeichnet daraus "!" bzw.
+"?" über der Figur über den vorhandenen Textpfad (`txt`, inklusive
+HUD-Kollisionsschutz). Der Testzugang `window.__zdbg` (nur mit
+`localStorage.za_dbg`) liefert zusätzlich `makeNoise`, `inBase` und
+`freeC` für reproduzierbare Szenen.

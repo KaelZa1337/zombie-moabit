@@ -21,7 +21,8 @@ Stadtgrafik 05 behandelt den westlichen Abschnitt der Birkenstraße als zusammen
 ## P2 Zombie-KI und Animation
 - [x] Zusammenhängendes Figurenmodell und Laufbewegung anhand des tatsächlich zurückgelegten Wegs.
 - [x] Zombie-Animation 01: geformter Zuschlag mit wechselndem Arm und richtungsabhängige, nachfedernde Trefferreaktion (nur Darstellung).
-- [ ] Kontrollierte Sicht- und Geräuschprüfungen.
+- [x] Zombie-Wahrnehmung 01: Bemerken ("!" und Aufrichten) und Hören ("?") werden sichtbar; Sicht-/Geräuschregeln unverändert.
+- [ ] Hindernisse und Gruppenverhalten, unterschiedliche Gegner und Angriffsmuster.
 Geräusch/Sicht, Hindernisse, Gruppenverhalten, unterschiedliche Gegner und Angriffsmuster; Lauf- und Trefferanimationen prüfen.
 ## P3 Kampf
 Mündungsfeuer, Einschläge, Rückstoß, Nachladen, Nahkampf, Waffenunterschiede und Trefferfeedback. Bestehende Balance nicht ungeprüft verändern.
