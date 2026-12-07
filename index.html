@@ -1546,7 +1546,7 @@ function updEisten(dt){NP=eisten?npcTarget(eisten):randPl();if(!eisten){if(base.
  let tx=e.tx,ty=e.ty,sp=62;const dk=dist(e.x,e.y,CORE.x,CORE.y),dp=dist(e.x,e.y,NP.x,NP.y);
  if(e.mode==='wait'){sp=0;e.dir=Math.atan2(NP.y-e.y,NP.x-e.x);if(dp>220||e.t>14){$('#ask').classList.remove('on');e.mode='walk';e.askCD=40}}
  else if(e.mode==='knolle'){if(dk<85){sp=0;e.stay=(e.stay||rr(8,12))-dt;e.dir=Math.atan2(CORE.y-e.y,CORE.x-e.x);if(e.sayCD<=0)nSay(e,'knolle');if(e.stay<=0){e.stay=0;eNewTarget()}}
-  else{const inB=Math.max(Math.abs(e.x-BX),Math.abs(e.y-BY))<BH+40;if(inB){tx=CORE.x;ty=CORE.y}else{const f=flowDir(e.x,e.y);if(f){[tx,ty]=f}else{tx=CORE.x;ty=CORE.y}}}}
+  else{const inB=inBase(e.x,e.y);if(inB){tx=CORE.x;ty=CORE.y}else{const f=flowDir(e.x,e.y);if(f){[tx,ty]=f}else{tx=CORE.x;ty=CORE.y}}}}
  else if(e.mode==='follow'){[tx,ty]=toNP(e);sp=dp<45?0:95;e.stay-=dt;if(dp<70&&e.askCD<=0&&NP.dead<=0){npcAsk(e);return}if(e.sayCD<=0&&dp<260)nSay(e,'follow');if(e.stay<=0)eNewTarget()}
  else{if(dist(e.x,e.y,tx,ty)<30||Math.random()<dt*.05)eNewTarget();if(e.sayCD<=0&&dp<420)nSay(e,'walk')}
  if(sp>0&&e.mode!=='knolle')[tx,ty]=pathStep(e,tx,ty);
