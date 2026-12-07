@@ -470,3 +470,13 @@ Zombie in den letzten 0,35 s selbst getroffen hat. `netSendPos` sendet
 `rl`, beide Peer-Pfade übernehmen es begrenzt auf 0..1; die Peer-Pose
 senkt die Waffe beim Nachladen. `netSafe` akzeptiert die längeren
 Zeilen bereits (Mindestlänge 8, alle Werte numerisch).
+
+
+## 07.12.2026 · Kampf-Feedback 03
+
+Spielerprojektile tragen `g` (Waffengruppe aus `WPN`). `bImpact`
+ersetzt den einheitlichen Wandstaub und ergänzt Austrittsspritzer am
+getroffenen Zombie; `IMP` hält Staubmenge, Funken und Partikelgröße je
+Waffe. `netSetPeer` ruft bei geändertem Schusszähler `peerShot` auf, das
+Projektile mit `c:1`, `dmg:0`, `p:0` erzeugt. Die Projektilschleife
+überspringt für `c` den Aufruf von `hurtZ`, zeigt aber den Einschlag.

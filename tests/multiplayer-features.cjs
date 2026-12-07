@@ -66,6 +66,17 @@ const poll = (fn,timeout=20000) => expect.poll(fn,{timeout,intervals:[50]});
   await poll(()=>host.evaluate(()=>[...__zdbg().peers.values()].some(p=>p.rl>0&&p.rl<1&&p.w==='pistol'))).toBe(true);
   console.log('Host saw the guest reload.');
 
+  // 2b. Schüsse des Gasts erscheinen beim Host als kosmetische Projektile ohne Schaden.
+  await guest.waitForTimeout(1600);
+  const shot=await host.evaluate(()=>{const d=__zdbg(),g=[...d.peers.values()].find(p=>!p.lob);const z=d.mkZ('walker',g.x+Math.cos(g.d||0)*90,g.y+Math.sin(g.d||0)*90,1,true);z.rise=1;z.hp=z.max=1e7;z.sp=0;d.zs.push(z);window.__sz=z;return 1});
+  await host.evaluate(()=>{window.__seen=0;const t=setInterval(()=>{if(__zdbg().bullets.some(b=>b.c===1&&b.g==='pistol'))window.__seen=1},16);setTimeout(()=>clearInterval(t),20000)});
+  await guest.evaluate(()=>{const d=__zdbg();d.P.swCnt=(d.P.swCnt||0)+1});
+  await poll(()=>host.evaluate(()=>window.__seen)).toBe(1);
+  await host.waitForTimeout(600);
+  assert.equal(await host.evaluate(()=>__sz.hp),1e7,'cosmetic peer shots never damage zombies');
+  await host.evaluate(()=>{__sz.dead=1});
+  console.log('Host saw the guest shot as a harmless tracer.');
+
   // 3. Treffer und Kill des Gasts: Host bekommt den Treffer, der Gast das Kill-Kreuz.
   await host.evaluate(()=>{const z=__fz;z.hp=z.max=5;z.hkT=-9});
   await guest.evaluate(id=>{const d=__zdbg(),z=d.zs.find(q=>q.id===id);d.hurtZ(z,50,true,1,0)},zid);

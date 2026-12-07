@@ -195,3 +195,14 @@ test('multiplayer zombie flags carry hit, notice and noise cues to guests once p
  const pkt=h.slice(h.indexOf('function netSendZs('),h.indexOf('function netSendZs(')+900);assert.match(pkt,/zNetFx\(q\)/);
  assert.match(h,/rl:P\.rl>0&&P\.rlMax>0/);assert.equal((h.match(/rl:clamp\(\+s\.rl\|\|0,0,1\)/g)||[]).length,2);
 });
+
+test('peer shots are cosmetic bullets and impacts differ per weapon',()=>{
+ const start=h.indexOf('const IMP=');const src=h.slice(start,h.indexOf('function burst(',start));
+ const parts=[],bullets=[];let n=0;const c={parts,bullets,P:{x:0,y:0},WPN:{pistol:{ty:'r',ra:300,g:'pistol'},shotgun:{ty:'r',ra:220,p:6,g:'shotgun'},rpg:{ty:'r',ex:95,g:'rpg'},bat:{ty:'m'}},dist:(a,b,x,y)=>Math.hypot(a-x,b-y),rr:(a,b)=>(a+b)/2,burst:(x,y,col,k)=>{n+=k}};
+ const f=vm.runInNewContext(src+';({bImpact,peerShot})',c);
+ f.peerShot(10,10,0,'shotgun');assert.equal(bullets.length,6);assert.ok(bullets.every(b=>b.c===1&&b.dmg===0&&b.p===0&&b.g==='shotgun'));
+ f.peerShot(10,10,0,'rpg');f.peerShot(10,10,0,'bat');f.peerShot(5000,10,0,'pistol');assert.equal(bullets.length,6,'no rockets, melee or far shots');
+ const count=g=>{n=0;parts.length=0;f.bImpact(0,0,{vx:1,vy:0,g},0);return n+parts.length};
+ assert.ok(count('ak')>count('pistol'));assert.ok(count('pistol')>count('shotgun'));
+ parts.length=0;f.bImpact(0,0,{vx:1,vy:0,g:'ak'},{x:0,y:0,r:10});assert.ok(parts.length>=6&&parts.every(p=>p.vx>0),'exit spray follows the shot');
+});

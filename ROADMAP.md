@@ -27,7 +27,7 @@ Geräusch/Sicht, Hindernisse, Gruppenverhalten, unterschiedliche Gegner und Angr
 ## P3 Kampf
 - [x] Kampf-Feedback 01: Trefferkreuz am getroffenen Zombie (weiß, beim Kill rot) und sichtbare Nachladebewegung für Schusswaffen außer RPG. Balance unverändert.
 - [x] Kampf-Feedback 02: Nahkampftreffer mit Kamerastoß (stärker bei langsamen Waffen), Aufprallfunke, Ring und kurzer Vibration.
-- [ ] Waffenunterschiede bei Einschlägen, Nachladebewegung für andere Spieler sichtbar.
+- [x] Kampf-Feedback 03: Einschläge je Waffe (Staub/Funken an Wänden, Austrittsspritzer am Zombie); Schüsse anderer Spieler als schadlose Leuchtspuren mit Einschlag sichtbar. Nachladen anderer Spieler seit Mehrspieler 01 sichtbar.
 Mündungsfeuer, Einschläge, Rückstoß, Nachladen, Nahkampf, Waffenunterschiede und Trefferfeedback. Bestehende Balance nicht ungeprüft verändern.
 ## P4 Basisbau
 Platzierung, Verteidigung, Fallen, Ressourcenproduktion und Gebäudeschäden; Speicherkompatibilität und Multiplayer prüfen.
