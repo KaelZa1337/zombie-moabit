@@ -279,6 +279,15 @@ const poll = (fn,timeout=20000) => expect.poll(fn,{timeout,intervals:[50]});
   await poll(()=>guest.evaluate(()=>{const d=__zdbg();return !!(d.P.aimPv&&d.W3.aimPvM&&d.W3.aimPvM.some(m=>m.visible))}),20000).toBe(true);
   await host.evaluate(()=>{const d=__zdbg(),i=d.zs.indexOf(window.__az);if(i>=0)d.zs.splice(i,1)});
   console.log('Guest saw the aim preview ring on a host zombie in front.');
+  // 3t. Ausbau 01 + Bewohner 02: Ausbaustufen des Hosts sieht der Gast als dieselben Gebäudemodelle; Bewohner arbeiten beim Gast sichtbar mit Werkzeug.
+  const vc0=await guest.evaluate(()=>__zdbg().baseVC());
+  await host.evaluate(()=>{const d=__zdbg();d.dbgSet('phase','day');d.op(B=>{B.nightAt=Date.now()+600000;B.b.market=1;B.b.barracks=5;B.b.workshop=Math.max(B.b.workshop||0,2);B.b.green=Math.max(B.b.green||0,2);B.surv=[{n:'Ramuni',j:'workshop'},{n:'Kerstin',j:'green'}]})});
+  await poll(()=>guest.evaluate(()=>{const b=__zdbg().base.b;return [b.market,b.barracks]}),20000).toEqual([1,5]);
+  await poll(()=>guest.evaluate(()=>__zdbg().baseVC()),20000).not.toBe(vc0);
+  await poll(async()=>(await guest.evaluate(()=>__zdbg().baseVC()))===(await host.evaluate(()=>__zdbg().baseVC())),20000).toBe(true);
+  await guest.evaluate(()=>__zdbg().dbgSet('phase','day'));
+  await poll(()=>guest.evaluate(()=>__zdbg().svOn().length),40000).toBeGreaterThan(0);
+  console.log('Guest saw the host building tiers and survivors working with tools.');
 
   // 4. Mauerschaden des Hosts ist beim Gast in derselben Stufe sichtbar.
   await host.evaluate(()=>{const d=__zdbg();d.dbgSet('toSpawn',50);d.dbgSet('phase','night');d.dbgSet('wallHp',d.wallMax(d.base.b.wall)*.2)});

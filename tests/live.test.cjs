@@ -447,3 +447,19 @@ test('quick bar 01: weapon swap, eat & drink and heal straight from the HUD and 
  assert.match(h,/function medOk\(\)\{const ib=inBase\(\),lm=base\.res\.med\|\|0;return\(\(ib&&lm>0\)\|\|me\.med>0\)&&\(me\.inf>0\|\|P\.hp<S\(\)\.maxHp\)\}/,'heal follows the menu rule');
  assert.match(h,/@media \(pointer:coarse\)\{#mbar \.qb \.qk\{display:none\}\}/,'key hints only with a keyboard');
 });
+test('base tiers 01: every building level is visible on the building itself and in the label',()=>{
+ const a=h.indexOf('// Ausbau 01:'),src=h.slice(a,h.indexOf('if(b.p.length)st.baseG.add',a));assert.ok(a>0);
+ for(const t of ['if(l===1&&!gl)','if(l>=2&&!gl)','if(l>=3)','if(l>=4)','if(l>=5)'])assert.ok(src.includes(t),t+' has its own details');
+ assert.match(h,/const bbH=l=>34\+l\*6;/,'buildings grow with every level');
+ assert.match(h,/txt\(BLD\[o\.k\]\.n\+\(l>0\?' · Stufe '\+l:''\)/,'label shows the level');
+ assert.match(h,/function baseSig\(\)\{[^\n]*base\.b/,'a level change rebuilds the base on every client');
+});
+test('survivors 02: working survivors hold a job tool, show a work effect and the yield on every client',()=>{
+ assert.match(h,/const SVTOOL=\{workshop:'wrench',green:'can',housing:'broom',market:'clip',hq:'clip',armory:'rag'/);
+ assert.match(h,/const SVYLD=\{store:'\+4 Holz · \+2 Metall',workshop:'\+3 Metall',green:'\+5 Essen',hq:'Moral \+3'/,'yield texts match survUpd');
+ assert.match(h,/g=\{wood:cnt\('store'\)\*4\+fr,metal:cnt\('store'\)\*2\+cnt\('workshop'\)\*3,food:cnt\('green'\)\*5/,'survUpd income unchanged');
+ assert.match(h,/on=!!\(tk&&act&&act!=='carry'&&!mv&&!gun&&!hid\)/,'tool only while working in place');
+ assert.match(h,/svWork\(st,f,u,i,J,x,y,ry,act,mv,gun,false\);if\(st\.svYld&&SVYLD\[J\]\)/);
+ assert.match(h,/if\(s\.hid\)\{f\.visible=false;if\(u\.box\)u\.box\.visible=false;if\(u\.svt\)u\.svt\.visible=false;return\}/,'no tool when inside');
+ assert.ok(!/function svWork[^\n]*op\(/.test(h),'purely visual: no state change');
+});

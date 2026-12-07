@@ -630,3 +630,10 @@ Mehrspieler-Prüfschritt 3n.
 Tunnelbreite 130 px statt 84 px; `mkTunnel` leitet Wände und Lampen aus
 `U.rects[2]` ab. Eingangsumfeld wird beim Weltaufbau freigehalten (Busse,
 Autos, Container). Mehrspieler-Prüfschritt 3m.
+
+## 07.12.2026 · Ausbau 01 und Bewohner 02
+
+Stufendetails in `bldDress`; `baseSig()` enthält `base.b`, daher baut jeder
+Client bei Stufenwechsel neu. Werkzeuge der Bewohner sind reine Darstellung
+(`svWork` ändert keinen Zustand). Debug: `__zdbg().baseVC()` (Eckpunkte der
+Base-Geometrie), `__zdbg().svOn()` (sichtbare Werkzeuge). Mehrspieler-Schritt 3t.
