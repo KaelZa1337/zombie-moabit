@@ -247,6 +247,12 @@ const poll = (fn,timeout=20000) => expect.poll(fn,{timeout,intervals:[50]});
   await poll(()=>guest.locator('[data-a="dq:0"]').count()).toBe(0);
   await guest.keyboard.press('Escape');
   console.log('Guest saw loot hints, looted for both, and the claimed daily task left the list.');
+  // 3o. Base 02: Gebäude stehen bei Host und Gast gleich gedreht, Türen zeigen zur Mitte, die Kollision folgt der Drehung, und beide zeichnen gedrehte Gebäude.
+  const lay=p=>p.evaluate(()=>__zdbg().baseObs.map(o=>[o.k,Math.round(o.cx),Math.round(o.cy),+o.ry.toFixed(3),o.fw,o.fd]));
+  assert.deepEqual(await lay(guest),await lay(host));
+  for(const p of [host,guest]){const ok=await p.evaluate(()=>{const d=__zdbg();return d.baseObs.every(o=>{const dd=d.bDoor(o);return Math.hypot(d.BX-dd.x,d.BY-dd.y)<Math.hypot(d.BX-o.cx,d.BY-o.cy)&&d.bbHit(o,o.cx,o.cy,1)&&!d.bbHit(o,dd.x+dd.nx*14,dd.y+dd.ny*14,10)})});assert.equal(ok,true);
+   await poll(()=>p.evaluate(()=>typeof W3!=='undefined'&&W3&&W3.baseG?W3.baseG.children.filter(m=>m.isMesh&&Math.abs(Math.sin(m.rotation.y*2))>.1).length:0),20000).toBeGreaterThan(0)}
+  console.log('Host and guest share the turned base layout with doors facing the centre.');
 
   // 4. Mauerschaden des Hosts ist beim Gast in derselben Stufe sichtbar.
   await host.evaluate(()=>{const d=__zdbg();d.dbgSet('toSpawn',50);d.dbgSet('phase','night');d.dbgSet('wallHp',d.wallMax(d.base.b.wall)*.2)});

@@ -400,3 +400,17 @@ test('visitors walking to a player behind the closed wall take the nearest gate 
   assert.ok(Math.abs(e.x)<300&&Math.abs(e.y)<300,'visitor from '+sx+','+sy+' got stuck at '+Math.round(e.x)+','+Math.round(e.y));}
  c.wallHp=0;c.phase='night';assert.deepEqual(Array.from(c.toNP({x:345,y:-200})),[40,70],'a fallen wall needs no detour');
 });
+test('base buildings stand turned towards the centre with walkable gaps, clear gate lanes and garden beds outside them',()=>{
+ const g=(a,e)=>{const i=h.indexOf(a);return h.slice(i,h.indexOf(e,i))};
+ const src=g('const BLD={','\nconst cost=')+';'+g('const BBANG=','\nfunction bbPts(')+';'+g('let BEDS=[];','\nfunction bDoor(')+';'+g('function bDoor(o){','\n');
+ for(const BH of [165,210,232]){const c={BX:1000,BY:1000,BH,baseObs:[],clamp:(v,a,b)=>v<a?a:v>b?b:v,dist:(a,b,x,y)=>Math.hypot(a-x,b-y)};
+  vm.runInNewContext(src+';baseObs=bbLayout();this.O=baseObs;this.B=bedSpots();this.hit=bbHit;this.door=bDoor',c);const O=c.O,P=(o,u,v)=>[o.cx+o.nx*u+o.tx*v,o.cy+o.ny*u+o.ty*v];
+  assert.equal(O.length,8);
+  for(const o of O){const d=c.door(o);assert.ok(Math.hypot(d.x-1000,d.y-1000)<Math.hypot(o.cx-1000,o.cy-1000)-o.fd/2+1,o.k+' door faces the centre');
+   assert.ok(Math.abs(Math.atan2(1000-o.cy,1000-o.cx)-Math.atan2(o.ny,o.nx))<1e-6,o.k+' turned exactly to the centre');
+   const cor=[[1,1],[1,-1],[-1,1],[-1,-1]].map(([a,b])=>P(o,a*o.fd/2,b*o.fw/2));
+   for(const [x,y] of cor){assert.ok(Math.max(Math.abs(x-1000),Math.abs(y-1000))<=BH-12,o.k+' inside the wall at BH '+BH);assert.ok(Math.min(Math.abs(x-1000),Math.abs(y-1000))>=30,o.k+' keeps the gate lane free at BH '+BH)}
+   assert.ok(c.hit(o,o.cx,o.cy,1)&&!c.hit(o,d.x+d.nx*14,d.y+d.ny*14,10),o.k+' collision follows the turned building');
+   for(const q of O)if(q!==o)for(let t=-1;t<=1;t+=.1)for(const [u,v] of [[t*o.fd/2,o.fw/2],[t*o.fd/2,-o.fw/2],[o.fd/2,t*o.fw/2],[-o.fd/2,t*o.fw/2]]){const [x,y]=P(o,u,v);assert.ok(!c.hit(q,x,y,12),o.k+' and '+q.k+' leave room to walk between them at BH '+BH)}}
+  assert.equal(c.B.length,6,'six garden beds at BH '+BH);for(const [x,y] of c.B){assert.ok(O.every(o=>!c.hit(o,x,y,15)),'bed outside buildings');assert.ok(Math.hypot(x-1000,y-1000)>=86,'bed off the plaza')}}
+});

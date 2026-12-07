@@ -592,6 +592,12 @@ Inventar-Filter und -Sortierung sind reine Geräteeinstellungen (`za_invui`).
 `updDrops`: volle Munitionsarten zählen als voll, damit Kisten nicht mehr
 angezogen werden und am Spielerfuß hängen bleiben. Mehrspieler-Schritte 3k und 3l.
 
+## 07.12.2026 · Base 02
+
+Base-Gebäude sind gedrehte Rechtecke (`bbLayout`, `bbHit`, `bbPts`); das
+umschließende Rechteck `x/y/w/h` bleibt für alte grobe Prüfungen erhalten.
+Kein Spielstandfeld neu. Mehrspieler-Prüfschritt 3o vergleicht die Anordnung.
+
 ## 07.12.2026 · Beute-Markierung, Tagesaufgaben, Torweg
 
 `lootHints`/`drawLootHints` zeichnen Markierungen im 2D-Overlay, ohne
