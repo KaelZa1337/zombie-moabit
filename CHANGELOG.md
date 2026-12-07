@@ -6,6 +6,9 @@ Unreleased – Entwicklungsbranch, keine Live-Freigabe. Auswahl aus bisherigen P
 ## Stabilität
 - 07.12.2026 · Spielstart hängt nicht mehr an Google Fonts: Die Schrift lädt nicht mehr blockierend. Antwortete der Schriftserver nicht, startete das Spiel bisher gar nicht. Ursache der gelegentlich fehlgeschlagenen Mehrspieler-CI-Läufe. Neuer Browser-Test.
 
+## Oberfläche
+- 07.12.2026 · Ereignisanzeige 01: Die Minikarte zeigt Pfeile am Rand für ferne Ereignisse und eine Zeile mit dem dringendsten Ereignis samt Entfernung. Die große Karte zeigt Horde, Luftabwurf, besondere Orte mit Namen und Zustand, die Route der Händler und eine Liste „Jetzt los“. Gilt für Host und Gäste. 36 Funktionstests, 7 Browser-Tests, beide Mehrspieler-Tests lokal grün.
+
 ## Welt
 - 07.12.2026 · Händlerkarawane 01: Händler ziehen zur Base und verkaufen seltene Ausrüstung, auch im Mehrspieler (gemeinsamer Vorrat). 35 Funktionstests, 7 Browser-Tests, beide Mehrspieler-Tests lokal grün.
 - 07.12.2026 · Besondere Orte und Plünderer 01: Wahrzeichen mit Beutekisten für seltene Ausrüstung; bewaffnete Plünderer besetzen sie zeitweise und schießen auf Abstand; Befreien bringt Bonus-Beute. Auch im Mehrspieler. 34 Funktionstests, 7 Browser-Tests, beide Mehrspieler-Tests lokal grün.

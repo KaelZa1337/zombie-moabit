@@ -23,7 +23,7 @@ Der Import-Roundtrip mit einem Messer ohne Seltenheitsstufe bleibt als Regressio
 ## Ergebnisprotokoll
 SHA, Datum, Testbefehle, Run-ID, Ergebnisse, Reproduktion, Änderungen, Vorschau-Link, offene Risiken. Status implementiert != getestet != freigegeben.
 ## Mehrspieler-Pflicht
-Jede sichtbare Änderung muss bei Host und Gästen ankommen. `tests/multiplayer-features.cjs` startet Host und Gast am lokalen MQTT-Broker und prüft: Zuschlag, Trefferreaktion mit Richtung, "!" und "?" beim Gast; Nachladen des Gasts beim Host; Treffer des Gasts beim Host und Kill-Kreuz beim Gast. Neue Funktionen erhalten dort einen eigenen Schritt. Beide Mehrspieler-Skripte laufen im CI-Job `multiplayer`; die Vorschau hängt davon ab.
+Jede sichtbare Änderung muss bei Host und Gästen ankommen. `tests/multiplayer-features.cjs` startet Host und Gast am lokalen MQTT-Broker und prüft: Zuschlag, Trefferreaktion mit Richtung, "!" und "?" beim Gast; Nachladen des Gasts beim Host; Treffer des Gasts beim Host und Kill-Kreuz beim Gast. Neue Funktionen erhalten dort einen eigenen Schritt. Beide Mehrspieler-Skripte laufen im CI-Job `multiplayer`; die Vorschau hängt davon ab. Der Job hat 25 Minuten Zeitbudget, weil die Host/Gast-Schritte in der CI allein über 11 Minuten brauchen.
 
 ```sh
 node tests/multiplayer-features.cjs

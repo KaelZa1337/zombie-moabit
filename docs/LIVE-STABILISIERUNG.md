@@ -578,3 +578,10 @@ Zeitbasiert statt positionssynchron: `base.car.t0` und `pts` reichen,
 `caraPos(c,now)` liefert Phase und Wegstrecke, `caraAt` die Koordinaten.
 `caraUpd` (Host) legt an und räumt nach `caraEnd` ab; `caraWatch` meldet
 Phasenwechsel bei allen. Kauf über Aktion `cbuy:i` im Fenster `p_cara`.
+
+## 07.12.2026 · Ereignisanzeige 01
+
+`evts()` sammelt alle Weltereignisse aus geteiltem Zustand (`hrdC`, `base.sp`,
+`supplies`, `base.car`, `base.sreq`); Minikarte (`edge(...,'ev')`, Zeile unten),
+große Karte und `#bmev` lesen nur diese Liste. Keine neuen Netzwerknachrichten.
+Mehrspieler-Prüfschritt 3j vergleicht Host und Gast.

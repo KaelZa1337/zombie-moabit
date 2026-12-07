@@ -180,6 +180,19 @@ const poll = (fn,timeout=20000) => expect.poll(fn,{timeout,intervals:[50]});
   await guest.evaluate(()=>{document.querySelector('#scrim')&&document.querySelector('#scrim').click()});
   console.log('Guest traded with the same caravan the host sees.');
 
+  // 3j. Ereignisanzeige: Gast sieht in HUD-Zeile und großer Karte dieselben Ereignisse wie der Host.
+  await host.evaluate(()=>{const d=__zdbg(),q=d.spots()[1]||d.spots()[0];d.op(B=>{B.sp=B.sp||{};B.sp[q.id]={r:0,o:1,b:0}});if(!d.HRD)d.hordeStart()});
+  await poll(()=>host.evaluate(()=>__zdbg().evts().map(e=>e.k).filter(k=>k!=='sup'&&k!=='srv').sort().join())).toBe('car,hrd,spot');
+  await poll(()=>guest.evaluate(()=>__zdbg().evts().map(e=>e.k).filter(k=>k!=='sup'&&k!=='srv').sort().join()),30000).toBe('car,hrd,spot');
+  assert.equal(await guest.evaluate(()=>__zdbg().evTop().k),'hrd','guest HUD line shows the horde first');
+  for(let i=0;i<5&&await guest.locator('#stOk').isVisible();i++){await guest.locator('#stOk').click();await guest.waitForTimeout(300)}
+  await guest.evaluate(()=>__zdbg().bigMapOpen());
+  await poll(()=>guest.locator('#bmev').innerText(),15000).toMatch(/Horde[\s\S]*Plünderer[\s\S]*Händler/);
+  await guest.evaluate(()=>{document.querySelector('#bigmap').style.display='none'});
+  await host.evaluate(()=>{const d=__zdbg();for(const z of d.zs.filter(z=>z.hrd||z.gp))d.hurtZ(z,1e7,true,1,0)});
+  await poll(()=>guest.evaluate(()=>__zdbg().evts().some(e=>e.k==='hrd'||e.k==='spot'))).toBe(false);
+  console.log('Guest saw the same world events on HUD and big map as the host.');
+
   // 4. Mauerschaden des Hosts ist beim Gast in derselben Stufe sichtbar.
   await host.evaluate(()=>{const d=__zdbg();d.dbgSet('toSpawn',50);d.dbgSet('phase','night');d.dbgSet('wallHp',d.wallMax(d.base.b.wall)*.2)});
   await poll(()=>guest.evaluate(()=>__zdbg().wallDmgStage())).toBe(2);

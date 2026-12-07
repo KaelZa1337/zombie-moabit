@@ -34,7 +34,7 @@ jobs:
           npx playwright test tests/browser.spec.cjs --workers=1 --timeout=180000
   multiplayer:
     runs-on: ubuntu-24.04
-    timeout-minutes: 15
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4

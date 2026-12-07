@@ -330,3 +330,16 @@ test('the trader caravan moves by clock along its route, waits at the base and l
  const of=A.caraOffers();assert.equal(of.length,2,'only items up to armory tier + 2, never tier 0');assert.ok(of.every(o=>o.r>=2&&o.p>0&&o.s===0));
  assert.match(h,/'camp','bq','sp','car'\]/);assert.match(h,/b\.car=b\.car&&typeof b\.car==='object'/);
 });
+test('the event display lists horde, raiders, supplies, caravan and survivor with distance and priority',()=>{
+ const src=h.slice(h.indexOf('/* Ereignisanzeige'),h.indexOf('function minimap('));
+ const car={id:'c1',t0:0,pts:[[0,0],[240,0]],of:[]};
+ const c={dist:(a,b,x,y)=>Math.hypot(a-x,b-y),Math,Date,started:true,P:{x:0,y:0},hrdC:null,supplies:[{x:0,y:240,cd:0},{x:5,y:5,cd:9}],base:{car:null,sreq:{x:-240,y:0,n:'Mia'}},
+  spots:()=>[{id:'sp0',n:'Baumarkt-Lager',x:0,y:-480}],spotSt:()=>({o:0}),caraPos:(q,now)=>q?{d:240,ph:'stay'}:null,caraAt:(q,d)=>({x:d,y:0})};
+ vm.runInNewContext(src+';this.api={evts,evTop,evLine}',c);const A=c.api;
+ let E=A.evts();assert.deepEqual(Array.from(E,e=>e.k),['sup','srv'],'looted crates are hidden');assert.equal(E[0].m,100);assert.equal(E[0].a,'↓');assert.equal(A.evTop(E).k,'sup');
+ c.base.car=car;c.hrdC={x:2400,y:0};c.spotSt=()=>({o:1});E=A.evts();
+ assert.deepEqual(Array.from(E,e=>e.k).sort(),['car','hrd','spot','srv','sup']);assert.equal(A.evTop(E).k,'hrd','the horde is the most urgent event');
+ assert.equal(A.evLine(A.evTop(E)),'Horde · 1000 m →');assert.equal(A.evLine(E.find(e=>e.k==='spot'),1),'Plünderer · Baumarkt-Lager · 200 m');
+ c.started=false;assert.equal(A.evts().length,0);
+ assert.match(h,/const EV=evts\(\);for\(const e of EV\)edge\(e\.x,e\.y,e\.c,'ev'\)/);assert.match(h,/id="bmev"/);
+});
