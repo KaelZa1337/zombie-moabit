@@ -417,3 +417,15 @@ Böe und individuelle Drift ergeben unterschiedliche Flugbahnen.
 Der Shader begrenzt die Bildschirmgröße jeder Flocke und blendet
 Partikel zu dicht an der Kamera oder in großer Entfernung weich aus.
 Der bestehende Partikelbudgetpfad für Desktop und Touch bleibt erhalten.
+
+
+## 07.12.2026 · Zombie-Animation 01
+
+`zStrike` erkennt den Anstieg von `z.lunge` und spielt einen festen
+Zeitverlauf ab, unabhängig vom linearen Abklingen des Spielwerts. Ein
+erneuter Anstieg innerhalb von 0,4 s startet keinen neuen Schlag, damit
+wiederholte Netzwerk-Flags beim Gast nicht flackern. `zReact` speichert
+Richtung und Stärke des letzten Treffers (`hkx`, `hky`, `hpw` aus
+`hurtZ`) und liefert eine gedämpfte Schwingung über 0,6 s. `zPose`
+wendet beides nach der Laufpose an. Die alte sprunghafte Trefferpose
+entfällt. Kriecher, Crawler und Biker behalten ihre Posen.

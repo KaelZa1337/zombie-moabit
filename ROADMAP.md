@@ -19,7 +19,9 @@ Fassaden, Straßen, Dachdetails, geparkte Fahrzeuge, Vegetationsfarben und Auße
 Stadtgrafik 05 behandelt den westlichen Abschnitt der Birkenstraße als zusammenhängende Referenz für Straßenbelag, Fassaden, Bäume und Tageslicht. Stadtgrafik 06 setzt den Straßennamen auf Schilder und ergänzt Reparaturstellen am Gehweg. Stadtgrafik 07 unterscheidet dort Ladenfronten, Hauseingänge und geschlossene Werkstätten. Stadtgrafik 08 überarbeitet Schneefall und Bodenmarkierungen. Stadtgrafik 09 verankert die Flocken räumlich und staffelt Größe, Bewegung und Sichtbarkeit.
 
 ## P2 Zombie-KI und Animation
-Erster Schritt: zusammenhängendes Figurenmodell und Laufbewegung anhand des tatsächlich zurückgelegten Wegs. Danach folgen lesbarere Angriffs- und Trefferbewegungen sowie kontrollierte Sicht- und Geräuschprüfungen.
+- [x] Zusammenhängendes Figurenmodell und Laufbewegung anhand des tatsächlich zurückgelegten Wegs.
+- [x] Zombie-Animation 01: geformter Zuschlag mit wechselndem Arm und richtungsabhängige, nachfedernde Trefferreaktion (nur Darstellung).
+- [ ] Kontrollierte Sicht- und Geräuschprüfungen.
 Geräusch/Sicht, Hindernisse, Gruppenverhalten, unterschiedliche Gegner und Angriffsmuster; Lauf- und Trefferanimationen prüfen.
 ## P3 Kampf
 Mündungsfeuer, Einschläge, Rückstoß, Nachladen, Nahkampf, Waffenunterschiede und Trefferfeedback. Bestehende Balance nicht ungeprüft verändern.

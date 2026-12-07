@@ -140,3 +140,22 @@ test('guest releases a late slot reservation when its connection is no longer cu
  assert.equal(NET.on,false);
  assert.equal(NET.releaseMultiplayerSlot,undefined);
 });
+
+test('zombie strike and hit reaction animate smoothly without repeated retriggers',()=>{
+ const src=h.slice(h.indexOf('function zStrike('),h.indexOf('function zPose('));
+ const c={gt:0,P:{x:0,y:0}};const f=vm.runInNewContext(src+';({zStrike,zReact})',c);
+ const z={lunge:1,x:10,y:0,dir:Math.PI,type:'walker',hit:0},u={};
+ const at=t=>{c.gt=t;return f.zStrike(z,u)};
+ assert.equal(at(0),0);
+ assert.ok(at(.035)>0&&at(.035)<1,'strike eases in');
+ assert.equal(at(.12),1);
+ z.lunge=.6;at(.15);z.lunge=1;at(.2);
+ assert.equal(u.atkN,1,'repeated network lunge flags inside one strike do not restart it');
+ assert.ok(at(.4)<1&&at(.4)>0);assert.equal(at(.6),0);
+ z.lunge=0;at(.7);z.lunge=1;at(.71);assert.equal(u.atkN,2);
+ const v={};z.hit=.14;z.hkx=-1;z.hky=0;z.hpw=1;c.gt=1;f.zReact(z,v);
+ assert.ok(v.hF>.99,'push toward the facing direction is a forward push');
+ c.gt=1.05;assert.ok(f.zReact(z,v)>.9);c.gt=1.3;const mid=f.zReact(z,v);assert.ok(Math.abs(mid)<.5);
+ c.gt=1.7;assert.equal(f.zReact(z,v),0);
+ const b={};const boss={...z,type:'boss'};c.gt=2;boss.hit=.14;f.zReact(boss,b);c.gt=2.05;assert.ok(f.zReact(boss,b)<.5,'heavy zombies flinch less');
+});
