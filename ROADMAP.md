@@ -34,7 +34,7 @@ Mündungsfeuer, Einschläge, Rückstoß, Nachladen, Nahkampf, Waffenunterschiede
 ## P4 Basisbau
 - [x] Produktion 01 (Priorität Projektinhaber: Produktion, Verteidigung, Fallen): Bewohner der Unterkünfte füllen eine Abholkiste mit Holz und Metall (2/1 je Minute und Stufe, Kiste fasst 10/5 je Stufe, Werkstatt +15 % Metall je Stufe); sichtbarer Füllstand, Abholen per Aktion, auch für Gäste.
 - [x] Verteidigung 01: Türme wählen Ziele nach Gefahr (Kreischer, Spucker, Brenner, Boss, Biker; Zombies an der Mauer ×1,4; aktuelles Ziel bleibt bevorzugt) und zeigen ihr Ziel mit einer gestrichelten Ziellinie, Vorrangziele zusätzlich mit orangem Bodenring; bei Host und Gästen gleich. Mehrspieler-Fix: Verteidigungsschaden zählt nur beim Host.
-- [ ] Neue Fallen.
+- [x] Neue Fallen 01: Stromfalle (bis zu 3 Zombies im Umkreis, 22 Schaden, 0,7 s Lähmung, alle 1,4 s, 40 Entladungen) und Brandfalle (Bodenfeuer 5 s, 14 Schaden je 0,5 s, 14 s Nachladen, 4 Zündungen). Effekte inkl. Sprengfalle laufen über die Host-Nachricht `tfx` und sind bei Gästen sichtbar.
 - [x] Basis 01: sichtbare Mauerschäden in zwei Stufen (fehlende Elemente, Schutt, Bruchstellen) bei Host und Gästen; Mauerwerte unverändert.
 Platzierung, Verteidigung, Fallen, Ressourcenproduktion und Gebäudeschäden; Speicherkompatibilität und Multiplayer prüfen.
 ## P5 Welt

@@ -124,6 +124,18 @@ const poll = (fn,timeout=20000) => expect.poll(fn,{timeout,intervals:[50]});
   await host.evaluate(()=>{for(const z of __tp)z.dead=1});
   console.log('Host and guest turrets aim at the same priority target.');
 
+  // 3f. Neue Fallen: Gast sieht Strom- und Brandfalle und deren Auslösung durch den Host.
+  const fx0=await guest.evaluate(()=>__zdbg().tfxN);
+  await host.evaluate(()=>{const d=__zdbg(),X=d.BX+d.BH+90,Y=d.BY;d.op(B=>{B.traps=(B.traps||[]).filter(t=>t.id!=='tsh'&&t.id!=='tfi');B.traps.push({id:'tsh',k:'shock',x:X,y:Y,a:0},{id:'tfi',k:'fire',x:X+160,y:Y,a:0})});d.trapsChanged();window.__tq=[];
+   for(const x of [X+25,X+165]){const z=d.mkZ('walker',x,Y,1,true);z.rise=1;z.hp=z.max=1e7;z.sp=0;d.zs.push(z);__tq.push(z)}});
+  await poll(()=>guest.evaluate(()=>(__zdbg().base.traps||[]).map(t=>t.k).filter(k=>k==='shock'||k==='fire').sort().join())).toBe('fire,shock');
+  await poll(()=>guest.evaluate(()=>{const d=__zdbg();return d.tZap.length>0||d.tfxN>0})).toBe(true);
+  await poll(()=>guest.evaluate(()=>__zdbg().tFire.length)).toBeGreaterThan(0);
+  await poll(()=>host.evaluate(()=>__tq.every(z=>z.hp<1e7))).toBe(true);
+  assert.ok(await guest.evaluate(()=>__zdbg().tfxN)>fx0+1);
+  await host.evaluate(()=>{const d=__zdbg();for(const z of __tq)z.dead=1;d.op(B=>{B.traps=(B.traps||[]).filter(t=>t.id!=='tsh'&&t.id!=='tfi')});d.trapsChanged()});
+  console.log('Guest saw the shock and fire traps and their effects.');
+
   // 4. Mauerschaden des Hosts ist beim Gast in derselben Stufe sichtbar.
   await host.evaluate(()=>{const d=__zdbg();d.dbgSet('toSpawn',50);d.dbgSet('phase','night');d.dbgSet('wallHp',d.wallMax(d.base.b.wall)*.2)});
   await poll(()=>guest.evaluate(()=>__zdbg().wallDmgStage())).toBe(2);

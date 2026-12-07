@@ -252,3 +252,21 @@ test('turrets prefer dangerous zombies and zombies at the wall, but keep range l
  c.zs.length=0;c.zs.push(far);assert.equal(f(t,1),null,'targets outside the range are ignored');
  assert.ok(h.includes('drawTurAim();drawHitMk();'));
 });
+test('shock and fire traps run on the host and send their effects to guests',()=>{
+ const src=h.slice(h.indexOf('/* Neue Fallen:'),h.indexOf('/* Ende Fallen-Effekte */'));
+ const sent=[],hits=[],gone=[];const c={base:{traps:[{id:'s',k:'shock',x:0,y:0},{id:'f',k:'fire',x:500,y:0}]},zs:[],dist:(a,b,x,y)=>Math.hypot(a-x,b-y),TRAP:{shock:{hp:2},fire:{hp:4}},trapHp:{},trapGone:t=>gone.push(t.id),mode:'multi',isCl:()=>false,NET:{conns:[{open:true,send:m=>sent.push(m)}]},gt:0,burst:()=>{},sfx:()=>{},fx:[],shake:0,P:{x:0,y:0},clamp:(v,a,b)=>Math.min(b,Math.max(a,v)),Math};
+ c.hurtZ=(z,d)=>hits.push([z.id,d]);
+ vm.runInNewContext(src+';this.api={trapTick,trapS,tFxIn,get n(){return tfxN},get fire(){return tFire}}',c);const A=c.api;
+ for(let i=0;i<4;i++)c.zs.push({id:i,x:10+i*12,y:0,rise:1});c.zs.push({id:9,x:200,y:0,rise:1});
+ A.trapTick(.1);assert.deepEqual(hits.map(x=>x[0]),[0,1,2],'three nearest zombies in range are shocked');assert.ok(c.zs[0].stn>0&&!c.zs[3].stn);
+ assert.equal(sent.length,1);assert.equal(sent[0].t,'tfx');assert.equal(sent[0].k,'zap');assert.equal(sent[0].l.length,3);
+ A.trapTick(.5);assert.equal(hits.length,3,'cooldown between discharges');
+ A.trapTick(1);assert.equal(hits.length,6);assert.deepEqual(gone,['s'],'shock trap is used up after its charges');
+ hits.length=0;c.zs.push({id:7,x:510,y:0,rise:1});const S=A.trapS(c.base.traps[1]);S.on=1;c.trapHp.f=0;
+ A.trapTick(.1);A.trapTick(.3);A.trapTick(.3);assert.equal(hits.filter(x=>x[0]===7).length,2,'fire burns every half second');
+ A.trapTick(.5);assert.ok(gone.includes('f'),'empty fire trap disappears after its last fire');
+ const n0=A.n;A.tFxIn({k:'fire',x:1,y:2,d:99});assert.equal(A.n,n0+1);assert.ok(A.fire.at(-1).e<=8);A.tFxIn({k:'zap',x:'a',y:1});assert.equal(A.n,n0+1,'invalid effects are ignored');
+ const safe=vm.runInNewContext(h.slice(h.indexOf('function netSafe('),h.indexOf('function netMsg('))+';netSafe');
+ assert.equal(safe({t:'tfx',k:'zap',x:1,y:2,l:[[1,2]]}),true);assert.equal(safe({t:'tfx',k:'zap',x:1,y:2,l:[[1,2],[1,2],[1,2],[1,2]]}),false);assert.equal(safe({t:'tfx',k:'fire',x:'1',y:2}),false);
+ for(const k of ['shock','fire'])assert.ok(h.includes(`${k}:{n:`));
+});

@@ -531,3 +531,14 @@ Die Turmschleife ruft `turPick(t,tl)` und merkt das Ziel in `t.tg`.
 reine Client-Darstellung bzw. Host-Schadensberechnung; Gäste melden
 Turmtreffer seit dem vorigen Fix nicht mehr. Test-Hook um `turrets` und
 `turPick` erweitert.
+
+## 07.12.2026 · Neue Fallen 01
+
+`TRAP` um `shock` und `fire` erweitert. Der Host ruft `trapTick(dt)` einmal
+pro Bild vor der Zombie-Schleife (nur wenn Fallen existieren); `trapStep`
+lähmt über `z.stn` und löst die Brandfalle aus. `tFx(m)` wendet Effekte
+lokal an und sendet `{t:'tfx',k,x,y[,l][,d]}` an alle Verbindungen;
+`netSafe` prüft `k` (≤ 8 Zeichen), Koordinaten und höchstens 3 Ziele.
+`drawTrapFx()` zeichnet Blitzbögen (0,3 s) und Bodenfeuer im 2D-Overlay.
+Die Overlay-Leinwand ist transparent, additive Mischmodi wirken dort
+nicht; deshalb deckende Farben.
