@@ -591,3 +591,9 @@ Mehrspieler-Prüfschritt 3j vergleicht Host und Gast.
 Inventar-Filter und -Sortierung sind reine Geräteeinstellungen (`za_invui`).
 `updDrops`: volle Munitionsarten zählen als voll, damit Kisten nicht mehr
 angezogen werden und am Spielerfuß hängen bleiben. Mehrspieler-Schritte 3k und 3l.
+
+## 07.12.2026 · U-Bahn 02
+
+Tunnelbreite 130 px statt 84 px; `mkTunnel` leitet Wände und Lampen aus
+`U.rects[2]` ab. Eingangsumfeld wird beim Weltaufbau freigehalten (Busse,
+Autos, Container). Mehrspieler-Prüfschritt 3m.

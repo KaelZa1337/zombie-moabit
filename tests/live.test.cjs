@@ -367,3 +367,11 @@ test('full ammo drops stay on the ground instead of sticking to the player feet'
  assert.equal(D.length,2,'nothing is picked up while ammo is full');assert.equal(Math.round(D[0].x),60,'full ammo is not pulled in');assert.equal(Math.round(D[1].x),32,'a crate at the feet is pushed aside');assert.ok(D.every(d=>d.full&&!d.mag));
  c.me.ammo.p=0;for(let i=0;i<40;i++)D=c.run(.05);assert.equal(D.length,0,'picked up again once there is room');assert.equal(c.me.ammo.p,25);
 });
+test('the subway connects Birkenstraße and Turmstraße with a tunnel wide enough to pass the train',()=>{
+ const a=h.indexOf('function mkUG('),src=h.slice(a,h.indexOf('\nfunction buildWorld(',a));
+ const c={WW:4000,UGW:900};vm.runInNewContext(src+';this.U=mkUG({props:[["ub",100,700,1.5,"Birkenstraße"],["ub",100,3300,1.6,"Turmstraße"]]})',c);const U=c.U;
+ assert.deepEqual(Array.from(U.st,s=>s.nm),['Birkenstraße','Turmstraße']);
+ const tu=U.rects[2],gap=(tu[2]-20)/2;assert.ok(gap>=2*12+20,'each side of the train leaves room for a player (radius 12) plus slack, got '+gap);
+ assert.ok(U.train.every(([x,y])=>y>tu[1]&&y<tu[1]+tu[3]),'the train stands in the tunnel');
+ assert.match(h,/d\.props=d\.props\.filter\(q=>q\[0\]!=='bus'\|\|!ub\.some/);assert.match(h,/q\[0\]==='ub'&&dist\(q\[1\],q\[2\],x,y\)<75/);
+});

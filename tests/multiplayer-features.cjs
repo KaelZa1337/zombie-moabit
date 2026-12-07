@@ -221,6 +221,15 @@ const poll = (fn,timeout=20000) => expect.poll(fn,{timeout,intervals:[50]});
   assert.equal(await guest.evaluate(()=>__zdbg().me.ammo.p),await guest.evaluate(()=>__zdbg().AMX('p')));
   console.log('Guest with full ammo left the crate on the ground instead of glitching at the feet.');
 
+  // 3m. U-Bahn: Gast steigt an der Birkenstraße ein, der Host sieht ihn im Tunnel, der Gast steigt an der Turmstraße aus.
+  const ugx=await host.evaluate(()=>__zdbg().UG.x0);
+  await guest.evaluate(()=>{const d=__zdbg(),s=d.UG.st.find(q=>q.nm==='Birkenstraße'),a=s.a;d.P.x=s.up[0]+Math.cos(a)*40;d.P.y=s.up[1]+Math.sin(a)*40;const n=d.nearest();if(!n||n.o.t!=='ube')throw new Error('no subway entrance: '+(n&&n.lab));d.doAct(n.o)});
+  await poll(()=>host.evaluate(x=>[...__zdbg().peers.values()].some(p=>!p.lob&&p.x>x),ugx),30000).toBe(true);
+  const up=await guest.evaluate(()=>{const d=__zdbg(),s=d.UG.st.find(q=>q.nm==='Turmstraße');d.P.x=s.ex[0];d.P.y=s.ex[1]-20;const n=d.nearest();if(!n||n.o.t!=='ubx')throw new Error('no subway exit: '+(n&&n.lab));d.doAct(n.o);return [s.up[0],s.up[1],d.freeC(d.P.x,d.P.y,d.P.r||12)]});
+  assert.ok(up[2],'guest stands on free ground after leaving the subway');
+  await poll(()=>host.evaluate(([x,y])=>[...__zdbg().peers.values()].some(p=>!p.lob&&Math.hypot(p.x-x,p.y-y)<80),up),30000).toBe(true);
+  console.log('Guest rode the subway from Birkenstraße to Turmstraße and the host saw it.');
+
   // 4. Mauerschaden des Hosts ist beim Gast in derselben Stufe sichtbar.
   await host.evaluate(()=>{const d=__zdbg();d.dbgSet('toSpawn',50);d.dbgSet('phase','night');d.dbgSet('wallHp',d.wallMax(d.base.b.wall)*.2)});
   await poll(()=>guest.evaluate(()=>__zdbg().wallDmgStage())).toBe(2);
