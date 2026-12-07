@@ -390,3 +390,13 @@ test('loot hints mark nearby lootable buildings, containers and cars, nearest fi
  c.P.dead=1;assert.equal(c.f().length,0);
  assert.match(h,/drawSpots\(\);drawLootHints\(\);/);
 });
+test('visitors walking to a player behind the closed wall take the nearest gate instead of pressing against the wall',()=>{
+ const g=(n,e)=>{const a=h.indexOf(n);return h.slice(a,h.indexOf(e,a))};
+ const src=g('function wallSolid(','\nfunction npcStep(')+';'+g('function toNP(','\n');
+ const c={BX:0,BY:0,BH:300,phase:'day',wallHp:100,clamp:(v,a,b)=>v<a?a:v>b?b:v,dist:(a,b,x,y)=>Math.hypot(a-x,b-y),P:{x:40,y:70},NP:null,pathStep:(e,x,y)=>[x,y],toPlayer:()=>[c.P.x,c.P.y]};
+ c.NP=c.P;vm.runInNewContext('const inBase=(x=P.x,y=P.y)=>Math.abs(x-BX)<BH&&Math.abs(y-BY)<BH;'+src+';this.toNP=toNP;this.ws=wallSolid',c);
+ for(const [sx,sy] of [[1,-.6],[-1,.6],[1,1],[.3,-1],[-1,-1]]){const e={x:sx*345,y:sy*345};let i=0;
+  for(;i<900&&!(Math.abs(e.x)<300&&Math.abs(e.y)<300);i++){const [tx,ty]=c.toNP(e),d=Math.hypot(tx-e.x,ty-e.y)||1,nx=e.x+(tx-e.x)/d*3,ny=e.y+(ty-e.y)/d*3;if(c.ws(nx,ny,6))break;e.x=nx;e.y=ny}
+  assert.ok(Math.abs(e.x)<300&&Math.abs(e.y)<300,'visitor from '+sx+','+sy+' got stuck at '+Math.round(e.x)+','+Math.round(e.y));}
+ c.wallHp=0;c.phase='night';assert.deepEqual(Array.from(c.toNP({x:345,y:-200})),[40,70],'a fallen wall needs no detour');
+});

@@ -47,6 +47,8 @@ Zufallsereignisse, Überlebende, NPC-Gruppen, Missionen, seltene Beute und beson
 Inventar, Karte, HUD, Schnellzugriffe und Touch-Steuerung.
 - [x] Ereignisanzeige 01: Horde, Plünderer, Luftabwurf, Händler und Überlebende als Randpfeile und Zeile auf der Minikarte, mit Namen und Liste auf der großen Karte (auch im Mehrspieler).
 - [x] Inventar 01: Ersatzteile nach Platz filtern, nach Beste/Seltenheit/Stufe/Neueste sortieren, Prozentvergleich mit dem angelegten Teil (auch beim Gast).
+- [x] Beute-Markierung 01: plünderbare Gebäude, Container, Kisten und Autos leuchten beim Annähern mit Ring und Pfeil auf.
+- [x] Tagesaufgaben: abgeholte Aufgaben verschwinden aus der Liste.
 - [ ] Schnellzugriffe und Touch-Steuerung.
 ## P7 Freigabe
 Performance, Regression, reale Multiplayer-Prüfung, Vorschau; main wird nach bestandenen Prüfungen automatisch aktualisiert (siehe AGENTS.md).

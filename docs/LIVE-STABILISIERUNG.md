@@ -592,6 +592,14 @@ Inventar-Filter und -Sortierung sind reine Geräteeinstellungen (`za_invui`).
 `updDrops`: volle Munitionsarten zählen als voll, damit Kisten nicht mehr
 angezogen werden und am Spielerfuß hängen bleiben. Mehrspieler-Schritte 3k und 3l.
 
+## 07.12.2026 · Beute-Markierung, Tagesaufgaben, Torweg
+
+`lootHints`/`drawLootHints` zeichnen Markierungen im 2D-Overlay, ohne
+Spielstand oder Netzverkehr. Tagesaufgaben: abgeholte Einträge werden nicht
+mehr gerendert. Besucher-KI: `toNP` und `npcGo` wenden `gateWay` auf das
+Ziel an, damit Besucher außerhalb der geschlossenen Mauer das Tor nehmen.
+Mehrspieler-Prüfschritt 3n.
+
 ## 07.12.2026 · U-Bahn 02
 
 Tunnelbreite 130 px statt 84 px; `mkTunnel` leitet Wände und Lampen aus

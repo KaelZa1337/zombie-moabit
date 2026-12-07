@@ -1240,7 +1240,7 @@ function wallSolid(x,y,r){if(phase==='night'&&wallHp<=0)return false;const ax=Ma
 function gateWay(x,y,tx,ty){if(!wallSolid(BX+BH,BY+BH*.5,4))return[tx,ty];const ins=inBase(x,y),tin=inBase(tx,ty);if(ins===tin)return[tx,ty];
  let g=null,bd=1e9;for(const q of [[BX+BH,BY,1,0],[BX-BH,BY,-1,0],[BX,BY+BH,0,1],[BX,BY-BH,0,-1]]){const d=dist(x,y,q[0],q[1])+dist(q[0],q[1],tx,ty);if(d<bd){bd=d;g=q}}
  const lat=g[2]?Math.abs(y-BY):Math.abs(x-BX),s=ins?-1:1,ax=g[0]+g[2]*42*s,ay=g[1]+g[3]*42*s;if(lat>18||dist(x,y,ax,ay)>30&&lat>8)return[ax,ay];return[g[0]-g[2]*42*s,g[1]-g[3]*42*s]}
-function npcGo(e,tx,ty,st){if(!(st>0))return true;if(dist(e.x,e.y,tx,ty)>(e.r||10))[tx,ty]=pathStep(e,tx,ty);const ox=e.x,oy=e.y;let ok=npcStep(e,tx,ty,st);if(!ok||Math.hypot(e.x-ox,e.y-oy)<st*.1){const r0=e.r;e.r=Math.min(e.r||10,6);ok=npcStep(e,tx,ty,st)||ok;e.r=r0}
+function npcGo(e,tx,ty,st){if(!(st>0))return true;[tx,ty]=gateWay(e.x,e.y,tx,ty);if(dist(e.x,e.y,tx,ty)>(e.r||10))[tx,ty]=pathStep(e,tx,ty);const ox=e.x,oy=e.y;let ok=npcStep(e,tx,ty,st);if(!ok||Math.hypot(e.x-ox,e.y-oy)<st*.1){const r0=e.r;e.r=Math.min(e.r||10,6);ok=npcStep(e,tx,ty,st)||ok;e.r=r0}
  e.pgD=(e.pgD||0)+Math.hypot(e.x-ox,e.y-oy);e.pgE=(e.pgE||0)+st;
  if(e.pgE>70){const bad=e.pgD<e.pgE*.22;e.pgD=e.pgE=0;if(bad){e.stk=(e.stk||0)+1;e.pth=null;if(e.stk===2)unstick(e);if(e.stk>=3){const p=e.pth||findPath(e.x,e.y,tx,ty);let moved=false;if(p&&p.length){const q=p[Math.min(p.length-1,(e.pi|0)+3)];if(q&&freeC(q[0],q[1],8)){e.x=q[0];e.y=q[1];moved=true}}if(!moved){const q=nearFree(e.x+(tx-e.x)*.1,e.y+(ty-e.y)*.1);if(q){e.x=q[0];e.y=q[1]}}e.stk=0;e.pth=null;e.stuckOut=(e.stuckOut|0)+1}}else{e.stk=0;e.stuckOut=0}}
  return ok}
@@ -1458,7 +1458,7 @@ let NP=null;
 function npcTarget(n){let best=P,bd=P.dead>0?1e9:dist(n.x,n.y,P.x,P.y);if(NET.on&&NET.host&&mode==='multi')for(const [id,p] of peers){if(p.lob||!(p.hp>0)||Date.now()-(p.seen||0)>6000)continue;const d=dist(n.x,n.y,p.x,p.y);if(d<bd){bd=d;best={x:p.x,y:p.y,c:id,dead:0,r:12}}}return best}
 function randPl(){const a=[P];if(NET.on&&NET.host&&mode==='multi')for(const [id,p] of peers)if(!p.lob&&p.hp>0)a.push({x:p.x,y:p.y,c:id,dead:0,r:12});return a[ri(0,a.length-1)]}
 function peerNP(id){const p=peers.get(id);return p?{x:p.x,y:p.y,c:id,dead:p.hp>0?0:1,r:12}:P}
-function toNP(e){return NP&&NP.c?pathStep(e,NP.x,NP.y):toPlayer(e)}
+function toNP(e){if(NP){const w=gateWay(e.x,e.y,NP.x,NP.y);if(w[0]!==NP.x||w[1]!==NP.y)return pathStep(e,w[0],w[1])}return NP&&NP.c?pathStep(e,NP.x,NP.y):toPlayer(e)}
 function netTo(id,m){const c=NET.conns.find(c=>c.peer===id);if(c&&c.open)c.send(m)}
 function npcAsk(n){if(NP&&NP.c){n.mode='wait';n.t=0;nSay(n,'ask');if(n.key==='shemmo'){n.priceC=n.priceC||ri(1,100);n.priceA=n.priceA||ri(2,3)}netTo(NP.c,{t:'ask',k:n.key,pc:n.priceC,pa:n.priceA});return}askNPC(n)}
 const HLT=[1,2,3,5,8,12,17,23,30,40];const npcLv=k=>(k==='herrs'?HLT:NLT).filter(t=>npcData(k).w>=t).length;const bgOf=k=>k==='herrs'?1:BG;
