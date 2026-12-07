@@ -1,0 +1,83 @@
+// Prüft, dass sichtbare Spielfunktionen auch im Mehrspieler beim Gast bzw. Host ankommen.
+// Lokaler MQTT-Broker, zwei Chromium-Kontexte; kein eigener Gameserver.
+const assert = require('node:assert/strict');
+const { chromium } = require('playwright');
+const { expect } = require('@playwright/test');
+const broker = require('aedes')();
+const { WebSocketServer, createWebSocketStream } = require('ws');
+const server = new WebSocketServer({host:'127.0.0.1', port:0});
+server.on('connection', socket => broker.handle(createWebSocketStream(socket)));
+const poll = (fn,timeout=20000) => expect.poll(fn,{timeout,intervals:[50]});
+(async () => {
+ await new Promise((resolve,reject)=>{server.once('listening',resolve);server.once('error',reject)});
+ const url = 'ws://127.0.0.1:'+server.address().port+'/mqtt';
+ const browser = await chromium.launch({executablePath: process.env.ZOMBIE_CHROMIUM_PATH, args: ['--enable-unsafe-swiftshader']});
+ const errors=[];
+ try {
+  async function lobby(name){
+   const context=await browser.newContext({viewport:{width:800,height:500}});
+   const page=await context.newPage();
+   page.on('pageerror',e=>errors.push(name+': '+e.message));
+   await page.addInitScript(endpoint=>{
+    window.__MQB=[endpoint];
+    localStorage.setItem('za_help','1');
+    localStorage.setItem('za_setup','1');
+    localStorage.setItem('za_dbg','1');
+    localStorage.setItem('za_devopt',JSON.stringify({q:0}));
+   },url);
+   await page.goto('http://127.0.0.1:8765/',{waitUntil:'domcontentloaded',timeout:120000});
+   await page.locator('#goMulti').click({timeout:120000});
+   await page.locator('#netName').fill(name);
+   return page;
+  }
+  const guest=await lobby('Featuregast');
+  const host=await lobby('Featurehost');
+  await host.locator('#netHostB').click();
+  await host.locator('#slotP [data-s="new"]').click();
+  const code=await host.locator('#netStat .code').textContent({timeout:30000});
+  await guest.bringToFront();
+  await guest.locator('#netCode').fill(code);
+  await guest.locator('#netJoinB').click();
+  await expect(guest.locator('#lobGo')).toHaveText('Bereit',{timeout:45000});
+  await guest.locator('#lobGo').click();
+  await expect(host.locator('#lobGo')).toHaveText(/alle bereit/,{timeout:45000});
+  await host.bringToFront();
+  await host.locator('#lobGo').click();
+  await expect(host.locator('body')).toHaveClass(/ingame/,{timeout:30000});
+  await expect(guest.locator('body')).toHaveClass(/ingame/,{timeout:45000});
+  await poll(()=>host.evaluate(()=>[...__zdbg().peers.values()].some(p=>!p.lob&&p.x>0)),45000).toBe(true);
+  for(const p of [host,guest])await p.evaluate(()=>{__zdbg().P.hp=1e9});
+
+  // 1. Zombie-Hinweise des Hosts erreichen den Gast: Zuschlag, Treffer mit Richtung, "!" und "?".
+  const zid=await host.evaluate(()=>{
+   const d=__zdbg(),g=[...d.peers.values()].find(p=>!p.lob);
+   const z=d.mkZ('walker',g.x+60,g.y,1,true);z.rise=1;z.hp=z.max=1e7;z.sp=0;d.zs.push(z);window.__fz=z;
+   return z.id;
+  });
+  await poll(()=>guest.evaluate(id=>__zdbg().zs.some(z=>z.id===id),zid)).toBe(true);
+  await host.evaluate(()=>{const z=__fz,t=__zdbg().gt;z.lunge=1;z.alT=t;z.qT=t;z.hkT=t;z.hkx=0;z.hky=1;z.hit=.14});
+  await poll(()=>guest.evaluate(id=>{const z=__zdbg().zs.find(q=>q.id===id);return !!z&&z.alT!=null&&z.qT!=null&&z.hkx!=null&&Math.abs(z.hky-1)<.05&&z.lunge>0},zid)).toBe(true);
+  console.log('Guest received strike, directional hit, notice and noise cues from the host.');
+
+  // 2. Nachladen des Gasts ist beim Host als Pose sichtbar.
+  await guest.evaluate(()=>{const d=__zdbg(),me=d.me;me.inv.push({id:'mpPistol',k:'w',b:'pistol',r:0,u:0});me.eq.w='mpPistol';me.mags=me.mags||{};me.mags.mpPistol=1;for(const k of Object.keys(me.ammo||{}))me.ammo[k]=60;});
+  await guest.waitForTimeout(300);
+  await guest.evaluate(()=>{const d=__zdbg();d.startReload(d.item(d.me.eq.w),d.S().wd)});
+  await poll(()=>host.evaluate(()=>[...__zdbg().peers.values()].some(p=>p.rl>0&&p.rl<1&&p.w==='pistol'))).toBe(true);
+  console.log('Host saw the guest reload.');
+
+  // 3. Treffer und Kill des Gasts: Host bekommt den Treffer, der Gast das Kill-Kreuz.
+  await host.evaluate(()=>{const z=__fz;z.hp=z.max=5;z.hkT=-9});
+  await guest.evaluate(id=>{const d=__zdbg(),z=d.zs.find(q=>q.id===id);d.hurtZ(z,50,true,1,0)},zid);
+  await poll(()=>host.evaluate(()=>!!__fz.dead)).toBe(true);
+  await poll(()=>guest.evaluate(()=>__zdbg().hitMk.some(m=>m.k===1))).toBe(true);
+  console.log('Guest hit reached the host and the guest saw its kill marker.');
+  assert.deepEqual(errors,[]);
+ } finally {
+  await browser.close();
+ }
+})().catch(error=>{console.error(error);process.exitCode=1;}).finally(()=>{
+ for(const socket of server.clients)socket.terminate();
+ server.close();
+ broker.close();
+});

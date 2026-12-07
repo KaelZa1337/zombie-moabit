@@ -458,3 +458,15 @@ Nachladefortschritt (`o.rl`) und verschiebt Waffe und linken Griffpunkt
 Ring bei 60 % der Strecke zum Hauptziel, `shake` 2 bzw. 3,2 (Waffen
 mit Feuerrate über 0,6 s) und `vib(18)`. Ratten- und NPC-Treffer
 bleiben wie bisher.
+
+
+## 07.12.2026 · Mehrspieler 01
+
+`zNetFx` setzt im `zs`-Paket die Bits 4/32/64 für 0,3 s bzw. 0,45 s
+nach Treffer, Bemerken und Geräusch; `a[8]` enthält bei frischem
+Treffer `atan2(hky,hkx)*100`. `zNetIn` reagiert beim Gast nur auf
+steigende Flanken und ignoriert den Treffer, wenn der Gast denselben
+Zombie in den letzten 0,35 s selbst getroffen hat. `netSendPos` sendet
+`rl`, beide Peer-Pfade übernehmen es begrenzt auf 0..1; die Peer-Pose
+senkt die Waffe beim Nachladen. `netSafe` akzeptiert die längeren
+Zeilen bereits (Mindestlänge 8, alle Werte numerisch).

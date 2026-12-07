@@ -181,3 +181,17 @@ test('hit markers replace the same-frame hit with a kill marker and stay bounded
  for(let i=0;i<30;i++){c.gt=3+i;c.api.hitMark(i,i,0)}
  assert.equal(c.api.get().length,12);
 });
+
+test('multiplayer zombie flags carry hit, notice and noise cues to guests once per event',()=>{
+ const start=h.indexOf('function zNetFx(');const src=h.slice(start,h.indexOf('function zMark('));
+ const c={gt:10};const f=vm.runInNewContext(src+';({zNetFx,zNetIn})',c);
+ const host={hkT:9.9,alT:9.7,qT:-9};assert.equal(f.zNetFx(host),4|32);
+ host.qT=9.8;assert.equal(f.zNetFx(host)&64,64);c.gt=11;assert.equal(f.zNetFx(host),0);
+ const g={};c.gt=20;f.zNetIn(g,4|32,Math.round(Math.PI/2*100));
+ assert.equal(g.hit,.14);assert.ok(Math.abs(g.hky-1)<.01);assert.equal(g.alT,20);assert.equal(g.qT,undefined);
+ g.hit=.05;c.gt=20.15;f.zNetIn(g,4|32,157);assert.equal(g.hit,.05,'a held flag does not retrigger');assert.equal(g.alT,20);
+ f.zNetIn(g,0,0);c.gt=20.3;f.zNetIn(g,64,0);assert.equal(g.qT,20.3);
+ const own={hkT:30};c.gt=30.1;f.zNetIn(own,4,0);assert.equal(own.hit,undefined,'own local hit is not shown twice');
+ const pkt=h.slice(h.indexOf('function netSendZs('),h.indexOf('function netSendZs(')+900);assert.match(pkt,/zNetFx\(q\)/);
+ assert.match(h,/rl:P\.rl>0&&P\.rlMax>0/);assert.equal((h.match(/rl:clamp\(\+s\.rl\|\|0,0,1\)/g)||[]).length,2);
+});

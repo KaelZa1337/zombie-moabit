@@ -22,6 +22,12 @@ Beide Jobs am selben Code-Stand grün; relevante Gameplay-Prüfungen bestanden; 
 Der Import-Roundtrip mit einem Messer ohne Seltenheitsstufe bleibt als Regressionstest erhalten. Der Browser prüft Start und Lebensanzeige und meldet JavaScript-Fehler. Der Roundtrip prüft auch einen ungültigen Fertigkeitscontainer und vergleicht den Speicherzustand vor und nach einem simulierten Quota-Fehler. Aktuelle Ergebnisse stehen in PROJECT_STATUS.md.
 ## Ergebnisprotokoll
 SHA, Datum, Testbefehle, Run-ID, Ergebnisse, Reproduktion, Änderungen, Vorschau-Link, offene Risiken. Status implementiert != getestet != freigegeben.
+## Mehrspieler-Pflicht
+Jede sichtbare Änderung muss bei Host und Gästen ankommen. `tests/multiplayer-features.cjs` startet Host und Gast am lokalen MQTT-Broker und prüft: Zuschlag, Trefferreaktion mit Richtung, "!" und "?" beim Gast; Nachladen des Gasts beim Host; Treffer des Gasts beim Host und Kill-Kreuz beim Gast. Neue Funktionen erhalten dort einen eigenen Schritt. Beide Mehrspieler-Skripte laufen im CI-Job `multiplayer`; die Vorschau hängt davon ab.
+
+```sh
+node tests/multiplayer-features.cjs
+```
 ## Lokaler Mehrspieler-Smoke
 
 Node 22. In einem Terminal den HTTP-Server auf Port 8765 wie oben starten.
