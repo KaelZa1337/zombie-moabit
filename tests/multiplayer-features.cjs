@@ -69,9 +69,11 @@ const poll = (fn,timeout=20000) => expect.poll(fn,{timeout,intervals:[50]});
   // 2b. Schüsse des Gasts erscheinen beim Host als kosmetische Projektile ohne Schaden.
   await guest.waitForTimeout(1600);
   const shot=await host.evaluate(()=>{const d=__zdbg(),g=[...d.peers.values()].find(p=>!p.lob);const z=d.mkZ('walker',g.x+Math.cos(g.d||0)*90,g.y+Math.sin(g.d||0)*90,1,true);z.rise=1;z.hp=z.max=1e7;z.sp=0;d.zs.push(z);window.__sz=z;return 1});
-  await host.evaluate(()=>{window.__seen=0;const t=setInterval(()=>{if(__zdbg().bullets.some(b=>b.c===1&&b.g==='pistol'))window.__seen=1},16);setTimeout(()=>clearInterval(t),20000)});
+  const shots0=await host.evaluate(()=>__zdbg().peerShotN);
+  const apart=await host.evaluate(()=>{const d=__zdbg(),g=[...d.peers.values()].find(p=>!p.lob);return Math.hypot(g.x-d.P.x,g.y-d.P.y)});
+  assert.ok(apart<900,'host and guest are close enough to see each other: '+apart);
   await guest.evaluate(()=>{const d=__zdbg();d.P.swCnt=(d.P.swCnt||0)+1});
-  await poll(()=>host.evaluate(()=>window.__seen)).toBe(1);
+  await poll(()=>host.evaluate(()=>__zdbg().peerShotN)).toBe(shots0+1);
   await host.waitForTimeout(600);
   assert.equal(await host.evaluate(()=>__sz.hp),1e7,'cosmetic peer shots never damage zombies');
   await host.evaluate(()=>{__sz.dead=1});
@@ -83,6 +85,12 @@ const poll = (fn,timeout=20000) => expect.poll(fn,{timeout,intervals:[50]});
   await poll(()=>host.evaluate(()=>!!__fz.dead)).toBe(true);
   await poll(()=>guest.evaluate(()=>__zdbg().hitMk.some(m=>m.k===1))).toBe(true);
   console.log('Guest hit reached the host and the guest saw its kill marker.');
+
+  // 4. Mauerschaden des Hosts ist beim Gast in derselben Stufe sichtbar.
+  await host.evaluate(()=>{const d=__zdbg();d.dbgSet('toSpawn',50);d.dbgSet('phase','night');d.dbgSet('wallHp',d.wallMax(d.base.b.wall)*.2)});
+  await poll(()=>guest.evaluate(()=>__zdbg().wallDmgStage())).toBe(2);
+  assert.equal(await host.evaluate(()=>__zdbg().wallDmgStage()),2);
+  console.log('Guest saw the same wall damage stage as the host.');
   assert.deepEqual(errors,[]);
  } finally {
   await browser.close();

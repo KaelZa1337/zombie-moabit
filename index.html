@@ -1094,7 +1094,7 @@ const P={x:BX,y:BY+140,r:12,dir:-Math.PI/2,hp:100,atkT:0,swing:0,act:0,actKey:nu
 let drops=[],zs=[],bullets=[],parts=[],floats=[],fx=[],corpses=[],decals=[],flyers=[],falling=[],peers=new Map();
 /* Trefferbestätigung: kurzes Kreuz am getroffenen Zombie, rot beim Kill (nur Darstellung) */
 let hitMk=[];function hitMark(x,y,k){if(k){for(let i=hitMk.length-1;i>=0;i--)if(!hitMk[i].k&&hitMk[i].t===gt)hitMk.splice(i,1)}hitMk.push({x,y,k,t:gt});if(hitMk.length>12)hitMk.shift()}
-/* Testzugang nur mit gesetztem za_dbg (Browser-Tests/Screenshots) */try{if(localStorage.getItem('za_dbg'))window.__zdbg=()=>({zs,P,camS,mkZ,hurtZ,makeNoise,inBase,freeC,gt,hitMk,me,startReload,item,S,peers,NET,bullets})}catch(e){}
+/* Testzugang nur mit gesetztem za_dbg (Browser-Tests/Screenshots) */try{if(localStorage.getItem('za_dbg'))window.__zdbg=()=>({zs,P,camS,mkZ,hurtZ,makeNoise,inBase,freeC,gt,hitMk,me,startReload,item,S,peers,NET,bullets,BX,BY,BH,base,wallMax,wallHp,phase,wallDmgStage,peerShotN,dbgSet:(k,v)=>{if(k==='wallHp')wallHp=v;if(k==='phase'){phase=v;if(v==='night'&&!(coreHp>0))coreHp=coreMax(base.b.hq)}if(k==='toSpawn'){toSpawn=v;spawnT=1e9}}})}catch(e){}
 let coreHit=0,careT=0,phase='day',localWave=1,toSpawn=0,spawnT=0,wallHp=1,coreHp=1,nightA=0,duskA=0,shake=0,started=false,gt=0;
 let db=null,user=null,room=null,uid=null,baseRef=null,meRef=null,ops=[],writing=false,online=false;
 
@@ -1187,7 +1187,7 @@ const IMP={pistol:[3,0,0,2],mp5:[2,1,0,2],shotgun:[1,0,0,1.6],ak:[5,2,0,2.6],rpg
 function bImpact(x,y,b,z){const k=IMP[b.g]||[3,0,0,2],v=Math.hypot(b.vx,b.vy)||1,ux=b.vx/v,uy=b.vy/v;
  if(!z){burst(x,y,'#d8c8a0',k[0]||2,70,k[3]);for(let i=0;i<k[1]&&parts.length<420;i++){const a=Math.atan2(-uy,-ux)+rr(-.9,.9),sp=rr(120,220);parts.push({x,y,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,life:.18,max:.18,col:'#ffd36b',sz:1.6})}}
  else{const n=b.g==='ak'?6:b.g==='shotgun'?2:b.g==='mp5'?2:3;for(let i=0;i<n&&parts.length<420;i++){const a=Math.atan2(uy,ux)+rr(-.45,.45),sp=rr(90,b.g==='ak'?260:170);parts.push({x:z.x+ux*z.r*.6,y:z.y+uy*z.r*.6,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,life:rr(.25,.45),max:.45,col:i%2?'#4f6e2c':'#7aa34a',sz:rr(1.6,b.g==='ak'?3.4:2.6)})}if(b.c)burst(x,y,'#7aa34a',2,90,2.4)}}
-function peerShot(x,y,d,w){const wd=WPN[w];if(!wd||wd.ty!=='r'||wd.ex||dist(x,y,P.x,P.y)>900)return;const n=wd.p||1,s=820;for(let i=0;i<n;i++){const a=d+(n>1?rr(-.24,.24):rr(-.03,.03));bullets.push({x:x+Math.cos(a)*26,y:y+Math.sin(a)*26,vx:Math.cos(a)*s,vy:Math.sin(a)*s,life:wd.ra/s,dmg:0,p:0,c:1,g:wd.g})}}
+let peerShotN=0;function peerShot(x,y,d,w){const wd=WPN[w];if(!wd||wd.ty!=='r'||wd.ex||dist(x,y,P.x,P.y)>900)return;peerShotN++;const n=wd.p||1,s=820;for(let i=0;i<n;i++){const a=d+(n>1?rr(-.24,.24):rr(-.03,.03));bullets.push({x:x+Math.cos(a)*26,y:y+Math.sin(a)*26,vx:Math.cos(a)*s,vy:Math.sin(a)*s,life:wd.ra/s,dmg:0,p:0,c:1,g:wd.g})}}
 function burst(x,y,col,n=8,sp=120,sz=3,g=0){for(let i=0;i<n&&parts.length<420;i++){const a=rr(0,6.28),s=rr(sp*.3,sp);parts.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s-(g?s*.6:0),life:rr(.3,.7),max:.7,col,sz:rr(sz*.6,sz*1.4),g})}}
 function fl(x,y,txt,col='#fff',sz=14){floats.push({x,y,txt,col,life:1,sz})}
 function fly(x,y,r,n){const k=Math.min(6,Math.max(1,Math.round(n/3)));for(let i=0;i<k;i++)flyers.push({x:x+rr(-10,10),y:y+rr(-10,10),vx:rr(-140,140),vy:rr(-220,-90),r,t:-i*.06})}
@@ -3844,7 +3844,9 @@ function zFig(z){return fig('z'+z.id,()=>{const f=mkFig({zom:1,skin:z.skin,shirt
  if(z.type==='boss'){const c=new T3.Mesh(new T3.BoxGeometry(9,4,13),lam('#2a1a2a'));c.position.set(0,26,0);u.body.add(c)}
  const md=new T3.Mesh(GEO.mound,lam('#5a4a32'));md.scale.set(16,7,12);md.visible=false;f.add(md);u.mound=md;return f})}
 // ---- Basis: Boden-Decal, Gebäude, Mauer ----
-function baseSig(){return JSON.stringify([DONER?1:0,BH,bungs().length,base.b,base.tur,Math.min(6,Math.ceil(base.res.wood/60)),Math.min(6,Math.ceil(base.res.metal/40)),phase==='night'&&wallHp<=0])}
+function baseSig(){return JSON.stringify([DONER?1:0,BH,bungs().length,base.b,base.tur,Math.min(6,Math.ceil(base.res.wood/60)),Math.min(6,Math.ceil(base.res.metal/40)),phase==='night'&&wallHp<=0,wallDmgStage()])}
+/* Sichtbare Mauerschäden in zwei Stufen (Host und Gäste, wallHp wird übertragen) */
+function wallDmgStage(){if(phase!=='night'||!(wallHp>0))return 0;const r=wallHp/(wallMax(base.b.wall)||1);return r<.34?2:r<.67?1:0}
 function withCtx(c2,fn){const o=ctx;ctx=c2;try{fn()}finally{ctx=o}}
 
 // ---- Gebäude-Charakter: jedes Base-Gebäude bekommt sein eigenes Aussehen ----
@@ -4008,11 +4010,12 @@ const STC=new T3.Color(),BMC=new T3.Color('#4a0a08'),FLM=new T3.Matrix4(),FLS=ne
  // Mauer
  {const lw=L.wall,broken=phase==='night'&&wallHp<=0,b=MB(),G2=36,x0=BX-BH,x1=BX+BH,y0=BY-BH,y1=BY+BH;
   const seg=(xa,ya,xb,yb)=>{const len=Math.hypot(xb-xa,yb-ya),ux=(xb-xa)/len,uy=(yb-ya)/len,ry=-Math.atan2(uy,ux),k=broken?.3:1;const at=(s)=>[xa+ux*s,ya+uy*s];
-   const cont=(h,th,c,top)=>{const [cx,cy]=at(len/2);mbBox(b,cx,h*k/2,cy,len,h*k,th,ry,c,top)};const each=(st2,fn)=>{for(let s=st2/2;s<len;s+=st2){const [x,y]=at(s);fn(x,y,s)}};
+   const cont=(h,th,c,top)=>{const [cx,cy]=at(len/2);mbBox(b,cx,h*k/2,cy,len,h*k,th,ry,c,top)};const ds=wallDmgStage(),each=(st2,fn)=>{for(let s=st2/2;s<len;s+=st2){const [x,y]=at(s);if(ds&&hh(s*1.37+st2*.11)<ds*.14){if(hh(s*2.9)<.6)mbBox(b,x,1,y,st2*.6,2,3.2,ry+hh(s)*.6,shade('#6a5e50',(hh(s*5)-.5)*30));continue}fn(x,y,s)}};
    const hh=q=>{const v=Math.sin(q*12.9898+lw*7.1)*43758.5453;return v-Math.floor(v)},nx2=-uy,ny2=ux,off=(x,y,o)=>[x+nx2*o,y+ny2*o],cyl=(x,y,yy,r,h,c,rx=0,rz=0)=>mgAdd(b,GB.cyl,x,yy,y,rx,ry,rz,r,h,r,c);
    const bags=(rows,y0b,col)=>{for(let r=0;r<rows;r++)each(9,(x,y,s)=>{const [px,py]=at(s+(r%2?4.5:0));if(s+(r%2?4.5:0)>len-3)return;mgAdd(b,GB.sph,px,(y0b+2.2+r*4.2)*k,py,0,ry+hh(s+r)*.2,0,5,2.4,4,shade(col,(hh(s*3+r)-.5)*26))})};
    const wire=(yy)=>{for(let s2=3;s2<len;s2+=5){const [x,y]=at(s2);mgAdd(b,GB.tor,x,yy*k,y,0,ry+Math.PI/2,0,3,3,3,'#8a9098')}};
    const lamp=(x,y,hgt)=>{cyl(x,y,hgt/2*k,.7,hgt*k,'#3a3d42');mbBox(b,x,hgt*k,y,4,1.6,2.2,ry,'#2a2c30');mbBox(b,x,hgt*k-1,y,3,.6,1.6,ry,'#fff3c8')};
+   if(ds)for(let i=0;i<ds*3;i++){const s=len*(.1+.8*hh(i*7.3+len)),[x,y]=at(s);for(const sg of [-1,1]){const [ox,oy]=off(x,y,sg*(lw>=5?4.8:2.6));mbBox(b,ox,4+hh(i*3.1)*10,oy,3+hh(i)*4,2+hh(i*2)*4,.3,ry,'#2e2a26')}mbBox(b,x+nx2*(lw>=5?7:5),1.1,y+ny2*(lw>=5?7:5),5+hh(i*4)*4,2.2,4,ry+hh(i),'#6a5e50')}
    if(lw<=1){// Bretterzaun aus Resten
     each(16,(x,y,s)=>cyl(x,y,7*k,1.3,14*k,'#5a4028'));each(5.2,(x,y,s)=>{const h0=10+hh(s)*5;mbBox(b,x,h0/2*k,y,4.6,h0*k,1,ry+(hh(s*2)-.5)*.08,shade(hh(s*5)>.7?'#6a6a5e':'#9a7a52',(hh(s)-.5)*30))});
     const [cx,cy]=at(len/2);mbBox(b,cx,4*k,cy,len,1.4,1.2,ry,'#6a4e30');mbBox(b,cx,10*k,cy,len,1.4,1.2,ry,'#6a4e30')}

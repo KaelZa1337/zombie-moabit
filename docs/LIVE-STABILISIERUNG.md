@@ -480,3 +480,13 @@ getroffenen Zombie; `IMP` hält Staubmenge, Funken und Partikelgröße je
 Waffe. `netSetPeer` ruft bei geändertem Schusszähler `peerShot` auf, das
 Projektile mit `c:1`, `dmg:0`, `p:0` erzeugt. Die Projektilschleife
 überspringt für `c` den Aufruf von `hurtZ`, zeigt aber den Einschlag.
+
+
+## 07.12.2026 · Basis 01
+
+`wallDmgStage` liefert nachts 1 bzw. 2 unter 67 % bzw. 34 % von
+`wallMax` und steht in `baseSig`. Im Mauerbau lässt `each` je nach Stufe
+etwa 14 % bzw. 28 % der Elemente aus und legt dafür teils Schutt; dazu
+kommen drei bzw. sechs Bruchflecken je Segment. Der Testzugang kann
+Nacht, Mauerwert und ausstehende Spawns setzen (`dbgSet`) und zählt
+kosmetische Mitspieler-Schüsse (`peerShotN`).

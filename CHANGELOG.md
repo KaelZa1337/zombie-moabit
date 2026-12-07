@@ -3,6 +3,8 @@ Unreleased – Entwicklungsbranch, keine Live-Freigabe. Auswahl aus bisherigen P
 ## Mehrspieler
 - 07.12.2026 · Schüsse anderer Spieler als Leuchtspur mit Einschlag sichtbar (kosmetisch, ohne Schaden).
 - 07.12.2026 · Zombie-Zuschlag, Trefferreaktion, "!"/"?", Nachladen und Kill-Kreuz auch für Gäste bzw. andere Spieler. Neuer automatischer Host/Gast-Test und CI-Job `multiplayer`.
+## Basis
+- 07.12.2026 · Basis 01: Mauer zeigt Schäden in zwei Stufen, auch bei Gästen. 26 Funktionstests, 6 Browser-Tests, Mehrspieler-Smoke und -Features lokal grün.
 ## Kampf
 - 07.12.2026 · Kampf-Feedback 03: Einschläge je Waffe an Wänden und Zombies. 25 Funktionstests, 6 Browser-Tests, Mehrspieler-Smoke und -Features lokal grün.
 - 07.12.2026 · Kampf-Feedback 02: Nahkampftreffer mit Funke, Ring, Kamerastoß und Vibration. 23 Funktionstests und 6 Browser-Tests lokal grün.

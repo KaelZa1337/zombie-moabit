@@ -206,3 +206,11 @@ test('peer shots are cosmetic bullets and impacts differ per weapon',()=>{
  assert.ok(count('ak')>count('pistol'));assert.ok(count('pistol')>count('shotgun'));
  parts.length=0;f.bImpact(0,0,{vx:1,vy:0,g:'ak'},{x:0,y:0,r:10});assert.ok(parts.length>=6&&parts.every(p=>p.vx>0),'exit spray follows the shot');
 });
+
+test('wall damage stages only at night and are part of the base rebuild signature',()=>{
+ const start=h.indexOf('function wallDmgStage(');const src=h.slice(start,h.indexOf('\n',start));
+ const c={phase:'night',wallHp:100,base:{b:{wall:1}},wallMax:()=>100};const f=vm.runInNewContext(src+';wallDmgStage',c);
+ assert.equal(f(),0);c.wallHp=60;assert.equal(f(),1);c.wallHp=20;assert.equal(f(),2);c.wallHp=0;assert.equal(f(),0,'a fallen wall uses the existing broken state');
+ c.wallHp=20;c.phase='day';assert.equal(f(),0);
+ assert.match(h.slice(h.indexOf('function baseSig('),h.indexOf('function wallDmgStage(')),/wallDmgStage\(\)/);
+});

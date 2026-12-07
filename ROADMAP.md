@@ -30,6 +30,7 @@ Geräusch/Sicht, Hindernisse, Gruppenverhalten, unterschiedliche Gegner und Angr
 - [x] Kampf-Feedback 03: Einschläge je Waffe (Staub/Funken an Wänden, Austrittsspritzer am Zombie); Schüsse anderer Spieler als schadlose Leuchtspuren mit Einschlag sichtbar. Nachladen anderer Spieler seit Mehrspieler 01 sichtbar.
 Mündungsfeuer, Einschläge, Rückstoß, Nachladen, Nahkampf, Waffenunterschiede und Trefferfeedback. Bestehende Balance nicht ungeprüft verändern.
 ## P4 Basisbau
+- [x] Basis 01: sichtbare Mauerschäden in zwei Stufen (fehlende Elemente, Schutt, Bruchstellen) bei Host und Gästen; Mauerwerte unverändert.
 Platzierung, Verteidigung, Fallen, Ressourcenproduktion und Gebäudeschäden; Speicherkompatibilität und Multiplayer prüfen.
 ## P5 Welt
 Zufallsereignisse, Überlebende, NPC-Gruppen, Missionen, seltene Beute und besondere Orte.
