@@ -193,6 +193,34 @@ const poll = (fn,timeout=20000) => expect.poll(fn,{timeout,intervals:[50]});
   await poll(()=>guest.evaluate(()=>__zdbg().evts().some(e=>e.k==='hrd'||e.k==='spot'))).toBe(false);
   console.log('Guest saw the same world events on HUD and big map as the host.');
 
+  // 3k. Inventar: Gast filtert, sortiert und vergleicht seine eigenen Teile; der Host bleibt unberührt.
+  const hostInv=await host.evaluate(()=>__zdbg().me.inv.length);
+  await guest.evaluate(()=>{const me=__zdbg().me;me.inv.push({id:'mpAk',k:'w',b:'ak47',r:2,u:0},{id:'mpHelm',k:'a',b:'helm1',r:1,u:0})});
+  for(let i=0;i<5&&await guest.locator('#stOk').isVisible();i++){await guest.locator('#stOk').click();await guest.waitForTimeout(300)}
+  await guest.keyboard.press('Escape');
+  await expect(guest.locator('#pop')).not.toHaveClass(/on/);
+  await guest.locator('#bMen').click();
+  await guest.locator('[data-t="char"]').click();
+  await guest.locator('[data-a="invf:w"]').click();
+  await poll(()=>guest.evaluate(()=>[...document.querySelectorAll('.lrow b')].some(b=>b.textContent.includes('AK-47'))&&![...document.querySelectorAll('.lrow small')].some(e=>e.textContent.includes('Helm ·')))).toBe(true);
+  assert.match(await guest.locator('.lrow .cmp').first().innerText(),/^[+−±]\d+ %|neu/);
+  await guest.locator('[data-a="invs:1"]').click();
+  assert.equal(await guest.evaluate(()=>__zdbg().invUI.s),'rar');
+  assert.equal(await host.evaluate(()=>__zdbg().me.inv.length),hostInv,'guest items stay with the guest');
+  await guest.evaluate(()=>{const d=__zdbg();d.invSet('f','all');while(d.invUI.s!=='best')d.invSet('s')});
+  await guest.keyboard.press('Escape');
+  console.log('Guest filtered, sorted and compared own items in the inventory.');
+
+  // 3l. Volle Munition: Kiste vom Host bleibt beim Gast liegen statt am Fuß zu kleben und wird nicht verbraucht.
+  await guest.evaluate(()=>{const d=__zdbg();d.me.ammo.p=d.AMX('p')});
+  const gpos=await guest.evaluate(()=>{const d=__zdbg();return [d.P.x,d.P.y]});
+  await host.evaluate(([x,y])=>{__zdbg().dropRes('am_p',15,x+50,y,true)},gpos);
+  await poll(()=>guest.evaluate(()=>__zdbg().drops.filter(q=>q.r==='am_p'&&q.full).length),30000).toBeGreaterThan(0);
+  await guest.evaluate(()=>{const d=__zdbg();for(const q of d.drops)if(q.r==='am_p'){q.x=d.P.x+2;q.y=d.P.y}});
+  await poll(()=>guest.evaluate(()=>{const d=__zdbg();return d.drops.filter(q=>q.r==='am_p').every(q=>Math.hypot(q.x-d.P.x,q.y-d.P.y)>=30)}),30000).toBe(true);
+  assert.equal(await guest.evaluate(()=>__zdbg().me.ammo.p),await guest.evaluate(()=>__zdbg().AMX('p')));
+  console.log('Guest with full ammo left the crate on the ground instead of glitching at the feet.');
+
   // 4. Mauerschaden des Hosts ist beim Gast in derselben Stufe sichtbar.
   await host.evaluate(()=>{const d=__zdbg();d.dbgSet('toSpawn',50);d.dbgSet('phase','night');d.dbgSet('wallHp',d.wallMax(d.base.b.wall)*.2)});
   await poll(()=>guest.evaluate(()=>__zdbg().wallDmgStage())).toBe(2);

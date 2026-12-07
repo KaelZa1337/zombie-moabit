@@ -585,3 +585,9 @@ Phasenwechsel bei allen. Kauf über Aktion `cbuy:i` im Fenster `p_cara`.
 `supplies`, `base.car`, `base.sreq`); Minikarte (`edge(...,'ev')`, Zeile unten),
 große Karte und `#bmev` lesen nur diese Liste. Keine neuen Netzwerknachrichten.
 Mehrspieler-Prüfschritt 3j vergleicht Host und Gast.
+
+## 07.12.2026 · Inventar 01 und Munitionsfix
+
+Inventar-Filter und -Sortierung sind reine Geräteeinstellungen (`za_invui`).
+`updDrops`: volle Munitionsarten zählen als voll, damit Kisten nicht mehr
+angezogen werden und am Spielerfuß hängen bleiben. Mehrspieler-Schritte 3k und 3l.

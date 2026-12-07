@@ -7,6 +7,8 @@ Unreleased – Entwicklungsbranch, keine Live-Freigabe. Auswahl aus bisherigen P
 - 07.12.2026 · Spielstart hängt nicht mehr an Google Fonts: Die Schrift lädt nicht mehr blockierend. Antwortete der Schriftserver nicht, startete das Spiel bisher gar nicht. Ursache der gelegentlich fehlgeschlagenen Mehrspieler-CI-Läufe. Neuer Browser-Test.
 
 ## Oberfläche
+- 07.12.2026 · Inventar 01: Ersatzteile lassen sich nach Platz filtern (Waffe, Helm, …) und nach Beste, Seltenheit, Stufe oder Neueste sortieren; jedes Teil zeigt seinen Kampfwert im Vergleich zum angelegten (+/− %). Die Auswahl merkt sich das Gerät, Spielstände bleiben unverändert.
+- 07.12.2026 · Fehler behoben: Munition klebte am Fuß der Figur, wenn diese Munitionsart voll war (sie wurde angezogen, aber nicht aufgenommen). Volle Munition bleibt jetzt liegen, eine Kiste am Fuß rutscht zur Seite und wird aufgesammelt, sobald wieder Platz ist. Auch für Gäste geprüft.
 - 07.12.2026 · Ereignisanzeige 01: Die Minikarte zeigt Pfeile am Rand für ferne Ereignisse und eine Zeile mit dem dringendsten Ereignis samt Entfernung. Die große Karte zeigt Horde, Luftabwurf, besondere Orte mit Namen und Zustand, die Route der Händler und eine Liste „Jetzt los“. Gilt für Host und Gäste. 36 Funktionstests, 7 Browser-Tests, beide Mehrspieler-Tests lokal grün.
 
 ## Welt

@@ -343,3 +343,27 @@ test('the event display lists horde, raiders, supplies, caravan and survivor wit
  c.started=false;assert.equal(A.evts().length,0);
  assert.match(h,/const EV=evts\(\);for\(const e of EV\)edge\(e\.x,e\.y,e\.c,'ev'\)/);assert.match(h,/id="bmev"/);
 });
+test('inventory filters by slot, cycles sorting, compares with the equipped item and keeps the choice per device',()=>{
+ const src=h.slice(h.indexOf('/* Inventar 01'),h.indexOf('function charH('));const store={};
+ const SC={a:30,b:10,c:5,d:20,e:0};const c={SLOTN:{w:'Waffe',h:'Helm'},localStorage:{getItem:k=>store[k]??null,setItem:(k,v)=>{store[k]=v}},JSON,Math,Map,
+  me:{eq:{w:'e'},inv:[{id:'a',k:'w',r:1},{id:'b',k:'w',r:3},{id:'c',k:'a',r:0},{id:'d',k:'a',r:2},{id:'e',k:'w',r:0}]},
+  islot:i=>i.k==='w'?'w':'h',iscore:i=>i?SC[i.id]:0,idef:i=>({t:{a:2,b:4,c:1,d:1,e:0}[i.id]}),item:id=>c.me.inv.find(i=>i.id===id)};
+ vm.runInNewContext(src+';this.api={invUI,invSet,invCmp,invList}',c);const A=c.api,rest=c.me.inv.filter(i=>i.id!=='e'),ids=r=>Array.from(A.invList(r).L,i=>i.id).join();
+ assert.equal(ids(rest),'a,d,b,c','best first');
+ A.invSet('f','w');assert.equal(ids(rest),'a,b');A.invSet('s');assert.equal(A.invUI.s,'rar');assert.equal(ids(rest),'b,a');
+ A.invSet('s');assert.equal(ids(rest),'b,a','tier');A.invSet('s');assert.equal(A.invUI.s,'new');assert.equal(ids(rest),'b,a');A.invSet('s');assert.equal(A.invUI.s,'best');
+ assert.equal(JSON.parse(store.za_invui).f,'w','choice saved on the device, not in the save game');
+ A.invSet('f','x');assert.equal(A.invUI.f,'all','unknown slots fall back to all');
+ A.invSet('f','h');assert.equal(A.invList([rest[0]]).f,'all','an empty slot filter shows everything');
+ c.me.eq.w='e';SC.e=20;const up=A.invCmp(rest[0]),dn=A.invCmp(rest[2]);assert.equal(up.t,'+50 %');assert.equal(up.c,1);assert.equal(A.invCmp(rest[1]).c,-1);assert.equal(dn.t,'neu','nothing equipped in that slot');
+});
+test('full ammo drops stay on the ground instead of sticking to the player feet',()=>{
+ const a=h.indexOf('function updDrops('),src=h.slice(a,h.indexOf('\nfunction drawDrop(',a));
+ const c={S:()=>({cap:60}),P:{x:0,y:0,dead:0},me:{ammo:{p:120},bag:{}},AMX:()=>120,bagSum:()=>0,blk:()=>false,dist:(a,b,x,y)=>Math.hypot(a-x,b-y),Math,
+  ammoAdd:(k,n)=>{const g=Math.max(0,Math.min(n,120-c.me.ammo[k]));c.me.ammo[k]+=g;return g},fl(){},rr:()=>0,gt:10,sfx(){},RN:{am_p:'9mm'},RCOL:{am_p:'#fff'},burst(){},netDropGone(){},netSend(){},saveMe(){},fullWarn(){},
+  drops:[{r:'am_p',n:20,x:60,y:0,z:0,vz:0,t:1,s:0},{r:'am_p',n:5,x:3,y:0,z:0,vz:0,t:1,s:0}]};
+ vm.runInNewContext(src+';this.run=dt=>{updDrops(dt);return drops}',c);
+ for(let i=0;i<20;i++)c.run(.05);let D=c.run(.05);
+ assert.equal(D.length,2,'nothing is picked up while ammo is full');assert.equal(Math.round(D[0].x),60,'full ammo is not pulled in');assert.equal(Math.round(D[1].x),32,'a crate at the feet is pushed aside');assert.ok(D.every(d=>d.full&&!d.mag));
+ c.me.ammo.p=0;for(let i=0;i<40;i++)D=c.run(.05);assert.equal(D.length,0,'picked up again once there is room');assert.equal(c.me.ammo.p,25);
+});

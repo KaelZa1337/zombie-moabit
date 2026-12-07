@@ -46,7 +46,7 @@ Zufallsereignisse, Überlebende, NPC-Gruppen, Missionen, seltene Beute und beson
 ## P6 UI
 Inventar, Karte, HUD, Schnellzugriffe und Touch-Steuerung.
 - [x] Ereignisanzeige 01: Horde, Plünderer, Luftabwurf, Händler und Überlebende als Randpfeile und Zeile auf der Minikarte, mit Namen und Liste auf der großen Karte (auch im Mehrspieler).
-- [ ] Inventar übersichtlicher (Vergleich, Sortierung).
+- [x] Inventar 01: Ersatzteile nach Platz filtern, nach Beste/Seltenheit/Stufe/Neueste sortieren, Prozentvergleich mit dem angelegten Teil (auch beim Gast).
 - [ ] Schnellzugriffe und Touch-Steuerung.
 ## P7 Freigabe
 Performance, Regression, reale Multiplayer-Prüfung, Vorschau; main wird nach bestandenen Prüfungen automatisch aktualisiert (siehe AGENTS.md).
