@@ -1235,6 +1235,7 @@ function gunAim(wd){const R=wd.ra*.95,c=[];for(const z of zs){if(z.dead||z.under
 function meleeSwing(st,wd){let best=null,bs=1e9;for(const z of zs){if(z.dead||z.under||(z.rise!=null&&z.rise<.5))continue;const d=dist(P.x,P.y,z.x,z.y);if(d>wd.ra+z.r+14)continue;const da=angD(Math.atan2(z.y-P.y,z.x-P.x),P.dir),sc=d+da*40;if(da<1.9&&sc<bs){bs=sc;best=z}}
  if(best)P.dir=Math.atan2(best.y-P.y,best.x-P.x);let n=0;
  for(const z of zs){if(z.dead)continue;const d=dist(P.x,P.y,z.x,z.y);if(d<wd.ra+z.r+(z===best?14:0)){if(angD(Math.atan2(z.y-P.y,z.x-P.x),P.dir)<1.35){hurtZ(z,st.dmg,true,(z.x-P.x)/(d||1),(z.y-P.y)/(d||1));n++}}}
+ if(n&&best){const hx=P.x+(best.x-P.x)*.6,hy=P.y+(best.y-P.y)*.6,hv=WPN[st.w.b]||{};shake=Math.max(shake,hv.r>.6?3.2:2);burst(hx,hy,'#fff2c0',4,140,2);fx.push({t:'ring',x:hx,y:hy,life:.12,max:.12,r:14,col:'#fff2c0'});vib(18)}
  n+=ratHit(wd);MEL.sw++;if(n)MEL.hit++;else if(best)MEL.miss++;MEL.last.push({t:gt,cand:!!best,n});if(MEL.last.length>12)MEL.last.shift()}
 const PV=70;let NET_HO=[],NET_HF=0;
 function netHitOut(h){NET_HO.push(h);if(NET_HO.length>40)NET_HO.shift();if(NET_HF)return;NET_HF=setTimeout(()=>{NET_HF=0;const a=NET_HO.splice(0),hc=NET.hostConn;if(!hc||!a.length)return;try{if(a.length===1||(NET.pv|0)<54){for(const h of a)hc.send(Object.assign({t:'hit'},h))}else hc.send({t:'hits',a})}catch(e){console.warn(e)}},40)}

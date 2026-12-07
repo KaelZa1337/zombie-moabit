@@ -450,3 +450,11 @@ Kill ersetzt den Treffer desselben Frames. `drawHitMk` zeichnet nach
 den Zombies höchstens 12 Kreuze auf die 2D-Ebene. `gunPose` erhält den
 Nachladefortschritt (`o.rl`) und verschiebt Waffe und linken Griffpunkt
 über die vorhandene Arm-IK. Die Nachladezeit selbst bleibt `magOf`.
+
+
+## 07.12.2026 · Kampf-Feedback 02
+
+`meleeSwing` ergänzt nach mindestens einem Zombietreffer Funke und
+Ring bei 60 % der Strecke zum Hauptziel, `shake` 2 bzw. 3,2 (Waffen
+mit Feuerrate über 0,6 s) und `vib(18)`. Ratten- und NPC-Treffer
+bleiben wie bisher.
