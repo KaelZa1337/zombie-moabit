@@ -1,5 +1,5 @@
 # Projektstatus / Codex-Übergabe
-Stand 06.12.2026. Repository KaelZa1337/zombie-moabit, Entwicklungsbranch develop/live-stabilisierung; main bleibt unberührt.
+Stand 06.12.2026. Repository KaelZa1337/zombie-moabit, Entwicklungsbranch develop/live-stabilisierung; main wird nach bestandenen Prüfungen automatisch nachgezogen (Live-Seite).
 ## Verifizierter historischer CI-Stand
 [Run 47571662107](https://github.com/KaelZa1337/zombie-moabit/actions/runs/47571662107): Funktionstest und SW-Syntax erfolgreich, Browser 2 bestanden / 1 fehlgeschlagen, Vorschau übersprungen. Desktop- und mobile Menü-Smokes bestanden. Portable-save-Test erreicht Import, Export und Reload, scheitert nach Auswahl des importierten Slots an body-Klasse /ingame/ (Zeile 44, 30 Sekunden, tatsächliche Klasse leer). Ursache noch nicht nachgewiesen. Neuere Runs vor Arbeitsbeginn abrufen.
 ## P0 · Importstart lokal korrigiert
@@ -60,4 +60,4 @@ Lokale Backups schützen nicht vor Löschung sämtlicher Browserdaten. Importval
 ## Orientierung
 index.html: Spiel; sw.js: Service Worker; tests/live.test.cjs: Funktionstests; tests/browser.spec.cjs: Playwright; .github/workflows/live-stability.yml: CI. Keine umfassende Architekturprüfung in dieser Übergabe. Nach jedem Arbeitspaket Status, SHA, Testlauf und nächste Aufgabe aktualisieren.
 ## HUD · Toasts überarbeitet (07.12.2026)
-Kleinere, länger lesbare Spielhinweise auf develop/live-stabilisierung. Lokal: node --check sw.js, 20 Funktionstests, 6 Browser-Tests grün. Nicht auf main.
+Kleinere, länger lesbare Spielhinweise auf develop/live-stabilisierung. Lokal: node --check sw.js, 20 Funktionstests, 6 Browser-Tests grün. Auf main übernommen (Cache zombie-moabit-hud-01).

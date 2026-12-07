@@ -30,6 +30,6 @@ Zufallsereignisse, Überlebende, NPC-Gruppen, Missionen, seltene Beute und beson
 ## P6 UI
 Inventar, Karte, HUD, Schnellzugriffe und Touch-Steuerung.
 ## P7 Freigabe
-Performance, Regression, reale Multiplayer-Prüfung, Vorschau; main nur mit ausdrücklicher Freigabe.
+Performance, Regression, reale Multiplayer-Prüfung, Vorschau; main wird nach bestandenen Prüfungen automatisch aktualisiert (siehe AGENTS.md).
 ## Arbeitsweise
 Je Paket implementieren, testen, korrigieren, erneut testen, dokumentieren und erst dann weiter. Kein eigener Gameserver bis zu gesonderter Entscheidung. Status nach jedem Paket aktualisieren.
