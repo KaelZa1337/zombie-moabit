@@ -3,6 +3,9 @@ Unreleased – Entwicklungsbranch, keine Live-Freigabe. Auswahl aus bisherigen P
 ## Mehrspieler
 - 07.12.2026 · Schüsse anderer Spieler als Leuchtspur mit Einschlag sichtbar (kosmetisch, ohne Schaden).
 - 07.12.2026 · Zombie-Zuschlag, Trefferreaktion, "!"/"?", Nachladen und Kill-Kreuz auch für Gäste bzw. andere Spieler. Neuer automatischer Host/Gast-Test und CI-Job `multiplayer`.
+## Stabilität
+- 07.12.2026 · Spielstart hängt nicht mehr an Google Fonts: Die Schrift lädt nicht mehr blockierend. Antwortete der Schriftserver nicht, startete das Spiel bisher gar nicht. Ursache der gelegentlich fehlgeschlagenen Mehrspieler-CI-Läufe. Neuer Browser-Test.
+
 ## Welt
 - 07.12.2026 · Wandernde Horde 01: Tagesereignis mit geschlossener Zombiegruppe auf Straßenroute, Kartenmarker und Beutekiste nach dem Zerschlagen, auch im Mehrspieler. 31 Funktionstests, 6 Browser-Tests, beide Mehrspieler-Tests lokal grün.
 

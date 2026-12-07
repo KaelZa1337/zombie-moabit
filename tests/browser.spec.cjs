@@ -206,3 +206,14 @@ test('only one tab can play the same solo save at a time',async({page,context})=
  await expect(second.locator('body')).toHaveClass(/ingame/,{timeout:30000});
  expect(errors).toEqual([]);
 });
+
+test('the game starts even when the web font host never answers',async({browser})=>{
+ const context=await browser.newContext();
+ await context.route(/fonts\.(googleapis|gstatic)\.com/,()=>{});
+ const page=await context.newPage(),errors=[];
+ page.on('pageerror',e=>errors.push(e.message));
+ await page.goto('http://127.0.0.1:8765/',{waitUntil:'domcontentloaded',timeout:60000});
+ await expect(page.locator('#goSolo')).toBeEnabled({timeout:60000});
+ expect(errors).toEqual([]);
+ await context.close();
+});

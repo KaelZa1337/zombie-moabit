@@ -286,3 +286,6 @@ test('a wandering horde follows a road, is kept alive while travelling and leave
  A.hordeNet([5,6]);assert.deepEqual(JSON.parse(JSON.stringify(A.C)),{x:5,y:6});const n=toasts.length;A.hordeNet([7,8]);assert.equal(toasts.length,n,'guest is told only once');A.hordeNet(0);assert.equal(A.C,null);
  assert.ok(h.includes('!(!z.w&&!z.hrd&&minPl(z.x,z.y,PL)>1900)'),'travelling horde is not culled');
 });
+test('web fonts never block the page from starting',()=>{
+ for(const m of h.matchAll(/<link\b[^>]*fonts\.googleapis\.com\/css[^>]*>/g)){if(h.slice(m.index-10,m.index).includes('<noscript>'))continue;assert.match(m[0],/media="print"/);assert.match(m[0],/onload="this\.media='all'"/)}
+});

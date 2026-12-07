@@ -47,3 +47,5 @@ außerdem den zweiten Gast-Tab mit demselben Charakter, den zweiten
 Host-Tab, die Freigabe des Slots und die Übernahme
 durch einen Gast nach dem Schließen des Hosts. Die
 öffentlichen MQTT-WebSockets und reale Mobilgeräte werden dabei nicht geprüft.
+
+CI: Die Stabilitätsprüfungen (Live Stability Checks) laufen auf develop/live-stabilisierung; Läufe auf main in der Actions-Liste sind die Pages-Veröffentlichung. Browser-Test „web font host never answers“ sichert ab, dass externe Schriften den Start nicht blockieren.

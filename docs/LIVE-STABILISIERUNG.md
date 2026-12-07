@@ -552,3 +552,12 @@ lässt `z.hrd` stehen. `addSupply` nimmt optional Landezeit und Meldung;
 die `sup`-Nachricht trägt dafür `h:1`. Das `zs`-Paket enthält `hd`
 (Mittelpunkt oder 0), `netApplyZs` ruft `hordeNet`. Ältere Gäste ignorieren
 `hd` und zeigen bei der Kiste die Luftabwurf-Meldung.
+
+## 07.12.2026 · Externe Schrift nicht mehr render-blockierend
+
+Das Stylesheet von fonts.googleapis.com steht vor den Inline-Skripten und
+hat damit DOMContentLoaded und den Spielstart an den Schriftserver gekoppelt.
+Jetzt `media="print" onload="this.media='all'"` plus `noscript`-Variante.
+Erklärt die sporadischen `page.goto`-Zeitüberschreitungen im Mehrspieler-CI
+(immer der zweite Tab im selben Profil, der eine bestehende Verbindung
+wiederverwendet).
