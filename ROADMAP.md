@@ -39,7 +39,8 @@ Mündungsfeuer, Einschläge, Rückstoß, Nachladen, Nahkampf, Waffenunterschiede
 Platzierung, Verteidigung, Fallen, Ressourcenproduktion und Gebäudeschäden; Speicherkompatibilität und Multiplayer prüfen.
 ## P5 Welt
 - [x] Wandernde Horde 01: Ab Welle 2 zieht tagsüber alle 8–12 Minuten eine Gruppe aus 8–16 Zombies (ab Welle 4 mit Kreischer, ab Welle 5 mit Brute) geschlossen über verbundene Straßen durch den Kiez, rot umrandet auf der Karte. Wer sie komplett erledigt, bekommt eine Beutekiste; am Routenende zerstreut sie sich. Host steuert, Gäste sehen Marker und Kiste.
-- [ ] Weitere Ereignisse, NPC-Gruppen, besondere Orte (Überlebende retten, Luftabwurf und Team-Aufträge bestehen bereits).
+- [x] Besondere Orte und Plünderer 01 (Freigabe Projektinhaber: beides): Vier Wahrzeichen (Tresorraum der Bank, Baumarkt-Lager, Apotheken-Depot, Lager im Einkaufszentrum) mit Beutekiste für seltene Ausrüstung und Rohstoffe; gemeinsamer Zustand, 25 min bis zur nächsten Füllung. Ab Welle 2 besetzen alle 7–11 Minuten Plünderer (3–4 Bewaffnete, ab Welle 4 mit Anführer und Schrotflinte) einen Ort; wer sie vertreibt, bekommt die Kiste mit Bonus-Beute. Kartenrauten (gold/grau/rot), Schilder und Sandsäcke, bei Host und Gästen.
+- [ ] Weitere Ereignisse und NPC-Gruppen.
 Zufallsereignisse, Überlebende, NPC-Gruppen, Missionen, seltene Beute und besondere Orte.
 ## P6 UI
 Inventar, Karte, HUD, Schnellzugriffe und Touch-Steuerung.

@@ -284,8 +284,36 @@ test('a wandering horde follows a road, is kept alive while travelling and leave
  for(const z of c.zs){z.x=A.H.x-400;z.y=0}const x1=A.H.x;A.hordeUpd(1);assert.equal(A.H.x,x1,'anchor waits for the group');
  for(const z of c.zs)z.dead=1;A.hordeUpd(1);assert.equal(A.H,null);assert.equal(sup.length,1,'loot crate after wipe');assert.equal(sent[0].t,'sup');assert.equal(sent[0].h,1);
  A.hordeNet([5,6]);assert.deepEqual(JSON.parse(JSON.stringify(A.C)),{x:5,y:6});const n=toasts.length;A.hordeNet([7,8]);assert.equal(toasts.length,n,'guest is told only once');A.hordeNet(0);assert.equal(A.C,null);
- assert.ok(h.includes('!(!z.w&&!z.hrd&&minPl(z.x,z.y,PL)>1900)'),'travelling horde is not culled');
+ assert.match(h,/zs=zs\.filter\(z=>!z\.dead&&!\(!z\.w&&!z\.hrd&&[^)]*minPl\(z\.x,z\.y,PL\)>1900\)\)/,'travelling horde is not culled');
 });
 test('web fonts never block the page from starting',()=>{
  for(const m of h.matchAll(/<link\b[^>]*fonts\.googleapis\.com\/css[^>]*>/g)){if(h.slice(m.index-10,m.index).includes('<noscript>'))continue;assert.match(m[0],/media="print"/);assert.match(m[0],/onload="this\.media='all'"/)}
+});
+test('raiders keep distance, shoot visible shots and only hurt players in the line of fire',()=>{
+ const src=h.slice(h.indexOf('/* Plünderer:'),h.indexOf('/* Besondere Orte'));
+ const fx=[],hurt=[],net=[];let wall=false;
+ const c={rr:(a,b)=>(a+b)/2,Math,tFx:m=>fx.push(m),makeNoise:()=>{},los:()=>true,plPos:()=>[{x:0,y:0,c:null},{x:0,y:-500,c:'g1'}],freeC:()=>!wall,clamp:(v,a,b)=>Math.min(b,Math.max(a,v)),netHurt:(id,d)=>net.push([id,d]),playerHurt:d=>hurt.push(d)};
+ vm.runInNewContext(src+';this.api={raidAI,rbulUpd,get rbul(){return rbul}}',c);const A=c.api;
+ const z={type:'raider',id:3,x:200,y:0,dmg:9,atk:0};const T={x:0,y:0};
+ assert.equal(A.raidAI(z,T,200,true,60,.1),0,'holds position at medium range');assert.equal(fx.length,0);assert.ok(z.atk>0,'never bites');
+ A.raidAI(z,T,200,true,60,1);assert.equal(fx.length,1);assert.equal(fx[0].k,'rsh');assert.equal(fx[0].w,'mp5');assert.equal(A.rbul.length,1);
+ assert.ok(A.raidAI(z,T,100,true,60,.01)<0,'backs off when too close');
+ for(let i=0;i<10&&A.rbul.length;i++)A.rbulUpd(.05);assert.equal(hurt.length,1,'bullet hits the host player');assert.ok(Math.abs(hurt[0]-9)<1e-9);
+ const b={type:'raidboss',id:4,x:0,y:-300,dmg:15,atk:0};A.raidAI(b,{x:0,y:-500},200,true,50,5);assert.equal(A.rbul.length,4,'leader fires a shotgun spread');
+ for(let i=0;i<10&&A.rbul.length;i++)A.rbulUpd(.05);assert.ok(net.length>=1&&net.every(([id,d])=>id==='g1'&&Math.abs(d-5)<1e-9),'guest hits go to the guest');
+ wall=true;A.raidAI(z,T,200,true,60,5);A.rbulUpd(.05);assert.equal(A.rbul.length,0,'walls stop raider bullets');
+ assert.equal(A.raidAI({type:'raider',id:5,x:900,y:0,dmg:9,atk:0},T,900,false,60,5),60,'no shots out of range');
+});
+test('special places pick landmarks, get occupied by raiders and pay a bonus after liberation',()=>{
+ const src=h.slice(h.indexOf('/* Besondere Orte'),h.indexOf('function mkZ('));const toasts=[];let id=0;
+ const B={wave:5,sp:{}};const c={blds:[{id:'b2',kind:'bank',x:1000,y:1000,w:100,h:100},{id:'b1',kind:'bank',x:2000,y:2000,w:100,h:100,door:[2050,2100],dn:[0,1]},{id:'b5',kind:'apo',x:100,y:100,w:40,h:40}],BX:1,BY:1,WW:5000,WH:5000,MC:10,MW:500,fdist:new Proxy([],{get:(t,k)=>k==='length'?0:0}),
+  dist:(a,b,x,y)=>Math.hypot(a-x,b-y),freeC:()=>true,isUG:()=>false,base:B,started:true,isCl:()=>false,rr:(a,b)=>a,ri:(a,b)=>a,Math,Date,zs:[],plPos:()=>[{x:0,y:0}],minPl:(x,y,PL)=>Math.min(...PL.map(q=>Math.hypot(q.x-x,q.y-y))),
+  op:f=>f(B),mkZ:(type,x,y)=>({type,x,y,id:++id}),toast:m=>toasts.push(m),P:{x:0,y:0}};
+ vm.runInNewContext(src+';this.api={spots,spotSt,spotsUpd,spotsWatch}',c);const A=c.api;
+ const S=A.spots();assert.equal(S.length,1,'apo too close to base is skipped');assert.equal(S[0].k,'bank');assert.deepEqual([S[0].x,S[0].y],[2050,2152],'first building by id, in front of its door');
+ A.spotsWatch();A.spotsUpd(999);assert.equal(B.sp.sp0.o,1);assert.deepEqual(c.zs.map(z=>z.type),['raider','raider','raider','raidboss']);assert.ok(c.zs.every(z=>z.gp==='sp0'));
+ A.spotsWatch();assert.match(toasts.at(-1),/besetzt/);
+ A.spotsUpd(1);assert.equal(B.sp.sp0.o,1,'still occupied while raiders live');
+ for(const z of c.zs)z.dead=1;A.spotsUpd(1);assert.deepEqual(JSON.parse(JSON.stringify(B.sp.sp0)),{r:0,o:0,b:1});A.spotsWatch();assert.match(toasts.at(-1),/befreit/);
+ assert.match(h,/b\.sp=b\.sp&&typeof b\.sp==='object'/);assert.match(h,/'camp','bq','sp'\]/);
 });

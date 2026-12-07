@@ -561,3 +561,13 @@ Jetzt `media="print" onload="this.media='all'"` plus `noscript`-Variante.
 Erklärt die sporadischen `page.goto`-Zeitüberschreitungen im Mehrspieler-CI
 (immer der zweite Tab im selben Profil, der eine bestehende Verbindung
 wiederverwendet).
+
+## 07.12.2026 · Besondere Orte und Plünderer 01
+
+Plünderer laufen als Zombie-Typen durch die bestehende Zombie-Pipeline
+(Spawn, `zs`-Abgleich, Treffer, Belohnung). Eigenheiten: `raidAI` hält
+`z.atk` > 0 (kein Biss), Wachposten über `z.gp` im Bewegungszweig vor der
+Horde, Aufräumen lässt `z.gp` stehen. Projektile `rbul` nur beim Host
+(`rbulUpd` neben `updAcid`). Orte: `SPOTK`, `spots()`, `spotSt(id)`,
+`spotsUpd` (Host), `spotsWatch` (alle, Meldungen), `drawSpots`, Modelle in
+eigener Gruppe `st.spotG` mit Signatur aus Besetzung/Füllung/Bonus.

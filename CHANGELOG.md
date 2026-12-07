@@ -7,6 +7,7 @@ Unreleased – Entwicklungsbranch, keine Live-Freigabe. Auswahl aus bisherigen P
 - 07.12.2026 · Spielstart hängt nicht mehr an Google Fonts: Die Schrift lädt nicht mehr blockierend. Antwortete der Schriftserver nicht, startete das Spiel bisher gar nicht. Ursache der gelegentlich fehlgeschlagenen Mehrspieler-CI-Läufe. Neuer Browser-Test.
 
 ## Welt
+- 07.12.2026 · Besondere Orte und Plünderer 01: Wahrzeichen mit Beutekisten für seltene Ausrüstung; bewaffnete Plünderer besetzen sie zeitweise und schießen auf Abstand; Befreien bringt Bonus-Beute. Auch im Mehrspieler. 34 Funktionstests, 7 Browser-Tests, beide Mehrspieler-Tests lokal grün.
 - 07.12.2026 · Wandernde Horde 01: Tagesereignis mit geschlossener Zombiegruppe auf Straßenroute, Kartenmarker und Beutekiste nach dem Zerschlagen, auch im Mehrspieler. 31 Funktionstests, 6 Browser-Tests, beide Mehrspieler-Tests lokal grün.
 
 ## Basis
