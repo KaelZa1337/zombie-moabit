@@ -441,3 +441,12 @@ Geräuschsuche neu angelockt wird. `zMark` zeichnet daraus "!" bzw.
 HUD-Kollisionsschutz). Der Testzugang `window.__zdbg` (nur mit
 `localStorage.za_dbg`) liefert zusätzlich `makeNoise`, `inBase` und
 `freeC` für reproduzierbare Szenen.
+
+
+## 07.12.2026 · Kampf-Feedback 01
+
+`hurtZ` meldet eigene Treffer im Umkreis von 700 px an `hitMark`; ein
+Kill ersetzt den Treffer desselben Frames. `drawHitMk` zeichnet nach
+den Zombies höchstens 12 Kreuze auf die 2D-Ebene. `gunPose` erhält den
+Nachladefortschritt (`o.rl`) und verschiebt Waffe und linken Griffpunkt
+über die vorhandene Arm-IK. Die Nachladezeit selbst bleibt `magOf`.

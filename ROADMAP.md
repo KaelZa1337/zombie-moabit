@@ -25,6 +25,8 @@ Stadtgrafik 05 behandelt den westlichen Abschnitt der Birkenstraße als zusammen
 - [ ] Hindernisse und Gruppenverhalten, unterschiedliche Gegner und Angriffsmuster.
 Geräusch/Sicht, Hindernisse, Gruppenverhalten, unterschiedliche Gegner und Angriffsmuster; Lauf- und Trefferanimationen prüfen.
 ## P3 Kampf
+- [x] Kampf-Feedback 01: Trefferkreuz am getroffenen Zombie (weiß, beim Kill rot) und sichtbare Nachladebewegung für Schusswaffen außer RPG. Balance unverändert.
+- [ ] Nahkampf-Treffermoment, Waffenunterschiede bei Einschlägen.
 Mündungsfeuer, Einschläge, Rückstoß, Nachladen, Nahkampf, Waffenunterschiede und Trefferfeedback. Bestehende Balance nicht ungeprüft verändern.
 ## P4 Basisbau
 Platzierung, Verteidigung, Fallen, Ressourcenproduktion und Gebäudeschäden; Speicherkompatibilität und Multiplayer prüfen.

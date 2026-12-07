@@ -1,5 +1,7 @@
 # Entwicklungschronik
 Unreleased – Entwicklungsbranch, keine Live-Freigabe. Auswahl aus bisherigen Projektarbeiten; Git-Historie ist maßgeblich.
+## Kampf
+- 07.12.2026 · Kampf-Feedback 01: Trefferkreuz (weiß/rot beim Kill) und Nachladebewegung mit Magazinwechsel. 23 Funktionstests und 6 Browser-Tests lokal grün.
 ## Zombies
 - 07.12.2026 · Zombie-Wahrnehmung 01: "!" beim Bemerken des Spielers, "?" beim Anlocken durch Geräusche, kurzes Aufrichten. Spielregeln unverändert. 22 Funktionstests und 6 Browser-Tests lokal grün.
 - 07.12.2026 · Zombie-Animation 01: geformter Zuschlag mit wechselndem Arm, richtungsabhängige Trefferreaktion mit Nachfedern, schwächer bei Brute/Boss. Nur Darstellung. 21 Funktionstests und 6 Browser-Tests lokal grün.

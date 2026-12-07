@@ -172,3 +172,12 @@ test('noise marks only zombies that start investigating and keeps wave zombies o
  assert.equal(zs[4].nt,undefined,'zombie outside the radius ignores noise');
  assert.ok(zs[0].nt>0&&zs[1].nt>0&&zs[2].nt>0);
 });
+
+test('hit markers replace the same-frame hit with a kill marker and stay bounded',()=>{
+ const start=h.indexOf('let hitMk=[];');const src=h.slice(start,h.indexOf('\n',start));
+ const c={gt:1};vm.runInNewContext(src+';this.api={get:()=>hitMk,hitMark}',c);
+ c.api.hitMark(5,5,0);c.gt=2;c.api.hitMark(5,5,0);c.api.hitMark(9,9,1);
+ assert.equal(JSON.stringify(c.api.get().map(m=>[m.t,m.k])),'[[1,0],[2,1]]');
+ for(let i=0;i<30;i++){c.gt=3+i;c.api.hitMark(i,i,0)}
+ assert.equal(c.api.get().length,12);
+});
