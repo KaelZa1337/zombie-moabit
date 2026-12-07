@@ -59,3 +59,5 @@ Schneeflocken bewegen sich in Weltkoordinaten. Kleine Flocken überwiegen. Fallg
 Lokale Backups schützen nicht vor Löschung sämtlicher Browserdaten. Importvalidierung und Migration haben gezielte Regressionstests. Offen sind längere Speichermessungen, echte Mobilgeräte, eine reale Multiplayer-Sitzung sowie Mehrtab-Tests auf Browsern ohne Web Locks. Der Lösch- und Ersetzungsschutz sowie die Mehrtab-Exklusivität setzen Web Locks voraus. Die Proxy-Verbindungen zu allen drei MQTT-Relays scheiterten mit HTTP 403. GitHub Actions erzeugt ein ZIP-Artefakt. Eine spielbare Online-Vorschau setzt eine gesonderte Bereitstellung voraus.
 ## Orientierung
 index.html: Spiel; sw.js: Service Worker; tests/live.test.cjs: Funktionstests; tests/browser.spec.cjs: Playwright; .github/workflows/live-stability.yml: CI. Keine umfassende Architekturprüfung in dieser Übergabe. Nach jedem Arbeitspaket Status, SHA, Testlauf und nächste Aufgabe aktualisieren.
+## HUD · Toasts überarbeitet (07.12.2026)
+Kleinere, länger lesbare Spielhinweise auf develop/live-stabilisierung. Lokal: node --check sw.js, 20 Funktionstests, 6 Browser-Tests grün. Nicht auf main.

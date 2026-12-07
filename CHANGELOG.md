@@ -1,5 +1,7 @@
 # Entwicklungschronik
 Unreleased – Entwicklungsbranch, keine Live-Freigabe. Auswahl aus bisherigen Projektarbeiten; Git-Historie ist maßgeblich.
+## HUD
+- 07.12.2026 · Spielhinweise (Toasts) kleiner und dezenter im HUD-Stil mit farbiger Randmarke; Anzeigedauer nach Textlänge 2,8–7 s statt 2 s, weiches Ausblenden, gleiche Meldungen werden verlängert statt doppelt angezeigt, max. 3 gleichzeitig. Gilt für Einzel- und Mehrspieler (auch Host-Meldungen bei Gästen). 20 Funktionstests und 6 Browser-Tests lokal grün.
 ## Stabilisierung
 - 06.12.2026 · Mehrspieler-Gastcharakter vor parallelen Schreibzugriffen geschützt. Die Reservierung bleibt bei Host-Wechsel und Wiederverbindung bestehen.
 - 06.12.2026 · Mehrspieler-Host-Slot exklusiv geöffnet und vor Löschung und Ersetzung geschützt. Lokaler Chromium/MQTT-Test für zwei Host-Tabs und Host-Übernahme bestanden.
