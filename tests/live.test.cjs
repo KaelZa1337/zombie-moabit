@@ -389,6 +389,9 @@ test('loot hints mark nearby lootable buildings, containers and cars, nearest fi
  assert.deepEqual(Array.from(L,q=>q.k+Math.round(q.d)),['c30','b60','d100'],'nearest first, out of range and looted ones skipped');
  c.P.dead=1;assert.equal(c.f().length,0);
  assert.match(h,/drawSpots\(\);drawLootHints\(\);/);
+ assert.deepEqual(Array.from(L,q=>q.rr),[26,15,16],'tight radius per loot kind');
+ assert.match(h,/const st=W3;st\.frame=\(st\.frame\|\|0\)\+1;lootRings3\(st\);/,'rings live in the 3D scene, so buildings hide them');
+ assert.ok(!/function drawLootHints\(\)\{[^\n]*ctx\./.test(h),'no 2D overlay drawn on top of buildings');
 });
 test('visitors walking to a player behind the closed wall take the nearest gate instead of pressing against the wall',()=>{
  const g=(n,e)=>{const a=h.indexOf(n);return h.slice(a,h.indexOf(e,a))};

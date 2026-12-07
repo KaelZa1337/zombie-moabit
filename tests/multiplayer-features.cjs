@@ -233,6 +233,7 @@ const poll = (fn,timeout=20000) => expect.poll(fn,{timeout,intervals:[50]});
   // 3n. Beute-Markierung: Gast sieht die Markierung, plündert, danach ist das Gebäude auch beim Host nicht mehr markiert.
   const lb=await guest.evaluate(async()=>{const d=__zdbg(),b=d.blds.find(b=>b.loot&&!(b.cd>0)&&b.door&&Math.hypot(b.cx-d.BX,b.cy-d.BY)>700);const n=b.dn||[0,1];d.P.x=b.door[0]+n[0]*60;d.P.y=b.door[1]+n[1]*60;return b.id});
   await poll(()=>guest.evaluate(id=>__zdbg().lootHints().some(q=>q.o.id===id),lb),15000).toBe(true);
+  await poll(()=>guest.evaluate(()=>{const W=__zdbg().W3;return !!(W&&W.lootR&&W.lootR.some(g=>g.visible&&g.scale.x<=30))}),15000).toBe(true);
   await host.evaluate(id=>{const d=__zdbg(),b=d.blds.find(q=>q.id===id);d.P.x=b.door[0]+(b.dn||[0,1])[0]*60;d.P.y=b.door[1]+(b.dn||[0,1])[1]*60},lb);
   await poll(()=>host.evaluate(id=>__zdbg().lootHints().some(q=>q.o.id===id),lb),15000).toBe(true);
   await guest.evaluate(id=>{const d=__zdbg();d.doAct(d.blds.find(q=>q.id===id))},lb);
