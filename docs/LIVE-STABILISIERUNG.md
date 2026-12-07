@@ -599,6 +599,13 @@ Stadttüren entstehen beim Weltaufbau als ein Mesh aus den Kartendaten
 Umschauen sind reine Darstellung. `stepDust` hat eine Partikelgrenze statt der
 `eco`-Prüfung. Mehrspieler-Prüfschritte 3p und 3q.
 
+CI-Ausfall 51ea3ba (vorher schon bei ea349e9 und d5347d4): Im Smoke-Test lud
+der Tab „Zweiter Host“ im selben Browser-Kontext wie das laufende Host-Spiel
+nicht innerhalb von 120 s. Headless-Chromium drosselt den laufenden Tab nicht,
+echte Browser tun das im Hintergrund. Der Test friert den Host-Tab per CDP
+(`Page.setWebLifecycleState`) nur während des Ladens ein. Die Tab-Sperre über
+Web Locks bleibt bestehen, alle Prüfungen sind unverändert.
+
 ## 07.12.2026 · Base 02
 
 Base-Gebäude sind gedrehte Rechtecke (`bbLayout`, `bbHit`, `bbPts`); das

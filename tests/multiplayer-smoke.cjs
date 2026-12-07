@@ -97,7 +97,13 @@ broker.on('publish',(packet,client)=>{
   console.log('A second guest tab could play the character only after the first left.');
 
 
-  const secondHost=await lobby('Zweiter Host',host.context());
+  // Echte Browser drosseln den laufenden Spiel-Tab im Hintergrund, Headless-Chromium nicht: Ohne das nimmt das laufende Spiel
+  // dem neuen Tab im selben Renderer auf dem CI-Rechner gelegentlich alle Rechenzeit (page.goto > 120 s). Die Tab-Sperre (Web Locks) bleibt dabei bestehen.
+  const hostCdp=await host.context().newCDPSession(host);
+  await hostCdp.send('Page.setWebLifecycleState',{state:'frozen'});
+  let secondHost;
+  try{secondHost=await lobby('Zweiter Host',host.context())}
+  finally{await hostCdp.send('Page.setWebLifecycleState',{state:'active'})}
   const existingSlot=secondHost.locator('#slotP .slotb[data-s="'+slotId+'"]');
   await secondHost.locator('#netHostB').click();
   await existingSlot.click();
