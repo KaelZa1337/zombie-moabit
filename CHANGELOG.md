@@ -7,6 +7,7 @@ Unreleased – Entwicklungsbranch, keine Live-Freigabe. Auswahl aus bisherigen P
 - 07.12.2026 · Spielstart hängt nicht mehr an Google Fonts: Die Schrift lädt nicht mehr blockierend. Antwortete der Schriftserver nicht, startete das Spiel bisher gar nicht. Ursache der gelegentlich fehlgeschlagenen Mehrspieler-CI-Läufe. Neuer Browser-Test.
 
 ## Oberfläche
+- 07.12.2026 · Schnellzugriffe 01: Neben dem Menüknopf liegen jetzt „Waffe“ (Nah-/Fernkampf wechseln), „Essen“ (satt und Durst weg) und „Heilen“ (Medizin, mit Anzahl). Die Knöpfe sind abgedunkelt, wenn nichts geht, und leuchten orange bei Hunger, Durst, wenig Leben oder Infektion. Am PC über die Tasten 1–3, die sich umbelegen lassen. Auch im Mehrspieler.
 - 07.12.2026 · Beute-Markierung 01: Plünderbare Gebäude, Container, Kisten und Autos im Umkreis bekommen beim Annähern einen pulsierenden goldenen Ring und einen Pfeil; das gerade wählbare Ziel ist heller und trägt seinen Namen. Höchstens sechs Markierungen, geplünderte entfallen. Gilt für Host und Gäste.
 - 07.12.2026 · Tagesaufgaben: Abgeholte Aufgaben verschwinden aus der Liste; nach dem Tagesbonus bleibt nur der Hinweis „Alle Tagesaufgaben erledigt“.
 - 07.12.2026 · Fehler behoben: Ayston und Baris hingen manchmal am Base-Tor. Sie liefen schräg vor der Mauer dem Zombie-Wegfeld nach, das direkt gegen die Mauer zeigte. Besucher nehmen jetzt bei geschlossener Mauer zuerst das nächste Tor.

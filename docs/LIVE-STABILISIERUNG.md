@@ -592,6 +592,11 @@ Inventar-Filter und -Sortierung sind reine Geräteeinstellungen (`za_invui`).
 `updDrops`: volle Munitionsarten zählen als voll, damit Kisten nicht mehr
 angezogen werden und am Spielerfuß hängen bleiben. Mehrspieler-Schritte 3k und 3l.
 
+## 07.12.2026 · Schnellzugriffe 01
+
+HUD-Knöpfe und Tasten 1–3 rufen die vorhandenen Menüaktionen auf. Spielstand
+und Netzformat bleiben unverändert. Mehrspieler-Prüfschritt 3r.
+
 ## 07.12.2026 · Stadtgebäude 01 und Animationen 02
 
 Stadttüren entstehen beim Weltaufbau als ein Mesh aus den Kartendaten

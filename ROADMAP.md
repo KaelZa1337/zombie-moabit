@@ -52,7 +52,8 @@ Inventar, Karte, HUD, Schnellzugriffe und Touch-Steuerung.
 - [x] Inventar 01: Ersatzteile nach Platz filtern, nach Beste/Seltenheit/Stufe/Neueste sortieren, Prozentvergleich mit dem angelegten Teil (auch beim Gast).
 - [x] Beute-Markierung 01: plünderbare Gebäude, Container, Kisten und Autos leuchten beim Annähern mit Ring und Pfeil auf.
 - [x] Tagesaufgaben: abgeholte Aufgaben verschwinden aus der Liste.
-- [ ] Schnellzugriffe und Touch-Steuerung.
+- [x] Schnellzugriffe 01: Waffe wechseln, Essen & Trinken und Heilen als HUD-Knöpfe neben dem Menü (Touch) und Tasten 1–3 (PC), mit Zustandsanzeige; Host/Gast-Test 3r.
+- [ ] Touch-Steuerung: weitere Verbesserungen (Zielhilfe, Knopfgrößen nach Rückmeldung).
 ## P7 Freigabe
 Performance, Regression, reale Multiplayer-Prüfung, Vorschau; main wird nach bestandenen Prüfungen automatisch aktualisiert (siehe AGENTS.md).
 ## Arbeitsweise

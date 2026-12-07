@@ -263,6 +263,16 @@ const poll = (fn,timeout=20000) => expect.poll(fn,{timeout,intervals:[50]});
   await poll(()=>guest.evaluate(()=>__zdbg().parts.filter(p=>p.dust).length),20000).toBeGreaterThan(0);
   await host.evaluate(()=>{const d=__zdbg(),i=d.zs.indexOf(window.__bz);if(i>=0)d.zs.splice(i,1)});
   console.log('Guest saw step dust from the host brute.');
+  // 3r. Schnellzugriffe 01: Gast wechselt per HUD-Knopf die Waffe und heilt sich; der Host sieht die neue Waffe und das höhere Leben.
+  const gw=await guest.evaluate(()=>{const d=__zdbg(),cur=d.item(d.me.eq.w),isR=cur&&d.idef(cur).ty==='r',b=isR?'pipe':'pistol';d.me.inv.push({id:'qtest',k:'w',b,r:1,u:0});d.me.med=1;d.P.hp=d.S().maxHp*.3;return b});
+  await poll(()=>guest.evaluate(()=>document.querySelector('#qW').classList.contains('off')),5000).toBe(false);
+  await guest.locator('#qW').click();
+  await poll(()=>host.evaluate(()=>{const g=[...__zdbg().peers.values()].find(p=>!p.lob);return g&&g.w}),20000).toBe(gw);
+  const hp0=await host.evaluate(()=>[...__zdbg().peers.values()].find(p=>!p.lob).hp);
+  await guest.locator('#qM').click();
+  assert.equal(await guest.evaluate(()=>__zdbg().me.med),0);
+  await poll(()=>host.evaluate(()=>[...__zdbg().peers.values()].find(p=>!p.lob).hp),20000).toBeGreaterThan(hp0);
+  console.log('Guest used the quick bar (weapon swap, heal) and the host saw both.');
 
   // 4. Mauerschaden des Hosts ist beim Gast in derselben Stufe sichtbar.
   await host.evaluate(()=>{const d=__zdbg();d.dbgSet('toSpawn',50);d.dbgSet('phase','night');d.dbgSet('wallHp',d.wallMax(d.base.b.wall)*.2)});

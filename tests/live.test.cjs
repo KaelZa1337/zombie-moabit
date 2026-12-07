@@ -428,3 +428,11 @@ test('animations 02: own gait per zombie type, idle look-around and step dust fo
  assert.match(h,/zGait\(z,u\);zPose\(z,u\);/);assert.match(h,/figDust\(P,'_sd'/);assert.match(h,/figDust\(p,'_sd'/,'peers kick up dust too');
  assert.match(h,/u\.head\.rotation\.y\+=\(Math\.sin\(q\)\*\.55/,'idle figures look around');
 });
+test('quick bar 01: weapon swap, eat & drink and heal straight from the HUD and keys 1–3',()=>{
+ for(const id of ['qW','qE','qM'])assert.match(h,new RegExp('<button class="qb" id="'+id+'"'),id+' button in the HUD bar');
+ assert.match(h,/for\(const \[id,a\] of \[\['#qW','swap'\],\['#qE','qeat'\],\['#qM','med'\]\]\)/,'buttons run the same actions as the menu');
+ assert.match(h,/swap:'1',eat:'2',med:'3'\}/,'default keys 1–3, rebindable');
+ assert.match(h,/function swapWpn\(\)\{P\.rl=0;const nx=swapCand\(\);/,'swap and quick bar share one weapon choice');
+ assert.match(h,/function medOk\(\)\{const ib=inBase\(\),lm=base\.res\.med\|\|0;return\(\(ib&&lm>0\)\|\|me\.med>0\)&&\(me\.inf>0\|\|P\.hp<S\(\)\.maxHp\)\}/,'heal follows the menu rule');
+ assert.match(h,/@media \(pointer:coarse\)\{#mbar \.qb \.qk\{display:none\}\}/,'key hints only with a keyboard');
+});
