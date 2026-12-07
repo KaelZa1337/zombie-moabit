@@ -107,6 +107,15 @@ const poll = (fn,timeout=20000) => expect.poll(fn,{timeout,intervals:[50]});
   assert.ok(got.wood>0&&got.metal>0);
   console.log('Guest collected resident production into the shared base.');
 
+  // 3d. Türme und Wachen rechnet nur der Host: ein untätiger Gast meldet keine Treffer.
+  const hit0=await host.evaluate(()=>__zdbg().NET.conns.reduce((n,c)=>n+(c.hitN|0),0));
+  await host.evaluate(()=>{const d=__zdbg();d.op(B=>{B.tur[0]=Math.max(1,B.tur[0]|0)});const x=d.BX-d.BH,y=d.BY-d.BH;window.__tz3=[];for(const k of [0,1,2]){const z=d.mkZ('walker',x+60+k*20,y+40,1,true);z.rise=1;z.hp=z.max=1e7;z.sp=0;d.zs.push(z);__tz3.push(z)}});
+  await poll(()=>host.evaluate(()=>__tz3.some(z=>z.hp<1e7)),20000).toBe(true);
+  await host.waitForTimeout(4000);
+  assert.equal(await host.evaluate(()=>__zdbg().NET.conns.reduce((n,c)=>n+(c.hitN|0),0)),hit0,'guest turret simulation must not report damage');
+  await host.evaluate(()=>{for(const z of __tz3)z.dead=1});
+  console.log('Turret damage is counted once, on the host.');
+
   // 4. Mauerschaden des Hosts ist beim Gast in derselben Stufe sichtbar.
   await host.evaluate(()=>{const d=__zdbg();d.dbgSet('toSpawn',50);d.dbgSet('phase','night');d.dbgSet('wallHp',d.wallMax(d.base.b.wall)*.2)});
   await poll(()=>guest.evaluate(()=>__zdbg().wallDmgStage())).toBe(2);

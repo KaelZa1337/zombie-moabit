@@ -516,3 +516,10 @@ Objekt `PRODO` (Aktion „Abholen“), `doAct` bucht über `op` mit
 Beeten 0–5 den Schlüssel `p`; `applyDiff` führt `gh` bereits per
 Maximum zusammen. Die Kiste steht mit `BH` skaliert zwischen Platz und
 Unterkünften.
+
+## 07.12.2026 · Mehrspieler: Verteidigungsschaden nur beim Host
+
+`hurtZ` kehrt auf Gästen für alle Quellen außer eigenen Spielertreffern
+(`fromP===true||fromP===1`) sofort zurück. Turm-, Wachen-, Kasernen- und
+Fallentreffer, die der Gast lokal simuliert, erzeugen damit kein
+`netHitOut` mehr; der Host bleibt allein maßgeblich.
