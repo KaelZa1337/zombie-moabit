@@ -315,5 +315,18 @@ test('special places pick landmarks, get occupied by raiders and pay a bonus aft
  A.spotsWatch();assert.match(toasts.at(-1),/besetzt/);
  A.spotsUpd(1);assert.equal(B.sp.sp0.o,1,'still occupied while raiders live');
  for(const z of c.zs)z.dead=1;A.spotsUpd(1);assert.deepEqual(JSON.parse(JSON.stringify(B.sp.sp0)),{r:0,o:0,b:1});A.spotsWatch();assert.match(toasts.at(-1),/befreit/);
- assert.match(h,/b\.sp=b\.sp&&typeof b\.sp==='object'/);assert.match(h,/'camp','bq','sp'\]/);
+ assert.match(h,/b\.sp=b\.sp&&typeof b\.sp==='object'/);assert.match(h,/'camp','bq','sp'[\],]/);
+});
+test('the trader caravan moves by clock along its route, waits at the base and leaves again',()=>{
+ const src=h.slice(h.indexOf('/* Händlerkarawane'),h.indexOf('function mkZ('));
+ const c={dist:(a,b,x,y)=>Math.hypot(a-x,b-y),clamp:(v,a,b)=>Math.min(b,Math.max(a,v)),rr:(a,b)=>a,Math,Date,base:{b:{armory:0}},WPN:{pistol:{n:'P',t:1},rpg:{n:'R',t:5}},ARM:{helm1:{n:'H',t:1},tshirt:{n:'T',t:0}},ri:(a,b)=>a};
+ vm.runInNewContext(src+';this.api={caraPos,caraAt,caraEnd,caraOffers}',c);const A=c.api;
+ const car={id:'c1',t0:0,pts:[[0,0],[450,0],[450,450]],of:[]};
+ assert.equal(A.caraPos(car,-1),null);const go=A.caraPos(car,5000);assert.equal(go.ph,'go');assert.equal(go.d,225);
+ const at=A.caraAt(car,600);assert.deepEqual([at.x,at.y],[450,150]);
+ const stay=A.caraPos(car,30000);assert.equal(stay.ph,'stay');assert.equal(stay.d,900);assert.equal(stay.left,170);
+ const back=A.caraPos(car,(20+180+2)*1000);assert.equal(back.ph,'leave');assert.equal(back.back,1);assert.equal(back.d,810);
+ assert.equal(A.caraPos(car,A.caraEnd(car)+1),null,'gone after leaving');
+ const of=A.caraOffers();assert.equal(of.length,2,'only items up to armory tier + 2, never tier 0');assert.ok(of.every(o=>o.r>=2&&o.p>0&&o.s===0));
+ assert.match(h,/'camp','bq','sp','car'\]/);assert.match(h,/b\.car=b\.car&&typeof b\.car==='object'/);
 });

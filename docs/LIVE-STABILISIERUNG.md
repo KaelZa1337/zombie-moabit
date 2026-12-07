@@ -571,3 +571,10 @@ Horde, Aufräumen lässt `z.gp` stehen. Projektile `rbul` nur beim Host
 (`rbulUpd` neben `updAcid`). Orte: `SPOTK`, `spots()`, `spotSt(id)`,
 `spotsUpd` (Host), `spotsWatch` (alle, Meldungen), `drawSpots`, Modelle in
 eigener Gruppe `st.spotG` mit Signatur aus Besetzung/Füllung/Bonus.
+
+## 07.12.2026 · Händlerkarawane 01
+
+Zeitbasiert statt positionssynchron: `base.car.t0` und `pts` reichen,
+`caraPos(c,now)` liefert Phase und Wegstrecke, `caraAt` die Koordinaten.
+`caraUpd` (Host) legt an und räumt nach `caraEnd` ab; `caraWatch` meldet
+Phasenwechsel bei allen. Kauf über Aktion `cbuy:i` im Fenster `p_cara`.

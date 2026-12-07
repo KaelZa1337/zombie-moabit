@@ -164,6 +164,22 @@ const poll = (fn,timeout=20000) => expect.poll(fn,{timeout,intervals:[50]});
   assert.ok(await guest.evaluate(()=>__zdbg().me.inv.length)>=inv0+2,'guest got rare loot plus bonus');
   console.log('Guest fought raiders at a special place and looted the shared chest.');
 
+  // 3i. Händlerkarawane: Gast sieht dieselbe Karawane an derselben Stelle und kauft; der Host sieht das Angebot als verkauft.
+  const car=await host.evaluate(()=>{const d=__zdbg();d.base.wave=3;d.dbgSet('phase','day');d.caT=0;d.caraUpd(.1);const c=d.base.car;if(!c)return null;const L=d.caraPos(c,Date.now()).L;d.op(B=>{B.car.t0=Date.now()-(L/45+5)*1000});return c.id});
+  assert.ok(car,'host created a caravan');
+  await poll(()=>guest.evaluate(id=>{const d=__zdbg(),p=d.caraPos(d.base.car,Date.now());return d.base.car&&d.base.car.id===id&&p?p.ph:''},car)).toBe('stay');
+  const hp=await host.evaluate(()=>{const d=__zdbg(),c=d.base.car,q=d.caraAt(c,d.caraPos(c,Date.now()).d);return [Math.round(q.x),Math.round(q.y)]});
+  const gp=await guest.evaluate(()=>{const d=__zdbg(),c=d.base.car,q=d.caraAt(c,d.caraPos(c,Date.now()).d);return [Math.round(q.x),Math.round(q.y)]});
+  assert.deepEqual(gp,hp,'caravan stands at the same place for host and guest');
+  for(let i=0;i<5&&await guest.locator('#stOk').isVisible();i++){await guest.locator('#stOk').click();await guest.waitForTimeout(300)}
+  const gi0=await guest.evaluate(()=>__zdbg().me.inv.length);
+  await guest.evaluate(()=>{const d=__zdbg(),c=d.base.car,q=d.caraAt(c,d.caraPos(c,Date.now()).d);d.me.cash=5000;d.P.x=q.x+15;d.P.y=q.y+15;d.doAct(d.nearest().o)});
+  await guest.locator('#pop [data-a="cbuy:0"]').click();
+  await poll(()=>host.evaluate(()=>__zdbg().base.car.of[0].s)).toBe(1);
+  assert.equal(await guest.evaluate(()=>__zdbg().me.inv.length),gi0+1);
+  await guest.evaluate(()=>{document.querySelector('#scrim')&&document.querySelector('#scrim').click()});
+  console.log('Guest traded with the same caravan the host sees.');
+
   // 4. Mauerschaden des Hosts ist beim Gast in derselben Stufe sichtbar.
   await host.evaluate(()=>{const d=__zdbg();d.dbgSet('toSpawn',50);d.dbgSet('phase','night');d.dbgSet('wallHp',d.wallMax(d.base.b.wall)*.2)});
   await poll(()=>guest.evaluate(()=>__zdbg().wallDmgStage())).toBe(2);
