@@ -136,6 +136,16 @@ const poll = (fn,timeout=20000) => expect.poll(fn,{timeout,intervals:[50]});
   await host.evaluate(()=>{const d=__zdbg();for(const z of __tq)z.dead=1;d.op(B=>{B.traps=(B.traps||[]).filter(t=>t.id!=='tsh'&&t.id!=='tfi')});d.trapsChanged()});
   console.log('Guest saw the shock and fire traps and their effects.');
 
+  // 3g. Wandernde Horde: Gast sieht den Kartenmarker und bekommt nach dem Zerschlagen die Beutekiste.
+  await poll(()=>host.evaluate(()=>{const d=__zdbg();return d.HRD?1:d.hordeStart()}),20000).toBe(1);
+  const hc=await host.evaluate(()=>{const c=__zdbg().hrdC;return [c.x,c.y]});
+  await poll(()=>guest.evaluate(()=>{const c=__zdbg().hrdC;return !!c})).toBe(true);
+  assert.ok(await guest.evaluate(([x,y])=>{const c=__zdbg().hrdC;return Math.hypot(c.x-x,c.y-y)<400},hc),'guest marker is near the host horde');
+  await host.evaluate(()=>{const d=__zdbg();for(const z of d.zs.filter(z=>z.hrd))d.hurtZ(z,1e7,true,1,0)});
+  await poll(()=>guest.evaluate(()=>__zdbg().supplies.some(q=>q.id[0]==='h'))).toBe(true);
+  await poll(()=>guest.evaluate(()=>__zdbg().hrdC)).toBe(null);
+  console.log('Guest saw the horde on the map and received its loot crate.');
+
   // 4. Mauerschaden des Hosts ist beim Gast in derselben Stufe sichtbar.
   await host.evaluate(()=>{const d=__zdbg();d.dbgSet('toSpawn',50);d.dbgSet('phase','night');d.dbgSet('wallHp',d.wallMax(d.base.b.wall)*.2)});
   await poll(()=>guest.evaluate(()=>__zdbg().wallDmgStage())).toBe(2);

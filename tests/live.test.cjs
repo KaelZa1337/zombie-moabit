@@ -270,3 +270,19 @@ test('shock and fire traps run on the host and send their effects to guests',()=
  assert.equal(safe({t:'tfx',k:'zap',x:1,y:2,l:[[1,2]]}),true);assert.equal(safe({t:'tfx',k:'zap',x:1,y:2,l:[[1,2],[1,2],[1,2],[1,2]]}),false);assert.equal(safe({t:'tfx',k:'fire',x:'1',y:2}),false);
  for(const k of ['shock','fire'])assert.ok(h.includes(`${k}:{n:`));
 });
+test('a wandering horde follows a road, is kept alive while travelling and leaves loot when wiped out',()=>{
+ const src=h.slice(h.indexOf('/* Wandernde Horde'),h.indexOf('let dropN=0;function dropRes('));
+ const toasts=[],sent=[],sup=[];let id=0;
+ const c={isCl:()=>false,started:true,phase:'day',base:{wave:6},zs:[],rr:(a,b)=>(a+b)/2,ri:(a,b)=>a,Math,plPos:()=>[{x:0,y:0}],dist:(a,b,x,y)=>Math.hypot(a-x,b-y),freeC:()=>true,isUG:()=>false,BX:-5000,BY:-5000,BH:100,
+  MAP:{roads:[{c:1,p:[1000,0,1500,0]},{c:1,p:[1500,0,1500,600]}]},gt:0,toast:(m)=>toasts.push(m),sfx:()=>{},netSend:m=>sent.push(m),addSupply:(...a)=>sup.push(a),
+  mkZ:(type,x,y)=>({id:++id,type,x,y})};
+ c.minPl=(x,y,PL)=>Math.min(...PL.map(q=>Math.hypot(q.x-x,q.y-y)));
+ vm.runInNewContext(src+';this.api={hordeStart,hordeUpd,hordeNet,get H(){return HRD},get C(){return hrdC}}',c);const A=c.api;
+ assert.equal(A.hordeStart(),1);assert.equal(c.zs.length,11,'8 + wave/2 zombies');assert.ok(c.zs.some(z=>z.type==='brute')&&c.zs.some(z=>z.type==='screamer'));
+ assert.ok(c.zs.every(z=>z.hrd===A.H.id));assert.equal(A.H.pts.length,3,'connected roads are chained');assert.equal(toasts.length,1);
+ for(const z of c.zs){z.x=A.H.x;z.y=A.H.y}const x0=A.H.x;A.hordeUpd(1);assert.ok(A.H.x>x0,'anchor advances while the group keeps up');
+ for(const z of c.zs){z.x=A.H.x-400;z.y=0}const x1=A.H.x;A.hordeUpd(1);assert.equal(A.H.x,x1,'anchor waits for the group');
+ for(const z of c.zs)z.dead=1;A.hordeUpd(1);assert.equal(A.H,null);assert.equal(sup.length,1,'loot crate after wipe');assert.equal(sent[0].t,'sup');assert.equal(sent[0].h,1);
+ A.hordeNet([5,6]);assert.deepEqual(JSON.parse(JSON.stringify(A.C)),{x:5,y:6});const n=toasts.length;A.hordeNet([7,8]);assert.equal(toasts.length,n,'guest is told only once');A.hordeNet(0);assert.equal(A.C,null);
+ assert.ok(h.includes('!(!z.w&&!z.hrd&&minPl(z.x,z.y,PL)>1900)'),'travelling horde is not culled');
+});

@@ -542,3 +542,13 @@ lokal an und sendet `{t:'tfx',k,x,y[,l][,d]}` an alle Verbindungen;
 `drawTrapFx()` zeichnet Blitzbögen (0,3 s) und Bodenfeuer im 2D-Overlay.
 Die Overlay-Leinwand ist transparent, additive Mischmodi wirken dort
 nicht; deshalb deckende Farben.
+
+## 07.12.2026 · Wandernde Horde 01
+
+`hordeUpd(dt)` läuft beim Host neben `updSupply`. Der Zombie-Zweig für
+Nicht-Wellenzombies kennt eine neue Stufe zwischen Geräuschziel und
+Herumstreunen: `z.hrd` folgt `HRD.x/y` plus Versatz. Der Aufräumfilter
+lässt `z.hrd` stehen. `addSupply` nimmt optional Landezeit und Meldung;
+die `sup`-Nachricht trägt dafür `h:1`. Das `zs`-Paket enthält `hd`
+(Mittelpunkt oder 0), `netApplyZs` ruft `hordeNet`. Ältere Gäste ignorieren
+`hd` und zeigen bei der Kiste die Luftabwurf-Meldung.
