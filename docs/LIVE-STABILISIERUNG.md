@@ -523,3 +523,11 @@ Unterkünften.
 (`fromP===true||fromP===1`) sofort zurück. Turm-, Wachen-, Kasernen- und
 Fallentreffer, die der Gast lokal simuliert, erzeugen damit kein
 `netHitOut` mehr; der Host bleibt allein maßgeblich.
+
+## 07.12.2026 · Verteidigung 01
+
+Die Turmschleife ruft `turPick(t,tl)` und merkt das Ziel in `t.tg`.
+`drawTurAim()` läuft im 2D-Overlay direkt vor `drawHitMk()`. Beides ist
+reine Client-Darstellung bzw. Host-Schadensberechnung; Gäste melden
+Turmtreffer seit dem vorigen Fix nicht mehr. Test-Hook um `turrets` und
+`turPick` erweitert.

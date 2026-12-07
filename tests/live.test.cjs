@@ -242,3 +242,13 @@ test('resident production fills over time, scales with housing and survives base
  assert.equal(at(1e6,1).wood,10,'missing timestamp or old saves give one full crate');
  assert.match(h,/\/\^\(\[0-5\]\|p\)\$\/\.test\(k\)/,'fixBase keeps the production timestamp');
 });
+test('turrets prefer dangerous zombies and zombies at the wall, but keep range limits',()=>{
+ const start=h.indexOf('const TPRI=');const src=h.slice(start,h.indexOf('function drawTurAim('));
+ const c={zs:[],BX:0,BY:0,BH:100,turRange:()=>300,dist:(a,b,x,y)=>Math.hypot(a-x,b-y)};const f=vm.runInNewContext(src+';turPick',c);
+ const t={x:0,y:-300};const w={type:'walker',x:0,y:-250},s={type:'screamer',x:0,y:-200},far={type:'screamer',x:0,y:200};c.zs.push(w,s,far);
+ assert.equal(f(t,1),s,'screamer beats a closer walker');
+ s.dead=1;assert.equal(f(t,1),w,'dead targets are ignored');
+ c.zs.length=0;const a={type:'walker',x:130,y:-300},b={type:'walker',x:0,y:-140};c.zs.push(a,b);assert.equal(f(t,1),b,'zombie at the wall beats a slightly closer one outside');
+ c.zs.length=0;c.zs.push(far);assert.equal(f(t,1),null,'targets outside the range are ignored');
+ assert.ok(h.includes('drawTurAim();drawHitMk();'));
+});

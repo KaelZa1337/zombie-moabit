@@ -116,6 +116,14 @@ const poll = (fn,timeout=20000) => expect.poll(fn,{timeout,intervals:[50]});
   await host.evaluate(()=>{for(const z of __tz3)z.dead=1});
   console.log('Turret damage is counted once, on the host.');
 
+  // 3e. Zielwahl der Türme: Host und Gast zeigen dasselbe Vorrangziel (Kreischer vor näherem Läufer).
+  await host.evaluate(()=>{const d=__zdbg(),t=d.turrets[0];for(const z of __tz3)z.dead=1;window.__tp=[];
+   const w=d.mkZ('walker',t.x-70,t.y-20,1,true),s=d.mkZ('screamer',t.x-150,t.y-60,1,true);for(const z of [w,s]){z.rise=1;z.hp=z.max=1e7;z.sp=0;d.zs.push(z);__tp.push(z)}s.scr=1e9;s.scT=-99});
+  await poll(()=>host.evaluate(()=>{const t=__zdbg().turrets[0];return t.tg?t.tg.type:''})).toBe('screamer');
+  await poll(()=>guest.evaluate(()=>{const t=__zdbg().turrets[0];return t.tg&&!t.tg.dead?t.tg.type:''}),30000).toBe('screamer');
+  await host.evaluate(()=>{for(const z of __tp)z.dead=1});
+  console.log('Host and guest turrets aim at the same priority target.');
+
   // 4. Mauerschaden des Hosts ist beim Gast in derselben Stufe sichtbar.
   await host.evaluate(()=>{const d=__zdbg();d.dbgSet('toSpawn',50);d.dbgSet('phase','night');d.dbgSet('wallHp',d.wallMax(d.base.b.wall)*.2)});
   await poll(()=>guest.evaluate(()=>__zdbg().wallDmgStage())).toBe(2);
