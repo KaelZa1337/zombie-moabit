@@ -375,3 +375,18 @@ test('the subway connects Birkenstraße and Turmstraße with a tunnel wide enoug
  assert.ok(U.train.every(([x,y])=>y>tu[1]&&y<tu[1]+tu[3]),'the train stands in the tunnel');
  assert.match(h,/d\.props=d\.props\.filter\(q=>q\[0\]!=='bus'\|\|!ub\.some/);assert.match(h,/q\[0\]==='ub'&&dist\(q\[1\],q\[2\],x,y\)<75/);
 });
+test('claimed daily tasks disappear from the goals list and the bonus card closes the day',()=>{
+ assert.match(h,/\+d\.q\.map\(\(q,i\)=>\{if\(q\.c\)return '';/,'claimed tasks are not rendered');
+ assert.match(h,/d\.b\?`<div class="card dqdone"><div><b>Alle Tagesaufgaben erledigt<\/b>/,'after the bonus only a short note remains');
+ const a=h.indexOf('function dailyReady('),src=h.slice(a,h.indexOf('\n',a));const c={me:{day:{q:[{c:1,n:1,k:'kill',s:0},{c:0,n:1,k:'kill',s:0}],b:0},st:{kill:5}},dProg:q=>Math.min(q.n,5-q.s)};
+ vm.runInNewContext(src+';this.f=dailyReady',c);assert.equal(c.f(),1,'only unclaimed finished tasks count for the HUD hint');
+});
+test('loot hints mark nearby lootable buildings, containers and cars, nearest first, never empty ones',()=>{
+ const a=h.indexOf('/* Beute-Markierung 01'),src=h.slice(a,h.indexOf('function drawLootHints(',a));
+ const B={loot:1,cd:0};const c={P:{x:0,y:0,dead:0},started:true,dist:(a,b,x,y)=>Math.hypot(a-x,b-y),isUG:()=>false,
+  W3:{lootB:[B,{loot:1,cd:30}],signP:[{gx:60,gy:0,h:30},{gx:20,gy:0,h:30}],inB:null},dumps:[{x:0,y:100,cd:0},{x:0,y:400,cd:0},{x:5,y:5,cd:9}],cars:[{x:-30,y:0,cd:0,cont:0}]};
+ vm.runInNewContext(src+';this.f=lootHints',c);const L=c.f();
+ assert.deepEqual(Array.from(L,q=>q.k+Math.round(q.d)),['c30','b60','d100'],'nearest first, out of range and looted ones skipped');
+ c.P.dead=1;assert.equal(c.f().length,0);
+ assert.match(h,/drawSpots\(\);drawLootHints\(\);/);
+});

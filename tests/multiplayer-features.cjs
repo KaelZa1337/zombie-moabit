@@ -230,6 +230,24 @@ const poll = (fn,timeout=20000) => expect.poll(fn,{timeout,intervals:[50]});
   await poll(()=>host.evaluate(([x,y])=>[...__zdbg().peers.values()].some(p=>!p.lob&&Math.hypot(p.x-x,p.y-y)<80),up),30000).toBe(true);
   console.log('Guest rode the subway from Birkenstraße to Turmstraße and the host saw it.');
 
+  // 3n. Beute-Markierung: Gast sieht die Markierung, plündert, danach ist das Gebäude auch beim Host nicht mehr markiert.
+  const lb=await guest.evaluate(async()=>{const d=__zdbg(),b=d.blds.find(b=>b.loot&&!(b.cd>0)&&b.door&&Math.hypot(b.cx-d.BX,b.cy-d.BY)>700);const n=b.dn||[0,1];d.P.x=b.door[0]+n[0]*60;d.P.y=b.door[1]+n[1]*60;return b.id});
+  await poll(()=>guest.evaluate(id=>__zdbg().lootHints().some(q=>q.o.id===id),lb),15000).toBe(true);
+  await host.evaluate(id=>{const d=__zdbg(),b=d.blds.find(q=>q.id===id);d.P.x=b.door[0]+(b.dn||[0,1])[0]*60;d.P.y=b.door[1]+(b.dn||[0,1])[1]*60},lb);
+  await poll(()=>host.evaluate(id=>__zdbg().lootHints().some(q=>q.o.id===id),lb),15000).toBe(true);
+  await guest.evaluate(id=>{const d=__zdbg();d.doAct(d.blds.find(q=>q.id===id))},lb);
+  await poll(()=>host.evaluate(id=>__zdbg().blds.find(q=>q.id===id).cd>0,lb),20000).toBe(true);
+  await poll(()=>host.evaluate(id=>__zdbg().lootHints().some(q=>q.o.id===id),lb)).toBe(false);
+  // Tagesaufgabe abholen: Karte verschwindet aus der Liste des Gasts.
+  await guest.evaluate(()=>{const me=__zdbg().me;me.tut=99;const q=me.day.q[0];me.st[q.k]=(me.st[q.k]||0)+q.n+5});
+  await guest.keyboard.press('Escape');
+  await guest.locator('#bMen').click();
+  await guest.locator('[data-t="goal"]').click();
+  await guest.locator('[data-a="dq:0"]').click();
+  await poll(()=>guest.locator('[data-a="dq:0"]').count()).toBe(0);
+  await guest.keyboard.press('Escape');
+  console.log('Guest saw loot hints, looted for both, and the claimed daily task left the list.');
+
   // 4. Mauerschaden des Hosts ist beim Gast in derselben Stufe sichtbar.
   await host.evaluate(()=>{const d=__zdbg();d.dbgSet('toSpawn',50);d.dbgSet('phase','night');d.dbgSet('wallHp',d.wallMax(d.base.b.wall)*.2)});
   await poll(()=>guest.evaluate(()=>__zdbg().wallDmgStage())).toBe(2);

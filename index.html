@@ -1084,9 +1084,9 @@ function lootHints(){const L=[],R=170;if(P.dead>0||!started)return L;const add=(
  for(const o of cars)if(!(o.cd>0))add(o,o.x,o.y,o.cont?30:22,o.cont?'d':'c');
  return L.sort((a,b)=>a.d-b.d).slice(0,6)}
 function drawLootHints(){const L=lootHints();lootHN=L.length;if(!L.length)return;const tgO=near&&near.k==='obj'?near.o:null;ctx.save();ctx.lineCap='round';
- for(const q of L){const tg=q.o===tgO,a=clamp(1.15-q.d/170,.25,1)*(tg?1:.85),pu=.5+.5*Math.sin(gt*5+q.x*.01),R=(q.k==='b'?30:q.k==='c'?28:22)*(1+.08*pu),col=tg?'#fff2b0':'#ffc23b';
-  ctx.globalAlpha=a*(.55+.35*pu);ctx.strokeStyle=col;ctx.lineWidth=tg?4:3;ctx.beginPath();let st0=0;for(let k=0;k<=24;k++){const t=k/24*Math.PI*2,[px,py,o]=proj3(q.x+Math.cos(t)*R,1,q.y+Math.sin(t)*R);if(!o){st0=0;continue}st0?ctx.lineTo(px,py):ctx.moveTo(px,py);st0=1}ctx.stroke();
-  const [sx,sy,ok]=proj3(q.x,q.h+6+Math.sin(gt*4+q.y*.01)*3,q.y);if(!ok)continue;const S=tg?11:8;ctx.globalAlpha=a;ctx.fillStyle=col;ctx.strokeStyle='rgba(20,14,4,.9)';ctx.lineWidth=2.5;ctx.beginPath();ctx.moveTo(sx-S,sy-S*1.1);ctx.lineTo(sx+S,sy-S*1.1);ctx.lineTo(sx,sy+S*.5);ctx.closePath();ctx.stroke();ctx.fill();
+ for(const q of L){const tg=q.o===tgO,a=clamp(1.3-q.d/170,.5,1)*(tg?1:.9),pu=.5+.5*Math.sin(gt*5+q.x*.01),R=(q.k==='b'?30:q.k==='c'?28:22)*(1+.08*pu),col=tg?'#fff2b0':'#ffc23b';
+  ctx.beginPath();let st0=0;for(let k=0;k<=24;k++){const t=k/24*Math.PI*2,[px,py,o]=proj3(q.x+Math.cos(t)*R,1,q.y+Math.sin(t)*R);if(!o){st0=0;continue}st0?ctx.lineTo(px,py):ctx.moveTo(px,py);st0=1}ctx.globalAlpha=a*(.18+.12*pu);ctx.fillStyle=col;ctx.fill();ctx.globalAlpha=a*.7;ctx.strokeStyle='rgba(20,14,4,.8)';ctx.lineWidth=tg?8:7;ctx.stroke();ctx.globalAlpha=a*(.75+.25*pu);ctx.strokeStyle=col;ctx.lineWidth=tg?4.5:3.5;ctx.stroke();
+  const [sx,sy,ok]=proj3(q.x,q.h+6+Math.sin(gt*4+q.y*.01)*3,q.y);if(!ok)continue;const S=tg?14:11;ctx.globalAlpha=a;ctx.fillStyle=col;ctx.strokeStyle='rgba(20,14,4,.9)';ctx.lineWidth=2.5;ctx.beginPath();ctx.moveTo(sx-S,sy-S*1.1);ctx.lineTo(sx+S,sy-S*1.1);ctx.lineTo(sx,sy+S*.5);ctx.closePath();ctx.stroke();ctx.fill();
   if(tg)txt(near.lab||'Plündern',sx,sy-S*1.1-12,11,'#2a1c04','rgba(255,214,110,.95)')}
  ctx.restore()}
 function drawTrapFx(){if(!tZap.length&&!tFire.length)return;tZap=tZap.filter(z=>gt-z.t<.3);tFire=tFire.filter(f=>gt<f.e);ctx.save();ctx.lineCap='round';ctx.lineJoin='round';
