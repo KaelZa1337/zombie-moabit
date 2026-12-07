@@ -504,3 +504,15 @@ Ring, Ton und Pose (`z.scT`, Mund `u.mouth`). Gäste erhalten den Schrei
 über Bit 128 im `zs`-Paket. `screamer` steht am Ende von `ZT`, damit
 bestehende Typindizes im Netz gleich bleiben; ältere Clients zeigen ihn
 als Walker.
+
+
+## 07.12.2026 · Produktion 01
+
+`prodAmt(B)` berechnet aus `B.b.housing`, `B.b.workshop` und
+`B.gh.p` die abholbare Menge; `prodStage` (0–4) steht in `baseSig` und
+steuert die Stapel der Kiste in `rebuildBase`. `nearest` liefert das
+Objekt `PRODO` (Aktion „Abholen“), `doAct` bucht über `op` mit
+`capAdd` und setzt `gh.p`. `fixBase` erlaubt in `gh` neben den
+Beeten 0–5 den Schlüssel `p`; `applyDiff` führt `gh` bereits per
+Maximum zusammen. Die Kiste steht mit `BH` skaliert zwischen Platz und
+Unterkünften.

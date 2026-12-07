@@ -96,6 +96,17 @@ const poll = (fn,timeout=20000) => expect.poll(fn,{timeout,intervals:[50]});
   await host.evaluate(()=>{__ss.dead=1;__sw.dead=1});
   console.log('Guest saw the screamer scream and nearby zombies were alarmed.');
 
+  // 3c. Produktion: Gast holt die Kiste ab, Host-Basis erhält die Rohstoffe und den neuen Zeitstempel.
+  await host.evaluate(()=>{const d=__zdbg();d.op(B=>{B.b.housing=Math.max(1,B.b.housing|0);B.gh=B.gh||{};B.gh.p=Date.now()-30*60000})});
+  await poll(()=>guest.evaluate(()=>{const d=__zdbg();return d.prodAmt().wood})).toBeGreaterThan(0);
+  const res0=await host.evaluate(()=>{const d=__zdbg();return [d.base.res.wood|0,d.base.res.metal|0]});
+  const got=await guest.evaluate(()=>{const d=__zdbg(),c=d.prodPos();d.P.x=c.x+20;d.P.y=c.y+10;const a=d.prodAmt();d.PRODO.x=c.x;d.PRODO.y=c.y;d.doAct(d.PRODO);return a});
+  await poll(()=>host.evaluate(()=>{const d=__zdbg();return d.base.res.wood|0})).toBeGreaterThan(res0[0]);
+  await poll(()=>host.evaluate(()=>__zdbg().prodAmt().wood)).toBe(0);
+  await poll(()=>guest.evaluate(()=>__zdbg().prodAmt().wood)).toBe(0);
+  assert.ok(got.wood>0&&got.metal>0);
+  console.log('Guest collected resident production into the shared base.');
+
   // 4. Mauerschaden des Hosts ist beim Gast in derselben Stufe sichtbar.
   await host.evaluate(()=>{const d=__zdbg();d.dbgSet('toSpawn',50);d.dbgSet('phase','night');d.dbgSet('wallHp',d.wallMax(d.base.b.wall)*.2)});
   await poll(()=>guest.evaluate(()=>__zdbg().wallDmgStage())).toBe(2);

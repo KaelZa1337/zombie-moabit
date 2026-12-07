@@ -231,3 +231,14 @@ test('zombie alarm reaches idle roamers once, screamers rally waves, and scream 
  const net=h.slice(h.indexOf('function zNetFx('),h.indexOf('function zAlarm('));assert.match(net,/scT\?\?-9\)<\.45\?128/);assert.match(net,/f&128&&!z\.fS/);
  assert.match(h,/screamer:\{hp:40/);assert.ok(h.indexOf("screamer:{hp")>h.indexOf("biker:{hp"),'new type is appended so network type indices stay stable');
 });
+
+test('resident production fills over time, scales with housing and survives base cleanup',()=>{
+ const start=h.indexOf('function prodAmt(');const src=h.slice(start,h.indexOf('\n',start));
+ const now=Date.now();const c={Date:{now:()=>now},base:null};const f=vm.runInNewContext(src+';prodAmt',c);
+ assert.deepEqual({...f({b:{housing:0},gh:{p:0}})},{wood:0,metal:0,f:0});
+ const at=(min,l,w=0)=>({...f({b:{housing:l,workshop:w},gh:{p:now-min*60000}})});
+ assert.equal(at(1,1).wood,2);assert.equal(at(1,1).metal,1);assert.equal(at(60,1).wood,10,'capped');assert.equal(at(60,1).metal,5);
+ assert.equal(at(60,3).wood,30);assert.equal(at(2.5,1).f,.5);assert.ok(at(4,1,4).metal>at(4,1).metal,'workshop speeds up metal');
+ assert.equal(at(1e6,1).wood,10,'missing timestamp or old saves give one full crate');
+ assert.match(h,/\/\^\(\[0-5\]\|p\)\$\/\.test\(k\)/,'fixBase keeps the production timestamp');
+});
