@@ -1,6 +1,7 @@
 # Entwicklungschronik
 Unreleased – Entwicklungsbranch, keine Live-Freigabe. Auswahl aus bisherigen Projektarbeiten; Git-Historie ist maßgeblich.
 ## Stabilisierung
+- 07.12.2026 · Three.js und Kartendaten aus index.html ausgelagert. Fehlt eine der Dateien, erscheint ein Hinweis mit „Neu laden“. Claude Code erhält Schnelltest, /grafikpaket und Playwright.
 - 06.12.2026 · Mehrspieler-Gastcharakter vor parallelen Schreibzugriffen geschützt. Die Reservierung bleibt bei Host-Wechsel und Wiederverbindung bestehen.
 - 06.12.2026 · Mehrspieler-Host-Slot exklusiv geöffnet und vor Löschung und Ersetzung geschützt. Lokaler Chromium/MQTT-Test für zwei Host-Tabs und Host-Übernahme bestanden.
 - 06.12.2026 · Gast- und Host-Speicherung der Mehrspielerbasis abgegrenzt. Lokal Beitritt, Wiederverbindung und Beenden des Gasts mit Chromium geprüft.

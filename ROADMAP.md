@@ -10,6 +10,7 @@ Stand 06.12.2026. Reihenfolge verbindlich, Detailvorschläge keine bereits imple
 - [x] Mehrspielerbasis vor lokalen Schreibzugriffen verbundener und getrennter Gäste schützen.
 - [x] Zwei Host-Tabs mit demselben Slot absichern und Host-Übernahme am lokalen MQTT-Broker prüfen.
 - [x] Zwei Gast-Tabs mit demselben Charakter in Browsern mit Web Locks absichern und erneuten Beitritt nach Freigabe prüfen.
+- [x] Three.js und Kartendaten auslagern, Offline-Update von der bisherigen Version prüfen.
 - [ ] Multiplayer-Nachrichten und echte Host/Client-Kompatibilität prüfen; keine Servermigration.
 - [x] Kurze Cloud-Baseline für Desktop und Touch-Simulation dokumentieren.
 - [ ] Performance auf echter Mobilhardware und Speicherwachstum über längere Sitzungen prüfen.

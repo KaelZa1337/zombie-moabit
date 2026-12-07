@@ -1,6 +1,6 @@
 # Test- und Freigaberegeln
 ## Bestehende CI
-.github/workflows/live-stability.yml: Push auf develop/live-stabilisierung, PR auf main; andere Arbeitsbranches benötigen lokale Tests bzw. geeigneten CI-Trigger. Überholte Runs werden abgebrochen. Preview benötigt test und browser.
+.github/workflows/live-stability.yml: Push auf Branches unter develop/, PR auf main; andere Arbeitsbranches benötigen lokale Tests bzw. geeigneten CI-Trigger. Überholte Runs werden abgebrochen. Preview benötigt test und browser.
 ## Reproduktion (Linux/Cloud)
 Node 22; Browser-Runner Ubuntu 24.04.
 ```sh
@@ -16,6 +16,8 @@ Serverbereitschaft sicherstellen; nach Tests Prozess beenden. Der Offline-Test n
 Bestehende Tests erhalten; bei jeder Änderung passende Regression ergänzen. Desktop und Touch-Smoke, native Spielstände und Import/Export/Reload/Start; fehlerhafte Saves, Quota, Rollback, Migration, Offline, Netzwerkgrenzen und Verbindungsabbrüche. Gameplay-Änderungen mit tatsächlicher Interaktion prüfen; Grafik mit Screenshots und visueller Kontrolle. Browser-Simulation ersetzt keine reale Geräteprüfung. FPS/Framezeiten und Speicher mit reproduzierbarer Szene messen; keine erfundenen Grenzwerte. Multiplayer mit echten Host/Client-Sitzungen verifizieren, soweit Umgebung erlaubt.
 ## Mehrtab-Regression
 Der Browser-Test verwendet zwei Tabs im selben Browserkontext. Ein belegter Einzelspielerstand lässt sich im zweiten Tab weder starten noch löschen oder durch ein neues Spiel ersetzen. Nach Schließen des ersten Tabs kann der zweite denselben Stand starten. Die Exklusivität verwendet Web Locks und wird über sicheres localhost getestet.
+## Ausgelagerte Spieldateien
+Die Funktionstests prüfen, dass Three.js und Kartendaten vorhanden, lesbar und im Offline-Cache sowie in der CI-Vorschau enthalten sind und dass Menü und Cache dieselbe Stadtgrafik-Nummer tragen. Zwei Browser-Tests blockieren je eine Datei und prüfen Hinweis, unveränderte Spielstände und den Start nach „Neu laden“.
 ## Freigabe
 Beide Jobs am selben Code-Stand grün; relevante Gameplay-Prüfungen bestanden; Vorschau-Artefakt tatsächlich starten, notwendige Assets prüfen; bekannte Grenzen dokumentieren. Keine Fehler durch Entfernen von Tests verstecken. Keine Live-Veröffentlichung ohne ausdrückliche Freigabe.
 ## Regression aus Run 47571662107

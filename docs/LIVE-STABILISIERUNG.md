@@ -417,3 +417,26 @@ Böe und individuelle Drift ergeben unterschiedliche Flugbahnen.
 Der Shader begrenzt die Bildschirmgröße jeder Flocke und blendet
 Partikel zu dicht an der Kamera oder in großer Entfernung weich aus.
 Der bestehende Partikelbudgetpfad für Desktop und Touch bleibt erhalten.
+
+
+## 07.12.2026 · Three.js und Kartendaten ausgelagert
+
+Ausgangsstand `e0fe539`. Die eingebettete Bibliothek und die Kartendaten
+belegten zwei Zeilen mit rund 608.000 und 83.000 Zeichen. Sie liegen
+jetzt in `lib/three-r149.min.js` und `map-data.js`. Die Kartendaten sind
+nach dem Umformatieren inhaltlich identisch. `window.__SA` bleibt in
+`index.html`, weil die Speicherpfade davon abhängen.
+
+Lädt eine der Dateien nicht, startet das Spielskript nicht und greift
+nicht auf Spielstände zu. Stattdessen erscheint ein Hinweis mit
+„Neu laden“. Der Service Worker nimmt beide Dateien in den Offline-Cache
+auf. Der Cache-Name erhält dafür den Zusatz `-1`.
+
+Lokal mit Node 22, Playwright 1.51.1 und Chromium 158 bestanden:
+Service-Worker-Syntax, 22 Funktionstests, 8 Browser-Tests. Der
+Mehrspieler-Smoke lief gegen die nach CI-Rezept zusammengestellten
+Vorschaudateien. Ein erster Lauf erreichte das von außen gesetzte Limit
+von 280 Sekunden, die Wiederholung bestand nach 299 Sekunden.
+Ein gesondertes Skript prüfte das Update von Stadtgrafik 09: Der alte
+Cache wird ersetzt und der vorhandene Spielstand startet offline.
+Echte Mobilgeräte wurden nicht geprüft.

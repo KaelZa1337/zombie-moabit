@@ -1,5 +1,5 @@
 # Projektstatus / Codex-Übergabe
-Stand 06.12.2026. Repository KaelZa1337/zombie-moabit, Entwicklungsbranch develop/live-stabilisierung; main bleibt unberührt.
+Stand 07.12.2026. Repository KaelZa1337/zombie-moabit, Entwicklungsbranch develop/live-stabilisierung; main bleibt unberührt.
 ## Verifizierter historischer CI-Stand
 [Run 47571662107](https://github.com/KaelZa1337/zombie-moabit/actions/runs/47571662107): Funktionstest und SW-Syntax erfolgreich, Browser 2 bestanden / 1 fehlgeschlagen, Vorschau übersprungen. Desktop- und mobile Menü-Smokes bestanden. Portable-save-Test erreicht Import, Export und Reload, scheitert nach Auswahl des importierten Slots an body-Klasse /ingame/ (Zeile 44, 30 Sekunden, tatsächliche Klasse leer). Ursache noch nicht nachgewiesen. Neuere Runs vor Arbeitsbeginn abrufen.
 ## P0 · Importstart lokal korrigiert
@@ -55,6 +55,8 @@ Vier neue Erdgeschossvarianten geben der Birkenstraße Glasfronten, Holztüren, 
 Schnee ist weicher und treibt mit einer zeitbasierten Bewegung durch die Szene. Verfügbare Ressourcen behalten eine schmale Bodenmarkierung. Nur das ausgewählte Objekt hebt sich mit hellerem Ton und Puls hervor.
 ## P1 · Stadtgrafik 09
 Schneeflocken bewegen sich in Weltkoordinaten. Kleine Flocken überwiegen. Fallgeschwindigkeit und seitlicher Drift variieren, während Windböen die gemeinsame Richtung ändern. Nahe und entfernte Flocken werden weich ausgeblendet.
+## Werkzeuge · Ausgelagerte Dateien und Claude Code
+Three.js r149 liegt in `lib/`, die Karte in `map-data.js`. index.html ist damit 757 KB statt 1,45 MB groß. Lokal bestanden: Service-Worker-Syntax, 22 Funktionstests, 8 Browser-Tests und der Mehrspieler-Smoke. Ein Update von Stadtgrafik 09 mit vorhandenem Spielstand und anschließendem Offline-Start wurde ebenfalls geprüft. Die Einrichtung für Claude Code steht in AGENTS.md.
 ## Risiken/offen
 Lokale Backups schützen nicht vor Löschung sämtlicher Browserdaten. Importvalidierung und Migration haben gezielte Regressionstests. Offen sind längere Speichermessungen, echte Mobilgeräte, eine reale Multiplayer-Sitzung sowie Mehrtab-Tests auf Browsern ohne Web Locks. Der Lösch- und Ersetzungsschutz sowie die Mehrtab-Exklusivität setzen Web Locks voraus. Die Proxy-Verbindungen zu allen drei MQTT-Relays scheiterten mit HTTP 403. GitHub Actions erzeugt ein ZIP-Artefakt. Eine spielbare Online-Vorschau setzt eine gesonderte Bereitstellung voraus.
 ## Orientierung

@@ -28,7 +28,7 @@ test('service worker precaches a deployment from its own scope without reusing t
  handlers.install({waitUntil:promise=>{installed=promise}});
  await installed;
  assert.equal(activated,true);
- assert.deepEqual(Array.from(requests,r=>[r.url,r.cache]),['','index.html','manifest.webmanifest','icon-192.png','icon-512.png'].map(path=>[scope+path,'reload']));
+ assert.deepEqual(Array.from(requests,r=>[r.url,r.cache]),['','index.html','lib/three-r149.min.js','map-data.js','manifest.webmanifest','icon-192.png','icon-512.png'].map(path=>[scope+path,'reload']));
 });
 test('frame benchmark ignores hidden, zero and negative intervals',()=>{const line=h.slice(h.indexOf('function loop(now)'),h.indexOf('function loop(now)')+1800);const code=line.slice(line.indexOf('if(BENCH.on'),line.indexOf('if(now-last>2500)'));for(const [now,hidden,expected] of [[116,false,1],[100,false,0],[90,false,0],[116,true,0],[600,false,0]]){const c={now,last:100,document:{hidden},BENCH:{on:true,t:[]}};vm.runInNewContext(code,c);assert.equal(c.BENCH.t.length,expected)}});
 
@@ -139,4 +139,24 @@ test('guest releases a late slot reservation when its connection is no longer cu
  assert.equal(released,true);
  assert.equal(NET.on,false);
  assert.equal(NET.releaseMultiplayerSlot,undefined);
+});
+test('external game files exist, parse and are available offline and in the preview',()=>{
+ const files=[...h.matchAll(/<script\b[^>]*\bsrc="([^"]+)"/gi)].map(m=>m[1]);
+ assert.deepEqual(files,['lib/three-r149.min.js','map-data.js']);
+ const sw=fs.readFileSync('sw.js','utf8'),ci=fs.readFileSync('.github/workflows/live-stability.yml','utf8');
+ for(const file of files){
+  new vm.Script(fs.readFileSync(file,'utf8'),{filename:file});
+  assert.ok(sw.includes("'./"+file+"'"),file+' fehlt im Offline-Cache');
+ }
+ assert.match(ci,/cp -r lib preview\//);
+ assert.match(ci,/cp index\.html map-data\.js /);
+ const c={window:{}};
+ vm.runInNewContext(fs.readFileSync('map-data.js','utf8'),c);
+ assert.equal(c.window.__MAP.W,2628);
+ assert.ok(c.window.__MAP.land.length>0);
+});
+test('menu and offline cache carry the same graphics version',()=>{
+ const menu=h.match(/Stadtgrafik (\d+)<\/div>/),cache=fs.readFileSync('sw.js','utf8').match(/zombie-moabit-stadtgrafik-(\d+)/);
+ assert.ok(menu&&cache);
+ assert.equal(menu[1],cache[1]);
 });

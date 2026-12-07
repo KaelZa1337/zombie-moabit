@@ -206,3 +206,19 @@ test('only one tab can play the same solo save at a time',async({page,context})=
  await expect(second.locator('body')).toHaveClass(/ingame/,{timeout:30000});
  expect(errors).toEqual([]);
 });
+
+for(const file of ['lib/three-r149.min.js','map-data.js'])test('a missing '+file+' shows a reload notice and keeps saves',async({page})=>{
+ const saves={za_slots:JSON.stringify([{id:'first',mode:'solo',wave:4,lvl:3,t:1}]),za_base_first:JSON.stringify({res:{wood:39},wave:4})};
+ await page.addInitScript(data=>{
+  localStorage.setItem('za_help','1');
+  for(const [key,value] of Object.entries(data))localStorage.setItem(key,value);
+ },saves);
+ await page.route('**/'+file,route=>route.abort());
+ await page.goto('http://127.0.0.1:8765/',{waitUntil:'domcontentloaded'});
+ await expect(page.locator('#assetErr')).toBeVisible();
+ expect(await page.evaluate(keys=>Object.fromEntries(keys.map(key=>[key,localStorage.getItem(key)])),Object.keys(saves))).toEqual(saves);
+ await page.unroute('**/'+file);
+ await page.locator('#assetErr button').click();
+ await expect(page.locator('#goSolo')).toBeEnabled({timeout:120000});
+ await expect(page.locator('#assetErr')).toHaveCount(0);
+});
