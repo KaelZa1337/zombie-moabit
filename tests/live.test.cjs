@@ -414,3 +414,17 @@ test('base buildings stand turned towards the centre with walkable gaps, clear g
    for(const q of O)if(q!==o)for(let t=-1;t<=1;t+=.1)for(const [u,v] of [[t*o.fd/2,o.fw/2],[t*o.fd/2,-o.fw/2],[o.fd/2,t*o.fw/2],[-o.fd/2,t*o.fw/2]]){const [x,y]=P(o,u,v);assert.ok(!c.hit(q,x,y,12),o.k+' and '+q.k+' leave room to walk between them at BH '+BH)}}
   assert.equal(c.B.length,6,'six garden beds at BH '+BH);for(const [x,y] of c.B){assert.ok(O.every(o=>!c.hit(o,x,y,15)),'bed outside buildings');assert.ok(Math.hypot(x-1000,y-1000)>=86,'bed off the plaza')}}
 });
+test('city buildings get large visible doors: every outside-looted building and street-facing houses',()=>{
+ const a=h.indexOf('// Stadtgebäude 01: große, gut sichtbare Türen'),src=h.slice(a,h.indexOf(' // Laternen',a));assert.ok(a>0);
+ assert.match(src,/if\(b\.loot&&b\.front&&b\.fo\)\{[^}]*add\(f,/,'every looted-from-outside building gets a door at its loot front');
+ assert.match(src,/const W=shop\?30:22,H=shop\?36:32/,'doors are at least as large as the player');
+ assert.match(src,/freeC\(mx\+nx\*16,my\+ny\*16,8\)/,'house doors only where the street side is free');
+ assert.match(src,/st\.cityDoors=D/);assert.match(h,/:\(b\.major\?78:66\)\+b\.seed\*28;b\.h3=hh;/,'ordinary buildings are a bit taller');
+});
+test('animations 02: own gait per zombie type, idle look-around and step dust for every client',()=>{
+ const a=h.indexOf('function zGait(z,u)'),src=h.slice(a,h.indexOf('/* Zombie-Angriff und Trefferreaktion',a));assert.ok(a>0);
+ for(const t of ["z.type==='runner'","z.type==='brute'||z.type==='boss'","z.type==='walker'||!z.type"])assert.ok(src.includes(t),t+' has its own gait');
+ assert.match(src,/function stepDust\(x,y,dir,k=1\)\{if\(parts\.length>240\)return;/,'step dust is capped, not tied to the default-on frame limiter');
+ assert.match(h,/zGait\(z,u\);zPose\(z,u\);/);assert.match(h,/figDust\(P,'_sd'/);assert.match(h,/figDust\(p,'_sd'/,'peers kick up dust too');
+ assert.match(h,/u\.head\.rotation\.y\+=\(Math\.sin\(q\)\*\.55/,'idle figures look around');
+});

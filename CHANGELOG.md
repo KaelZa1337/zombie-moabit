@@ -15,6 +15,7 @@ Unreleased – Entwicklungsbranch, keine Live-Freigabe. Auswahl aus bisherigen P
 - 07.12.2026 · Ereignisanzeige 01: Die Minikarte zeigt Pfeile am Rand für ferne Ereignisse und eine Zeile mit dem dringendsten Ereignis samt Entfernung. Die große Karte zeigt Horde, Luftabwurf, besondere Orte mit Namen und Zustand, die Route der Händler und eine Liste „Jetzt los“. Gilt für Host und Gäste. 36 Funktionstests, 7 Browser-Tests, beide Mehrspieler-Tests lokal grün.
 
 ## Welt
+- 07.12.2026 · Stadtgebäude 01: 280 große, gut sichtbare Türen in der Stadt. Plünderbare Läden bekommen Doppeltüren mit Vordach in Ladenfarbe, Lampen und Stufe; Wohnhäuser eine Altbau-Haustür zur Straße. Normale Häuser sind etwas höher. Bei Host und Gästen gleich.
 - 07.12.2026 · U-Bahn 02: Der Tunnel zwischen Birkenstraße und Turmstraße war neben dem Zug so eng, dass man stecken blieb; jetzt 130 statt 84 px breit, beide Stationen sind durchgehend verbunden. Neue, deutlich größere Eingänge mit Treppe, Geländer, Überdachung, Stationsschild und Säule mit leuchtendem U; Busse, Autos und Müllcontainer stehen nicht mehr auf dem Eingang. Auch für Gäste geprüft.
 - 07.12.2026 · Händlerkarawane 01: Händler ziehen zur Base und verkaufen seltene Ausrüstung, auch im Mehrspieler (gemeinsamer Vorrat). 35 Funktionstests, 7 Browser-Tests, beide Mehrspieler-Tests lokal grün.
 - 07.12.2026 · Besondere Orte und Plünderer 01: Wahrzeichen mit Beutekisten für seltene Ausrüstung; bewaffnete Plünderer besetzen sie zeitweise und schießen auf Abstand; Befreien bringt Bonus-Beute. Auch im Mehrspieler. 34 Funktionstests, 7 Browser-Tests, beide Mehrspieler-Tests lokal grün.
@@ -32,6 +33,7 @@ Unreleased – Entwicklungsbranch, keine Live-Freigabe. Auswahl aus bisherigen P
 - 07.12.2026 · Kampf-Feedback 02: Nahkampftreffer mit Funke, Ring, Kamerastoß und Vibration. 23 Funktionstests und 6 Browser-Tests lokal grün.
 - 07.12.2026 · Kampf-Feedback 01: Trefferkreuz (weiß/rot beim Kill) und Nachladebewegung mit Magazinwechsel. 23 Funktionstests und 6 Browser-Tests lokal grün.
 ## Zombies
+- 07.12.2026 · Animationen 02: eigene Gangart je Zombietyp (Runner stürmen vorgebeugt mit pumpenden Armen, Brutes und Boss stampfen mit Staub und der Boss lässt den Boden beben, ein Teil der Walker hinkt, jagende Walker greifen mit beiden Armen). Spieler und Mitspieler wirbeln beim Rennen Staub auf und schauen sich im Stand um. Bei Host und Gästen sichtbar.
 - 07.12.2026 · Zombies alarmieren sich gegenseitig; neuer Gegner Kreischer ruft per Schrei Zombies herbei und treibt Wellen an. Auch im Mehrspieler. 27 Funktionstests, 6 Browser-Tests, beide Mehrspieler-Tests lokal grün.
 - 07.12.2026 · Zombie-Wahrnehmung 01: "!" beim Bemerken des Spielers, "?" beim Anlocken durch Geräusche, kurzes Aufrichten. Spielregeln unverändert. 22 Funktionstests und 6 Browser-Tests lokal grün.
 - 07.12.2026 · Zombie-Animation 01: geformter Zuschlag mit wechselndem Arm, richtungsabhängige Trefferreaktion mit Nachfedern, schwächer bei Brute/Boss. Nur Darstellung. 21 Funktionstests und 6 Browser-Tests lokal grün.

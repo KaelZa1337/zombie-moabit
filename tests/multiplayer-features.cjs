@@ -253,6 +253,16 @@ const poll = (fn,timeout=20000) => expect.poll(fn,{timeout,intervals:[50]});
   for(const p of [host,guest]){const ok=await p.evaluate(()=>{const d=__zdbg();return d.baseObs.every(o=>{const dd=d.bDoor(o);return Math.hypot(d.BX-dd.x,d.BY-dd.y)<Math.hypot(d.BX-o.cx,d.BY-o.cy)&&d.bbHit(o,o.cx,o.cy,1)&&!d.bbHit(o,dd.x+dd.nx*14,dd.y+dd.ny*14,10)})});assert.equal(ok,true);
    await poll(()=>p.evaluate(()=>{const W3=__zdbg().W3;return W3&&W3.baseG?W3.baseG.children.filter(m=>m.isMesh&&Math.abs(Math.sin(m.rotation.y*2))>.1).length:0}),20000).toBeGreaterThan(0)}
   console.log('Host and guest share the turned base layout with doors facing the centre.');
+  // 3p. Stadtgebäude 01: Host und Gast zeichnen dieselben großen Türen, jedes von außen plünderbare Gebäude hat eine.
+  const doors=p=>p.evaluate(()=>{const d=__zdbg();return{n:d.cityDoors.length,s:d.cityDoors.filter(q=>q.shop).length,k:d.cityDoors.slice(0,40).map(q=>Math.round(q.x)+','+Math.round(q.y)).join(';'),miss:d.blds.filter(b=>b.loot&&!b.ent&&!b.room&&b.front&&!d.cityDoors.some(q=>Math.hypot(q.x-b.front[0],q.y-b.front[1])<8)).length}});
+  const hd=await poll(()=>doors(host).then(r=>r.n),20000).toBeGreaterThan(100).then(()=>doors(host)),gd=await doors(guest);
+  assert.deepEqual(gd,hd);assert.equal(hd.miss,0);assert.ok(hd.s>0);
+  console.log('Host and guest see the same large city doors ('+hd.n+'), every outside-looted building has one.');
+  // 3q. Animationen 02: ein stampfender Brute des Hosts wirbelt auch beim Gast Staub auf (Gangart wird lokal aus der Bewegung berechnet).
+  await host.evaluate(()=>{const d=__zdbg(),g=[...d.peers.values()].find(p=>!p.lob);const z=d.mkZ('brute',g.x+230,g.y,1,true);z.rise=1;z.hp=z.max=1e7;d.zs.push(z);window.__bz=z});
+  await poll(()=>guest.evaluate(()=>__zdbg().parts.filter(p=>p.dust).length),20000).toBeGreaterThan(0);
+  await host.evaluate(()=>{const d=__zdbg(),i=d.zs.indexOf(window.__bz);if(i>=0)d.zs.splice(i,1)});
+  console.log('Guest saw step dust from the host brute.');
 
   // 4. Mauerschaden des Hosts ist beim Gast in derselben Stufe sichtbar.
   await host.evaluate(()=>{const d=__zdbg();d.dbgSet('toSpawn',50);d.dbgSet('phase','night');d.dbgSet('wallHp',d.wallMax(d.base.b.wall)*.2)});

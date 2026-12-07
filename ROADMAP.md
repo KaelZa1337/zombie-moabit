@@ -24,6 +24,7 @@ Stadtgrafik 05 behandelt den westlichen Abschnitt der Birkenstraße als zusammen
 - [x] Zombie-Wahrnehmung 01: Bemerken ("!" und Aufrichten) und Hören ("?") werden sichtbar; Sicht-/Geräuschregeln unverändert.
 - [x] Zombie-Alarm 01 (Freigabe 07.12.2026): Wer den Spieler bemerkt, ruft nicht jagende Zombies im Umkreis von 200 px herbei (keine Kettenreaktion).
 - [x] Neuer Gegner Kreischer: hält Abstand, schreit alle 7–9 s und alarmiert alle Zombies im Umkreis von 650 px; Wellenzombies werden 4 s um 35 % schneller. Ab Welle 4, selten auch tagsüber.
+- [x] Animationen 02: Gangart je Zombietyp (Runner, Brute/Boss mit Staub und Beben, hinkende und greifende Walker), Schrittstaub und Umschauen für Spieler und Mitspieler.
 - [ ] Hindernisse und weitere Angriffsmuster.
 Geräusch/Sicht, Hindernisse, Gruppenverhalten, unterschiedliche Gegner und Angriffsmuster; Lauf- und Trefferanimationen prüfen.
 ## P3 Kampf
@@ -42,6 +43,7 @@ Platzierung, Verteidigung, Fallen, Ressourcenproduktion und Gebäudeschäden; Sp
 - [x] Wandernde Horde 01: Ab Welle 2 zieht tagsüber alle 8–12 Minuten eine Gruppe aus 8–16 Zombies (ab Welle 4 mit Kreischer, ab Welle 5 mit Brute) geschlossen über verbundene Straßen durch den Kiez, rot umrandet auf der Karte. Wer sie komplett erledigt, bekommt eine Beutekiste; am Routenende zerstreut sie sich. Host steuert, Gäste sehen Marker und Kiste.
 - [x] Besondere Orte und Plünderer 01 (Freigabe Projektinhaber: beides): Vier Wahrzeichen (Tresorraum der Bank, Baumarkt-Lager, Apotheken-Depot, Lager im Einkaufszentrum) mit Beutekiste für seltene Ausrüstung und Rohstoffe; gemeinsamer Zustand, 25 min bis zur nächsten Füllung. Ab Welle 2 besetzen alle 7–11 Minuten Plünderer (3–4 Bewaffnete, ab Welle 4 mit Anführer und Schrotflinte) einen Ort; wer sie vertreibt, bekommt die Kiste mit Bonus-Beute. Kartenrauten (gold/grau/rot), Schilder und Sandsäcke, bei Host und Gästen.
 - [x] Händlerkarawane 01 (NPC-Gruppe): Ab Welle 2 kommt tagsüber alle 10–15 Minuten eine Karawane (Händler, Handkarren, bewaffnete Wache) über die Straßen zur Base, bleibt 3 Minuten und bietet drei Ausrüstungsteile (Episch oder Legendär, bis Waffenkammer-Stufe +2) gegen Geld an; jedes Angebot nur einmal. Position aus Route und Uhrzeit, daher bei allen Spielern gleich.
+- [x] Stadtgebäude 01: große Türen an allen von außen plünderbaren Gebäuden (Laden-Doppeltür mit Vordach) und straßenseitige Haustüren an Wohnhäusern; Wohnhäuser etwas höher. Begehbar bleiben die 16 Innenraum-Gebäude, weitere geben die Kartendaten nicht her.
 - [ ] Weitere Ereignisse.
 Zufallsereignisse, Überlebende, NPC-Gruppen, Missionen, seltene Beute und besondere Orte.
 ## P6 UI

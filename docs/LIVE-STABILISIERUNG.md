@@ -592,6 +592,13 @@ Inventar-Filter und -Sortierung sind reine Geräteeinstellungen (`za_invui`).
 `updDrops`: volle Munitionsarten zählen als voll, damit Kisten nicht mehr
 angezogen werden und am Spielerfuß hängen bleiben. Mehrspieler-Schritte 3k und 3l.
 
+## 07.12.2026 · Stadtgebäude 01 und Animationen 02
+
+Stadttüren entstehen beim Weltaufbau als ein Mesh aus den Kartendaten
+(`st.cityDoors`), ohne Spielstand oder Netzverkehr. Gangart, Schrittstaub und
+Umschauen sind reine Darstellung. `stepDust` hat eine Partikelgrenze statt der
+`eco`-Prüfung. Mehrspieler-Prüfschritte 3p und 3q.
+
 ## 07.12.2026 · Base 02
 
 Base-Gebäude sind gedrehte Rechtecke (`bbLayout`, `bbHit`, `bbPts`); das
