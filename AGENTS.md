@@ -23,4 +23,4 @@ Nach Stabilisierung sichtbare Verbesserungen priorisieren. Eigenständig innerha
 - CHANGELOG.md: bisherige Änderungen.
 - TESTING.md: Reproduktion und Freigabekriterien.
 - docs/LIVE-STABILISIERUNG.md: technische Vorgeschichte.
-Status und CI immer gegen aktuellen Git-Stand prüfen. ROADMAP, PROJECT_STATUS und CHANGELOG nach jedem Arbeitspaket pflegen.
+Status und CI immer gegen aktuellen Git-Stand prüfen. Doku gemäß Doku-Regel pflegen (CHANGELOG je Änderung eine Zeile, Rest gesammelt am Sitzungsende).
