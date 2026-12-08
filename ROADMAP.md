@@ -66,10 +66,10 @@ Ziel: realistischer wirken, ohne das Spiel komplizierter zu machen. Eigene Model
 - [x] Tode (2): verschiedene Sterbeanimationen (vornüber, auf die Knie, zur Seite), Leiche bleibt kurz liegen.
 - [x] Kriechende Zombies (3): stark am Bein getroffene Zombies kriechen weiter.
 - [ ] Spieler-Animationen (4): sichtbares Nachladen, Ausholen im Nahkampf, Ausweichrolle, Hinken bei wenig Leben.
-- [ ] Schatten (6): echte Schatten von Figuren und Gebäuden, Qualitätsstufe in den Einstellungen.
+- [x] Grafik 02 · Schatten (6): echte Sonnenschatten um den Spieler, Schattenfänger über allen Bodenbelägen; Qualität Niedrig nur Figuren (1024er Karte), Mittel/Hoch auch Gebäude (2048er Karte). Keine Schatten bei Nacht und in Innenräumen.
 - [ ] Bodentexturen (7): Kopfsteinpflaster, Asphalt mit Rissen, Pfützen, Laub.
 - [ ] Nachtlicht (8): Taschenlampenkegel, flackernde Laternen, Fensterschein.
-- [ ] Farbstimmung (9): leicht entsättigter Endzeit-Look, Nebel in der Ferne.
+- [x] Grafik 02 · Farbstimmung (9): gedämpfte Farben, mehr Kontrast, leichte Vignette (HUD bleibt farbtreu); Tageslicht mit stärkerer Sonne und weniger Umgebungslicht, Nacht unverändert. Kleidung mit Stoffstruktur (Webmuster, Jeans, Schmutz).
 - [ ] Hund als Begleiter (10): jeder Spieler hat einen Hund, der an seiner Seite bleibt und sauber über Wege läuft (nicht hängen bleiben), Zombies in Reichweite kurz beißt (schwacher Schaden) und zurückkommt, Beute findet und in einem kleinen Rucksack (10–15 Plätze) Rohstoffe trägt.
 - [ ] Wetter mit Wirkung (13): Regen dämpft Geräusche (Zombies hören schlechter), Nebel verkürzt die Sicht für alle.
 - [x] Gebäude-Fix 01 (Entscheidung Projektinhaber): Waffenmeister zahlt wirklich +6 Munition, Händlerin +$10 pro Minute an jeden Spieler (Rabatt bleibt). Bewohner-Wache und Kasernen-Wachen zusammengelegt: der Beruf Wache belegt einen Kasernenposten und kämpft wie eine Wache. Wachen 02: nachts Posten auf der Mauer, Ziele nur mit freier Sicht, Vorrang für Zombies an der Mauer, in der Base und an Spielern, Laufen mit Kollision.

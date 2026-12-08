@@ -495,3 +495,16 @@ test('animations 03: hit zones, articulated deaths and crawling zombies after le
  assert.match(h,/if\(z\.crawl\)sp\*=\.42;/,'crawlers are slower');
  assert.match(h,/if\(z\.crawl&&z\.type!=='kriech'\)\{[^\n]*\}\n  else if\(z\.type==='kriech'\)/,'crawl pose replaces the walk pose');
 });
+test('graphics 02: sun shadows around the player, shadow catcher over ground decals, muted colour grading',()=>{
+ assert.match(h,/R3\.shadowMap\.enabled=true;R3\.shadowMap\.type=T3\.PCFShadowMap;R3\.shadowMap\.autoUpdate=false/);
+ assert.match(h,/if\(!\(st\.frame%cfg\.n\)\|\|st\.shX!==tx\|\|st\.shY!==ty\)\{R3\.shadowMap\.needsUpdate=true/,'shadow map every second frame on low and medium');
+ assert.match(h,/sun\.castShadow=true;sun\.shadow\.bias=-\.0006;/);
+ assert.match(h,/const SHQ=\[\{m:1024,R:230,all:0,n:2\},\{m:2048,R:420,all:1,n:2\},\{m:2048,R:560,all:1,n:1\}\]/,'phone quality: figures only, small map');
+ assert.match(h,/lootRings3\(st\);shadowUpd\(st\);/);
+ assert.match(h,/new T3\.ShadowMaterial\(\{opacity:\.42/,'one catcher plane shows shadows on every ground surface');
+ assert.match(h,/st\.shC\.material\.opacity=\.42\*sk;st\.shC\.visible=sk>\.02;sun\.castShadow=sk>\.02;/,'no shadows at night or indoors');
+ assert.match(h,/c\.isMesh&&c!==sh&&c\.geometry!==GEO2\.eye[^;]*\)c\.castShadow=true/,'figures cast shadows');
+ assert.match(h,/hemi\.intensity=\(\.7-nA\*\.41\)\*/);assert.match(h,/sun\.intensity=\(\.9-nA\*\.83\)\*/,'night light unchanged');
+ assert.match(h,/#gl\{[^}]*filter:saturate\(\.84\) contrast\(1\.07\) brightness\(1\.02\)\}/);
+ assert.match(h,/function clothTex\(col,kind\)\{/);assert.match(h,/map:clothTex\('#d0d0d0','den'\)/,'denim trousers');
+});

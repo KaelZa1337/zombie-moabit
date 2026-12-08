@@ -649,3 +649,8 @@ ist nach `zs=zs.filter` veraltet, für Zugriffe nach einer Wartezeit `__zdbg()` 
 CI-Lauf 48097697923: erster Durchlauf abgebrochen, weil `playwright install --with-deps` 13 min brauchte
 (Job-Limit 15/25 min); Neustart. Danach scheiterte 3q, weil der Test-Brute in einem Gebäude erschien.
 Der Test sucht jetzt eine freie Stelle (`freeC`, `losF`).
+
+## 08.12.2026 · Grafik 02
+
+Erster Ansatz zeigte keine Schatten: (1) Boden-Meshes in Object3D-Containern wurden nicht durchlaufen, (2) Platz und Straßen sind transparente MeshBasic-Decals über dem Boden, die Schatten verdecken. Lösung: ein Schattenfänger (`ShadowMaterial`) über den Decals. Geprüft per Testkörper und Auslesen der Schattenkarte.
+Mehrspieler 3q (Brute-Staub beim Gast) scheiterte lokal 2 von 4 Läufen, solange die Schattenkarte jedes Bild neu gerendert wurde (Gast im Test nur ca. 1,3 Bilder/s). Nach Umstellung auf jedes 2. Bild 3 von 3 Läufen grün. Testschwelle 3x: Schattendeckkraft > 0,02, weil Wetter (Regen/Winter) die Sonne dämpft.

@@ -306,6 +306,9 @@ const poll = (fn,timeout=20000) => expect.poll(fn,{timeout,intervals:[50]});
   await poll(()=>guest.evaluate(id=>{const d=__zdbg(),z=d.zs.find(q=>q.id===id),f=z&&d.W3.figs.get('z'+id);return !!(z&&z.crawl&&f&&f.userData.body.rotation.z<-1)},cid),20000).toBe(true);
   await host.evaluate(()=>{const d=__zdbg(),i=d.zs.indexOf(window.__cz);if(i>=0)d.zs.splice(i,1)});
   console.log('Guest sees a host zombie crawling after a leg injury.');
+  // 3x. Grafik 02: Sonnenschatten bei Host und Gast; die Figur des jeweils anderen Spielers wirft einen Schatten.
+  for(const pg of [host,guest])await poll(()=>pg.evaluate(()=>{const d=__zdbg(),i=d.shInfo(),c=d.W3.shC;let fc=0;for(const [k,f] of d.W3.figs)if(k!=='me')f.traverse(o=>{if(o.isMesh&&o.castShadow)fc++});return !!(i.en&&i.cs&&i.map&&c&&c.visible&&c.material.opacity>.02&&fc>10)}),20000).toBe(true);
+  console.log('Host and guest render sun shadows, other players cast them.');
 
   // 4. Mauerschaden des Hosts ist beim Gast in derselben Stufe sichtbar.
   await host.evaluate(()=>{const d=__zdbg();d.dbgSet('toSpawn',50);d.dbgSet('phase','night');d.dbgSet('wallHp',d.wallMax(d.base.b.wall)*.2)});
