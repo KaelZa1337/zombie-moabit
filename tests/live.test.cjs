@@ -463,3 +463,16 @@ test('survivors 02: working survivors hold a job tool, show a work effect and th
  assert.match(h,/if\(s\.hid\)\{f\.visible=false;if\(u\.box\)u\.box\.visible=false;if\(u\.svt\)u\.svt\.visible=false;return\}/,'no tool when inside');
  assert.ok(!/function svWork[^\n]*op\(/.test(h),'purely visual: no state change');
 });
+test('building fix 01: armory and market workers pay every player, survivor guard takes a barracks post',()=>{
+ assert.match(h,/armory:\{n:'Waffenmeister',d:'Jede Minute \+6 Munition für jeden, Waffen 20 % billiger'\}/);
+ assert.match(h,/market:\{n:'Händlerin',d:'Jede Minute \+\$10 für jeden, besserer Handelskurs'\}/);
+ const a=h.indexOf('function survPay(dt)'),src=h.slice(a,h.indexOf('function netToast',a));assert.ok(a>0);
+ assert.match(src,/ammoAdd\(k,6\*na\)/,'+6 ammo per armory worker');assert.match(src,/me\.cash\+=10\*nm/,'+$10 per market worker');
+ assert.ok(!/isCl\(\)/.test(src),'runs for every player, not only the host');assert.match(h,/survUpd\(dt\);survPay\(dt\);/);
+ assert.match(h,/okJ=k=>B\.b\[k\]>0&&\(k!=='barracks'\|\|gF\)/,'guard job only with a free barracks post');
+ assert.match(h,/function reasonRec\(\)\{const n=base\.guards\.filter\(g=>!g\.loyal\)\.length\+\(svGuard\(\)\?1:0\);/,'survivor guard counts as a post');
+ assert.ok(!/hurtZ\(tg,22,'g'\)/.test(h),'old invisible survivor hit removed');
+ assert.match(h,/function guardPick\(g,R\)\{[\s\S]{0,600}?if\(sc<bs&&los\(g\.x,g\.y,z\.x,z\.y,2\)\)/,'guards need line of sight');
+ assert.match(h,/function guardAct\(g,pi,lv,dt,st\)\{[^\n]*rad=night\?BH-14:BH-34/,'night post on the wall');
+ assert.match(h,/npcGo\(g,g\.tx,g\.ty,/,'guards walk with collision');
+});

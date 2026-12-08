@@ -288,6 +288,13 @@ const poll = (fn,timeout=20000) => expect.poll(fn,{timeout,intervals:[50]});
   await guest.evaluate(()=>__zdbg().dbgSet('phase','day'));
   await poll(()=>guest.evaluate(()=>__zdbg().svOn().length),40000).toBeGreaterThan(0);
   console.log('Guest saw the host building tiers and survivors working with tools.');
+  // 3u. Gebäude-Fix 01: Waffenmeister und Händlerin zahlen auch dem Gast aus; die Bewohner-Wache steht beim Gast als Wache der Kaserne.
+  await host.evaluate(()=>{const d=__zdbg();d.op(B=>{B.b.armory=Math.max(B.b.armory||0,1);B.b.market=Math.max(B.b.market||0,1);B.b.barracks=Math.max(B.b.barracks||0,2);B.guards=(B.guards||[]).filter(g=>g.loyal);B.surv=[{n:'Zoro',j:'barracks'},{n:'Nami',j:'market'},{n:'Usopp',j:'armory'}]})});
+  await poll(()=>guest.evaluate(()=>(__zdbg().base.surv||[]).map(v=>v.j).join()),20000).toBe('barracks,market,armory');
+  const pay=await guest.evaluate(()=>{const d=__zdbg();d.dbgSet('phase','day');d.me.ammo.p=0;const c0=d.me.cash;d.survPay(61);return[d.me.cash-c0,d.me.ammo.p]});
+  assert.deepEqual(pay,[10,6]);
+  await poll(()=>guest.evaluate(()=>!!__zdbg().gSv),20000).toBe(true);
+  console.log('Guest got the armory and market payouts and sees the survivor guard at the barracks.');
 
   // 4. Mauerschaden des Hosts ist beim Gast in derselben Stufe sichtbar.
   await host.evaluate(()=>{const d=__zdbg();d.dbgSet('toSpawn',50);d.dbgSet('phase','night');d.dbgSet('wallHp',d.wallMax(d.base.b.wall)*.2)});

@@ -637,3 +637,9 @@ Stufendetails in `bldDress`; `baseSig()` enthält `base.b`, daher baut jeder
 Client bei Stufenwechsel neu. Werkzeuge der Bewohner sind reine Darstellung
 (`svWork` ändert keinen Zustand). Debug: `__zdbg().baseVC()` (Eckpunkte der
 Base-Geometrie), `__zdbg().svOn()` (sichtbare Werkzeuge). Mehrspieler-Schritt 3t.
+
+## 08.12.2026 · Gebäude-Fix 01
+
+`survPay(dt)` läuft auf jedem Client (Munition und Geld sind pro Spieler). Wachen:
+`guardAct` für angeworbene Wachen und `gSv` (Bewohner-Wache). Test-Hinweis: `__zdbg().zs`
+ist nach `zs=zs.filter` veraltet, für Zugriffe nach einer Wartezeit `__zdbg()` neu aufrufen.

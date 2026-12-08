@@ -72,7 +72,7 @@ Ziel: realistischer wirken, ohne das Spiel komplizierter zu machen. Eigene Model
 - [ ] Farbstimmung (9): leicht entsättigter Endzeit-Look, Nebel in der Ferne.
 - [ ] Hund als Begleiter (10): jeder Spieler hat einen Hund, der an seiner Seite bleibt und sauber über Wege läuft (nicht hängen bleiben), Zombies in Reichweite kurz beißt (schwacher Schaden) und zurückkommt, Beute findet und in einem kleinen Rucksack (10–15 Plätze) Rohstoffe trägt.
 - [ ] Wetter mit Wirkung (13): Regen dämpft Geräusche (Zombies hören schlechter), Nebel verkürzt die Sicht für alle.
-- [ ] Gebäude-Prüfung: Beschreibungen und Wirkung der Base-Gebäude und Berufe abgleichen (siehe PROJECT_STATUS).
+- [x] Gebäude-Fix 01 (Entscheidung Projektinhaber): Waffenmeister zahlt wirklich +6 Munition, Händlerin +$10 pro Minute an jeden Spieler (Rabatt bleibt). Bewohner-Wache und Kasernen-Wachen zusammengelegt: der Beruf Wache belegt einen Kasernenposten und kämpft wie eine Wache. Wachen 02: nachts Posten auf der Mauer, Ziele nur mit freier Sicht, Vorrang für Zombies an der Mauer, in der Base und an Spielern, Laufen mit Kollision.
 ## P7 Freigabe
 Performance, Regression, reale Multiplayer-Prüfung, Vorschau; main wird nach bestandenen Prüfungen automatisch aktualisiert (siehe AGENTS.md).
 ## Arbeitsweise
