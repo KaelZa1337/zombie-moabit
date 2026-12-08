@@ -1,5 +1,5 @@
 # Zombie Moabit 2.0 – Roadmap
-Stand 06.12.2026. Reihenfolge verbindlich, Detailvorschläge keine bereits implementierten Features. Siehe PROJECT_STATUS.md und TESTING.md.
+Stand 08.12.2026. Reihenfolge als Richtschnur (Details in AGENTS.md: sichtbare Verbesserungen und Aufträge des Projektinhabers gehen vor); Detailvorschläge keine bereits implementierten Features. Siehe PROJECT_STATUS.md und TESTING.md.
 ## P0 Stabilisierung – in Arbeit
 - [x] Importierten Spielstand nach Reload starten. Absturz aus #47571662107 lokal reproduziert und behoben.
 - [x] Nativen Spielstand nach Offline-Reload starten und migrierten Altstand im Slotmenü wiederfinden.
@@ -74,7 +74,7 @@ Ziel: realistischer wirken, ohne das Spiel komplizierter zu machen. Eigene Model
 - [x] Hund 01 (10): Jeder Spieler hat einen Hund (Rex). Er bleibt an der Seite (Wegsuche mit Toren), wird bei über 320 px Abstand, beim Festhängen (1,6 s) oder beim Betreten von Gebäuden/U-Bahn zum Spieler gebracht, beißt einen Zombie in Spielernähe (unter 110 px) einmal schwach (4–10 Schaden, alle 3,5 s) und kehrt zurück. Sieht aus wie ein Deutscher Schäferhund (schwarzer Sattel, Stehohren, Satteltaschen). Findet unterwegs alle 45–80 s Rohstoffe (Rucksack 12); ist der Rucksack voll, läuft er los, bringt alles ins Lager (8–40 s je nach Entfernung) und kommt von hinten zurück (Wunsch Projektinhaber). Zombies greifen ihn nicht an. Mehrspieler: alle sehen alle Hunde, Bisse des Gast-Hundes rechnet der Host (Schritt 3aa).
 - [x] Wetter mit Wirkung (13): Regen dämpfte Geräusche bereits (−30 % Lärmradius). Wetter 02 ergänzt Nebel (nur ohne Regen, häufiger im Herbst/Winter): Sicht im Bild deutlich kürzer, Zombies sehen 35 % weniger weit; Host bestimmt, Gäste übernehmen (Mehrspieler-Schritt 3z).
 - [x] Gebäude-Fix 01 (Entscheidung Projektinhaber): Waffenmeister zahlt wirklich +6 Munition, Händlerin +$10 pro Minute an jeden Spieler (Rabatt bleibt). Bewohner-Wache und Kasernen-Wachen zusammengelegt: der Beruf Wache belegt einen Kasernenposten und kämpft wie eine Wache. Wachen 02: nachts Posten auf der Mauer, Ziele nur mit freier Sicht, Vorrang für Zombies an der Mauer, in der Base und an Spielern, Laufen mit Kollision.
-## P7 Freigabe
-Performance, Regression, reale Multiplayer-Prüfung, Vorschau; main wird nach bestandenen Prüfungen automatisch aktualisiert (siehe AGENTS.md).
+## Abschluss (zuletzt): Performance und Integration
+Performance auf echten Geräten, Regression, reale Multiplayer-Prüfung. Live-Stellen läuft laufend nach jeder geprüften Änderung (siehe AGENTS.md).
 ## Arbeitsweise
-Je Paket implementieren, testen, korrigieren, erneut testen, dokumentieren und erst dann weiter. Kein eigener Gameserver bis zu gesonderter Entscheidung. Status nach jedem Paket aktualisieren.
+Je Paket implementieren, testen, korrigieren, erneut testen, dokumentieren und erst dann weiter. Kein eigener Gameserver bis zu gesonderter Entscheidung. Doku gemäß Doku-Regel in AGENTS.md.
