@@ -1,5 +1,5 @@
 # Zombie Moabit 2.0 – Roadmap
-Stand 06.12.2026. Reihenfolge verbindlich, Detailvorschläge keine bereits implementierten Features. Siehe PROJECT_STATUS.md und TESTING.md.
+Stand 08.12.2026. Reihenfolge als Richtschnur (Details in AGENTS.md: sichtbare Verbesserungen und Aufträge des Projektinhabers gehen vor); Detailvorschläge keine bereits implementierten Features. Siehe PROJECT_STATUS.md und TESTING.md.
 ## P0 Stabilisierung – in Arbeit
 - [x] Importierten Spielstand nach Reload starten. Absturz aus #47571662107 lokal reproduziert und behoben.
 - [x] Nativen Spielstand nach Offline-Reload starten und migrierten Altstand im Slotmenü wiederfinden.
@@ -74,7 +74,7 @@ Ziel: realistischer wirken, ohne das Spiel komplizierter zu machen. Eigene Model
 - [ ] Hund als Begleiter (10): jeder Spieler hat einen Hund, der an seiner Seite bleibt und sauber über Wege läuft (nicht hängen bleiben), Zombies in Reichweite kurz beißt (schwacher Schaden) und zurückkommt, Beute findet und in einem kleinen Rucksack (10–15 Plätze) Rohstoffe trägt.
 - [x] Wetter mit Wirkung (13): Regen dämpfte Geräusche bereits (−30 % Lärmradius). Wetter 02 ergänzt Nebel (nur ohne Regen, häufiger im Herbst/Winter): Sicht im Bild deutlich kürzer, Zombies sehen 35 % weniger weit; Host bestimmt, Gäste übernehmen (Mehrspieler-Schritt 3z).
 - [x] Gebäude-Fix 01 (Entscheidung Projektinhaber): Waffenmeister zahlt wirklich +6 Munition, Händlerin +$10 pro Minute an jeden Spieler (Rabatt bleibt). Bewohner-Wache und Kasernen-Wachen zusammengelegt: der Beruf Wache belegt einen Kasernenposten und kämpft wie eine Wache. Wachen 02: nachts Posten auf der Mauer, Ziele nur mit freier Sicht, Vorrang für Zombies an der Mauer, in der Base und an Spielern, Laufen mit Kollision.
-## P7 Freigabe
-Performance, Regression, reale Multiplayer-Prüfung, Vorschau; main wird nach bestandenen Prüfungen automatisch aktualisiert (siehe AGENTS.md).
+## Abschluss (zuletzt): Performance und Integration
+Performance auf echten Geräten, Regression, reale Multiplayer-Prüfung. Live-Stellen läuft laufend nach jeder geprüften Änderung (siehe AGENTS.md).
 ## Arbeitsweise
-Je Paket implementieren, testen, korrigieren, erneut testen, dokumentieren und erst dann weiter. Kein eigener Gameserver bis zu gesonderter Entscheidung. Status nach jedem Paket aktualisieren.
+Je Paket implementieren, testen, korrigieren, erneut testen, dokumentieren und erst dann weiter. Kein eigener Gameserver bis zu gesonderter Entscheidung. Doku gemäß Doku-Regel in AGENTS.md.
