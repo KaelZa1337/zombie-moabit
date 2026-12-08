@@ -324,6 +324,28 @@ const poll = (fn,timeout=20000) => expect.poll(fn,{timeout,intervals:[50]});
   await poll(()=>guest.evaluate(()=>__zdbg().WX.fg),20000).toBe(0);
   await host.evaluate(()=>{__zdbg().WX.fgD=null});
   console.log('Guest gets the host fog.');
+  // 3aa. Hund 01: der Host sieht den Hund des Gastes; ein Biss des Gast-Hundes trifft den Zombie beim Host.
+  await poll(()=>host.evaluate(()=>[...__zdbg().W3.figs.keys()].some(k=>k.startsWith('dog')&&k!=='dogme')),20000).toBe(true);
+  await poll(()=>guest.evaluate(()=>!!__zdbg().W3.figs.get('dogme')),20000).toBe(true);
+  await guest.bringToFront();
+  // Übrig gebliebene Testzombies aus früheren Schritten stehen sonst näher am Gast; der Hund beißt korrekt den nächsten.
+  const dz=await host.evaluate(()=>{const d=__zdbg(),g=[...d.peers.values()].find(p=>!p.lob);for(const q of d.zs)if(!q.dead&&Math.hypot(q.x-g.x,q.y-g.y)<300)q.dead=1;let sx=g.x+60,sy=g.y;for(let k=0;k<16;k++){const a=k/16*Math.PI*2,x=g.x+Math.cos(a)*60,y=g.y+Math.sin(a)*60;if(d.freeC(x,y,14)&&d.losF(x,y,g.x,g.y,10)){sx=x;sy=y;break}}const z=d.mkZ('walker',sx,sy,1,true);z.rise=1;z.hp=z.max=1e7;z.sp=0;d.zs.push(z);window.__dz=z;return z.id});
+  await poll(()=>guest.evaluate(id=>{const d=__zdbg();return d.zs.some(q=>q.id===id&&!q.dead)&&!d.zs.some(q=>q.id!==id&&!q.dead&&Math.hypot(q.x-d.P.x,q.y-d.P.y)<200)},dz),30000).toBe(true);
+  // Cooldown eines früheren Bisses zurücksetzen: der Gast läuft headless oft nur mit ~1–2 fps
+  await guest.evaluate(()=>{const D=__zdbg().DOG;if(D){D.cd=0;if(D.st!=='h')D.st='f'}});
+  await poll(()=>host.evaluate(()=>window.__dz.max-window.__dz.hp),60000).toBeGreaterThan(0);
+  await host.evaluate(()=>{const d=__zdbg(),i=d.zs.indexOf(window.__dz);if(i>=0)d.zs.splice(i,1)});
+  console.log('Host sees the guest dog, and its bite hurts the host zombie '+dz+'.');
+  // Voller Rucksack: der Gast-Hund ist unterwegs zur Base (beim Host unsichtbar) und räumt danach ins gemeinsame Lager ein.
+  const gDog=()=>host.evaluate(()=>[...__zdbg().W3.figs.keys()].some(k=>k.startsWith('dog')&&k!=='dogme'));
+  const w0=await host.evaluate(()=>__zdbg().base.res.wood|0);
+  await guest.evaluate(()=>{const d=__zdbg();d.dogPk().pk.wood=12;d.DOG.away=1;d.DOG.awT=999});
+  await poll(gDog,20000).toBe(false);
+  await guest.evaluate(()=>{__zdbg().DOG.awT=.01});
+  await poll(()=>host.evaluate(()=>__zdbg().base.res.wood|0),20000).toBeGreaterThanOrEqual(w0+12);
+  await poll(gDog,20000).toBe(true);
+  console.log('Guest dog carried its full backpack to the base and came back.');
+  await host.bringToFront();
   for(const pg of [host,guest])await pg.evaluate(()=>{const m=__zdbg().me;if(m.opt)delete m.opt.sh});
 
   // 4. Mauerschaden des Hosts ist beim Gast in derselben Stufe sichtbar.

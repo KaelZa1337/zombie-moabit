@@ -7,6 +7,7 @@ Unreleased – Entwicklungsbranch, keine Live-Freigabe. Auswahl aus bisherigen P
 - 07.12.2026 · Spielstart hängt nicht mehr an Google Fonts: Die Schrift lädt nicht mehr blockierend. Antwortete der Schriftserver nicht, startete das Spiel bisher gar nicht. Ursache der gelegentlich fehlgeschlagenen Mehrspieler-CI-Läufe. Neuer Browser-Test.
 
 ## Oberfläche
+- 08.12.2026 · Hund 01: Jeder Spieler hat jetzt einen Deutschen Schäferhund mit roten Satteltaschen. Ist sein Rucksack voll, bringt er alles selbst zur Base und kommt danach zurück. Er läuft an deiner Seite, folgt durch Tore und kommt nach, wenn er zurückfällt. Kommt ein Zombie nah an dich heran, beißt er einmal zu und läuft zurück. Unterwegs findet er Rohstoffe (bis 12) und bringt sie in der Base ins Lager. Anzeige „Rex (Hund)“ unter dem Rucksack. Im Mehrspieler sieht jeder alle Hunde.
 - 08.12.2026 · Wetter 02: Nebel zieht manchmal auf (nicht bei Regen, öfter im Herbst und Winter). Man sieht weniger weit, Zombies aber auch: Sie entdecken Spieler 35 % später. Hinweis beim Aufziehen. Im Mehrspieler bestimmt der Host, Gäste sehen denselben Nebel.
 - 08.12.2026 · Leistung: Farbfilter, Vignette und Schatten laufen nur im Spiel und nur mit Grafikkarte; Menü und Lobby rendern ohne Schatten.
 - 08.12.2026 · Animationen 04: Schwer verletzte Spieler (unter 35 % Leben) humpeln – rechtes Bein steif, Körper sackt beim Auftreten ein. Auch andere Spieler sehen das. Mehrspieler-Schritt 3y.

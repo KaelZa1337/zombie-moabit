@@ -525,3 +525,17 @@ test('weather 02: fog shortens view and zombie sight, the host decides it for ev
  assert.match(h,/\*\(1-\.35\*WX\.fog\);const see=dp<seeR/,'zombies see less in fog');
  assert.match(h,/toast\('Nebel zieht auf: Zombies sehen dich später – du sie aber auch\.'\)/);
 });
+test('dog 01: every player has a dog that follows, bites once, finds loot and unloads it at the base',()=>{
+ assert.match(h,/const DOGCAP=12,DOGR=\['wood','metal','cloth','food','chem'\]/,'backpack with 12 slots');
+ assert.match(h,/function dogUpd\(dt\)\{/);assert.match(h,/survPay\(dt\);dogUpd\(dt\);/);
+ assert.match(h,/pd>320\|\|\(st3ci&&st3ci\(\)&&pd>60\)\)\)\{dogWarp\(\)/,'never left behind');assert.match(h,/if\(D\.stk>1\.6&&D\.st!=='h'\)dogWarp\(\)/,'never stuck');
+ assert.match(h,/npcGo\(D,tx,ty,sp\*dt\)/,'uses the survivor path finding with gates');
+ assert.match(h,/if\(zp<110&&zd<bd&&los\(D\.x,D\.y,z\.x,z\.y,2\)\)/,'only zombies close to the player');
+ assert.match(h,/dogBite\(z\);D\.st='r';D\.cd=3\.5/,'one bite, then back to the player');
+ assert.match(h,/if\(isCl\(\)\)netHitOut\(\{id:z\.id/,'guest dog bites reach the host');
+ assert.match(h,/op\(B=>\{for\(const k of DOGR\)B\.res\[k\]=/,'unloads into the base store');
+ assert.match(h,/if\(DOG\)s\.dg=\[/,'dog position is sent');assert.equal((h.match(/tu:s\.tu===1,dg:Array\.isArray\(s\.dg\)/g)||[]).length,2,'both transports read it');
+ assert.match(h,/function mkDog\(\)\{[\s\S]{0,900}?roundGeo\(11\.5,3\.2,7\.2,1\.4\),blk/,'German shepherd with black saddle');assert.match(h,/new T3\.ConeGeometry\(1\.35,4\.2,4\),blk/,'upright ears');
+ assert.match(h,/sum>=DOGCAP&&P\.dead<=0\)\{D\.st='h'/,'full backpack: dog runs to the base');assert.match(h,/D\.away=1;D\.awT=clamp\(dist\(D\.x,D\.y,BX,BY\)\/220,8,40\)/,'trip time by distance');
+ assert.match(h,/if\(D\.awT<=0\)\{const n=dogUnload\(D,dk\);/,'unloads at the base, then returns');assert.match(h,/DOG\.bN%100,DOG\.away\?1:0\]/,'others do not see it while away');assert.match(h,/shadowUpd\(st\);dogs3\(st\);/);assert.match(h,/id="dogb"/);
+});
