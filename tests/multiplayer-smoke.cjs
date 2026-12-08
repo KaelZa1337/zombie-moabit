@@ -68,6 +68,10 @@ broker.on('publish',(packet,client)=>{
   await host.locator('#lobGo').click();
   await expect(host.locator('body')).toHaveClass(/ingame/,{timeout:30000});
   await expect(guest.locator('body')).toHaveClass(/ingame/,{timeout:45000});
+  // Lagebesprechung wie ein Spieler beenden („Los geht’s“ beim Host); sonst schließt sie erst nach 180 s und verdeckt die Knöpfe.
+  for(let i=0;i<6&&await host.locator('#stOk').isVisible();i++){await host.locator('#stOk').click();await host.waitForTimeout(300)}
+  await host.locator('#brief [data-br="go"]').click({timeout:30000});
+  await expect(guest.locator('#brief')).toBeHidden({timeout:45000});
   await expect.poll(()=>publishers.get('pos')?.size||0,{timeout:45000}).toBe(2);
   assert.equal(guestPositions.size,1);
   const oldGuestId=[...guestPositions][0];

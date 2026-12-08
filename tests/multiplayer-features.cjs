@@ -311,6 +311,11 @@ const poll = (fn,timeout=20000) => expect.poll(fn,{timeout,intervals:[50]});
   for(const pg of [host,guest])await pg.evaluate(()=>{const m=__zdbg().me;m.opt=m.opt||{};m.opt.sh=2});
   for(const pg of [host,guest])await poll(()=>pg.evaluate(()=>{const d=__zdbg(),i=d.shInfo(),c=d.W3.shC;let fc=0;for(const [k,f] of d.W3.figs)if(k!=='me')f.traverse(o=>{if(o.isMesh&&o.castShadow)fc++});return !!(i.en&&i.cs&&i.map&&c&&c.visible&&c.material.opacity>.02&&fc>10)}),20000).toBe(true);
   console.log('Host and guest render sun shadows, other players cast them.');
+  // 3y. Animationen 04: ein schwer verletzter Host humpelt auch beim Gast (Gesundheit wird übertragen, Gangbild lokal berechnet).
+  await host.evaluate(()=>{const d=__zdbg();d.P.hp=d.S().maxHp*.12;window.__hpT=setInterval(()=>{d.P.hp=Math.min(d.P.hp,d.S().maxHp*.12)},200)});
+  await poll(()=>guest.evaluate(()=>{const d=__zdbg(),p=[...d.peers.values()].find(q=>!q.lob);return p&&p.hp!=null?+d.limpOf(p.hp).toFixed(2):0}),20000).toBeGreaterThan(.8);
+  await host.evaluate(()=>{clearInterval(window.__hpT);const d=__zdbg();d.P.hp=d.S().maxHp});
+  console.log('Guest sees the badly injured host limping.');
   for(const pg of [host,guest])await pg.evaluate(()=>{const m=__zdbg().me;if(m.opt)delete m.opt.sh});
 
   // 4. Mauerschaden des Hosts ist beim Gast in derselben Stufe sichtbar.

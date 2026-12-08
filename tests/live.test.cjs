@@ -510,3 +510,9 @@ test('graphics 02: sun shadows around the player, shadow catcher over ground dec
  assert.match(h,/#gl\{[^}]*filter:saturate\(\.84\) contrast\(1\.07\) brightness\(1\.02\)\}/);
  assert.match(h,/function clothTex\(col,kind\)\{/);assert.match(h,/map:clothTex\('#d0d0d0','den'\)/,'denim trousers');
 });
+test('animations 04: injured players limp, on every client',()=>{
+ assert.match(h,/const limpOf=f=>clamp\(\(\.35-f\)\/\.25,0,1\);/,'limp starts below 35 % health');
+ assert.match(h,/if\(o\.lp>0&&mv>\.05&&!o\.cr&&!o\.zombie\)\{[^\n]*u\.knR\.rotation\.z\*=1-\.75\*l/,'stiff right leg');
+ assert.match(h,/cr:P\.cr,lp:P\.dead>0\?0:limpOf\(P\.hp\/S\(\)\.maxHp\)\}/,'own player');
+ assert.match(h,/rl:p\.rl\|\|0,lp:limpOf\(p\.hp==null\?1:p\.hp\)\}/,'other players from their synced health');
+});

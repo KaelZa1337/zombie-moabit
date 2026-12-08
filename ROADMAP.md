@@ -65,7 +65,8 @@ Ziel: realistischer wirken, ohne das Spiel komplizierter zu machen. Eigene Model
 - [x] Treffer-Reaktionen (1): Zombies taumeln in Trefferrichtung, Kopftreffer reißt den Kopf zurück, Beintreffer lässt einknicken.
 - [x] Tode (2): verschiedene Sterbeanimationen (vornüber, auf die Knie, zur Seite), Leiche bleibt kurz liegen.
 - [x] Kriechende Zombies (3): stark am Bein getroffene Zombies kriechen weiter.
-- [ ] Spieler-Animationen (4): sichtbares Nachladen, Ausholen im Nahkampf, Ausweichrolle, Hinken bei wenig Leben.
+- [x] Spieler-Animationen (4) Teil 1: Nachladen und Ausholen im Nahkampf waren schon vorhanden; Animationen 04 ergänzt Humpeln bei wenig Leben (unter 35 %, auch beim Gast sichtbar).
+- [ ] Spieler-Animationen (4) Teil 2: Ausweichrolle – braucht eine Design-Entscheidung (neue Aktion/Taste), Rückfrage beim Projektinhaber.
 - [x] Grafik 02 · Schatten (6): echte Sonnenschatten um den Spieler, Schattenfänger über allen Bodenbelägen; Qualität Niedrig nur Figuren (1024er Karte), Mittel/Hoch auch Gebäude (2048er Karte). Keine Schatten bei Nacht und in Innenräumen.
 - [ ] Bodentexturen (7): Kopfsteinpflaster, Asphalt mit Rissen, Pfützen, Laub.
 - [ ] Nachtlicht (8): Taschenlampenkegel, flackernde Laternen, Fensterschein.
