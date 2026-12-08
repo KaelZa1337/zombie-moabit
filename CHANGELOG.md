@@ -4,6 +4,7 @@ Geprüfte Änderungen gehen seit 07.12.2026 automatisch live (main). Auswahl aus
 - 07.12.2026 · Schüsse anderer Spieler als Leuchtspur mit Einschlag sichtbar (kosmetisch, ohne Schaden).
 - 07.12.2026 · Zombie-Zuschlag, Trefferreaktion, "!"/"?", Nachladen und Kill-Kreuz auch für Gäste bzw. andere Spieler. Neuer automatischer Host/Gast-Test und CI-Job `multiplayer`.
 ## Stabilität
+- 08.12.2026 · Menü und Lobby ohne Grafikkarte: Der 3D-Hintergrund wird nur jedes 4. Bild gezeichnet, damit Seite und weitere Tabs nicht hängen (behebt wiederkehrende CI-Zeitüberschreitung beim dritten Tab).
 - 07.12.2026 · Spielstart hängt nicht mehr an Google Fonts: Die Schrift lädt nicht mehr blockierend. Antwortete der Schriftserver nicht, startete das Spiel bisher gar nicht. Ursache der gelegentlich fehlgeschlagenen Mehrspieler-CI-Läufe. Neuer Browser-Test.
 
 ## Oberfläche

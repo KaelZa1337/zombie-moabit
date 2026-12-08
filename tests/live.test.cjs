@@ -500,7 +500,7 @@ test('graphics 02: sun shadows around the player, shadow catcher over ground dec
  assert.match(h,/if\(sk>\.02&&\(!\(st\.frame%cfg\.n\)\|\|st\.shX!==tx\|\|st\.shY!==ty\)\)\{R3\.shadowMap\.needsUpdate=true/,'shadow map every second frame on low and medium');
  assert.match(h,/const shOn=OPT\('sh'\)&&\(!SWR\|\|OPT\('sh'\)===2\),sk=started&&shOn\?clamp\(/,'no shadow pass in menu, lobby or without a graphics card');
  assert.match(h,/function shadowUpd\(st\)\{if\(!started\|\|!\(OPT\('sh'\)&&\(!SWR\|\|OPT\('sh'\)===2\)\)\)\{[^}]*return\}/,'nothing to do without shadows');
- assert.match(h,/const SWR=\(\(\)=>\{try\{[^\n]*swiftshader\|llvmpipe/);assert.match(h,/\['tog','sh','Schatten',/,'shadows can be switched off');
+ assert.match(h,/const SWR=\(\(\)=>\{try\{[^\n]*swiftshader\|llvmpipe/);assert.match(h,/else\{camS\.yaw\+=dt\*\.05;[^\n]{0,160}if\(!SWR\|\|rN\+\+%4===0\)render3\(\)\}/,'menu background renders only every 4th frame without a graphics card');assert.match(h,/\['tog','sh','Schatten',/,'shadows can be switched off');
  assert.match(h,/sun\.castShadow=true;sun\.shadow\.bias=-\.0006;/);
  assert.match(h,/const SHQ=\[\{m:1024,R:230,all:0,n:2\},\{m:2048,R:420,all:1,n:2\},\{m:2048,R:560,all:1,n:1\}\]/,'phone quality: figures only, small map');
  assert.match(h,/lootRings3\(st\);shadowUpd\(st\);/);
