@@ -643,3 +643,9 @@ Base-Geometrie), `__zdbg().svOn()` (sichtbare Werkzeuge). Mehrspieler-Schritt 3t
 `survPay(dt)` läuft auf jedem Client (Munition und Geld sind pro Spieler). Wachen:
 `guardAct` für angeworbene Wachen und `gSv` (Bewohner-Wache). Test-Hinweis: `__zdbg().zs`
 ist nach `zs=zs.filter` veraltet, für Zugriffe nach einer Wartezeit `__zdbg()` neu aufrufen.
+
+## 08.12.2026 · Figuren 01, Animationen 03, CI
+
+CI-Lauf 48097697923: erster Durchlauf abgebrochen, weil `playwright install --with-deps` 13 min brauchte
+(Job-Limit 15/25 min); Neustart. Danach scheiterte 3q, weil der Test-Brute in einem Gebäude erschien.
+Der Test sucht jetzt eine freie Stelle (`freeC`, `losF`).

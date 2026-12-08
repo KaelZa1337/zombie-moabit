@@ -61,10 +61,10 @@ Inventar, Karte, HUD, Schnellzugriffe und Touch-Steuerung.
 - [ ] Touch-Steuerung: Knopfgrößen und weitere Anpassungen nach Rückmeldung vom echten Gerät.
 ## P8 Optik, Animation und Begleiter (Auswahl Projektinhaber 08.12.2026)
 Ziel: realistischer wirken, ohne das Spiel komplizierter zu machen. Eigene Modelle (Weg A), keine externen 3D-Dateien. Alles gilt für Host und Gäste.
-- [ ] Figuren 01: neue Proportionen und Formen für Spieler, Bewohner und Zombies (kleinerer Kopf, längere Beine, zulaufende Glieder, Hände mit Fingern, Kleidung mit Kragen/Taschen, Gesicht); Zombies mit zerrissener Kleidung und fahler Haut, Typen klar unterscheidbar (Läufer dürr, Brute massig, Kreischer mit offenem Kiefer).
-- [ ] Treffer-Reaktionen (1): Zombies taumeln in Trefferrichtung, Kopftreffer reißt den Kopf zurück, Beintreffer lässt einknicken.
-- [ ] Tode (2): verschiedene Sterbeanimationen (vornüber, auf die Knie, zur Seite), Leiche bleibt kurz liegen.
-- [ ] Kriechende Zombies (3): stark am Bein getroffene Zombies kriechen weiter.
+- [x] Figuren 01: neue Proportionen und Formen für Spieler, Bewohner und Zombies (kleinerer Kopf, längere Beine, zulaufende Glieder, Hände mit Fingern, Kleidung mit Kragen/Taschen, Gesicht); Zombies mit zerrissener Kleidung und fahler Haut, Typen klar unterscheidbar (Läufer dürr, Brute massig, Kreischer mit offenem Kiefer).
+- [x] Treffer-Reaktionen (1): Zombies taumeln in Trefferrichtung, Kopftreffer reißt den Kopf zurück, Beintreffer lässt einknicken.
+- [x] Tode (2): verschiedene Sterbeanimationen (vornüber, auf die Knie, zur Seite), Leiche bleibt kurz liegen.
+- [x] Kriechende Zombies (3): stark am Bein getroffene Zombies kriechen weiter.
 - [ ] Spieler-Animationen (4): sichtbares Nachladen, Ausholen im Nahkampf, Ausweichrolle, Hinken bei wenig Leben.
 - [ ] Schatten (6): echte Schatten von Figuren und Gebäuden, Qualitätsstufe in den Einstellungen.
 - [ ] Bodentexturen (7): Kopfsteinpflaster, Asphalt mit Rissen, Pfützen, Laub.

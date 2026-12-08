@@ -476,3 +476,22 @@ test('building fix 01: armory and market workers pay every player, survivor guar
  assert.match(h,/function guardAct\(g,pi,lv,dt,st\)\{[^\n]*rad=night\?BH-14:BH-34/,'night post on the wall');
  assert.match(h,/npcGo\(g,g\.tx,g\.ty,/,'guards walk with collision');
 });
+test('figures 01: realistic proportions, tapered limbs and hands with fingers for every figure',()=>{
+ assert.match(h,/const FDY=4\.4,FIG=\{hip:13\+FDY,sh:24\.4\+FDY,head:30\.6\+FDY,up:8\.6,fo:7\.0\};/);
+ assert.match(h,/function handGeo\(\)\{[^\n]*for\(let i=0;i<4;i\+\+\)/,'four fingers plus thumb');
+ assert.match(h,/upper:taper\(/);assert.match(h,/thigh:taper\(/);
+ assert.match(h,/hipL\.position\.set\(0,FIG\.hip,-2\.35\)/);assert.match(h,/shL\.position\.set\(\.2,FIG\.sh,-6\.7\)/);
+ assert.match(h,/armIK\(u\.shR,u\.elR,u\.shR\.position,_d\.clone\(\),1,FIG\.up,FIG\.fo\)/,'gun IK uses the new arm lengths');
+ assert.match(h,/L\(19\.5,25\.4\)\+FDY/,'guns follow the new shoulder height');
+ assert.match(h,/walker:\{hp:55,[^}]*skin:'#8e987a'\}/,'pale zombie skin');
+});
+test('animations 03: hit zones, articulated deaths and crawling zombies after leg injuries',()=>{
+ assert.match(h,/u\.hZ=q<\.22\?1:q<\.42\?2:0/,'head, leg or torso hit zone');
+ assert.match(h,/if\(u\.hZ===1\)\{u\.head\.rotation\.z-=f\*1\.1\*r/,'head snaps back');
+ assert.match(h,/function deathPose\(u,c,fd,tb,fa\)\{/);assert.match(h,/deathPose\(f\.userData,c,fd,tb,fa\);/);
+ assert.match(h,/c\.t>9\?-\(c\.t-9\)\*6/,'bodies stay a while before sinking');
+ assert.match(h,/const CRAWLZ=\['walker','runner','cop'\];/);assert.match(h,/z\.hp-d<z\.max\*\.35&&rHash\(z\.id\+\.71,Math\.round\(z\.hp\)\)<\.3\)\{z\.crawl=1/,'host decides crawling');
+ assert.match(h,/\(q\.crawl\?256:0\)/,'crawl flag goes to guests');assert.match(h,/if\(f&256&&!z\.crawl\)\{z\.crawl=1/);
+ assert.match(h,/if\(z\.crawl\)sp\*=\.42;/,'crawlers are slower');
+ assert.match(h,/if\(z\.crawl&&z\.type!=='kriech'\)\{[^\n]*\}\n  else if\(z\.type==='kriech'\)/,'crawl pose replaces the walk pose');
+});

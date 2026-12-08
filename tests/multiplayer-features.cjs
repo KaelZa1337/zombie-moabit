@@ -260,7 +260,7 @@ const poll = (fn,timeout=20000) => expect.poll(fn,{timeout,intervals:[50]});
   assert.deepEqual(gd,hd);assert.equal(hd.miss,0);assert.ok(hd.s>0);
   console.log('Host and guest see the same large city doors ('+hd.n+'), every outside-looted building has one.');
   // 3q. Animationen 02: ein stampfender Brute des Hosts wirbelt auch beim Gast Staub auf (Gangart wird lokal aus der Bewegung berechnet).
-  await host.evaluate(()=>{const d=__zdbg(),g=[...d.peers.values()].find(p=>!p.lob);const z=d.mkZ('brute',g.x+230,g.y,1,true);z.rise=1;z.hp=z.max=1e7;d.zs.push(z);window.__bz=z});
+  await host.evaluate(()=>{const d=__zdbg(),g=[...d.peers.values()].find(p=>!p.lob);let sx=g.x+230,sy=g.y;for(let k=0;k<16;k++){const a=k/16*Math.PI*2,x=g.x+Math.cos(a)*230,y=g.y+Math.sin(a)*230;if(d.freeC(x,y,30)&&d.losF(x,y,g.x,g.y,14)){sx=x;sy=y;break}}const z=d.mkZ('brute',sx,sy,1,true);z.rise=1;z.hp=z.max=1e7;d.zs.push(z);window.__bz=z});
   await poll(()=>guest.evaluate(()=>__zdbg().parts.filter(p=>p.dust).length),20000).toBeGreaterThan(0);
   await host.evaluate(()=>{const d=__zdbg(),i=d.zs.indexOf(window.__bz);if(i>=0)d.zs.splice(i,1)});
   console.log('Guest saw step dust from the host brute.');
@@ -295,6 +295,17 @@ const poll = (fn,timeout=20000) => expect.poll(fn,{timeout,intervals:[50]});
   assert.deepEqual(pay,[10,6]);
   await poll(()=>guest.evaluate(()=>!!__zdbg().gSv),20000).toBe(true);
   console.log('Guest got the armory and market payouts and sees the survivor guard at the barracks.');
+  // 3v. Figuren 01: Der Host erscheint beim Gast mit den neuen Proportionen (Schulterhöhe, Hand mit Fingern), Zombies ebenso.
+  const figChk=p=>p.evaluate(()=>{const d=__zdbg(),r={};for(const [k,f] of d.W3.figs){const t=k[0]==='p'?'peer':k[0]==='z'?'zom':null;if(!t||r[t])continue;const u=f.userData;r[t]=[+u.shR.position.y.toFixed(1),+u.hipL.position.y.toFixed(1)]}return{F:[+d.FIG.sh.toFixed(1),+d.FIG.hip.toFixed(1)],...r}});
+  await host.evaluate(()=>{const d=__zdbg(),g=[...d.peers.values()].find(p=>!p.lob),z=d.mkZ('walker',g.x+60,g.y,1,true);z.rise=1;z.hp=z.max=1e7;z.sp=0;d.zs.push(z);window.__fz=z});
+  await poll(async()=>{const r=await figChk(guest);return !!(r.peer&&r.zom)&&r.peer[0]===r.F[0]&&r.zom[1]===r.F[1]},20000).toBe(true);
+  await host.evaluate(()=>{const d=__zdbg(),i=d.zs.indexOf(window.__fz);if(i>=0)d.zs.splice(i,1)});
+  console.log('Guest sees the host and zombies with the new figure proportions.');
+  // 3w. Kriechende Zombies: ein am Bein schwer getroffener Zombie des Hosts kriecht auch beim Gast (Flag 256), mit Kriechpose.
+  const cid=await host.evaluate(()=>{const d=__zdbg(),g=[...d.peers.values()].find(p=>!p.lob),z=d.mkZ('walker',g.x+70,g.y,1,true);z.rise=1;z.hp=z.max=1e7;z.sp=0;z.crawl=1;z.crT=d.gt;d.zs.push(z);window.__cz=z;return z.id});
+  await poll(()=>guest.evaluate(id=>{const d=__zdbg(),z=d.zs.find(q=>q.id===id),f=z&&d.W3.figs.get('z'+id);return !!(z&&z.crawl&&f&&f.userData.body.rotation.z<-1)},cid),20000).toBe(true);
+  await host.evaluate(()=>{const d=__zdbg(),i=d.zs.indexOf(window.__cz);if(i>=0)d.zs.splice(i,1)});
+  console.log('Guest sees a host zombie crawling after a leg injury.');
 
   // 4. Mauerschaden des Hosts ist beim Gast in derselben Stufe sichtbar.
   await host.evaluate(()=>{const d=__zdbg();d.dbgSet('toSpawn',50);d.dbgSet('phase','night');d.dbgSet('wallHp',d.wallMax(d.base.b.wall)*.2)});
