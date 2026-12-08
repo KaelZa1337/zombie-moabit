@@ -7,6 +7,8 @@ Unreleased – Entwicklungsbranch, keine Live-Freigabe. Auswahl aus bisherigen P
 - 07.12.2026 · Spielstart hängt nicht mehr an Google Fonts: Die Schrift lädt nicht mehr blockierend. Antwortete der Schriftserver nicht, startete das Spiel bisher gar nicht. Ursache der gelegentlich fehlgeschlagenen Mehrspieler-CI-Läufe. Neuer Browser-Test.
 
 ## Oberfläche
+- 08.12.2026 · Wetter 02: Nebel zieht manchmal auf (nicht bei Regen, öfter im Herbst und Winter). Man sieht weniger weit, Zombies aber auch: Sie entdecken Spieler 35 % später. Hinweis beim Aufziehen. Im Mehrspieler bestimmt der Host, Gäste sehen denselben Nebel.
+- 08.12.2026 · Leistung: Farbfilter, Vignette und Schatten laufen nur im Spiel und nur mit Grafikkarte; Menü und Lobby rendern ohne Schatten.
 - 08.12.2026 · Animationen 04: Schwer verletzte Spieler (unter 35 % Leben) humpeln – rechtes Bein steif, Körper sackt beim Auftreten ein. Auch andere Spieler sehen das. Mehrspieler-Schritt 3y.
 - 08.12.2026 · Grafik 02 (Licht und Material): Figuren, Zombies und – ab mittlerer Qualität – Gebäude werfen echte Sonnenschatten. Farben sind gedämpfter, das Bild hat mehr Kontrast und eine leichte Vignette, Kleidung zeigt Stoffstruktur. Nachts und in Gebäuden keine Sonnenschatten. Auf Handys (Qualität Niedrig) nur Figurenschatten mit kleiner Karte. Neue Einstellung „Schatten“; ohne Grafikkarte automatisch aus. Mehrspieler-Schritt 3x.
 - 08.12.2026 · Figuren 01: Spieler, Bewohner und Zombies haben realistischere Proportionen (längere Beine, kleinerer Kopf, zulaufende Arme und Beine, Hände mit Fingern, Kragen und Gürtel, kleinere Augen). Zombies haben fahle Leichenhaut statt Knallgrün, Brutes einen Bauch, Läufer sind dürr.

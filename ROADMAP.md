@@ -69,10 +69,10 @@ Ziel: realistischer wirken, ohne das Spiel komplizierter zu machen. Eigene Model
 - [ ] Spieler-Animationen (4) Teil 2: Ausweichrolle – braucht eine Design-Entscheidung (neue Aktion/Taste), Rückfrage beim Projektinhaber.
 - [x] Grafik 02 · Schatten (6): echte Sonnenschatten um den Spieler, Schattenfänger über allen Bodenbelägen; Qualität Niedrig nur Figuren (1024er Karte), Mittel/Hoch auch Gebäude (2048er Karte). Keine Schatten bei Nacht und in Innenräumen.
 - [ ] Bodentexturen (7): Kopfsteinpflaster, Asphalt mit Rissen, Pfützen, Laub.
-- [ ] Nachtlicht (8): Taschenlampenkegel, flackernde Laternen, Fensterschein.
+- [ ] Nachtlicht (8): Taschenlampe, flackernde Laternen und Fensterschein sind bereits vorhanden; offen ist nur eine Verfeinerung (z. B. sichtbarer Lichtkegel).
 - [x] Grafik 02 · Farbstimmung (9): gedämpfte Farben, mehr Kontrast, leichte Vignette (HUD bleibt farbtreu); Tageslicht mit stärkerer Sonne und weniger Umgebungslicht, Nacht unverändert. Kleidung mit Stoffstruktur (Webmuster, Jeans, Schmutz).
 - [ ] Hund als Begleiter (10): jeder Spieler hat einen Hund, der an seiner Seite bleibt und sauber über Wege läuft (nicht hängen bleiben), Zombies in Reichweite kurz beißt (schwacher Schaden) und zurückkommt, Beute findet und in einem kleinen Rucksack (10–15 Plätze) Rohstoffe trägt.
-- [ ] Wetter mit Wirkung (13): Regen dämpft Geräusche (Zombies hören schlechter), Nebel verkürzt die Sicht für alle.
+- [x] Wetter mit Wirkung (13): Regen dämpfte Geräusche bereits (−30 % Lärmradius). Wetter 02 ergänzt Nebel (nur ohne Regen, häufiger im Herbst/Winter): Sicht im Bild deutlich kürzer, Zombies sehen 35 % weniger weit; Host bestimmt, Gäste übernehmen (Mehrspieler-Schritt 3z).
 - [x] Gebäude-Fix 01 (Entscheidung Projektinhaber): Waffenmeister zahlt wirklich +6 Munition, Händlerin +$10 pro Minute an jeden Spieler (Rabatt bleibt). Bewohner-Wache und Kasernen-Wachen zusammengelegt: der Beruf Wache belegt einen Kasernenposten und kämpft wie eine Wache. Wachen 02: nachts Posten auf der Mauer, Ziele nur mit freier Sicht, Vorrang für Zombies an der Mauer, in der Base und an Spielern, Laufen mit Kollision.
 ## P7 Freigabe
 Performance, Regression, reale Multiplayer-Prüfung, Vorschau; main wird nach bestandenen Prüfungen automatisch aktualisiert (siehe AGENTS.md).

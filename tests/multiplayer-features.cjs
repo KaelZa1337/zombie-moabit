@@ -316,6 +316,14 @@ const poll = (fn,timeout=20000) => expect.poll(fn,{timeout,intervals:[50]});
   await poll(()=>guest.evaluate(()=>{const d=__zdbg(),p=[...d.peers.values()].find(q=>!q.lob);return p&&p.hp!=null?+d.limpOf(p.hp).toFixed(2):0}),20000).toBeGreaterThan(.8);
   await host.evaluate(()=>{clearInterval(window.__hpT);const d=__zdbg();d.P.hp=d.S().maxHp});
   console.log('Guest sees the badly injured host limping.');
+  // 3z. Wetter 02: Nebel des Hosts kommt beim Gast an (Bild und Hinweis), danach wieder Normalwetter.
+  await host.evaluate(()=>{__zdbg().WX.fgD=1});
+  await poll(()=>guest.evaluate(()=>__zdbg().WX.fg),20000).toBe(1);
+  await poll(()=>guest.evaluate(()=>+__zdbg().WX.fog.toFixed(3)),25000).toBeGreaterThan(.05);
+  await host.evaluate(()=>{__zdbg().WX.fgD=0});
+  await poll(()=>guest.evaluate(()=>__zdbg().WX.fg),20000).toBe(0);
+  await host.evaluate(()=>{__zdbg().WX.fgD=null});
+  console.log('Guest gets the host fog.');
   for(const pg of [host,guest])await pg.evaluate(()=>{const m=__zdbg().me;if(m.opt)delete m.opt.sh});
 
   // 4. Mauerschaden des Hosts ist beim Gast in derselben Stufe sichtbar.

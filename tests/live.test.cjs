@@ -499,6 +499,7 @@ test('graphics 02: sun shadows around the player, shadow catcher over ground dec
  assert.match(h,/R3\.shadowMap\.enabled=true;R3\.shadowMap\.type=T3\.PCFShadowMap;R3\.shadowMap\.autoUpdate=false/);
  assert.match(h,/if\(sk>\.02&&\(!\(st\.frame%cfg\.n\)\|\|st\.shX!==tx\|\|st\.shY!==ty\)\)\{R3\.shadowMap\.needsUpdate=true/,'shadow map every second frame on low and medium');
  assert.match(h,/const shOn=OPT\('sh'\)&&\(!SWR\|\|OPT\('sh'\)===2\),sk=started&&shOn\?clamp\(/,'no shadow pass in menu, lobby or without a graphics card');
+ assert.match(h,/function shadowUpd\(st\)\{if\(!started\|\|!\(OPT\('sh'\)&&\(!SWR\|\|OPT\('sh'\)===2\)\)\)\{[^}]*return\}/,'nothing to do without shadows');
  assert.match(h,/const SWR=\(\(\)=>\{try\{[^\n]*swiftshader\|llvmpipe/);assert.match(h,/\['tog','sh','Schatten',/,'shadows can be switched off');
  assert.match(h,/sun\.castShadow=true;sun\.shadow\.bias=-\.0006;/);
  assert.match(h,/const SHQ=\[\{m:1024,R:230,all:0,n:2\},\{m:2048,R:420,all:1,n:2\},\{m:2048,R:560,all:1,n:1\}\]/,'phone quality: figures only, small map');
@@ -507,7 +508,7 @@ test('graphics 02: sun shadows around the player, shadow catcher over ground dec
  assert.match(h,/st\.shC\.material\.opacity=\.42\*sk;st\.shC\.visible=sk>\.02;sun\.castShadow=sk>\.02;/,'no shadows at night or indoors');
  assert.match(h,/c\.isMesh&&c!==sh&&c\.geometry!==GEO2\.eye[^;]*\)c\.castShadow=true/,'figures cast shadows');
  assert.match(h,/hemi\.intensity=\(\.7-nA\*\.41\)\*/);assert.match(h,/sun\.intensity=\(\.9-nA\*\.83\)\*/,'night light unchanged');
- assert.match(h,/#gl\{[^}]*filter:saturate\(\.84\) contrast\(1\.07\) brightness\(1\.02\)\}/);
+ assert.match(h,/html:not\(\.swr\) body\.ingame #gl\{filter:saturate\(\.84\) contrast\(1\.07\) brightness\(1\.02\)\}/,'colour grading only in game and with a graphics card');assert.match(h,/if\(SWR\)document\.documentElement\.classList\.add\('swr'\)/);
  assert.match(h,/function clothTex\(col,kind\)\{/);assert.match(h,/map:clothTex\('#d0d0d0','den'\)/,'denim trousers');
 });
 test('animations 04: injured players limp, on every client',()=>{
@@ -515,4 +516,12 @@ test('animations 04: injured players limp, on every client',()=>{
  assert.match(h,/if\(o\.lp>0&&mv>\.05&&!o\.cr&&!o\.zombie\)\{[^\n]*u\.knR\.rotation\.z\*=1-\.75\*l/,'stiff right leg');
  assert.match(h,/cr:P\.cr,lp:P\.dead>0\?0:limpOf\(P\.hp\/S\(\)\.maxHp\)\}/,'own player');
  assert.match(h,/rl:p\.rl\|\|0,lp:limpOf\(p\.hp==null\?1:p\.hp\)\}/,'other players from their synced health');
+});
+test('weather 02: fog shortens view and zombie sight, the host decides it for every client',()=>{
+ assert.match(h,/function wxFogT\(\)\{if\(WX\.fgD!=null\)return WX\.fgD;if\(wxTarget\(\)>0\)return 0;/,'no fog while raining');
+ assert.match(h,/WX\.fg=NET\.on&&!NET\.host&&typeof NET\.wf==='number'\?NET\.wf:wxFogT\(\)/,'guests follow the host');
+ assert.match(h,/wx:WX\.tg,wf:WX\.fg\}\)/);assert.match(h,/c\.send\(\{\.\.\.s,id:'host',wx:WX\.tg,wf:WX\.fg\}\)/);
+ assert.match(h,/scn\.fog\.near\*=1-\.75\*fk;scn\.fog\.far\*=1-\.58\*fk/,'fog comes closer');
+ assert.match(h,/\*\(1-\.35\*WX\.fog\);const see=dp<seeR/,'zombies see less in fog');
+ assert.match(h,/toast\('Nebel zieht auf: Zombies sehen dich später – du sie aber auch\.'\)/);
 });
