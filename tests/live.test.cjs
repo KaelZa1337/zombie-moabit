@@ -497,7 +497,9 @@ test('animations 03: hit zones, articulated deaths and crawling zombies after le
 });
 test('graphics 02: sun shadows around the player, shadow catcher over ground decals, muted colour grading',()=>{
  assert.match(h,/R3\.shadowMap\.enabled=true;R3\.shadowMap\.type=T3\.PCFShadowMap;R3\.shadowMap\.autoUpdate=false/);
- assert.match(h,/if\(!\(st\.frame%cfg\.n\)\|\|st\.shX!==tx\|\|st\.shY!==ty\)\{R3\.shadowMap\.needsUpdate=true/,'shadow map every second frame on low and medium');
+ assert.match(h,/if\(sk>\.02&&\(!\(st\.frame%cfg\.n\)\|\|st\.shX!==tx\|\|st\.shY!==ty\)\)\{R3\.shadowMap\.needsUpdate=true/,'shadow map every second frame on low and medium');
+ assert.match(h,/const shOn=OPT\('sh'\)&&\(!SWR\|\|OPT\('sh'\)===2\),sk=started&&shOn\?clamp\(/,'no shadow pass in menu, lobby or without a graphics card');
+ assert.match(h,/const SWR=\(\(\)=>\{try\{[^\n]*swiftshader\|llvmpipe/);assert.match(h,/\['tog','sh','Schatten',/,'shadows can be switched off');
  assert.match(h,/sun\.castShadow=true;sun\.shadow\.bias=-\.0006;/);
  assert.match(h,/const SHQ=\[\{m:1024,R:230,all:0,n:2\},\{m:2048,R:420,all:1,n:2\},\{m:2048,R:560,all:1,n:1\}\]/,'phone quality: figures only, small map');
  assert.match(h,/lootRings3\(st\);shadowUpd\(st\);/);
