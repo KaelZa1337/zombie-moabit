@@ -59,6 +59,20 @@ Inventar, Karte, HUD, Schnellzugriffe und Touch-Steuerung.
 - [x] Schnellzugriffe 01: Waffe wechseln, Essen & Trinken und Heilen als HUD-Knöpfe neben dem Menü (Touch) und Tasten 1–3 (PC), mit Zustandsanzeige; Host/Gast-Test 3r.
 - [x] Zielvorschau 01: Ring zeigt vor dem Angriff das Ziel der vorhandenen Zielhilfe (Schuss und Nahkampf), Host/Gast-Test 3s.
 - [ ] Touch-Steuerung: Knopfgrößen und weitere Anpassungen nach Rückmeldung vom echten Gerät.
+## P8 Optik, Animation und Begleiter (Auswahl Projektinhaber 08.12.2026)
+Ziel: realistischer wirken, ohne das Spiel komplizierter zu machen. Eigene Modelle (Weg A), keine externen 3D-Dateien. Alles gilt für Host und Gäste.
+- [ ] Figuren 01: neue Proportionen und Formen für Spieler, Bewohner und Zombies (kleinerer Kopf, längere Beine, zulaufende Glieder, Hände mit Fingern, Kleidung mit Kragen/Taschen, Gesicht); Zombies mit zerrissener Kleidung und fahler Haut, Typen klar unterscheidbar (Läufer dürr, Brute massig, Kreischer mit offenem Kiefer).
+- [ ] Treffer-Reaktionen (1): Zombies taumeln in Trefferrichtung, Kopftreffer reißt den Kopf zurück, Beintreffer lässt einknicken.
+- [ ] Tode (2): verschiedene Sterbeanimationen (vornüber, auf die Knie, zur Seite), Leiche bleibt kurz liegen.
+- [ ] Kriechende Zombies (3): stark am Bein getroffene Zombies kriechen weiter.
+- [ ] Spieler-Animationen (4): sichtbares Nachladen, Ausholen im Nahkampf, Ausweichrolle, Hinken bei wenig Leben.
+- [ ] Schatten (6): echte Schatten von Figuren und Gebäuden, Qualitätsstufe in den Einstellungen.
+- [ ] Bodentexturen (7): Kopfsteinpflaster, Asphalt mit Rissen, Pfützen, Laub.
+- [ ] Nachtlicht (8): Taschenlampenkegel, flackernde Laternen, Fensterschein.
+- [ ] Farbstimmung (9): leicht entsättigter Endzeit-Look, Nebel in der Ferne.
+- [ ] Hund als Begleiter (10): jeder Spieler hat einen Hund, der an seiner Seite bleibt und sauber über Wege läuft (nicht hängen bleiben), Zombies in Reichweite kurz beißt (schwacher Schaden) und zurückkommt, Beute findet und in einem kleinen Rucksack (10–15 Plätze) Rohstoffe trägt.
+- [ ] Wetter mit Wirkung (13): Regen dämpft Geräusche (Zombies hören schlechter), Nebel verkürzt die Sicht für alle.
+- [ ] Gebäude-Prüfung: Beschreibungen und Wirkung der Base-Gebäude und Berufe abgleichen (siehe PROJECT_STATUS).
 ## P7 Freigabe
 Performance, Regression, reale Multiplayer-Prüfung, Vorschau; main wird nach bestandenen Prüfungen automatisch aktualisiert (siehe AGENTS.md).
 ## Arbeitsweise
