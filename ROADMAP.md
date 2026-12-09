@@ -25,7 +25,8 @@ Stadtgrafik 05 behandelt den westlichen Abschnitt der Birkenstraße als zusammen
 - [x] Zombie-Alarm 01 (Freigabe 07.12.2026): Wer den Spieler bemerkt, ruft nicht jagende Zombies im Umkreis von 200 px herbei (keine Kettenreaktion).
 - [x] Neuer Gegner Kreischer: hält Abstand, schreit alle 7–9 s und alarmiert alle Zombies im Umkreis von 650 px; Wellenzombies werden 4 s um 35 % schneller. Ab Welle 4, selten auch tagsüber.
 - [x] Animationen 02: Gangart je Zombietyp (Runner, Brute/Boss mit Staub und Beben, hinkende und greifende Walker), Schrittstaub und Umschauen für Spieler und Mitspieler.
-- [ ] Hindernisse und weitere Angriffsmuster.
+- [x] Packen 01 (Auswahl Projektinhaber 09.12.2026): Walker und Polizisten können zupacken (30 %, je Spieler alle 7 s), gepackt 40 % Tempo bis 1,5 s, Treffer oder Abstand befreit; Mehrspieler-Schritt 3ai.
+- [ ] Hindernisse und weitere Angriffsmuster (zur Auswahl standen noch: Sprung-Angriff der Runner, Klettern über Hindernisse, Barrikaden einschlagen).
 Geräusch/Sicht, Hindernisse, Gruppenverhalten, unterschiedliche Gegner und Angriffsmuster; Lauf- und Trefferanimationen prüfen.
 ## P3 Kampf
 - [x] Kampf-Feedback 01: Trefferkreuz am getroffenen Zombie (weiß, beim Kill rot) und sichtbare Nachladebewegung für Schusswaffen außer RPG. Balance unverändert.
