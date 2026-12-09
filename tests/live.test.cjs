@@ -600,6 +600,12 @@ test('base 03 and city 03: cosy settlement, rooftops, curtains, graffiti, clutte
  assert.match(h,/for\(const \[id,p\] of peers\)\{if\(p\.lob\|\|isUG\(p\.x\)\)continue;add\(id,p\.x,p\.y,p\.d\|\|0\)\}/,'other players leave prints too');
  assert.match(h,/if\(!o\.zombie\)faceAnim\(f,o\)/,'faces blink, show fright and pain');
 });
+test('dog 06, kneel 02, bike 02: dog picks up loose resources, kneel on one knee when crouching still, shorter bike',()=>{
+ assert.match(h,/if\(\(dp>110\|\|d\.full\)&&dp<300&&dd<bd/,'only loot the player does not collect');
+ assert.match(h,/if\(d\.n<=0\)\{d\.got=1;netDropGone\(d\)\}else netSend\(\{t:'dn',id:d\.id,n:d\.n\}\)/,'synced like a player pickup');
+ assert.match(h,/if\(o\.cr&&mv<\.08\)\{[^}]*crouchP\(u,1,true,\.04\)/,'kneel on one knee');
+ assert.match(h,/for\(const x of \[-9,9\]\)\{const w=new T3\.Mesh\(GEO\.wheel,wm\);w\.scale\.setScalar\(\.8\)/,'shorter bike');
+});
 test('dog 02: roams a small radius around the player, sniffs, moves smoothly, others see it',()=>{
  assert.match(h,/const ang=run\?P\.dir\+\(Math\.random\(\)<\.5\?-1:1\)\*rr\(\.7,2\.6\):rr\(0,6\.283\),rad=run\?rr\(26,52\):rr\(30,78\)/,'new spot to the side while running, all around while standing');
  assert.match(h,/freeC\(x,y,8\)&&isUG\(x\)===isUG\(P\.x\)&&los\(P\.x,P\.y,x,y,2\)/,'only reachable spots in sight of the player');

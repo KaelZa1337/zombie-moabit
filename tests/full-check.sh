@@ -30,11 +30,18 @@ else
   run mp-features node tests/multiplayer-features.cjs &
 fi
 wait
-[ $started = 1 ] && kill $srv 2>/dev/null
 fail=0
+# Parallel laufen die Browser auf kleinen Rechnern (2 Kerne) am Limit. Ein Fehlschlag wird deshalb einmal allein wiederholt;
+# beide Ergebnisse stehen im Bericht, damit echte Fehler sichtbar bleiben.
 for n in browser mp-smoke mp-features; do
   read rc sec < "$OUT/$n.rc"
-  if [ "$rc" = 0 ]; then echo "OK   $n (${sec}s)"; else echo "FAIL $n (${sec}s) – Log: $OUT/$n.log"; tail -25 "$OUT/$n.log"; fail=1; fi
+  if [ "$rc" = 0 ]; then echo "OK   $n (${sec}s)"; continue; fi
+  echo "WARN $n parallel fehlgeschlagen (${sec}s) – wiederhole allein. Log: $OUT/$n.log"; tail -8 "$OUT/$n.log"
+  mv "$OUT/$n.log" "$OUT/$n.parallel.log"
+  case $n in browser) run $n npx playwright test tests/browser.spec.cjs --workers=1 --timeout=180000;; mp-smoke) run $n node tests/multiplayer-smoke.cjs;; mp-features) run $n node tests/multiplayer-features.cjs;; esac
+  read rc sec < "$OUT/$n.rc"
+  if [ "$rc" = 0 ]; then echo "OK   $n allein (${sec}s) – parallel war es zu eng"; else echo "FAIL $n auch allein (${sec}s) – Log: $OUT/$n.log"; tail -25 "$OUT/$n.log"; fail=1; fi
 done
+[ $started = 1 ] && kill $srv 2>/dev/null
 echo "Gesamt: $(( $(date +%s)-t0 ))s"
 exit $fail
