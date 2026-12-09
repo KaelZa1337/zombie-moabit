@@ -529,7 +529,7 @@ test('dog 01: every player has a dog that follows, bites once, finds loot and un
  assert.match(h,/const DOGCAP=12,DOGR=\['wood','metal','cloth','food','chem'\]/,'backpack with 12 slots');
  assert.match(h,/function dogUpd\(dt\)\{/);assert.match(h,/survPay\(dt\);dogUpd\(dt\);/);
  assert.match(h,/pd>320\|\|\(st3ci&&st3ci\(\)&&pd>60\)\)\)\{dogWarp\(\)/,'never left behind');assert.match(h,/if\(D\.stk>1\.6&&D\.st!=='h'\)dogWarp\(\)/,'never stuck');
- assert.match(h,/npcGo\(D,tx,ty,sp\*dt\)/,'uses the survivor path finding with gates');
+ assert.match(h,/npcGo\(D,tx,ty,D\.v\*dt\)/,'uses the survivor path finding with gates');
  assert.match(h,/if\(zp<110&&zd<bd&&los\(D\.x,D\.y,z\.x,z\.y,2\)\)/,'only zombies close to the player');
  assert.match(h,/dogBite\(z\);D\.st='r';D\.cd=3\.5/,'one bite, then back to the player');
  assert.match(h,/if\(isCl\(\)\)netHitOut\(\{id:z\.id/,'guest dog bites reach the host');
@@ -537,7 +537,7 @@ test('dog 01: every player has a dog that follows, bites once, finds loot and un
  assert.match(h,/if\(DOG\)s\.dg=\[/,'dog position is sent');assert.equal((h.match(/tu:s\.tu===1,dg:Array\.isArray\(s\.dg\)/g)||[]).length,2,'both transports read it');
  assert.match(h,/function mkDog\(\)\{[\s\S]{0,900}?roundGeo\(11\.5,3\.2,7\.2,1\.4\),blk/,'German shepherd with black saddle');assert.match(h,/new T3\.ConeGeometry\(1\.35,4\.2,4\),blk/,'upright ears');
  assert.match(h,/sum>=DOGCAP&&P\.dead<=0\)\{D\.st='h'/,'full backpack: dog runs to the base');assert.match(h,/D\.away=1;D\.awT=clamp\(dist\(D\.x,D\.y,BX,BY\)\/220,8,40\)/,'trip time by distance');
- assert.match(h,/if\(D\.awT<=0\)\{const n=dogUnload\(D,dk\);/,'unloads at the base, then returns');assert.match(h,/DOG\.bN%100,DOG\.away\?1:0\]/,'others do not see it while away');assert.match(h,/shadowUpd\(st\);dogs3\(st\);/);assert.match(h,/id="dogb"/);
+ assert.match(h,/if\(D\.awT<=0\)\{const n=dogUnload\(D,dk\);/,'unloads at the base, then returns');assert.match(h,/DOG\.bN%100,DOG\.away\?1:0[,\]]/,'others do not see it while away');assert.match(h,/shadowUpd\(st\);dogs3\(st\);/);assert.match(h,/id="dogb"/);
 });
 
 test('ground textures 01: cobblestone, puddles and leaves from map data, wet ground follows the rain',()=>{
@@ -548,5 +548,15 @@ test('ground textures 01: cobblestone, puddles and leaves from map data, wet gro
  assert.match(h,/float pd=smoothstep\(\.62-\.3\*wet,\.7-\.28\*wet,/,'puddles grow when wet');
  assert.match(h,/u\.wet\.value=rain>w\?w\+\(rain-w\)\*Math\.min\(1,SMDT\*\.5\):Math\.max\(rain,w-SMDT\/90\)/,'ground dries slowly after rain');
  assert.match(h,/function wxTarget\(\)\{if\(WX\.rD!=null\)return WX\.rD;/,'test hook for rain');
+});
+
+test('dog 02: roams a small radius around the player, sniffs, moves smoothly, others see it',()=>{
+ assert.match(h,/const ang=run\?P\.dir\+\(Math\.random\(\)<\.5\?-1:1\)\*rr\(\.7,2\.6\):rr\(0,6\.283\),rad=run\?rr\(26,52\):rr\(30,78\)/,'new spot to the side while running, all around while standing');
+ assert.match(h,/freeC\(x,y,8\)&&isUG\(x\)===isUG\(P\.x\)&&los\(P\.x,P\.y,x,y,2\)/,'only reachable spots in sight of the player');
+ assert.match(h,/D\.v=\(D\.v\|\|0\)\+clamp\(vT-\(D\.v\|\|0\),-420\*dt,/,'accelerates and brakes');
+ assert.match(h,/D\.dir\+=clamp\(da,-7\*dt,7\*dt\)/,'limited turn rate');
+ assert.match(h,/DOG\.bN%100,DOG\.away\?1:0,DOG\.sn>0\?1:0\]/,'sniffing is sent');
+ assert.equal((h.match(/s\.dg\[5\]===1\?1:0,s\.dg\[6\]===1\?1:0\]/g)||[]).length,2,'both transports read it');
+ assert.match(h,/v\.d\+=Math\.atan2\(Math\.sin\(g\[2\]-v\.d\),Math\.cos\(g\[2\]-v\.d\)\)\*Math\.min\(1,dt0\*9\)/,'other dogs turn smoothly');
 });
 

@@ -212,6 +212,8 @@ const poll = (fn,timeout=20000) => expect.poll(fn,{timeout,intervals:[50]});
   console.log('Guest filtered, sorted and compared own items in the inventory.');
 
   // 3l. Volle Munition: Kiste vom Host bleibt beim Gast liegen statt am Fuß zu kleben und wird nicht verbraucht.
+  // Gast nach vorn: im Hintergrund läuft seine Spielschleife gedrosselt, die Kiste braucht ~26 Bilder zum Landen (CI-Lauf 48243330988).
+  await guest.bringToFront();
   await guest.evaluate(()=>{const d=__zdbg();d.me.ammo.p=d.AMX('p')});
   const gpos=await guest.evaluate(()=>{const d=__zdbg();return [d.P.x,d.P.y]});
   await host.evaluate(([x,y])=>{__zdbg().dropRes('am_p',15,x+50,y,true)},gpos);
@@ -220,6 +222,7 @@ const poll = (fn,timeout=20000) => expect.poll(fn,{timeout,intervals:[50]});
   await poll(()=>guest.evaluate(()=>{const d=__zdbg();return d.drops.filter(q=>q.r==='am_p').every(q=>Math.hypot(q.x-d.P.x,q.y-d.P.y)>=30)}),30000).toBe(true);
   assert.equal(await guest.evaluate(()=>__zdbg().me.ammo.p),await guest.evaluate(()=>__zdbg().AMX('p')));
   console.log('Guest with full ammo left the crate on the ground instead of glitching at the feet.');
+  await host.bringToFront();
 
   // 3m. U-Bahn: Gast steigt an der Birkenstraße ein, der Host sieht ihn im Tunnel, der Gast steigt an der Turmstraße aus.
   const ugx=await host.evaluate(()=>__zdbg().UG.x0);
