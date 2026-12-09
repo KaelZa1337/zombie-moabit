@@ -360,6 +360,14 @@ const poll = (fn,timeout=20000) => expect.poll(fn,{timeout,intervals:[50]});
   await host.bringToFront();
   await host.evaluate(()=>{__zdbg().WX.rD=null});
   console.log('Guest has the same ground textures and gets wet ground from the host rain.');
+  // 3ac. Nachtlicht 02: Nachts sieht der Gast den Taschenlampenkegel des Hosts samt Lichtfleck und die Laternenkegel; Hund 02 sendet das Schnüffeln.
+  await host.evaluate(()=>{const d=__zdbg();d.dbgSet('toSpawn',50);d.dbgSet('phase','night')});
+  await guest.bringToFront();
+  await poll(()=>guest.evaluate(()=>{const W=__zdbg().W3;return [...W.beams].some(([k,b])=>k.startsWith('p')&&b.m.visible&&b.pl.visible)&&W.coneM.uniforms.op.value>.05&&W.beamM.uniforms.op.value>.05}),90000).toBe(true);
+  await host.evaluate(()=>{const D=__zdbg().DOG;if(D){D.sn=5;D.st='f'}});
+  await poll(()=>guest.evaluate(()=>[...__zdbg().peers.values()].some(p=>p.dg&&p.dg[6]===1)),20000).toBe(true);
+  await host.bringToFront();
+  console.log('Guest sees the host flashlight cone and street lamp cones at night, and the host dog sniffing.');
 
   // 4. Mauerschaden des Hosts ist beim Gast in derselben Stufe sichtbar.
   await host.evaluate(()=>{const d=__zdbg();d.dbgSet('toSpawn',50);d.dbgSet('phase','night');d.dbgSet('wallHp',d.wallMax(d.base.b.wall)*.2)});

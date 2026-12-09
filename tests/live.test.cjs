@@ -560,3 +560,12 @@ test('dog 02: roams a small radius around the player, sniffs, moves smoothly, ot
  assert.match(h,/v\.d\+=Math\.atan2\(Math\.sin\(g\[2\]-v\.d\),Math\.cos\(g\[2\]-v\.d\)\)\*Math\.min\(1,dt0\*9\)/,'other dogs turn smoothly');
 });
 
+test('night light 02: visible cones under street lamps and flashlight cones for every player',()=>{
+ assert.match(h,/st\.cone=new T3\.InstancedMesh\(new T3\.CylinderGeometry\(2\.6,30,46,14,1,true\)/,'lamp cones');
+ assert.match(h,/st\.glow\.setMatrixAt\(i,FLM\);if\(st\.cone\)st\.cone\.setMatrixAt\(i,FLM\)/,'cones flicker with the lamps');
+ assert.match(h,/st\.lampP,st\.bulb,st\.glow,st\.cone,st\.props/,'hidden indoors like the city');
+ assert.match(h,/wx=1\+WX\.fog\*1\.2\+WX\.rain\*\.6/,'stronger in fog and rain');
+ assert.match(h,/put\('p'\+id,p\.x,p\.y,p\.d\|\|0,true\)/,'other players carry a flashlight cone with a light pool');
+ assert.match(h,/shadowUpd\(st\);dogs3\(st\);beams3\(st\);/);
+});
+
