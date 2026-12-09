@@ -417,10 +417,10 @@ const poll = (fn,timeout=20000) => expect.poll(fn,{timeout,intervals:[50]});
   await host.evaluate(()=>{const d=__zdbg(),i=d.zs.indexOf(window.__kz);if(i>=0)d.zs.splice(i,1)});
   console.log('Host sees the renamed, recoloured guest dog, and a guest melee hit knocks the host zombie back.');
 
-  // 3ag. Waffenhaltung 03: Der Host nimmt die Pistole; beim Gast hält die Host-Figur sie mit beiden Fäusten, die linke Faust liegt an der rechten.
+  // 3ag. Waffenhaltung 03: Der Host nimmt die Pistole; beim Gast hält die Host-Figur sie mit beiden Fäusten, die linke Faust liegt an der rechten (Faustmitten unter 4 Einheiten).
   const hw=await host.evaluate(()=>{const d=__zdbg(),o=d.me.inv[0].b;d.me.inv[0].b='pistol';return o});
   await guest.bringToFront();
-  await poll(()=>guest.evaluate(()=>{const d=__zdbg();for(const [id,p] of d.peers){if(p.lob)continue;const f=d.W3.figs.get('p'+id);if(!f)return 'nofig';const u=f.userData;if(u.wk!=='pistol'||!u.wpnB)return 'wk '+u.wk;if(!u.hG[0].visible||!u.hG[1].visible)return 'open';const a=u.hG[0].getWorldPosition(new f.position.constructor()),b=u.hG[1].getWorldPosition(new f.position.constructor());const g=a.distanceTo(b)/f.scale.x;return g<6?'ok':'gap '+g.toFixed(1)}return 'none'}),30000).toBe('ok');
+  await poll(()=>guest.evaluate(()=>{const d=__zdbg();for(const [id,p] of d.peers){if(p.lob)continue;const f=d.W3.figs.get('p'+id);if(!f)return 'nofig';const u=f.userData;if(u.wk!=='pistol'||!u.wpnB)return 'wk '+u.wk;if(!u.hG[0].visible||!u.hG[1].visible)return 'open';const V=f.position.constructor,a=u.handL.localToWorld(new V(1.15,-2.45,0)),b=u.hand.localToWorld(new V(1.15,-2.45,0));const g=a.distanceTo(b)/f.scale.x;return g<4?'ok':'gap '+g.toFixed(1)}return 'none'}),30000).toBe('ok');
   await host.evaluate(o=>{__zdbg().me.inv[0].b=o},hw);
   await host.bringToFront();
   console.log('Guest sees the host holding the pistol with both fists together.');
@@ -445,10 +445,10 @@ const poll = (fn,timeout=20000) => expect.poll(fn,{timeout,intervals:[50]});
   console.log('Host sees the evolved guest dog; the host fire burns at the guest, and both get the rubble crate afterwards.');
   // 3ah. Hund 06: Der Gast-Hund hebt ein Holzbündel auf, das zu weit vom Gast liegt; beim Host verschwindet es ebenfalls.
   await guest.bringToFront();
-  const dropId=await guest.evaluate(()=>{const d=__zdbg(),k=d.dogPk();for(const r of ['wood','metal','cloth','food','chem'])k.pk[r]=0;d.DOG.away=0;d.DOG.st='f';d.DOG.cd=0;d.DOG.x=d.P.x+20;d.DOG.y=d.P.y;let x=d.P.x+170,y=d.P.y;for(let a=0;a<16;a++){const q=a/16*Math.PI*2,xx=d.P.x+Math.cos(q)*170,yy=d.P.y+Math.sin(q)*170;if(d.freeC(xx,yy,10)){x=xx;y=yy;break}}const n0=d.drops.length;d.dropRes('wood',3,x,y);const dr=d.drops[d.drops.length-1];return d.drops.length>n0?dr.id:null});
+  const dropId=await guest.evaluate(()=>{const d=__zdbg(),k=d.dogPk();for(const r of ['wood','metal','cloth','food','chem'])k.pk[r]=0;d.DOG.away=0;d.DOG.st='f';d.DOG.cd=0;d.DOG.x=d.P.x+20;d.DOG.y=d.P.y;let x=d.P.x+230,y=d.P.y;for(let a=0;a<16;a++){const q=a/16*Math.PI*2,xx=d.P.x+Math.cos(q)*230,yy=d.P.y+Math.sin(q)*230;if(d.freeC(xx,yy,10)&&d.losF(d.DOG.x,d.DOG.y,xx,yy,16)){x=xx;y=yy;break}}const n0=d.drops.length;d.dropRes('wood',3,x,y);const dr=d.drops[d.drops.length-1];return d.drops.length>n0?dr.id:null});
   assert.ok(dropId,'drop created');
   await poll(()=>host.evaluate(id=>__zdbg().drops.some(q=>q.id===id),dropId),30000).toBe(true);
-  await poll(()=>guest.evaluate(()=>__zdbg().dogPk().pk.wood|0),60000).toBeGreaterThan(0);
+  try{await poll(()=>guest.evaluate(()=>__zdbg().dogPk().pk.wood|0),60000).toBeGreaterThan(0)}catch(e){console.log('DIAG',await guest.evaluate(id=>{const d=__zdbg(),D=d.DOG,q=d.drops.find(x=>x.id===id);return JSON.stringify({st:D.st,away:D.away,x:D.x|0,y:D.y|0,P:[d.P.x|0,d.P.y|0],tg:D.tg&&D.tg.id,cd:D.cd,pT:D.pT,drop:q&&{x:q.x|0,y:q.y|0,got:q.got,z:q.z,t:q.t,r:q.r,n:q.n,full:q.full},zs:d.zs.filter(z=>!z.dead&&Math.hypot(z.x-d.P.x,z.y-d.P.y)<300).map(z=>[z.id,z.x|0,z.y|0])})},dropId));throw e}
   await host.bringToFront();
   await poll(()=>host.evaluate(id=>!__zdbg().drops.some(q=>q.id===id&&!q.got),dropId),30000).toBe(true);
   console.log('The guest dog picked up wood lying too far away, and it vanished for the host too.');

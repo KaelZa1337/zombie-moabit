@@ -686,3 +686,8 @@ test('griff 03: both hands are fists on guns, low ready at rest', () => {
  assert.match(h,/Griff 03: Ruhe = Low Ready/,'pistol low ready');
  assert.match(h,/handAim\(f,u,_gD\.x,_gD\.y,_gD\.z,H\)/,'left fist aimed along the handguard');
 });
+
+test('hund 06: the dog only fetches drops it can reach and skips one it could not reach', () => {
+ assert.match(h,/d\.dgNo!==1&&los\(D\.x,D\.y,d\.x,d\.y,8\)/,'reachable drops only');
+ assert.match(h,/if\(d&&!d\.got&&D\.aT>6\)d\.dgNo=1/,'unreachable drop is remembered');
+});
