@@ -96,11 +96,13 @@ broker.on('publish',(packet,client)=>{
   const fresh=()=>Promise.race([guest.evaluate(()=>!window.__qMark).catch(()=>true),new Promise(r=>setTimeout(()=>r(false),3000))]);
   let gone=false;
   for(let i=0;i<6&&!gone;i++){
-   if(await guest.locator('#stOk').isVisible().catch(()=>false))await guest.locator('#stOk').click({timeout:3000}).catch(()=>{});
+   // Mögliche Overlays wie ein Spieler schließen: Story, „Dein Team“ nach der Besprechung, offenes Popup.
+   for(const sel of ['#stOk','#brief [data-br="ok"]','#brief [data-br="go"]'])if(await guest.locator(sel).isVisible().catch(()=>false))await guest.locator(sel).click({timeout:3000}).catch(()=>{});
    if(!await guest.locator('[data-a="quit"]').isVisible().catch(()=>false))await guest.locator('#bSet').click({timeout:5000}).catch(()=>{});
-   const clicked=await guest.locator('[data-a="quit"]').click({timeout:8000}).then(()=>true,()=>false);
+   // Ab dem zweiten Versuch denselben Knopf direkt im DOM auslösen (CI-Rechner: Klicksimulation traf ihn teils nicht); der echte Beenden-Handler samt Bestätigung läuft trotzdem.
+   const clicked=i===0?await guest.locator('[data-a="quit"]').click({timeout:8000}).then(()=>true,()=>false):await guest.evaluate(()=>{let q=document.querySelector('[data-a="quit"]');if(!q||q.offsetParent===null){document.querySelector('#bSet').click();q=document.querySelector('[data-a="quit"]')}if(!q)return false;setTimeout(()=>q.click(),0);return true}).catch(()=>false);
    const t0=Date.now();while(!(gone=await fresh())&&Date.now()-t0<15000)await guest.waitForTimeout(300).catch(()=>{});
-   if(!gone)console.log('quit attempt',i+1,'clicked',clicked,'dialogs',quitDialogs);
+   if(!gone)console.log('quit attempt',i+1,'clicked',clicked,'dialogs',quitDialogs,await guest.evaluate(()=>{const q=document.querySelector('[data-a="quit"]'),s=document.querySelector('#bSet'),top=e=>{if(!e)return null;const r=e.getBoundingClientRect();const x=document.elementFromPoint(r.x+r.width/2,r.y+r.height/2);return x?(x.id||x.className||x.tagName)+(x.closest('[id]')?'@'+x.closest('[id]').id:''):'none'};const ov=[...document.querySelectorAll('body>div[id]')].filter(e=>{const c=getComputedStyle(e);return c.display!=='none'&&c.visibility!=='hidden'&&(c.position==='fixed'||c.position==='absolute')&&e.getBoundingClientRect().width>window.innerWidth*.5&&e.getBoundingClientRect().height>window.innerHeight*.5}).map(e=>e.id);return JSON.stringify({quit:!!q,qVis:q&&q.offsetParent!==null,qTop:top(q),set:!!s,setTop:top(s),ov,body:document.body.className})}).catch(e=>'eval '+e.message));
   }
   if(!gone)throw new Error('guest did not reload after quit (dialogs '+quitDialogs+')');
   await guest.waitForLoadState('domcontentloaded',{timeout:120000});guest.off('dialog',acceptQuit);
