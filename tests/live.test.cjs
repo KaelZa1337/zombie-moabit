@@ -539,3 +539,14 @@ test('dog 01: every player has a dog that follows, bites once, finds loot and un
  assert.match(h,/sum>=DOGCAP&&P\.dead<=0\)\{D\.st='h'/,'full backpack: dog runs to the base');assert.match(h,/D\.away=1;D\.awT=clamp\(dist\(D\.x,D\.y,BX,BY\)\/220,8,40\)/,'trip time by distance');
  assert.match(h,/if\(D\.awT<=0\)\{const n=dogUnload\(D,dk\);/,'unloads at the base, then returns');assert.match(h,/DOG\.bN%100,DOG\.away\?1:0\]/,'others do not see it while away');assert.match(h,/shadowUpd\(st\);dogs3\(st\);/);assert.match(h,/id="dogb"/);
 });
+
+test('ground textures 01: cobblestone, puddles and leaves from map data, wet ground follows the rain',()=>{
+ assert.match(h,/const rk=mulberry\(4711\),cob=new Set\(\);d\.roads\.forEach\(\(r,i\)=>\{const h=rk\(\);if\(r\.c===6\|\|\(r\.c===4&&h<\.45\)\)cob\.add\(i\)\}\)/,'fixed seed: same cobbled streets for everybody');
+ assert.match(h,/x\.fillStyle='#000';x\.fillRect\(BX-BH-6,BY-BH-6,BH\*2\+12,BH\*2\+12\)/,'nothing inside the base');
+ assert.match(h,/as2=\(1\.-gr2\)\*max\(smoothstep\(\.27,\.2,lum\),dm\.r\)/,'cobble counts as road surface');
+ assert.match(h,/leafAmt:\{value:SEASON==='autumn'\?1:SEASON==='winter'\?0:/,'leaves mostly in autumn, none in winter');
+ assert.match(h,/float pd=smoothstep\(\.62-\.3\*wet,\.7-\.28\*wet,/,'puddles grow when wet');
+ assert.match(h,/u\.wet\.value=rain>w\?w\+\(rain-w\)\*Math\.min\(1,SMDT\*\.5\):Math\.max\(rain,w-SMDT\/90\)/,'ground dries slowly after rain');
+ assert.match(h,/function wxTarget\(\)\{if\(WX\.rD!=null\)return WX\.rD;/,'test hook for rain');
+});
+

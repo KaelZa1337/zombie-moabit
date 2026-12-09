@@ -347,6 +347,16 @@ const poll = (fn,timeout=20000) => expect.poll(fn,{timeout,intervals:[50]});
   console.log('Guest dog carried its full backpack to the base and came back.');
   await host.bringToFront();
   for(const pg of [host,guest])await pg.evaluate(()=>{const m=__zdbg().me;if(m.opt)delete m.opt.sh});
+  // 3ab. Bodentexturen 01: gleiche Detailmaske (Kopfstein, Pfützen, Laub) bei Host und Gast; Regen des Hosts macht beim Gast den Boden nass.
+  const gdm=pg=>pg.evaluate(()=>{const W=__zdbg().W3;return W&&W.grU&&W.gdet?JSON.stringify(W.gdet):null});
+  await poll(()=>guest.evaluate(()=>{const W=__zdbg().W3;return !!(W&&W.grU)}),20000).toBe(true);
+  const gdH=await gdm(host),gdG=await gdm(guest);assert.ok(gdH&&JSON.parse(gdH).roads>10&&JSON.parse(gdH).p>500,'ground detail mask built');assert.equal(gdG,gdH,'guest has the same ground detail mask');
+  await host.evaluate(()=>{__zdbg().WX.rD=1});
+  await guest.bringToFront();
+  await poll(()=>guest.evaluate(()=>+__zdbg().W3.grU.wet.value.toFixed(3)),40000).toBeGreaterThan(.05);
+  await host.bringToFront();
+  await host.evaluate(()=>{__zdbg().WX.rD=null});
+  console.log('Guest has the same ground textures and gets wet ground from the host rain.');
 
   // 4. Mauerschaden des Hosts ist beim Gast in derselben Stufe sichtbar.
   await host.evaluate(()=>{const d=__zdbg();d.dbgSet('toSpawn',50);d.dbgSet('phase','night');d.dbgSet('wallHp',d.wallMax(d.base.b.wall)*.2)});
