@@ -417,6 +417,25 @@ const poll = (fn,timeout=20000) => expect.poll(fn,{timeout,intervals:[50]});
   await host.evaluate(()=>{const d=__zdbg(),i=d.zs.indexOf(window.__kz);if(i>=0)d.zs.splice(i,1)});
   console.log('Host sees the renamed, recoloured guest dog, and a guest melee hit knocks the host zombie back.');
 
+  // 3ag. Hund 05 und Brand 01: Der Host sieht den entwickelten Gast-Hund (Level 6); ein Hausbrand des Hosts brennt beim Gast,
+  // der Gast verbrennt im Haus, und nach dem Löschen liegt die Brandschutt-Kiste bei beiden.
+  await guest.evaluate(()=>{const d=__zdbg(),k=d.dogPk();k.lv=6;k.xp=0;d.dogPk()});
+  await guest.bringToFront();await guest.waitForTimeout(800);await host.bringToFront();
+  await poll(()=>host.evaluate(()=>{const d=__zdbg();for(const [k,f] of d.W3.figs)if(k.startsWith('dog')&&k!=='dogme'&&f.visible)return f.userData.stg;return -1}),30000).toBe(1);
+  const fi=await host.evaluate(()=>{const d=__zdbg(),g=[...d.peers.values()].find(p=>!p.lob);let best=-1,bd=1e9;d.blds.forEach((b,i)=>{if(b.room||b.lm||b.w<40||b.h<40)return;const q=Math.hypot(b.cx-g.x,b.cy-g.y);if(q<bd&&!(Math.abs(b.cx-d.BX)<d.BH+60&&Math.abs(b.cy-d.BY)<d.BH+60)){bd=q;best=i}});d.bfStart(best);return best});
+  await poll(()=>guest.evaluate(()=>{const b=__zdbg().BF;return b?b.i:-1}),30000).toBe(fi);
+  await guest.evaluate(()=>{const d=__zdbg(),b=d.bfB();d.P.hp=1e6;d.P.x=b.cx;d.P.y=b.cy;window.__bfIn=d.bfIn(b,b.cx,b.cy)});
+  await guest.bringToFront();
+  await poll(()=>guest.evaluate(()=>__zdbg().P.burn>0),20000).toBe(true);
+  await guest.evaluate(()=>{const d=__zdbg();d.P.x=d.BX;d.P.y=d.BY});
+  await host.bringToFront();
+  await host.evaluate(()=>{const d=__zdbg();d.BF={i:d.BF.i,e:0}});
+  await poll(()=>host.evaluate(()=>__zdbg().supplies.some(q=>q.id.startsWith('fb'))),20000).toBe(true);
+  await guest.bringToFront();
+  await poll(()=>guest.evaluate(()=>{const d=__zdbg();return !d.BF&&d.supplies.some(q=>q.id.startsWith('fb'))}),30000).toBe(true);
+  await host.bringToFront();
+  console.log('Host sees the evolved guest dog; the host fire burns at the guest, and both get the rubble crate afterwards.');
+
   // 4. Mauerschaden des Hosts ist beim Gast in derselben Stufe sichtbar.
   await host.evaluate(()=>{const d=__zdbg();d.dbgSet('toSpawn',50);d.dbgSet('phase','night');d.dbgSet('wallHp',d.wallMax(d.base.b.wall)*.2)});
   await poll(()=>guest.evaluate(()=>__zdbg().wallDmgStage())).toBe(2);

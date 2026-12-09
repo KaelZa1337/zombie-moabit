@@ -1,5 +1,9 @@
 # Entwicklungschronik
 Geprüfte Änderungen gehen seit 07.12.2026 automatisch live (main). Auswahl aus bisherigen Projektarbeiten; Git-Historie ist maßgeblich.
+## Welt und Begleiter
+- 09.12.2026 · Messer 03: Kampfstellung mit Messerhand vor der Hüfte und linker Faust als Deckung (keine offene Handfläche mehr nach vorn); Stich jetzt gerade nach vorn zur Körpermitte statt von außen nach innen, rechte Schulter dreht mit, Gegenarm zieht zur Brust; entspannt hängen beide Arme locker; Klinge hochkant. Mehrspieler-Smoke wartet robuster auf das Ende der Lagebesprechung.
+- 09.12.2026 · Brand 01: Tagsüber ab Welle 2 brennt alle 6–9 Minuten ein Stadthaus in der Nähe (2:20 Min.) mit Flammen an Dach und Fenstern, Rauch und Markierung auf Minikarte/Karte. Wer im Haus oder an der Wand steht, brennt; Zombies darin verbrennen. Danach liegt eine Kiste im Brandschutt. Host steuert, Gäste sehen und spüren es gleich. Mehrspieler-Schritt 3ag.
+- 09.12.2026 · Hund 05: Rex levelt von 1 bis 10 durch Bisse und Funde – stärkerer Biss, schnellere Angriffe, etwas mehr Reichweite und +1 Rucksackplatz pro Level. Entwicklung bei Level 6 (größer, rotes Halstuch, Schutzpolster) und Level 10 (noch größer, Goldhalsband, Weste mit Goldrand, Orden). Level im Hundefenster und in der Hundeleiste; Mitspieler sehen die Entwicklung.
 ## Stabilität
 - Mehrspieler-Smoke: Beenden des Gasts robust (Menü erneut öffnen, Dialog sicher bestätigen), behebt den roten CI-Lauf.
 - 09.12.2026 · Mehrspieler-Smoke-Test: Das Story-Fenster konnte kurz nach Spielstart aufgehen und „Los geht’s“ verdecken, oder die Besprechung endete schon von selbst. Der Schritt klickt die Story weg, sobald sie erscheint, und erkennt eine beendete Besprechung am laufenden Teamauftrag.

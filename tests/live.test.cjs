@@ -333,7 +333,7 @@ test('the trader caravan moves by clock along its route, waits at the base and l
 test('the event display lists horde, raiders, supplies, caravan and survivor with distance and priority',()=>{
  const src=h.slice(h.indexOf('/* Ereignisanzeige'),h.indexOf('function minimap('));
  const car={id:'c1',t0:0,pts:[[0,0],[240,0]],of:[]};
- const c={dist:(a,b,x,y)=>Math.hypot(a-x,b-y),Math,Date,started:true,P:{x:0,y:0},hrdC:null,supplies:[{x:0,y:240,cd:0},{x:5,y:5,cd:9}],base:{car:null,sreq:{x:-240,y:0,n:'Mia'}},
+ const c={dist:(a,b,x,y)=>Math.hypot(a-x,b-y),Math,Date,started:true,P:{x:0,y:0},hrdC:null,bfB:()=>null,supplies:[{x:0,y:240,cd:0},{x:5,y:5,cd:9}],base:{car:null,sreq:{x:-240,y:0,n:'Mia'}},
   spots:()=>[{id:'sp0',n:'Baumarkt-Lager',x:0,y:-480}],spotSt:()=>({o:0}),caraPos:(q,now)=>q?{d:240,ph:'stay'}:null,caraAt:(q,d)=>({x:d,y:0})};
  vm.runInNewContext(src+';this.api={evts,evTop,evLine}',c);const A=c.api;
  let E=A.evts();assert.deepEqual(Array.from(E,e=>e.k),['sup','srv'],'looted crates are hidden');assert.equal(E[0].m,100);assert.equal(E[0].a,'↓');assert.equal(A.evTop(E).k,'sup');
@@ -526,11 +526,11 @@ test('weather 02: fog shortens view and zombie sight, the host decides it for ev
  assert.match(h,/toast\('Nebel zieht auf: Zombies sehen dich später – du sie aber auch\.'\)/);
 });
 test('dog 01: every player has a dog that follows, bites once, finds loot and unloads it at the base',()=>{
- assert.match(h,/const DOGCAP=12,DOGR=\['wood','metal','cloth','food','chem'\]/,'backpack with 12 slots');
+ assert.match(h,/const DOGCAP0=12,DOGR=\['wood','metal','cloth','food','chem'\]/,'backpack with 12 slots at level 1');
  assert.match(h,/function dogUpd\(dt\)\{/);assert.match(h,/survPay\(dt\);dogUpd\(dt\);/);
  assert.match(h,/pd>320\|\|\(st3ci&&st3ci\(\)&&pd>60\)\)\)\{dogWarp\(\)/,'never left behind');assert.match(h,/if\(D\.stk>1\.6&&D\.st!=='h'\)dogWarp\(\)/,'never stuck');
  assert.match(h,/npcGo\(D,tx,ty,D\.v\*dt\)/,'uses the survivor path finding with gates');
- assert.match(h,/if\(zp<110&&zd<bd&&los\(D\.x,D\.y,z\.x,z\.y,2\)\)/,'only zombies close to the player');
+ assert.match(h,/if\(zp<110\+dk\.lv\*6&&zd<bd&&los\(D\.x,D\.y,z\.x,z\.y,2\)\)/,'only zombies close to the player (range grows a little per level)');
  assert.match(h,/dogBite\(z\);D\.st='r';D\.cd=3\.5/,'one bite, then back to the player');
  assert.match(h,/if\(isCl\(\)\)netHitOut\(\{id:z\.id/,'guest dog bites reach the host');
  assert.match(h,/op\(B=>\{for\(const k of DOGR\)B\.res\[k\]=/,'unloads into the base store');
@@ -550,13 +550,38 @@ test('ground textures 01: cobblestone, puddles and leaves from map data, wet gro
  assert.match(h,/function wxTarget\(\)\{if\(WX\.rD!=null\)return WX\.rD;/,'test hook for rain');
 });
 
+test('dog 05: levels 1-10 from bites and finds, gets stronger, evolves at 6 and 10, synced and saved',()=>{
+ assert.match(h,/const DOGMAX=10,dogNeed=l=>30\+l\*25,dogStg=l=>l>=10\?2:l>=6\?1:0;/,'ten levels, two evolutions');
+ assert.match(h,/dogXp\(4,'bite'\)\}/,'bites give xp');
+ assert.match(h,/dogXp\(3,'find'\)\}/,'finds give xp');
+ assert.match(h,/\*\(1\+\(L-1\)\*\.12\)/,'bite grows per level');
+ assert.match(h,/D\.cd=3\.5-\(dk\.lv-1\)\*\.15/,'attacks faster per level');
+ assert.match(h,/DOGCAP=DOGCAP0\+d\.lv-1;return d\}/,'backpack grows per level');
+ assert.match(h,/d\.lv=clamp\(d\.lv\|0\|\|1,1,DOGMAX\)/,'old saves start at level 1');
+ assert.match(h,/function dogStage\(f,lv\)/,'evolution changes the model');
+ assert.match(h,/f\.scale\.setScalar\(u\.sc0\*\[1,1\.12,1\.24\]\[st\]\)/,'evolved dogs are bigger');
+ assert.match(h,/one\('dog'\+id,[^)]*g\[8\]\|0\|\|1\)/,'other players see the evolution');
+});
+test('fire 01: host sets a nearby city house on fire, it hurts players and zombies inside, guests get it, rubble crate afterwards',()=>{
+ assert.match(h,/const BFD=140,BFMSG=/,'fire lasts 2:20');
+ assert.match(h,/if\(phase!=='day'\|\|base\.wave<2\)return;bfT-=dt;/,'only by day from wave 2');
+ assert.match(h,/if\(d>240&&d<760&&!PL\.some\(p=>bfIn\(b,p\.x,p\.y\)\)\)c\.push\(i\)/,'near players, never on top of them');
+ assert.match(h,/b\.room\|\|b\.lm\|\|b\.z==='p'/,'no landmarks or park houses');
+ assert.match(h,/P\.burn=Math\.max\(P\.burn\|\|0,1\.6\);P\.hp-=2;/,'players inside burn');
+ assert.match(h,/if\(!isCl\(\)\)for\(const z of zs\)\{[^}]*bfIn\(b,z\.x,z\.y\)\)\{hurtZ\(z,8,0\)/,'host burns zombies');
+ assert.match(h,/bf:BF\?\[BF\.i,Math\.ceil\(BF\.e-gt\)\]:0\}/,'sent to guests');
+ assert.match(h,/hordeNet\(m\.hd\);bfNet\(m\.bf\);/,'guests read it');
+ assert.match(h,/addSupply\(id,x,y,gt\+1,BFEND\);netSend\(\{t:'sup',id,x,y,f:1\}\)/,'rubble crate for everyone');
+ assert.match(h,/beams3\(st\);fire3\(st\);/,'drawn in 3D');
+ assert.match(h,/E\.push\(\{k:'bf',x:b\.cx,y:b\.cy,n:'Feuer'/,'shown in the event display');
+});
 test('dog 02: roams a small radius around the player, sniffs, moves smoothly, others see it',()=>{
  assert.match(h,/const ang=run\?P\.dir\+\(Math\.random\(\)<\.5\?-1:1\)\*rr\(\.7,2\.6\):rr\(0,6\.283\),rad=run\?rr\(26,52\):rr\(30,78\)/,'new spot to the side while running, all around while standing');
  assert.match(h,/freeC\(x,y,8\)&&isUG\(x\)===isUG\(P\.x\)&&los\(P\.x,P\.y,x,y,2\)/,'only reachable spots in sight of the player');
  assert.match(h,/D\.v=\(D\.v\|\|0\)\+clamp\(vT-\(D\.v\|\|0\),-420\*dt,/,'accelerates and brakes');
  assert.match(h,/D\.dir\+=clamp\(da,-7\*dt,7\*dt\)/,'limited turn rate');
- assert.match(h,/DOG\.bN%100,DOG\.away\?1:0,DOG\.sn>0\?1:0,dogPk\(\)\.c\]/,'sniffing is sent');
- assert.equal((h.match(/s\.dg\[5\]===1\?1:0,s\.dg\[6\]===1\?1:0,clamp\(s\.dg\[7\]\|0,0,DOGC\.length-1\)\]/g)||[]).length,2,'both transports read it');
+ assert.match(h,/DOG\.bN%100,DOG\.away\?1:0,DOG\.sn>0\?1:0,dogPk\(\)\.c,dogPk\(\)\.lv\]/,'sniffing is sent');
+ assert.equal((h.match(/s\.dg\[5\]===1\?1:0,s\.dg\[6\]===1\?1:0,clamp\(s\.dg\[7\]\|0,0,DOGC\.length-1\),clamp\(s\.dg\[8\]\|0\|\|1,1,DOGMAX\)\]/g)||[]).length,2,'both transports read it');
  assert.match(h,/v\.d\+=Math\.atan2\(Math\.sin\(g\[2\]-v\.d\),Math\.cos\(g\[2\]-v\.d\)\)\*Math\.min\(1,dt0\*9\)/,'other dogs turn smoothly');
 });
 
