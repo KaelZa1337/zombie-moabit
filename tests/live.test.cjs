@@ -569,6 +569,19 @@ test('night light 02: visible cones under street lamps and flashlight cones for 
  assert.match(h,/shadowUpd\(st\);dogs3\(st\);beams3\(st\);/);
 });
 
+test('animationen 05, hund 03, mauer 02, auftrag unter minimap', () => {
+  assert.match(h, /function gripGeo\(\)/);
+  assert.match(h, /grip:gripGeo\(\)/);
+  assert.match(h, /function handAim\(f,u,bx,by,bz\)/);
+  assert.match(h, /function gripTo\(u,hz\)/);
+  assert.match(h, /function crouchP\(u,d,kneel,La=0\)/);
+  assert.doesNotMatch(h, /crouchP\(u,inn,k==='bed'\);lean\(\.62\)/);
+  assert.match(h, /OW=\[\.25,\.75,0,\.5\],OT=\[0,\.5,\.5,0\],OG=/);
+  assert.match(h, /k=broken\?\.1:\(\[0,1\.85,/);
+  assert.match(h, /if\(broken\)\{const rc=/);
+  assert.match(h, /ch\.id='tmc';document\.body\.appendChild\(ch\)/);
+});
+
 test('intro: Spieltitel und Patient-0-Story statt Dankeszeile', () => {
   const html = h;
   const intro = html.match(/<div id="intro">[\s\S]*?<\/div><\/div>/)[0];

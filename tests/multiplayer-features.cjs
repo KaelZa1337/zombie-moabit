@@ -320,11 +320,17 @@ const poll = (fn,timeout=20000) => expect.poll(fn,{timeout,intervals:[50]});
   await host.evaluate(()=>{clearInterval(window.__hpT);const d=__zdbg();d.P.hp=d.S().maxHp});
   console.log('Guest sees the badly injured host limping.');
   // 3z. Wetter 02: Nebel des Hosts kommt beim Gast an (Bild und Hinweis), danach wieder Normalwetter.
-  await host.evaluate(()=>{__zdbg().WX.fgD=1});
+  // Der Nebelwert wird in der Spielschleife übernommen; Hintergrund-Tabs laufen gedrosselt, daher erst Host, dann Gast nach vorn.
+  await host.bringToFront();await host.evaluate(()=>{__zdbg().WX.fgD=1});
+  await poll(()=>host.evaluate(()=>__zdbg().WX.fg),20000).toBe(1);
+  await guest.bringToFront();
   await poll(()=>guest.evaluate(()=>__zdbg().WX.fg),20000).toBe(1);
   await poll(()=>guest.evaluate(()=>+__zdbg().WX.fog.toFixed(3)),25000).toBeGreaterThan(.05);
-  await host.evaluate(()=>{__zdbg().WX.fgD=0});
+  await host.bringToFront();await host.evaluate(()=>{__zdbg().WX.fgD=0});
+  await poll(()=>host.evaluate(()=>__zdbg().WX.fg),20000).toBe(0);
+  await guest.bringToFront();
   await poll(()=>guest.evaluate(()=>__zdbg().WX.fg),20000).toBe(0);
+  await host.bringToFront();
   await host.evaluate(()=>{__zdbg().WX.fgD=null});
   console.log('Guest gets the host fog.');
   // 3aa. Hund 01: der Host sieht den Hund des Gastes; ein Biss des Gast-Hundes trifft den Zombie beim Host.
@@ -380,6 +386,17 @@ const poll = (fn,timeout=20000) => expect.poll(fn,{timeout,intervals:[50]});
   await host.bringToFront();
   await poll(()=>host.evaluate(()=>__zdbg().W3.plusN|0),30000).toBeGreaterThan(pn0);
   console.log('Guest saw the red monitor of Patient 0, cared for him, and both saw the green plus signs.');
+
+  // 3ae. Teamauftrag unter der Minimap und Messer-Griff: Der Gast sieht den Auftrag des Hosts als Anzeige direkt unter seiner Minimap,
+  // und die Figur des Hosts hält das Messer beim Gast mit geschlossener Faust (Griff quer durch die Hand).
+  await host.evaluate(()=>{const d=__zdbg();d.tmSet({id:990,k:'hold',x:d.P.x+900,y:d.P.y,r:120,nm:'Testauftrag',st:0,p:0,g:60,need:1,inZ:0})});
+  await guest.bringToFront();
+  await poll(()=>guest.evaluate(()=>{const d=__zdbg(),c=document.querySelector('#tmc'),m=document.querySelector('#mm');if(!d.TM||!c||!m||getComputedStyle(c).display==='none')return 'none';const a=c.getBoundingClientRect(),b=m.getBoundingClientRect();return a.top>=b.bottom-1&&a.top-b.bottom<20&&Math.abs(a.right-b.right)<2&&c.parentNode===document.body?'ok':'bad '+[a.top,b.bottom,a.right,b.right]}),30000).toBe('ok');
+  const hostGrip=await guest.evaluate(()=>{const d=__zdbg();for(const [id,p] of d.peers){if(p.lob)continue;const f=d.W3.figs.get('p'+id);if(f&&f.userData.hG)return {g:f.userData.hG[1].visible,o:f.userData.hO[1].visible,wk:f.userData.wk,inFist:!!(f.userData.wpn&&f.userData.wpn.position.y<-2)}}return null});
+  if(!hostGrip||hostGrip.wk!=='knife'||!hostGrip.g||hostGrip.o||!hostGrip.inFist)throw new Error('Guest does not see the host knife in a closed fist: '+JSON.stringify(hostGrip));
+  await host.evaluate(()=>__zdbg().tmSet(null));
+  await host.bringToFront();
+  console.log('Guest sees the team mission under the minimap and the host holding the knife in a closed fist.');
 
   // 4. Mauerschaden des Hosts ist beim Gast in derselben Stufe sichtbar.
   await host.evaluate(()=>{const d=__zdbg();d.dbgSet('toSpawn',50);d.dbgSet('phase','night');d.dbgSet('wallHp',d.wallMax(d.base.b.wall)*.2)});
