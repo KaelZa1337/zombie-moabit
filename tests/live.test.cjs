@@ -569,6 +569,15 @@ test('night light 02: visible cones under street lamps and flashlight cones for 
  assert.match(h,/shadowUpd\(st\);dogs3\(st\);beams3\(st\);/);
 });
 
+test('intro: Spieltitel und Patient-0-Story statt Dankeszeile', () => {
+  const html = h;
+  const intro = html.match(/<div id="intro">[\s\S]*?<\/div><\/div>/)[0];
+  assert.match(intro, /ZOMBIE<br>APOKALYPSE<span>Moabit<\/span>/);
+  assert.match(intro, /Patient 0/);
+  assert.doesNotMatch(intro, /Omar|#free S/);
+  assert.match(html, /#intro \.in1\{font-family:Bungee/);
+});
+
 test('patient 0: family friendly base core in an isolation capsule, herbs and herbal tea instead of weed and joint',()=>{
  assert.doesNotMatch(h,/(?<![a-zA-Z])Knolle|\bWeed\b|Joint anzünden|Stoned/,'no old names in visible texts');
  assert.match(h,/function mkKnolle\(\)\{\/\* Patient 0: Isolierkapsel/,'capsule model');
