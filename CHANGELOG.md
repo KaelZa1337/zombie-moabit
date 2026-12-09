@@ -1,6 +1,7 @@
 # Entwicklungschronik
 Geprüfte Änderungen gehen seit 07.12.2026 automatisch live (main). Auswahl aus bisherigen Projektarbeiten; Git-Historie ist maßgeblich.
 ## Stabilität
+- 09.12.2026 · Mehrspieler-Test 3l lief im CI gelegentlich in eine Zeitüberschreitung: Die Gast-Seite war im Hintergrund und lief gedrosselt. Der Schritt holt den Gast jetzt nach vorn.
 - 09.12.2026 · Spielstand nach dem Schließen eines anderen Tabs sofort spielbar: Die Tab-Sperre wartet bis zu 2 s auf die Freigabe statt sofort „belegt“ zu melden (Solo und Mehrspieler-Host). Behebt die roten CI-Läufe in „only one tab“ und im Mehrspieler-Smoke. Neue volle Prüfung `bash tests/full-check.sh` (Browser-Suite und Mehrspieler-Tests parallel).
 ## Mehrspieler
 - 07.12.2026 · Schüsse anderer Spieler als Leuchtspur mit Einschlag sichtbar (kosmetisch, ohne Schaden).
@@ -10,6 +11,8 @@ Geprüfte Änderungen gehen seit 07.12.2026 automatisch live (main). Auswahl aus
 - 07.12.2026 · Spielstart hängt nicht mehr an Google Fonts: Die Schrift lädt nicht mehr blockierend. Antwortete der Schriftserver nicht, startete das Spiel bisher gar nicht. Ursache der gelegentlich fehlgeschlagenen Mehrspieler-CI-Läufe. Neuer Browser-Test.
 
 ## Oberfläche
+- 09.12.2026 · Nachtlicht 02: Unter Straßenlaternen ist nachts ein Lichtkegel zu sehen, der mit der Laterne flackert; die Taschenlampe zeigt einen Lichtkegel. Die Taschenlampen der Mitspieler sieht man jetzt auch (Kegel und Lichtfleck am Boden). Bei Nebel und Regen leuchten die Kegel stärker. Mehrspieler-Schritt 3ac.
+- 09.12.2026 · Hund 02 (Video des Projektinhabers): Rex klebt nicht mehr an einer Stelle neben dir. Er streift in einem kleinen Umkreis um dich herum, beim Laufen mal links, mal rechts, im Stand schnüffelt er herum. Er beschleunigt und bremst weich und dreht sich nicht mehr ruckartig. Mitspieler sehen das Schnüffeln und weiche Drehungen.
 - 09.12.2026 · Bodentexturen 01: Manche Nebenstraßen haben jetzt Kopfsteinpflaster. Auf Straßen und Gehwegen stehen Pfützen, die bei Regen wachsen und danach langsam trocknen; im Winter sind sie gefroren. Bei Regen wird der Boden dunkler und nass. Unter Bäumen und am Bordstein liegt Laub, bunt im Herbst, im Winter keins. Im Mehrspieler sehen alle dasselbe (Mehrspieler-Schritt 3ab).
 - 08.12.2026 · Hund 01: Jeder Spieler hat jetzt einen Deutschen Schäferhund mit roten Satteltaschen. Ist sein Rucksack voll, bringt er alles selbst zur Base und kommt danach zurück. Er läuft an deiner Seite, folgt durch Tore und kommt nach, wenn er zurückfällt. Kommt ein Zombie nah an dich heran, beißt er einmal zu und läuft zurück. Unterwegs findet er Rohstoffe (bis 12) und bringt sie in der Base ins Lager. Anzeige „Rex (Hund)“ unter dem Rucksack. Im Mehrspieler sieht jeder alle Hunde.
 - 08.12.2026 · Wetter 02: Nebel zieht manchmal auf (nicht bei Regen, öfter im Herbst und Winter). Man sieht weniger weit, Zombies aber auch: Sie entdecken Spieler 35 % später. Hinweis beim Aufziehen. Im Mehrspieler bestimmt der Host, Gäste sehen denselben Nebel.
