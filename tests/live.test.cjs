@@ -514,7 +514,7 @@ test('graphics 02: sun shadows around the player, shadow catcher over ground dec
 test('animations 04: injured players limp, on every client',()=>{
  assert.match(h,/const limpOf=f=>clamp\(\(\.35-f\)\/\.25,0,1\);/,'limp starts below 35 % health');
  assert.match(h,/if\(o\.lp>0&&mv>\.05&&!o\.cr&&!o\.zombie\)\{[^\n]*u\.knR\.rotation\.z\*=1-\.75\*l/,'stiff right leg');
- assert.match(h,/cr:P\.cr,lp:P\.dead>0\?0:limpOf\(P\.hp\/S\(\)\.maxHp\)\}/,'own player');
+ assert.match(h,/cr:P\.cr,lp:P\.dead>0\?0:limpOf\(P\.hp\/S\(\)\.maxHp\)[,}]/,'own player');
  assert.match(h,/rl:p\.rl\|\|0,lp:limpOf\(p\.hp==null\?1:p\.hp\)\}/,'other players from their synced health');
 });
 test('weather 02: fog shortens view and zombie sight, the host decides it for every client',()=>{
@@ -582,6 +582,23 @@ test('houses 02: real proportions - storey 1.6x a figure, tall ground floor, doo
  assert.match(h,/quad\(U,x1,y1,x2,y2,GF,h,uu0,uu1,0,\(h-GF\)\/160,/,'facade texture scaled with the storeys');
  assert.match(h,/for\(let y=y0\+5\.9;y<height-6;y\+=FLH\)\{/,'window sills follow the storeys');
  assert.match(h,/b\.z==='c'\?FGF\+FLH\*\(3\+Math\.floor\(b\.seed\*2\)\)\+6/,'city houses 3-4 storeys above the shops');
+});
+test('base 03 and city 03: cosy settlement, rooftops, curtains, graffiti, clutter, lights, rain, snow prints, faces',()=>{
+ assert.doesNotMatch(h,/\/\/ Zelte\n/,'no pointless tents');
+ assert.match(h,/sofa\(P,0,-12,R,22,'#5a6e7a'\)/,'sofas in the lounge');
+ assert.match(h,/chain\(p1\[0\],p1\[1\],29,p2\[0\],p2\[1\],29,7,5,FEST\)/,'string lights around the plaza');
+ assert.match(h,/st\.bulbs\.material\.opacity=\(\.4\+\.6\*nightA\)\*tw/,'bulbs glow at night');
+ assert.match(h,/function roofDet\(rp,p,h,seed\)/,'rooftops');
+ assert.match(h,/CDET\.cu\.push\(/,'curtains from broken windows');
+ assert.match(h,/function grafTex\(\)/,'graffiti and posters');
+ assert.match(h,/function edgeDet\(/,'street clutter');
+ assert.match(h,/st\.flick\.push\(/,'flickering neon signs');
+ assert.match(h,/st\.winL=\[\]/,'lived-in windows');
+ assert.match(h,/st\.ffly=/,'fireflies');
+ assert.match(h,/st\.rip=\[\]/,'rain ripples');
+ assert.match(h,/if\(SEASON==='winter'\)\{const geo=new T3\.PlaneGeometry\(2\.6,4\.4\)/,'footprints in snow');
+ assert.match(h,/for\(const \[id,p\] of peers\)\{if\(p\.lob\|\|isUG\(p\.x\)\)continue;add\(id,p\.x,p\.y,p\.d\|\|0\)\}/,'other players leave prints too');
+ assert.match(h,/if\(!o\.zombie\)faceAnim\(f,o\)/,'faces blink, show fright and pain');
 });
 test('dog 02: roams a small radius around the player, sniffs, moves smoothly, others see it',()=>{
  assert.match(h,/const ang=run\?P\.dir\+\(Math\.random\(\)<\.5\?-1:1\)\*rr\(\.7,2\.6\):rr\(0,6\.283\),rad=run\?rr\(26,52\):rr\(30,78\)/,'new spot to the side while running, all around while standing');
