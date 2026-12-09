@@ -691,3 +691,13 @@ test('hund 06: the dog only fetches drops it can reach and skips one it could no
  assert.match(h,/d\.dgNo!==1&&los\(D\.x,D\.y,d\.x,d\.y,8\)/,'reachable drops only');
  assert.match(h,/if\(d&&!d\.got&&D\.aT>6\)d\.dgNo=1/,'unreachable drop is remembered');
 });
+
+test('packen 01: walkers can grab a player, hits or distance free them, everyone sees it', () => {
+ assert.match(h,/const GRABT=\['walker','cop'\]/,'grabbing zombie types');
+ assert.match(h,/function zGrab\(z,c\)/,'host decides a grab');
+ assert.match(h,/case 'grab':return id\(m\.z\)&&num\(m\.d\)/,'grab message is validated');
+ assert.match(h,/\|\(q\.grab>0\?512:0\)/,'grab flag in the zombie packet');
+ assert.match(h,/\*\(P\.grabT>0\?\.4:1\)\*/,'grabbed players are slowed');
+ assert.match(h,/if\(z\.grab>0&&!isCl\(\)\)zRelease\(z\)/,'any hit frees');
+ assert.equal((h.match(/gb:s\.gb===1,/g)||[]).length,2,'both transports read the struggle flag');
+});

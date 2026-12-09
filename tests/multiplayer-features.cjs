@@ -425,6 +425,24 @@ const poll = (fn,timeout=20000) => expect.poll(fn,{timeout,intervals:[50]});
   await host.bringToFront();
   console.log('Guest sees the host holding the pistol with both fists together.');
 
+  // 3ai. Packen 01: Ein Host-Zombie packt den Gast. Der Gast ist gepackt (langsamer), sieht die Greifhaltung des Zombies,
+  // der Host sieht den Gast zappeln; ein Treffer des Gasts befreit ihn bei beiden.
+  await host.bringToFront();
+  const gzid=await host.evaluate(()=>{const d=__zdbg(),g=[...d.peers.values()].find(p=>!p.lob);for(const q of d.zs)if(!q.dead&&Math.hypot(q.x-g.x,q.y-g.y)<300)q.dead=1;let sx=g.x+24,sy=g.y;for(let k=0;k<16;k++){const a=k/16*Math.PI*2,x=g.x+Math.cos(a)*24,y=g.y+Math.sin(a)*24;if(d.freeC(x,y,14)){sx=x;sy=y;break}}const z=d.mkZ('walker',sx,sy,1,true);z.rise=1;z.hp=z.max=1e7;d.zs.push(z);window.__gz=z;window.__grabP=1;return z.id});
+  await guest.evaluate(()=>{const d=__zdbg();d.P.hp=1e6;window.__gHp=setInterval(()=>{d.P.hp=1e6},200)});
+  await poll(()=>guest.evaluate(()=>(__zdbg().P.grabN|0)),45000).toBeGreaterThan(0);
+  await host.evaluate(()=>{window.__grabP=0});
+  await poll(()=>guest.evaluate(id=>{const d=__zdbg(),z=d.zs.find(q=>q.id===id);return !!(z&&z.grabV)},gzid),20000).toBe(true);
+  await guest.bringToFront();
+  await poll(()=>host.evaluate(()=>[...__zdbg().peers.values()].some(p=>!p.lob&&p.gb)),20000).toBe(true);
+  await guest.evaluate(id=>{const d=__zdbg(),z=d.zs.find(q=>q.id===id);d.hurtZ(z,1,true,1,0)},gzid);
+  assert.equal(await guest.evaluate(()=>__zdbg().P.grabT>0),false,'guest is free at once after hitting');
+  await host.bringToFront();
+  await poll(()=>host.evaluate(()=>!(window.__gz.grab>0)),20000).toBe(true);
+  await host.evaluate(()=>{const d=__zdbg(),i=d.zs.indexOf(window.__gz);if(i>=0)d.zs.splice(i,1)});
+  await guest.evaluate(()=>clearInterval(window.__gHp));
+  console.log('Host zombie grabbed the guest; both saw it, and a guest hit freed the guest.');
+
   // 3ag. Hund 05 und Brand 01: Der Host sieht den entwickelten Gast-Hund (Level 6); ein Hausbrand des Hosts brennt beim Gast,
   // der Gast verbrennt im Haus, und nach dem Löschen liegt die Brandschutt-Kiste bei beiden.
   await guest.evaluate(()=>{const d=__zdbg(),k=d.dogPk();k.lv=6;k.xp=0;d.dogPk()});

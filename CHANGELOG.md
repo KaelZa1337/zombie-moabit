@@ -26,6 +26,7 @@ Geprüfte Änderungen gehen seit 07.12.2026 automatisch live (main). Auswahl aus
 - 07.12.2026 · Spielstart hängt nicht mehr an Google Fonts: Die Schrift lädt nicht mehr blockierend. Antwortete der Schriftserver nicht, startete das Spiel bisher gar nicht. Ursache der gelegentlich fehlgeschlagenen Mehrspieler-CI-Läufe. Neuer Browser-Test.
 
 ## Oberfläche
+- Packen 01 (P2, Auswahl Projektinhaber): Walker und Polizisten packen beim Zuschlagen mit 30 % zu (je Spieler höchstens alle 7 s); gepackt läuft man mit 40 % Tempo bis zu 1,5 s; jeder Treffer am Zombie oder Abstand befreit. Greifhaltung und Zappeln sehen alle Mitspieler; Host-Nachricht grab, Zombie-Flag 512, Positionsfeld gb.
 - Griff 03: Schusswaffen mit beiden Fäusten; Pistole beidhändig (Stützhand umschließt die Schusshand), Gewehre mit linker Faust am Handschutz, Ruhehaltung „Low Ready“ statt seitlich hängender Waffe.
 - Treffer 02: Nahkampftreffer mit kurzem Hitstop, Rückstoß für Zombies (Boss/Brute nur leicht) und Funken bzw. Splittern je nach Waffe; Rückstoß von Gast-Treffern kommt beim Host an.
 - Griff 02: Pistole und Gewehr werden mit geschlossener Faust am Griff gehalten, Faust entlang des Griffs ausgerichtet.
