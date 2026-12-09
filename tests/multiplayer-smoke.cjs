@@ -69,8 +69,12 @@ broker.on('publish',(packet,client)=>{
   await expect(host.locator('body')).toHaveClass(/ingame/,{timeout:30000});
   await expect(guest.locator('body')).toHaveClass(/ingame/,{timeout:45000});
   // Lagebesprechung wie ein Spieler beenden („Los geht’s“ beim Host); sonst schließt sie erst nach 180 s und verdeckt die Knöpfe.
-  for(let i=0;i<6&&await host.locator('#stOk').isVisible();i++){await host.locator('#stOk').click();await host.waitForTimeout(300)}
-  await host.locator('#brief [data-br="go"]').click({timeout:30000});
+  // Das Story-Fenster kann erst kurz nach Spielstart erscheinen und den Knopf verdecken: so lange wegklicken, bis „Los geht’s“ frei klickbar ist.
+  {const t0=Date.now();let done=false;while(!done&&Date.now()-t0<30000){if(await host.locator('#stOk').isVisible()){await host.locator('#stOk').click().catch(()=>{});await host.waitForTimeout(300);continue}
+   const go=host.locator('#brief [data-br="go"]');if(await go.isVisible()){done=await go.click({timeout:1500}).then(()=>true,()=>false)}
+   // Sind beide schon bereit, endet die Besprechung von selbst und der erste Teamauftrag erscheint unter der Minimap.
+   else if(await host.locator('#tmc').isVisible())done=true;if(!done)await host.waitForTimeout(300)}
+   if(!done)await host.locator('#brief [data-br="go"]').click({timeout:5000})}
   await expect(guest.locator('#brief')).toBeHidden({timeout:45000});
   await expect.poll(()=>publishers.get('pos')?.size||0,{timeout:45000}).toBe(2);
   assert.equal(guestPositions.size,1);

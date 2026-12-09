@@ -1,6 +1,7 @@
 # Entwicklungschronik
 Geprüfte Änderungen gehen seit 07.12.2026 automatisch live (main). Auswahl aus bisherigen Projektarbeiten; Git-Historie ist maßgeblich.
 ## Stabilität
+- 09.12.2026 · Mehrspieler-Smoke-Test: Das Story-Fenster konnte kurz nach Spielstart aufgehen und „Los geht’s“ verdecken, oder die Besprechung endete schon von selbst. Der Schritt klickt die Story weg, sobald sie erscheint, und erkennt eine beendete Besprechung am laufenden Teamauftrag.
 - 09.12.2026 · Mehrspieler-Test 3z (Nebel) lief gelegentlich in eine Zeitüberschreitung: Der Nebelwert wird in der Spielschleife übernommen, die im Hintergrund-Tab gedrosselt läuft. Der Schritt holt jetzt erst den Host, dann den Gast nach vorn.
 - 09.12.2026 · Mehrspieler-Test 3b (Kreischer) hing von der Uhrzeit ab: Der Nebel wechselt alle 3,5 Minuten nach der Uhr und verkürzte die Sichtweite. Der Schritt legt jetzt das Wetter auf klar fest.
 - 09.12.2026 · Mehrspieler-Test 3l lief im CI gelegentlich in eine Zeitüberschreitung: Die Gast-Seite war im Hintergrund und lief gedrosselt. Der Schritt holt den Gast jetzt nach vorn.
