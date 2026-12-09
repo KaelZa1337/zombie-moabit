@@ -74,7 +74,8 @@ broker.on('publish',(packet,client)=>{
    const go=host.locator('#brief [data-br="go"]');if(await go.isVisible()){done=await go.click({timeout:1500}).then(()=>true,()=>false)}
    // Sind beide schon bereit, endet die Besprechung von selbst und der erste Teamauftrag erscheint unter der Minimap.
    else if(await host.locator('#tmc').isVisible()||!(await host.locator('#brief').isVisible()))done=true;if(!done)await host.waitForTimeout(300)}
-   if(!done)await host.locator('#brief [data-br="go"]').click({timeout:5000})}
+   // Wird das Overlay laufend neu aufgebaut (Bereit-Zähler), ist der Knopf nie „stabil“: dann denselben Klick direkt im DOM auslösen.
+   if(!done)assert.equal(await host.evaluate(()=>{const b=document.querySelector('#brief [data-br="go"]');if(b)b.click();return !!b||getComputedStyle(document.querySelector('#brief')).display==='none'}),true,'briefing can be closed')}
   await expect(guest.locator('#brief')).toBeHidden({timeout:45000});
   await expect.poll(()=>publishers.get('pos')?.size||0,{timeout:45000}).toBe(2);
   assert.equal(guestPositions.size,1);

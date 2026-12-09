@@ -417,6 +417,14 @@ const poll = (fn,timeout=20000) => expect.poll(fn,{timeout,intervals:[50]});
   await host.evaluate(()=>{const d=__zdbg(),i=d.zs.indexOf(window.__kz);if(i>=0)d.zs.splice(i,1)});
   console.log('Host sees the renamed, recoloured guest dog, and a guest melee hit knocks the host zombie back.');
 
+  // 3ag. Waffenhaltung 03: Der Host nimmt die Pistole; beim Gast hält die Host-Figur sie mit beiden Fäusten, die linke Faust liegt an der rechten.
+  const hw=await host.evaluate(()=>{const d=__zdbg(),o=d.me.inv[0].b;d.me.inv[0].b='pistol';return o});
+  await guest.bringToFront();
+  await poll(()=>guest.evaluate(()=>{const d=__zdbg();for(const [id,p] of d.peers){if(p.lob)continue;const f=d.W3.figs.get('p'+id);if(!f)return 'nofig';const u=f.userData;if(u.wk!=='pistol'||!u.wpnB)return 'wk '+u.wk;if(!u.hG[0].visible||!u.hG[1].visible)return 'open';const a=u.hG[0].getWorldPosition(new f.position.constructor()),b=u.hG[1].getWorldPosition(new f.position.constructor());const g=a.distanceTo(b)/f.scale.x;return g<6?'ok':'gap '+g.toFixed(1)}return 'none'}),30000).toBe('ok');
+  await host.evaluate(o=>{__zdbg().me.inv[0].b=o},hw);
+  await host.bringToFront();
+  console.log('Guest sees the host holding the pistol with both fists together.');
+
   // 3ag. Hund 05 und Brand 01: Der Host sieht den entwickelten Gast-Hund (Level 6); ein Hausbrand des Hosts brennt beim Gast,
   // der Gast verbrennt im Haus, und nach dem Löschen liegt die Brandschutt-Kiste bei beiden.
   await guest.evaluate(()=>{const d=__zdbg(),k=d.dogPk();k.lv=6;k.xp=0;d.dogPk()});

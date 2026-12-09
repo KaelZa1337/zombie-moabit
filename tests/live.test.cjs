@@ -482,7 +482,7 @@ test('figures 01: realistic proportions, tapered limbs and hands with fingers fo
  assert.match(h,/upper:taper\(/);assert.match(h,/thigh:taper\(/);
  assert.match(h,/hipL\.position\.set\(0,FIG\.hip,-2\.35\)/);assert.match(h,/shL\.position\.set\(\.2,FIG\.sh,-6\.7\)/);
  assert.match(h,/armIK\(u\.shR,u\.elR,u\.shR\.position,_d\.clone\(\),1,FIG\.up,FIG\.fo\)/,'gun IK uses the new arm lengths');
- assert.match(h,/L\(19\.5,25\.4\)\+FDY/,'guns follow the new shoulder height');
+ assert.match(h,/L\(21\.6,25\.4\)\+FDY/,'guns follow the new shoulder height');
  assert.match(h,/walker:\{hp:55,[^}]*skin:'#8e987a'\}/,'pale zombie skin');
 });
 test('animations 03: hit zones, articulated deaths and crawling zombies after leg injuries',()=>{
@@ -622,7 +622,7 @@ test('night light 02: visible cones under street lamps and flashlight cones for 
 test('animationen 05, hund 03, mauer 02, auftrag unter minimap', () => {
   assert.match(h, /function gripGeo\(\)/);
   assert.match(h, /grip:gripGeo\(\)/);
-  assert.match(h, /function handAim\(f,u,bx,by,bz\)/);
+  assert.match(h, /function handAim\(f,u,bx,by,bz,H\)/);
   assert.match(h, /function gripTo\(u,hz\)/);
   assert.match(h, /function crouchP\(u,d,kneel,La=0\)/);
   assert.doesNotMatch(h, /crouchP\(u,inn,k==='bed'\);lean\(\.62\)/);
@@ -672,4 +672,11 @@ test('treffer 02, griff 02, mauer 03, tee 02, hund 04: feedback, grip, wall dama
  assert.match(h,/if\(DOG\)s\.dgn=dogPk\(\)\.n/,'dog name is sent');
  assert.equal((h.match(/dgn:typeof s\.dgn==='string'\?dogNm\(s\.dgn\):''/g)||[]).length,2,'both transports read the dog name');
  assert.match(h,/function dogTint\(f,ci\)/,'others see the fur colour');
+});
+
+test('griff 03: both hands are fists on guns, low ready at rest', () => {
+ assert.match(h,/const handL=new T3\.Group\(\)/,'left wrist group');
+ assert.match(h,/function fistTo\(f,u,side,T,dW,wg\)/,'fist placed on grip with two passes');
+ assert.match(h,/Griff 03: Ruhe = Low Ready/,'pistol low ready');
+ assert.match(h,/handAim\(f,u,_gD\.x,_gD\.y,_gD\.z,H\)/,'left fist aimed along the handguard');
 });

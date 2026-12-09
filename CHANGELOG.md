@@ -8,6 +8,7 @@ Geprüfte Änderungen gehen seit 07.12.2026 automatisch live (main). Auswahl aus
 - 09.12.2026 · Brand 01: Tagsüber ab Welle 2 brennt alle 6–9 Minuten ein Stadthaus in der Nähe (2:20 Min.) mit Flammen an Dach und Fenstern, Rauch und Markierung auf Minikarte/Karte. Wer im Haus oder an der Wand steht, brennt; Zombies darin verbrennen. Danach liegt eine Kiste im Brandschutt. Host steuert, Gäste sehen und spüren es gleich. Mehrspieler-Schritt 3ag.
 - 09.12.2026 · Hund 05: Rex levelt von 1 bis 10 durch Bisse und Funde – stärkerer Biss, schnellere Angriffe, etwas mehr Reichweite und +1 Rucksackplatz pro Level. Entwicklung bei Level 6 (größer, rotes Halstuch, Schutzpolster) und Level 10 (noch größer, Goldhalsband, Weste mit Goldrand, Orden). Level im Hundefenster und in der Hundeleiste; Mitspieler sehen die Entwicklung.
 ## Stabilität
+- Mehrspieler-Smoke: „Los geht’s“ der Lagebesprechung wird bei laufend neu aufgebautem Overlay direkt ausgelöst (behebt roten CI-Lauf).
 - Mehrspieler-Smoke: Beenden des Gasts robust (Menü erneut öffnen, Dialog sicher bestätigen), behebt den roten CI-Lauf.
 - 09.12.2026 · Mehrspieler-Smoke-Test: Das Story-Fenster konnte kurz nach Spielstart aufgehen und „Los geht’s“ verdecken, oder die Besprechung endete schon von selbst. Der Schritt klickt die Story weg, sobald sie erscheint, und erkennt eine beendete Besprechung am laufenden Teamauftrag.
 - 09.12.2026 · Mehrspieler-Test 3z (Nebel) lief gelegentlich in eine Zeitüberschreitung: Der Nebelwert wird in der Spielschleife übernommen, die im Hintergrund-Tab gedrosselt läuft. Der Schritt holt jetzt erst den Host, dann den Gast nach vorn.
@@ -22,6 +23,7 @@ Geprüfte Änderungen gehen seit 07.12.2026 automatisch live (main). Auswahl aus
 - 07.12.2026 · Spielstart hängt nicht mehr an Google Fonts: Die Schrift lädt nicht mehr blockierend. Antwortete der Schriftserver nicht, startete das Spiel bisher gar nicht. Ursache der gelegentlich fehlgeschlagenen Mehrspieler-CI-Läufe. Neuer Browser-Test.
 
 ## Oberfläche
+- Griff 03: Schusswaffen mit beiden Fäusten; Pistole beidhändig (Stützhand umschließt die Schusshand), Gewehre mit linker Faust am Handschutz, Ruhehaltung „Low Ready“ statt seitlich hängender Waffe.
 - Treffer 02: Nahkampftreffer mit kurzem Hitstop, Rückstoß für Zombies (Boss/Brute nur leicht) und Funken bzw. Splittern je nach Waffe; Rückstoß von Gast-Treffern kommt beim Host an.
 - Griff 02: Pistole und Gewehr werden mit geschlossener Faust am Griff gehalten, Faust entlang des Griffs ausgerichtet.
 - Mauer 03: Unter Zwei-Dritteln bzw. einem Drittel brechen sichtbar Bretter/Elemente heraus (Stümpfe, umgefallene Bretter), Ziegel- und Betonmauern bekommen große Löcher und Trümmer.
