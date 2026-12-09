@@ -1,5 +1,7 @@
 # Entwicklungschronik
 Geprüfte Änderungen gehen seit 07.12.2026 automatisch live (main). Auswahl aus bisherigen Projektarbeiten; Git-Historie ist maßgeblich.
+## Stabilität
+- 09.12.2026 · Spielstand nach dem Schließen eines anderen Tabs sofort spielbar: Die Tab-Sperre wartet bis zu 2 s auf die Freigabe statt sofort „belegt“ zu melden (Solo und Mehrspieler-Host). Behebt die roten CI-Läufe in „only one tab“ und im Mehrspieler-Smoke. Neue volle Prüfung `bash tests/full-check.sh` (Browser-Suite und Mehrspieler-Tests parallel).
 ## Mehrspieler
 - 07.12.2026 · Schüsse anderer Spieler als Leuchtspur mit Einschlag sichtbar (kosmetisch, ohne Schaden).
 - 07.12.2026 · Zombie-Zuschlag, Trefferreaktion, "!"/"?", Nachladen und Kill-Kreuz auch für Gäste bzw. andere Spieler. Neuer automatischer Host/Gast-Test und CI-Job `multiplayer`.

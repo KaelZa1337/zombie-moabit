@@ -2392,6 +2392,18 @@ function slotNew(md,allowReplace=true,expectedRemovals){
  for(const q of removed)if(!backupSlot(q))return null;const keep=a.filter(q=>q.mode!==md||q===mine[0]),id='g'+Date.now().toString(36)+ri(10,99);keep.push({id,mode:md,t:Date.now(),wave:1,lvl:1});if(!LS.set('za_slots',keep))return null;for(const q of removed){LS.del('za_base_'+q.id);LS.del('za_me_'+q.id)}return id}
 function loadSlot(id){GID=id;const b=LS.get('za_base_'+id);base=fixBase(b&&b.res?b:defBase());base.gid=id;const m0=LS.get('za_me_'+id);me=Object.assign(defMe(),m0&&m0.lvl?m0:{});normMe();P.hp=S().maxHp;P.sh=0;applyOpts();LS.set('za_base_'+id,base);slotTouch()}
 const slotLockName=(mode,id)=>'zombie-moabit:'+mode+':'+id;
+// Ein gerade geschlossener Tab gibt seine Sperre erst kurz danach frei: bis zu 2 s darauf warten statt sofort "belegt" zu melden.
+async function slotLockSettle(name,ms=2000){
+ try{
+  if(!navigator.locks||!navigator.locks.query)return;
+  const t0=Date.now();
+  while(Date.now()-t0<ms){
+   const q=await navigator.locks.query();
+   if(!(q.held||[]).some(l=>l.name===name))return;
+   await new Promise(r=>setTimeout(r,150));
+  }
+ }catch(e){}
+}
 function withSlotLocks(mode,ids,run){
  if(!navigator.locks||ids.length===0)return run();
  const [id,...rest]=ids;
@@ -2431,6 +2443,7 @@ async function openSoloSlot(id){
   return true;
  };
  if(!navigator.locks)return open();
+ await slotLockSettle(slotLockName('solo',id));
  try{
   return await new Promise((resolve,reject)=>{
    navigator.locks.request(slotLockName('solo',id),{ifAvailable:true},lock=>{
@@ -2552,6 +2565,7 @@ function netHostSetup(code){NET.me=NET.me&&NET.host?NET.me:'h'+Math.random().toS
 // Host weg -> ein Gast übernimmt (alle wählen gleich: kleinste ID zuerst)
 async function reserveMultiplayerSlot(id){
  if(!id||!navigator.locks)return ()=>{};
+ await slotLockSettle(slotLockName('multi',id));
  try{
   return await new Promise((resolve,reject)=>{
    navigator.locks.request(slotLockName('multi',id),{ifAvailable:true},lock=>{
