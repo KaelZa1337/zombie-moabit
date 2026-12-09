@@ -89,14 +89,21 @@ broker.on('publish',(packet,client)=>{
   if(await guest.locator('#stOk').isVisible())await guest.locator('#stOk').click();
   // Beenden: erst wenn das Menü offen und „Beenden“ sichtbar ist; jeden Bestätigungsdialog annehmen, notfalls erneut klicken.
   await guest.bringToFront();
+  // Ergebnisorientiert: so lange „Beenden“ auslösen, bis die Seite tatsächlich neu geladen ist. Erkannt wird das an einer Markierung im
+  // Fenster, die beim Neuladen verschwindet (das domcontentloaded-Ereignis kommt auf langsamen Rechnern teils erst viel später an).
   let quitDialogs=0;const acceptQuit=dialog=>{quitDialogs++;dialog.accept().catch(()=>{})};guest.on('dialog',acceptQuit);
-  const reloaded=guest.waitForEvent('domcontentloaded',{timeout:120000});
-  for(let i=0;i<4&&!quitDialogs;i++){
-   if(!await guest.locator('[data-a="quit"]').isVisible())await guest.locator('#bSet').click();
-   await guest.locator('[data-a="quit"]').click({timeout:15000});
-   await guest.waitForTimeout(1500);
+  await guest.evaluate(()=>{window.__qMark=1});
+  const fresh=()=>Promise.race([guest.evaluate(()=>!window.__qMark).catch(()=>true),new Promise(r=>setTimeout(()=>r(false),3000))]);
+  let gone=false;
+  for(let i=0;i<6&&!gone;i++){
+   if(await guest.locator('#stOk').isVisible().catch(()=>false))await guest.locator('#stOk').click({timeout:3000}).catch(()=>{});
+   if(!await guest.locator('[data-a="quit"]').isVisible().catch(()=>false))await guest.locator('#bSet').click({timeout:5000}).catch(()=>{});
+   const clicked=await guest.locator('[data-a="quit"]').click({timeout:8000}).then(()=>true,()=>false);
+   const t0=Date.now();while(!(gone=await fresh())&&Date.now()-t0<15000)await guest.waitForTimeout(300).catch(()=>{});
+   if(!gone)console.log('quit attempt',i+1,'clicked',clicked,'dialogs',quitDialogs);
   }
-  await reloaded;guest.off('dialog',acceptQuit);
+  if(!gone)throw new Error('guest did not reload after quit (dialogs '+quitDialogs+')');
+  await guest.waitForLoadState('domcontentloaded',{timeout:120000});guest.off('dialog',acceptQuit);
   assert.equal(await guest.evaluate(id=>JSON.parse(localStorage.getItem('za_base_'+id)).res.wood,slotId),99999);
   assert.ok(await guest.evaluate(id=>localStorage.getItem('za_me_'+id),slotId));
   assert.deepEqual(errors,[]);
