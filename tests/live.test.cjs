@@ -703,3 +703,11 @@ test('packen 01: walkers can grab a player, hits or distance free them, everyone
  assert.match(h,/if\(z\.grab>0&&!isCl\(\)\)zRelease\(z\)/,'any hit frees');
  assert.equal((h.match(/gb:s\.gb===1,/g)||[]).length,2,'both transports read the struggle flag');
 });
+
+test('handy 01 / partikel 02: lighter plants on low quality, round soft particles and splat decals', () => {
+ assert.match(h,/LV=OPT\('q'\)>=2\?GB\.ico:OPT\('q'\)===1\?GB\.dod:GB\.ico0/,'coarser bush leaves on Mittel/Niedrig');
+ assert.match(h,/OPT\('q'\)===0\?\.82:1\)/,'shorter view range on Niedrig');
+ assert.match(h,/st\.pts=new T3\.Points\([^;]*new T3\.ShaderMaterial/,'particles use the round shader');
+ assert.match(h,/gl_PointCoord-\.5;float d=length\(c\)\*2\.;if\(d>1\.\)discard/,'particles are round, not squares');
+ assert.match(h,/st\.splTex/,'puddles use soft splat textures');
+});

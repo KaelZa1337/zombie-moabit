@@ -473,6 +473,20 @@ const poll = (fn,timeout=20000) => expect.poll(fn,{timeout,intervals:[50]});
   await poll(()=>host.evaluate(id=>!__zdbg().drops.some(q=>q.id===id&&!q.got),dropId),30000).toBe(true);
   console.log('The guest dog picked up wood lying too far away, and it vanished for the host too.');
 
+  // 3aj. Partikel 02 / Pfützen 02: Stirbt ein Host-Zombie beim Gast, sieht der Gast eine weiche Blutpfütze (Splat-Textur)
+  // und runde Partikel (Shader-Punkte) statt Vierecke.
+  await host.bringToFront();
+  const fxz=await host.evaluate(()=>{const d=__zdbg(),g=[...d.peers.values()].find(p=>!p.lob);let sx=g.x+30,sy=g.y;for(let k=0;k<16;k++){const a=k/16*Math.PI*2,x=g.x+Math.cos(a)*30,y=g.y+Math.sin(a)*30;if(d.freeC(x,y,14)){sx=x;sy=y;break}}const z=d.mkZ('walker',sx,sy,1,true);z.rise=1;z.hp=z.max=1e7;d.zs.push(z);return z.id});
+  await poll(()=>guest.evaluate(id=>__zdbg().zs.some(q=>q.id===id),fxz),20000).toBe(true);
+  const nb0=await guest.evaluate(()=>__zdbg().decals.filter(q=>q.b).length);
+  await host.evaluate(id=>{const d=__zdbg(),z=d.zs.find(q=>q.id===id);if(z&&!z.dead){z.hp=1;d.hurtZ(z,999,true,1,0)}},fxz);
+  await poll(()=>guest.evaluate(()=>__zdbg().decals.filter(q=>q.b).length),20000).toBeGreaterThan(nb0);
+  await guest.bringToFront();await guest.waitForTimeout(800);
+  const fxv=await guest.evaluate(()=>{const W=__zdbg().W3;return {sh:!!(W.pts&&W.pts.material.isShaderMaterial),spl:W.dec.some(m=>m.visible&&W.splTex.includes(m.material.map))}});
+  assert.deepEqual(fxv,{sh:true,spl:true},'guest renders round particles and soft splat puddles');
+  await host.bringToFront();
+  console.log('Host zombie died at the guest; the guest sees a soft blood splat and round particles.');
+
   // 4. Mauerschaden des Hosts ist beim Gast in derselben Stufe sichtbar.
   await host.evaluate(()=>{const d=__zdbg();d.dbgSet('toSpawn',50);d.dbgSet('phase','night');d.dbgSet('wallHp',d.wallMax(d.base.b.wall)*.2)});
   await poll(()=>guest.evaluate(()=>__zdbg().wallDmgStage())).toBe(2);
