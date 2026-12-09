@@ -688,7 +688,9 @@ test('griff 03: both hands are fists on guns, low ready at rest', () => {
 });
 
 test('hund 06: the dog only fetches drops it can reach and skips one it could not reach', () => {
- assert.match(h,/d\.dgNo!==1&&los\(D\.x,D\.y,d\.x,d\.y,8\)/,'reachable drops only');
+ assert.match(h,/d\.dgNo!==1&&\(los\(D\.x,D\.y,d\.x,d\.y,8\)\|\|los\(P\.x,P\.y,d\.x,d\.y,8\)\)/,'reachable drops only (from the dog or via the player)');
+ assert.match(h,/tx=dv\?d\.x:P\.x/,'blocked way goes via the player');
+ assert.match(h,/if\(\(D\.st==='f'\|\|D\.st==='p'\)&&D\.cd<=0&&P\.dead<=0\)/,'fighting interrupts fetching');
  assert.match(h,/if\(d&&!d\.got&&D\.aT>6\)d\.dgNo=1/,'unreachable drop is remembered');
 });
 
