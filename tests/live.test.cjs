@@ -555,8 +555,8 @@ test('dog 02: roams a small radius around the player, sniffs, moves smoothly, ot
  assert.match(h,/freeC\(x,y,8\)&&isUG\(x\)===isUG\(P\.x\)&&los\(P\.x,P\.y,x,y,2\)/,'only reachable spots in sight of the player');
  assert.match(h,/D\.v=\(D\.v\|\|0\)\+clamp\(vT-\(D\.v\|\|0\),-420\*dt,/,'accelerates and brakes');
  assert.match(h,/D\.dir\+=clamp\(da,-7\*dt,7\*dt\)/,'limited turn rate');
- assert.match(h,/DOG\.bN%100,DOG\.away\?1:0,DOG\.sn>0\?1:0\]/,'sniffing is sent');
- assert.equal((h.match(/s\.dg\[5\]===1\?1:0,s\.dg\[6\]===1\?1:0\]/g)||[]).length,2,'both transports read it');
+ assert.match(h,/DOG\.bN%100,DOG\.away\?1:0,DOG\.sn>0\?1:0,dogPk\(\)\.c\]/,'sniffing is sent');
+ assert.equal((h.match(/s\.dg\[5\]===1\?1:0,s\.dg\[6\]===1\?1:0,clamp\(s\.dg\[7\]\|0,0,DOGC\.length-1\)\]/g)||[]).length,2,'both transports read it');
  assert.match(h,/v\.d\+=Math\.atan2\(Math\.sin\(g\[2\]-v\.d\),Math\.cos\(g\[2\]-v\.d\)\)\*Math\.min\(1,dt0\*9\)/,'other dogs turn smoothly');
 });
 
@@ -608,3 +608,18 @@ test('patient 0: family friendly base core in an isolation capsule, herbs and he
  assert.match(h,/const bl=chap\(\)===3\|\|!!C\.won;/,'antidote only in chapter 3');
 });
 
+
+test('treffer 02, griff 02, mauer 03, tee 02, hund 04: feedback, grip, wall damage, tea cup, dog customizing', () => {
+ assert.match(h,/let hitStop=0,meleeKB=0/,'hitstop and knockback state');
+ assert.match(h,/function zKnock\(z,kx,ky,k\)/,'zombie knockback');
+ assert.match(h,/function hitFx\(x,y,a,blade,heavy\)/,'per weapon hit effects');
+ assert.match(h,/if\(\+m\.kb>0&&m\.kx!=null\)zKnock\(/,'guest knockback reaches the host');
+ assert.match(h,/Griff 02/,'gun grip with fists');
+ assert.match(h,/Mauer 03/,'boards break out of a damaged wall');
+ assert.match(h,/Tee 02/,'tea cup is lifted to the mouth');
+ assert.match(h,/const DOGC=\[\['Schäferhund'/,'dog fur colours');
+ assert.match(h,/d\.c=d\.c>=0&&d\.c<DOGC\.length\?d\.c\|0:0/,'old saves get the default fur');
+ assert.match(h,/if\(DOG\)s\.dgn=dogPk\(\)\.n/,'dog name is sent');
+ assert.equal((h.match(/dgn:typeof s\.dgn==='string'\?dogNm\(s\.dgn\):''/g)||[]).length,2,'both transports read the dog name');
+ assert.match(h,/function dogTint\(f,ci\)/,'others see the fur colour');
+});

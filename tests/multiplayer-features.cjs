@@ -398,6 +398,25 @@ const poll = (fn,timeout=20000) => expect.poll(fn,{timeout,intervals:[50]});
   await host.bringToFront();
   console.log('Guest sees the team mission under the minimap and the host holding the knife in a closed fist.');
 
+  // 3af. Hund anpassen und Treffer-Rückstoß: Der Gast benennt und färbt seinen Hund über die Hundeleiste; der Host sieht Fellfarbe und Namen.
+  // Ein Nahkampftreffer des Gasts stößt den Host-Zombie zurück (Rückstoß reist im Trefferpaket mit).
+  await guest.bringToFront();
+  await guest.evaluate(()=>document.querySelector('#dogb').click());
+  await guest.locator('#dogP.on #dogN').fill('Bello');
+  await guest.locator('#dogP [data-dc="3"]').click();
+  await guest.locator('#dogOk').click();
+  assert.deepEqual(await guest.evaluate(()=>{const d=__zdbg().dogPk();return [d.n,d.c,document.querySelector('#dogP').classList.contains('on')]}),['Bello',3,false]);
+  await poll(()=>guest.evaluate(()=>document.querySelector('#dogT').textContent),15000).toContain('Bello');
+  await host.bringToFront();
+  await poll(()=>host.evaluate(()=>{const d=__zdbg();for(const [k,f] of d.W3.figs)if(k.startsWith('dog')&&k!=='dogme'&&f.visible)return f.userData.dc+'|'+f.userData.lbN;return ''}),30000).toBe('3|Bello');
+  const kz=await host.evaluate(()=>{const d=__zdbg(),g=[...d.peers.values()].find(p=>!p.lob);let sx=g.x+80,sy=g.y;for(let k=0;k<16;k++){const a=k/16*Math.PI*2,x=g.x+Math.cos(a)*80,y=g.y+Math.sin(a)*80;if(d.freeC(x,y,14)){sx=x;sy=y;break}}const z=d.mkZ('walker',sx,sy,1,true);z.rise=1;z.hp=z.max=1e7;z.sp=0;d.zs.push(z);window.__kz=z;return z.id});
+  try{await poll(()=>guest.evaluate(id=>__zdbg().zs.some(q=>q.id===id&&!q.dead),kz),30000).toBe(true)}catch(e){console.log('DIAG',kz,await host.evaluate(()=>{const d=__zdbg(),z=window.__kz,g=[...d.peers.values()].find(p=>!p.lob);return JSON.stringify({z:[z.id,z.x,z.y,z.dead,z.rise],g:[g.x,g.y],me:[d.P.x,d.P.y],n:d.zs.length,ph:d.phase})}),await guest.evaluate(()=>{const d=__zdbg();return JSON.stringify({me:[d.P.x,d.P.y],ids:d.zs.slice(-5).map(q=>[q.id,q.x|0,q.y|0,q.dead]),n:d.zs.length})}));throw e}
+  await guest.evaluate(id=>{const d=__zdbg(),z=d.zs.find(q=>q.id===id);d.mKB=20;d.hurtZ(z,1,true,1,0);d.mKB=0},kz);
+  await guest.bringToFront();await guest.waitForTimeout(1500);await host.bringToFront();
+  await poll(()=>host.evaluate(()=>window.__kz.kbN|0),30000).toBeGreaterThan(0);
+  await host.evaluate(()=>{const d=__zdbg(),i=d.zs.indexOf(window.__kz);if(i>=0)d.zs.splice(i,1)});
+  console.log('Host sees the renamed, recoloured guest dog, and a guest melee hit knocks the host zombie back.');
+
   // 4. Mauerschaden des Hosts ist beim Gast in derselben Stufe sichtbar.
   await host.evaluate(()=>{const d=__zdbg();d.dbgSet('toSpawn',50);d.dbgSet('phase','night');d.dbgSet('wallHp',d.wallMax(d.base.b.wall)*.2)});
   await poll(()=>guest.evaluate(()=>__zdbg().wallDmgStage())).toBe(2);

@@ -86,12 +86,16 @@ broker.on('publish',(packet,client)=>{
   const slotId=await host.evaluate(()=>JSON.parse(localStorage.getItem('za_slots')).find(s=>s.mode==='multi').id);
   await guest.evaluate(id=>localStorage.setItem('za_base_'+id,JSON.stringify({res:{wood:99999},wave:42})),slotId);
   if(await guest.locator('#stOk').isVisible())await guest.locator('#stOk').click();
-  await guest.locator('#bSet').click();
-  guest.once('dialog',dialog=>dialog.accept());
-  await Promise.all([
-   guest.waitForEvent('domcontentloaded',{timeout:120000}),
-   guest.locator('[data-a="quit"]').click()
-  ]);
+  // Beenden: erst wenn das Menü offen und „Beenden“ sichtbar ist; jeden Bestätigungsdialog annehmen, notfalls erneut klicken.
+  await guest.bringToFront();
+  let quitDialogs=0;const acceptQuit=dialog=>{quitDialogs++;dialog.accept().catch(()=>{})};guest.on('dialog',acceptQuit);
+  const reloaded=guest.waitForEvent('domcontentloaded',{timeout:120000});
+  for(let i=0;i<4&&!quitDialogs;i++){
+   if(!await guest.locator('[data-a="quit"]').isVisible())await guest.locator('#bSet').click();
+   await guest.locator('[data-a="quit"]').click({timeout:15000});
+   await guest.waitForTimeout(1500);
+  }
+  await reloaded;guest.off('dialog',acceptQuit);
   assert.equal(await guest.evaluate(id=>JSON.parse(localStorage.getItem('za_base_'+id)).res.wood,slotId),99999);
   assert.ok(await guest.evaluate(id=>localStorage.getItem('za_me_'+id),slotId));
   assert.deepEqual(errors,[]);

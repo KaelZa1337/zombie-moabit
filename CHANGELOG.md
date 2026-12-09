@@ -1,6 +1,7 @@
 # Entwicklungschronik
 Geprüfte Änderungen gehen seit 07.12.2026 automatisch live (main). Auswahl aus bisherigen Projektarbeiten; Git-Historie ist maßgeblich.
 ## Stabilität
+- Mehrspieler-Smoke: Beenden des Gasts robust (Menü erneut öffnen, Dialog sicher bestätigen), behebt den roten CI-Lauf.
 - 09.12.2026 · Mehrspieler-Smoke-Test: Das Story-Fenster konnte kurz nach Spielstart aufgehen und „Los geht’s“ verdecken, oder die Besprechung endete schon von selbst. Der Schritt klickt die Story weg, sobald sie erscheint, und erkennt eine beendete Besprechung am laufenden Teamauftrag.
 - 09.12.2026 · Mehrspieler-Test 3z (Nebel) lief gelegentlich in eine Zeitüberschreitung: Der Nebelwert wird in der Spielschleife übernommen, die im Hintergrund-Tab gedrosselt läuft. Der Schritt holt jetzt erst den Host, dann den Gast nach vorn.
 - 09.12.2026 · Mehrspieler-Test 3b (Kreischer) hing von der Uhrzeit ab: Der Nebel wechselt alle 3,5 Minuten nach der Uhr und verkürzte die Sichtweite. Der Schritt legt jetzt das Wetter auf klar fest.
@@ -14,6 +15,11 @@ Geprüfte Änderungen gehen seit 07.12.2026 automatisch live (main). Auswahl aus
 - 07.12.2026 · Spielstart hängt nicht mehr an Google Fonts: Die Schrift lädt nicht mehr blockierend. Antwortete der Schriftserver nicht, startete das Spiel bisher gar nicht. Ursache der gelegentlich fehlgeschlagenen Mehrspieler-CI-Läufe. Neuer Browser-Test.
 
 ## Oberfläche
+- Treffer 02: Nahkampftreffer mit kurzem Hitstop, Rückstoß für Zombies (Boss/Brute nur leicht) und Funken bzw. Splittern je nach Waffe; Rückstoß von Gast-Treffern kommt beim Host an.
+- Griff 02: Pistole und Gewehr werden mit geschlossener Faust am Griff gehalten, Faust entlang des Griffs ausgerichtet.
+- Mauer 03: Unter Zwei-Dritteln bzw. einem Drittel brechen sichtbar Bretter/Elemente heraus (Stümpfe, umgefallene Bretter), Ziegel- und Betonmauern bekommen große Löcher und Trümmer.
+- Tee 02: Becher in der Faust wird an den Mund geführt und gekippt, Kopf geht beim Trinken zurück, Dampf steigt auf; Waffe wird solange weggesteckt.
+- Hund 04: Tippen auf die Hundeleiste öffnet „Dein Hund": Name und sechs Fellfarben; Farbe und Name sehen auch Mitspieler (Name über deren Hund).
 - 09.12.2026 · Spielstand-Auswahl aufgeräumt (Wunsch Projektinhaber): Statt bis zu fünf großer „Sicherung wiederherstellen“-Knöpfe erscheinen nur die zwei neuesten Sicherungen als kleine Knöpfe nebeneinander. Die übrigen Sicherungen bleiben gespeichert. Kein seitliches Verrutschen mehr auf dem Handy.
 - 09.12.2026 · Animationen 05 (Wunsch Projektinhaber): Die Hand umschließt jetzt Waffe und Messer mit geschlossener Faust (Griff quer durch die Hand statt entlang der Finger). Neuer Messerstich mit Ausholen, Ausfallschritt und Gegenarm, die Klinge zeigt nach vorn. Beim Holzfällen geht die Figur im Schlag in die Knie. Beim Plündern, Ernten und Pflücken geht sie richtig in die Hocke, beim Wiederbeleben auf ein Knie (vorher kippten die Beine nach hinten). Beim Rennen etwas mehr Vorlage und angewinkelte Arme. Mehrspieler-Schritt 3ae.
 - 09.12.2026 · Hund 03: Rex hat drei Gangarten je nach Tempo, die weich ineinander übergehen: Schritt (Viertakt, Kopfnicken), Trab (diagonal) und Galopp (Beine paarweise, Körper schaukelt, Kopf vorgestreckt, Rute nach hinten).
