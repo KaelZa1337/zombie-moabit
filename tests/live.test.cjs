@@ -422,7 +422,7 @@ test('city buildings get large visible doors: every outside-looted building and 
  assert.match(src,/if\(b\.loot&&b\.front&&b\.fo\)\{[^}]*add\(f,/,'every looted-from-outside building gets a door at its loot front');
  assert.match(src,/const W=shop\?30:22,H=shop\?36:32/,'doors are at least as large as the player');
  assert.match(src,/freeC\(mx\+nx\*16,my\+ny\*16,8\)/,'house doors only where the street side is free');
- assert.match(src,/st\.cityDoors=D/);assert.match(h,/:\(b\.major\?78:66\)\+b\.seed\*28;b\.h3=hh;/,'ordinary buildings are a bit taller');
+ assert.match(src,/st\.cityDoors=D/);assert.match(h,/:FGF\+FLH\*\(\(b\.major\?3:2\)\+\(b\.seed>\.6\?1:0\)\)\+6;b\.h3=hh;/,'ordinary buildings have 2-4 real storeys');
 });
 test('animations 02: own gait per zombie type, idle look-around and step dust for every client',()=>{
  const a=h.indexOf('function zGait(z,u)'),src=h.slice(a,h.indexOf('/* Zombie-Angriff und Trefferreaktion',a));assert.ok(a>0);
@@ -574,6 +574,14 @@ test('fire 01: host sets a nearby city house on fire, it hurts players and zombi
  assert.match(h,/addSupply\(id,x,y,gt\+1,BFEND\);netSend\(\{t:'sup',id,x,y,f:1\}\)/,'rubble crate for everyone');
  assert.match(h,/beams3\(st\);fire3\(st\);/,'drawn in 3D');
  assert.match(h,/E\.push\(\{k:'bf',x:b\.cx,y:b\.cy,n:'Feuer'/,'shown in the event display');
+});
+test('houses 02: real proportions - storey 1.6x a figure, tall ground floor, doors fit inside the ground floor',()=>{
+ assert.match(h,/const FLH=40,FGF=50;/,'storey and ground floor height');
+ assert.match(h,/rp=MB\(\);const GF=FGF;/,'outside facades use the tall ground floor');
+ assert.match(h,/\[dx,dy\]=b\.door,DW=24,DH=42,GF=FGF,/,'enterable doors below the first floor');
+ assert.match(h,/quad\(U,x1,y1,x2,y2,GF,h,uu0,uu1,0,\(h-GF\)\/160,/,'facade texture scaled with the storeys');
+ assert.match(h,/for\(let y=y0\+5\.9;y<height-6;y\+=FLH\)\{/,'window sills follow the storeys');
+ assert.match(h,/b\.z==='c'\?FGF\+FLH\*\(3\+Math\.floor\(b\.seed\*2\)\)\+6/,'city houses 3-4 storeys above the shops');
 });
 test('dog 02: roams a small radius around the player, sniffs, moves smoothly, others see it',()=>{
  assert.match(h,/const ang=run\?P\.dir\+\(Math\.random\(\)<\.5\?-1:1\)\*rr\(\.7,2\.6\):rr\(0,6\.283\),rad=run\?rr\(26,52\):rr\(30,78\)/,'new spot to the side while running, all around while standing');
