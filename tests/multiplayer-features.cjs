@@ -443,6 +443,15 @@ const poll = (fn,timeout=20000) => expect.poll(fn,{timeout,intervals:[50]});
   await poll(()=>guest.evaluate(()=>{const d=__zdbg();return !d.BF&&d.supplies.some(q=>q.id.startsWith('fb'))}),30000).toBe(true);
   await host.bringToFront();
   console.log('Host sees the evolved guest dog; the host fire burns at the guest, and both get the rubble crate afterwards.');
+  // 3ah. Hund 06: Der Gast-Hund hebt ein Holzbündel auf, das zu weit vom Gast liegt; beim Host verschwindet es ebenfalls.
+  await guest.bringToFront();
+  const dropId=await guest.evaluate(()=>{const d=__zdbg(),k=d.dogPk();for(const r of ['wood','metal','cloth','food','chem'])k.pk[r]=0;d.DOG.away=0;d.DOG.st='f';d.DOG.cd=0;d.DOG.x=d.P.x+20;d.DOG.y=d.P.y;let x=d.P.x+170,y=d.P.y;for(let a=0;a<16;a++){const q=a/16*Math.PI*2,xx=d.P.x+Math.cos(q)*170,yy=d.P.y+Math.sin(q)*170;if(d.freeC(xx,yy,10)){x=xx;y=yy;break}}const n0=d.drops.length;d.dropRes('wood',3,x,y);const dr=d.drops[d.drops.length-1];return d.drops.length>n0?dr.id:null});
+  assert.ok(dropId,'drop created');
+  await poll(()=>host.evaluate(id=>__zdbg().drops.some(q=>q.id===id),dropId),30000).toBe(true);
+  await poll(()=>guest.evaluate(()=>__zdbg().dogPk().pk.wood|0),60000).toBeGreaterThan(0);
+  await host.bringToFront();
+  await poll(()=>host.evaluate(id=>!__zdbg().drops.some(q=>q.id===id&&!q.got),dropId),30000).toBe(true);
+  console.log('The guest dog picked up wood lying too far away, and it vanished for the host too.');
 
   // 4. Mauerschaden des Hosts ist beim Gast in derselben Stufe sichtbar.
   await host.evaluate(()=>{const d=__zdbg();d.dbgSet('toSpawn',50);d.dbgSet('phase','night');d.dbgSet('wallHp',d.wallMax(d.base.b.wall)*.2)});
