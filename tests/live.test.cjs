@@ -582,6 +582,12 @@ test('animationen 05, hund 03, mauer 02, auftrag unter minimap', () => {
   assert.match(h, /ch\.id='tmc';document\.body\.appendChild\(ch\)/);
 });
 
+test('sicherungen: höchstens 2 neueste als kleine Knöpfe, alle bleiben gespeichert', () => {
+  assert.match(h, /backups\.filter\(v=>v\?\.slot\?\.mode===md\)\.sort\(\(x,y\)=>\(y\.slot\.t\|\|0\)-\(x\.slot\.t\|\|0\)\)\.slice\(0,2\)/);
+  assert.match(h, /b\.setAttribute\('aria-label','Sicherung wiederherstellen · '/);
+  assert.match(h, /#slotP \.bkb\{/);
+});
+
 test('intro: Spieltitel und Patient-0-Story statt Dankeszeile', () => {
   const html = h;
   const intro = html.match(/<div id="intro">[\s\S]*?<\/div><\/div>/)[0];
