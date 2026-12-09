@@ -74,6 +74,8 @@ Ziel: realistischer wirken, ohne das Spiel komplizierter zu machen. Eigene Model
 - [x] Patient 0 (Auftrag Projektinhaber, familienfreundlich): Isolierkapsel statt Knolle (Monitor und Warnlicht blinken rot bei wenig Leben, grüne „+“ beim Versorgen), Heilkräuter statt Weed, Kräutertee statt Joint, Kapitel 3 „Das Gegenmittel“; Werte und Spielstände unverändert. Mehrspieler-Schritt 3ad.
 - [x] Startbildschirm: Spieltitel „ZOMBIE APOKALYPSE · Moabit“ und Patient-0-Story statt Dankeszeile (5,5 s, überspringbar).
 - [x] Animationen 05 (Wunsch Projektinhaber): Faust umschließt Waffe und Messer, neuer Messerstich (Ausholen, Ausfallschritt, Gegenarm), Holzfällen mit Kniebeuge, echte Hocke bzw. Knien beim Plündern/Ernten/Pflücken/Wiederbeleben, Rennen mit mehr Vorlage. Mehrspieler-Schritt 3ae.
+- [x] Slotmenü: nur die zwei neuesten Sicherungen als kleine Wiederherstellen-Knöpfe.
+- [x] Treffer 02, Griff 02, Mauer 03, Tee 02, Hund 04 (Wunsch Projektinhaber): Hitstop/Rückstoß/Funken, Faustgriff an Schusswaffen, herausbrechende Mauerteile, Teebecher zum Mund, Hundename und Fellfarbe. Mehrspieler-Schritt 3af.
 - [x] Hund 03: Gangarten Schritt, Trab und Galopp je nach Tempo.
 - [x] Mauer 02: höhere, stabilere Mauer auf allen Stufen; gefallene Mauer als Trümmerreihe klar erkennbar.
 - [x] Teamauftrag-Anzeige dezent unter der Minimap.
