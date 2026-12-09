@@ -87,13 +87,13 @@ const poll = (fn,timeout=20000) => expect.poll(fn,{timeout,intervals:[50]});
   console.log('Guest hit reached the host and the guest saw its kill marker.');
 
   // 3b. Kreischer: Schrei des Hosts erreicht den Gast (Typ, Schrei-Zeitpunkt) und alarmiert Zombies.
-  const sid=await host.evaluate(()=>{const d=__zdbg(),g=[...d.peers.values()].find(p=>!p.lob);const s=d.mkZ('screamer',g.x+80,g.y+40,1,false);s.rise=1;s.hp=s.max=1e7;d.zs.push(s);
+  const sid=await host.evaluate(()=>{const d=__zdbg();d.WX.fgD=0;d.WX.fog=0;const g=[...d.peers.values()].find(p=>!p.lob);const s=d.mkZ('screamer',g.x+80,g.y+40,1,false);s.rise=1;s.hp=s.max=1e7;d.zs.push(s);
    const w=d.mkZ('walker',g.x+120,g.y+60,1,false);w.rise=1;w.hp=w.max=1e7;w.sp=0;d.zs.push(w);window.__sw=w;window.__ss=s;return s.id});
   await poll(()=>guest.evaluate(id=>{const z=__zdbg().zs.find(q=>q.id===id);return z?z.type:''},sid)).toBe('screamer');
   await host.evaluate(()=>{window.__alarmed=0;const t=setInterval(()=>{if(__sw.alF!=null)window.__alarmed=1},16);setTimeout(()=>clearInterval(t),20000);__ss.scr=0;__ss.scT=undefined});
   await poll(()=>guest.evaluate(id=>{const z=__zdbg().zs.find(q=>q.id===id);return !!z&&z.scT!=null},sid)).toBe(true);
   await poll(()=>host.evaluate(()=>window.__alarmed)).toBe(1);
-  await host.evaluate(()=>{__ss.dead=1;__sw.dead=1});
+  await host.evaluate(()=>{__ss.dead=1;__sw.dead=1;__zdbg().WX.fgD=null});
   console.log('Guest saw the screamer scream and nearby zombies were alarmed.');
 
   // 3c. Produktion: Gast holt die Kiste ab, Host-Basis erhält die Rohstoffe und den neuen Zeitstempel.
@@ -368,6 +368,18 @@ const poll = (fn,timeout=20000) => expect.poll(fn,{timeout,intervals:[50]});
   await poll(()=>guest.evaluate(()=>[...__zdbg().peers.values()].some(p=>p.dg&&p.dg[6]===1)),20000).toBe(true);
   await host.bringToFront();
   console.log('Guest sees the host flashlight cone and street lamp cones at night, and the host dog sniffing.');
+  // 3ad. Patient 0: Bei wenig Leben blinkt der Monitor auch beim Gast rot; der Gast versorgt ihn, Host und Gast sehen die grünen Plus-Zeichen.
+  await host.evaluate(()=>{const d=__zdbg();d.dbgSet('coreHp',Math.round(d.coreMax(d.base.b.hq)*.2));d.base.res.weed=50});
+  await guest.bringToFront();
+  await poll(()=>guest.evaluate(()=>__zdbg().W3.knLow===true),30000).toBe(true);
+  const cHp0=await host.evaluate(()=>__zdbg().coreHp),pn0=await host.evaluate(()=>__zdbg().W3.plusN|0);
+  await poll(()=>guest.evaluate(()=>__zdbg().base.res.weed|0),20000).toBeGreaterThanOrEqual(5);
+  await guest.evaluate(()=>__zdbg().careKnolle());
+  await poll(()=>host.evaluate(()=>__zdbg().coreHp),20000).toBeGreaterThan(cHp0);
+  await poll(()=>guest.evaluate(()=>__zdbg().W3.plusN|0),30000).toBeGreaterThan(0);
+  await host.bringToFront();
+  await poll(()=>host.evaluate(()=>__zdbg().W3.plusN|0),30000).toBeGreaterThan(pn0);
+  console.log('Guest saw the red monitor of Patient 0, cared for him, and both saw the green plus signs.');
 
   // 4. Mauerschaden des Hosts ist beim Gast in derselben Stufe sichtbar.
   await host.evaluate(()=>{const d=__zdbg();d.dbgSet('toSpawn',50);d.dbgSet('phase','night');d.dbgSet('wallHp',d.wallMax(d.base.b.wall)*.2)});

@@ -569,3 +569,14 @@ test('night light 02: visible cones under street lamps and flashlight cones for 
  assert.match(h,/shadowUpd\(st\);dogs3\(st\);beams3\(st\);/);
 });
 
+test('patient 0: family friendly base core in an isolation capsule, herbs and herbal tea instead of weed and joint',()=>{
+ assert.doesNotMatch(h,/(?<![a-zA-Z])Knolle|\bWeed\b|Joint anzünden|Stoned/,'no old names in visible texts');
+ assert.match(h,/function mkKnolle\(\)\{\/\* Patient 0: Isolierkapsel/,'capsule model');
+ assert.match(h,/const mp=low\?U\.scrR:U\.scrT;/,'monitor turns red at low health');assert.match(h,/low=hp<\.35,bl=low&&Math\.sin\(gt\*14\)>0/,'and blinks');
+ assert.match(h,/function plus3\(st\)\{if\(st\.kcN!=null&&careN!==st\.kcN\)/,'green plus signs on every care');
+ assert.match(h,/ch:Math\.round\(coreHp\),cn:careN,/,'host sends the care counter');assert.match(h,/if\(Number\.isFinite\(m\.cn\)\)careN=m\.cn\|0;/,'guests read it');
+ assert.match(h,/weed:'Heilkräuter'/,'resource name');assert.match(h,/aria-label="Kräutertee trinken"/,'tea button');
+ assert.doesNotMatch(h,/scn\.fog\.color\.lerp\(STC\.setHSL/,'no hallucination colors');
+ assert.match(h,/const bl=chap\(\)===3\|\|!!C\.won;/,'antidote only in chapter 3');
+});
+

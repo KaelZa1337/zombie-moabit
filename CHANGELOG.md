@@ -1,6 +1,7 @@
 # Entwicklungschronik
 Geprüfte Änderungen gehen seit 07.12.2026 automatisch live (main). Auswahl aus bisherigen Projektarbeiten; Git-Historie ist maßgeblich.
 ## Stabilität
+- 09.12.2026 · Mehrspieler-Test 3b (Kreischer) hing von der Uhrzeit ab: Der Nebel wechselt alle 3,5 Minuten nach der Uhr und verkürzte die Sichtweite. Der Schritt legt jetzt das Wetter auf klar fest.
 - 09.12.2026 · Mehrspieler-Test 3l lief im CI gelegentlich in eine Zeitüberschreitung: Die Gast-Seite war im Hintergrund und lief gedrosselt. Der Schritt holt den Gast jetzt nach vorn.
 - 09.12.2026 · Spielstand nach dem Schließen eines anderen Tabs sofort spielbar: Die Tab-Sperre wartet bis zu 2 s auf die Freigabe statt sofort „belegt“ zu melden (Solo und Mehrspieler-Host). Behebt die roten CI-Läufe in „only one tab“ und im Mehrspieler-Smoke. Neue volle Prüfung `bash tests/full-check.sh` (Browser-Suite und Mehrspieler-Tests parallel).
 ## Mehrspieler
@@ -11,6 +12,7 @@ Geprüfte Änderungen gehen seit 07.12.2026 automatisch live (main). Auswahl aus
 - 07.12.2026 · Spielstart hängt nicht mehr an Google Fonts: Die Schrift lädt nicht mehr blockierend. Antwortete der Schriftserver nicht, startete das Spiel bisher gar nicht. Ursache der gelegentlich fehlgeschlagenen Mehrspieler-CI-Läufe. Neuer Browser-Test.
 
 ## Oberfläche
+- 09.12.2026 · Patient 0 (familienfreundlich, Auftrag des Projektinhabers): Statt der Knolle liegt in der Basis-Mitte Patient 0 in einer Isolierkapsel mit Bett, Infusion und EKG-Monitor. Ist Patient 0 nachts schwer angeschlagen, werden der Monitor und das Warnlicht rot und blinken. Beim Versorgen steigen grüne „+“-Zeichen auf. Weed heißt jetzt Heilkräuter (weiße Blüten), der Joint ist jetzt ein Kräutertee (Tasse mit Dampf, gleiche Wirkung). Den Stoned-Farbeffekt gibt es nicht mehr, die Sprüche sind entschärft. Kapitel 3 heißt „Das Gegenmittel“ mit Gegenmittel-Ampullen statt der Blüte. Werte und Spielstände bleiben unverändert. Mehrspieler-Schritt 3ad.
 - 09.12.2026 · Nachtlicht 02: Unter Straßenlaternen ist nachts ein Lichtkegel zu sehen, der mit der Laterne flackert; die Taschenlampe zeigt einen Lichtkegel. Die Taschenlampen der Mitspieler sieht man jetzt auch (Kegel und Lichtfleck am Boden). Bei Nebel und Regen leuchten die Kegel stärker. Mehrspieler-Schritt 3ac.
 - 09.12.2026 · Hund 02 (Video des Projektinhabers): Rex klebt nicht mehr an einer Stelle neben dir. Er streift in einem kleinen Umkreis um dich herum, beim Laufen mal links, mal rechts, im Stand schnüffelt er herum. Er beschleunigt und bremst weich und dreht sich nicht mehr ruckartig. Mitspieler sehen das Schnüffeln und weiche Drehungen.
 - 09.12.2026 · Bodentexturen 01: Manche Nebenstraßen haben jetzt Kopfsteinpflaster. Auf Straßen und Gehwegen stehen Pfützen, die bei Regen wachsen und danach langsam trocknen; im Winter sind sie gefroren. Bei Regen wird der Boden dunkler und nass. Unter Bäumen und am Bordstein liegt Laub, bunt im Herbst, im Winter keins. Im Mehrspieler sehen alle dasselbe (Mehrspieler-Schritt 3ab).
