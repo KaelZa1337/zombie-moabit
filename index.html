@@ -664,7 +664,7 @@ function polyPathOn(c,p,ox=0,oy=0){c.beginPath();c.moveTo(p[0]+ox,p[1]+oy);for(l
 function inPoly(x,y,p){let c=false;for(let i=0,j=p.length-2;i<p.length;j=i,i+=2){const xi=p[i],yi=p[i+1],xj=p[j],yj=p[j+1];if((yi>y)!==(yj>y)&&x<(xj-xi)*(y-yi)/(yj-yi)+xi)c=!c}return c}
 function polyDist(x,y,p){let m=1e9;for(let i=0;i<p.length;i+=2){const ax=p[i],ay=p[i+1],bx=p[(i+2)%p.length],by=p[(i+3)%p.length],dx=bx-ax,dy=by-ay,l=dx*dx+dy*dy;let t=l?((x-ax)*dx+(y-ay)*dy)/l:0;t=t<0?0:t>1?1:t;const qx=ax+dx*t-x,qy=ay+dy*t-y,d=qx*qx+qy*qy;if(d<m)m=d}return Math.sqrt(m)}
 /* Straßen 02: Fahrbahnen +16 breiter, Häuser rücken je Seite um STW=16 von der Straße weg (siehe widenStreets) */
-const STW=16,RW=[76,69,62,55,46,32,18,6],WSC=1.35;
+const STW=28,RW=[86,79,72,65,54,32,18,6],WSC=1.35;let BACC=[];
 // Original map coordinates: Birkenstraße west of the junction at 1813 / 541.
 const BIRKEN_STREET={
  x:1529*WSC,z:424*WSC,dx:284*WSC,dz:117*WSC
@@ -877,8 +877,14 @@ function buildWorld0(d){if(Array.isArray(d.props)){const ub=d.props.filter(q=>q[
  g.lineCap='round';g.lineJoin='round';const rd=d.roads.slice().sort((a,b)=>b.c-a.c);
  const line=(p)=>{g.beginPath();g.moveTo(p[0],p[1]);for(let i=2;i<p.length;i+=2)g.lineTo(p[i],p[i+1]);g.stroke()};
  for(const r of rd)if(r.c===7){g.strokeStyle='#c4b796';g.lineWidth=5;line(r.p)}
- for(const r of rd)if(r.c<7){g.strokeStyle='#7f7a72';g.lineWidth=RW[r.c]+(r.c<5?26:8);line(r.p)}
- {const pv=document.createElement('canvas');pv.width=24;pv.height=24;const q=pv.getContext('2d');q.fillStyle='#8c877d';q.fillRect(0,0,24,24);q.strokeStyle='rgba(40,38,34,.35)';q.lineWidth=1;q.strokeRect(.5,.5,12,12);q.strokeRect(12.5,.5,12,12);q.strokeRect(.5,12.5,12,12);q.strokeRect(12.5,12.5,12,12);g.strokeStyle=g.createPattern(pv,'repeat');for(const r of rd)if(r.c<5){g.lineWidth=RW[r.c]+22;line(r.p)}}
+ for(const r of rd)if(r.c<7){g.strokeStyle='#7f7a72';g.lineWidth=RW[r.c]+(r.c<5?26+2*STW:8);line(r.p)}
+ {const pv=document.createElement('canvas');pv.width=24;pv.height=24;const q=pv.getContext('2d');q.fillStyle='#8c877d';q.fillRect(0,0,24,24);q.strokeStyle='rgba(40,38,34,.35)';q.lineWidth=1;q.strokeRect(.5,.5,12,12);q.strokeRect(12.5,.5,12,12);q.strokeRect(.5,12.5,12,12);q.strokeRect(12.5,12.5,12,12);g.strokeStyle=g.createPattern(pv,'repeat');for(const r of rd)if(r.c<5){g.lineWidth=RW[r.c]+22+2*STW;line(r.p)}
+  /* Gehweg 02: Pflaster rund um jedes Gebäude außerhalb der Base, damit vor jedem Haus ein Bürgersteig liegt */
+  g.lineJoin='miter';g.lineWidth=30;for(const b of d.b){if(!b.p||b.p.length<6)continue;let cx=0,cy=0;for(let i=0;i<b.p.length;i+=2){cx+=b.p[i];cy+=b.p[i+1]}cx/=b.p.length/2;cy/=b.p.length/2;if(Math.max(Math.abs(cx-BX),Math.abs(cy-BY))<BH+20)continue;g.beginPath();g.moveTo(b.p[0],b.p[1]);for(let i=2;i<b.p.length;i+=2)g.lineTo(b.p[i],b.p[i+1]);g.closePath();g.stroke()}g.lineJoin='round';
+  /* Base 04: gepflasterter Vorplatz rund um die Mauer und eine Zufahrt von jedem Tor zur nächsten Straße */
+  g.lineWidth=70;g.strokeRect(BX-BH,BY-BH,BH*2,BH*2);BACC=[];
+  for(const [gx,gy,nx,ny] of [[BX-BH,BY,-1,0],[BX+BH,BY,1,0],[BX,BY-BH,0,-1],[BX,BY+BH,0,1]]){let best=null;for(const r of d.roads){if(r.c>4)continue;const p=r.p;for(let i=0;i+3<p.length;i+=2){const ax=p[i],ay=p[i+1],dx=p[i+2]-ax,dy=p[i+3]-ay,L=dx*dx+dy*dy;if(!L)continue;const t=clamp(((gx-ax)*dx+(gy-ay)*dy)/L,0,1),qx=ax+dx*t,qy=ay+dy*t,dd=Math.hypot(qx-gx,qy-gy);if((qx-gx)*nx+(qy-gy)*ny<-5)continue;if(!best||dd<best[0])best=[dd,qx,qy]}}
+   if(best&&best[0]<420){BACC.push([gx,gy,best[1],best[2]]);g.lineWidth=74;g.beginPath();g.moveTo(gx,gy);g.lineTo(best[1],best[2]);g.stroke()}}}
  for(const r of rd)if(r.c<5){g.strokeStyle='#b3afa6';g.lineWidth=RW[r.c]+3.4;line(r.p)}for(const r of rd)if(r.c<5){g.strokeStyle='#2a2b2e';g.lineWidth=RW[r.c]+.8;line(r.p)}
  // Bordsteine underlay the carriageway, so intersecting roads cover the joints.
  g.save();
@@ -904,6 +910,7 @@ function buildWorld0(d){if(Array.isArray(d.props)){const ub=d.props.filter(q=>q[
  }
  g.restore();
  for(const r of rd)if(r.c<7){g.strokeStyle=r.c===5?'#8f8573':r.c===6?'#3e4044':'#2f3134';g.lineWidth=RW[r.c];line(r.p)}
+ for(const [gx,gy,qx,qy] of BACC){g.strokeStyle='#b3afa6';g.lineWidth=48;g.beginPath();g.moveTo(gx,gy);g.lineTo(qx,qy);g.stroke();g.strokeStyle='#2f3134';g.lineWidth=44;g.beginPath();g.moveTo(gx,gy);g.lineTo(qx,qy);g.stroke()}
  {const A=document.createElement('canvas');A.width=G.width;A.height=G.height;const a=A.getContext('2d');a.scale(GS,GS);a.lineCap='round';a.lineJoin='round';const lineA=p=>{a.beginPath();a.moveTo(p[0],p[1]);for(let i=2;i<p.length;i+=2)a.lineTo(p[i],p[i+1]);a.stroke()};
   const r3=mulberry(31);for(let i=0;i<9000;i++){a.fillStyle=r3()<.5?'rgba(0,0,0,.16)':'rgba(255,255,255,.05)';a.fillRect(r3()*WW,r3()*WH,1+r3()*3,1+r3()*3)}
   a.strokeStyle='rgba(15,15,15,.55)';a.lineWidth=1.3;for(let i=0;i<900;i++){let x=r3()*WW,y=r3()*WH;a.beginPath();a.moveTo(x,y);for(let k=0;k<5;k++){x+=(r3()-.5)*26;y+=(r3()-.5)*26;a.lineTo(x,y)}a.stroke()}
