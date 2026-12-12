@@ -663,7 +663,8 @@ let AIR=false,CARM=null,CKICK=0;const blk=(x,y)=>{const i=x/MC|0,j=y/MC|0;return
 function polyPathOn(c,p,ox=0,oy=0){c.beginPath();c.moveTo(p[0]+ox,p[1]+oy);for(let i=2;i<p.length;i+=2)c.lineTo(p[i]+ox,p[i+1]+oy);c.closePath()}
 function inPoly(x,y,p){let c=false;for(let i=0,j=p.length-2;i<p.length;j=i,i+=2){const xi=p[i],yi=p[i+1],xj=p[j],yj=p[j+1];if((yi>y)!==(yj>y)&&x<(xj-xi)*(y-yi)/(yj-yi)+xi)c=!c}return c}
 function polyDist(x,y,p){let m=1e9;for(let i=0;i<p.length;i+=2){const ax=p[i],ay=p[i+1],bx=p[(i+2)%p.length],by=p[(i+3)%p.length],dx=bx-ax,dy=by-ay,l=dx*dx+dy*dy;let t=l?((x-ax)*dx+(y-ay)*dy)/l:0;t=t<0?0:t>1?1:t;const qx=ax+dx*t-x,qy=ay+dy*t-y,d=qx*qx+qy*qy;if(d<m)m=d}return Math.sqrt(m)}
-const RW=[60,53,46,39,30,32,18,6],WSC=1.35;
+/* Straßen 02: Fahrbahnen +16 breiter, Häuser rücken je Seite um STW=16 von der Straße weg (siehe widenStreets) */
+const STW=16,RW=[76,69,62,55,46,32,18,6],WSC=1.35;
 // Original map coordinates: Birkenstraße west of the junction at 1813 / 541.
 const BIRKEN_STREET={
  x:1529*WSC,z:424*WSC,dx:284*WSC,dz:117*WSC
@@ -674,7 +675,16 @@ function birkenStreetWeight(x,z){
  return 1-clamp((Math.hypot(x-ox-t*dx,z-oz-t*dz)-25)/105,0,1);
 }
 // Welt größer skalieren: Häuser und Räume werden geräumiger, Figuren bleiben gleich groß
-function scaleMap(d0){const k=WSC,d=JSON.parse(JSON.stringify(d0)),S2=a=>a.map(v=>v*k),P2=a=>a.map(q=>[q[0]*k,q[1]*k,...q.slice(2)]);d.W=Math.ceil(d.W*k);d.H=Math.ceil(d.H*k);d.base=[d.base[0]*k,d.base[1]*k,d.base[2]];for(const q of d.land||[])q.p=S2(q.p);d.water=(d.water||[]).map(S2);for(const r of d.roads)r.p=S2(r.p);d.labels=(d.labels||[]).map(q=>[q[0]*k,q[1]*k,...q.slice(2)]);d.blocks=(d.blocks||[]).map(S2);for(const q of d.b){if(!q.p)continue;q.p=S2(q.p);if(q.e)q.e=S2(q.e)}d.props=(d.props||[]).map(q=>{q=q.slice();if(Array.isArray(q[1]))q[1]=S2(q[1]);else{q[1]*=k;q[2]*=k;if(q[0]==='crane')q[4]*=k}return q});for(const key of ['trees','exits','cars','bushes','lamps'])d[key]=P2(d[key]||[]);return d}
+function scaleMap(d0){const k=WSC,d=JSON.parse(JSON.stringify(d0)),S2=a=>a.map(v=>v*k),P2=a=>a.map(q=>[q[0]*k,q[1]*k,...q.slice(2)]);d.W=Math.ceil(d.W*k);d.H=Math.ceil(d.H*k);d.base=[d.base[0]*k,d.base[1]*k,d.base[2]];for(const q of d.land||[])q.p=S2(q.p);d.water=(d.water||[]).map(S2);for(const r of d.roads)r.p=S2(r.p);d.labels=(d.labels||[]).map(q=>[q[0]*k,q[1]*k,...q.slice(2)]);d.blocks=(d.blocks||[]).map(S2);for(const q of d.b){if(!q.p)continue;q.p=S2(q.p);if(q.e)q.e=S2(q.e)}d.props=(d.props||[]).map(q=>{q=q.slice();if(Array.isArray(q[1]))q[1]=S2(q[1]);else{q[1]*=k;q[2]*=k;if(q[0]==='crane')q[4]*=k}return q});for(const key of ['trees','exits','cars','bushes','lamps'])d[key]=P2(d[key]||[]);widenStreets(d);return d}
+/* Straßen 02: Alles nahe einer Straße (Fassaden, Türen, Höfe, Laternen, Autos, Parkränder) wird von der Mittellinie weggeschoben:
+   auf der Fahrbahn anteilig bis STW/2, auf dem Gehweg STW, ab 70 hinter der Bordsteinkante auslaufend. So werden Straßen breiter, Häuser bleiben fast gleich groß. */
+function widenStreets(d){const segs=[];for(const r of d.roads){if(r.c>4)continue;const p=r.p,h=RW[r.c]/2;for(let i=0;i+3<p.length;i+=2){const ax=p[i],ay=p[i+1],bx=p[i+2],by=p[i+3];segs.push([ax,ay,bx,by,h,Math.min(ax,bx)-h-120,Math.max(ax,bx)+h+120,Math.min(ay,by)-h-120,Math.max(ay,by)+h+120])}}
+ const amt=(dd,h)=>dd<h?STW/2*dd/h:dd<h+15?STW/2+STW/2*(dd-h)/15:dd<h+70?STW:dd<h+110?STW*(1-(dd-h-70)/40):0;
+ const mv=(x,y)=>{let ox=0,oy=0;for(const [ax,ay,bx,by,h,x0,x1,y0,y1] of segs){if(x<x0||x>x1||y<y0||y>y1)continue;const dx=bx-ax,dy=by-ay,L=dx*dx+dy*dy;if(!L)continue;const t=Math.max(0,Math.min(1,((x-ax)*dx+(y-ay)*dy)/L)),qx=x-ax-dx*t,qy=y-ay-dy*t,dd=Math.hypot(qx,qy);if(dd<.01)continue;const a=amt(dd,h);if(a<=0)continue;const k=a/dd;if(Math.abs(qx*k)>Math.abs(ox))ox=qx*k;if(Math.abs(qy*k)>Math.abs(oy))oy=qy*k}return [x+ox,y+oy]};
+ const MP=a=>{const o=a.slice();for(let i=0;i+1<a.length;i+=2){const [x,y]=mv(a[i],a[i+1]);o[i]=x;o[i+1]=y}return o};
+ for(const q of d.b){if(q.p)q.p=MP(q.p);if(q.e)q.e=MP(q.e)}d.blocks=d.blocks.map(MP);for(const q of d.land||[])q.p=MP(q.p);
+ d.props=d.props.map(q=>{q=q.slice();if(Array.isArray(q[1]))q[1]=MP(q[1]);else{const [x,y]=mv(q[1],q[2]);q[1]=x;q[2]=y}return q});
+ for(const key of ['trees','cars','bushes','lamps'])d[key]=(d[key]||[]).map(q=>{const [x,y]=mv(q[0],q[1]);return [x,y,...q.slice(2)]})}
 const LCOL={res:'#4f5e3c',com:'#6a6660',ind:'#625e58',park:'#4a6236',grass:'#526638',forest:'#34502c',rec:'#526638',allot:'#58663a',cem:'#46583a',rail:'#5e5a52'};
 let G=null,GMASK=null,GDET=null,GDETN=null,ROADS=[];const GS=1;
 const UGW=900;let UG=null;const isUG=(x)=>UG&&x>UG.x0;
@@ -710,7 +720,7 @@ function buildWorld0(d){if(Array.isArray(d.props)){const ub=d.props.filter(q=>q[
  for(const q of d.props||[]){if(q[0]==='cont'&&q[6]){const o={t:'dump',k:'c',x:q[1],y:q[2],a:q[3]||0,cd:0,id:'d'+dumps.length};dumps.push(o);gadd(o,q[1]-34,q[2]-20,68,40)}}
  if(UG)for(const q of UG.loot){const o={t:'dump',k:q[0],x:q[1],y:q[2],a:0,cd:0,id:'d'+dumps.length};dumps.push(o);gadd(o,q[1]-24,q[2]-24,48,48)}
  // Straßenbäume (Berlin hat viele) – auf dem Gehweg, mit Abstand
- {const rt=mulberry(5150);let n=0;const tw=[];for(const r of d.roads){if(r.c>=5)continue;const p=r.p;let nt=20+rt()*40,acc=0;for(let i=0;i+3<p.length;i+=2){const ax=p[i],ay=p[i+1],bx=p[i+2],by=p[i+3],L=Math.hypot(bx-ax,by-ay);if(L<1)continue;const ux=(bx-ax)/L,uy=(by-ay)/L;for(;nt<acc+L;nt+=55+rt()*80){const t=nt-acc;if(rt()<.3)continue;const sd=rt()<.5?-1:1,off=RW[r.c]/2+13,x=ax+ux*t-uy*off*sd,y=ay+uy*t+ux*off*sd;if(x<40||y<40||x>WW-40||y>WH-40)continue;if(Math.max(Math.abs(x-BX),Math.abs(y-BY))<BH+40)continue;
+ {const rt=mulberry(5150);let n=0;const tw=[];for(const r of d.roads){if(r.c>3)continue;const p=r.p;let nt=40+rt()*60,acc=0;for(let i=0;i+3<p.length;i+=2){const ax=p[i],ay=p[i+1],bx=p[i+2],by=p[i+3],L=Math.hypot(bx-ax,by-ay);if(L<1)continue;const ux=(bx-ax)/L,uy=(by-ay)/L;for(;nt<acc+L;nt+=95+rt()*70){const t=nt-acc;if(rt()<.2)continue;const sd=rt()<.5?-1:1,off=RW[r.c]/2+13,x=ax+ux*t-uy*off*sd,y=ay+uy*t+ux*off*sd;if(x<40||y<40||x>WW-40||y>WH-40)continue;if(Math.max(Math.abs(x-BX),Math.abs(y-BY))<BH+40)continue;
   if(trees.some(q=>Math.abs(q.x-x)<40&&Math.abs(q.y-y)<40&&dist(q.x,q.y,x,y)<40)||cars.some(c=>dist(c.x,c.y,x,y)<36)||dumps.some(c=>dist(c.x,c.y,x,y)<34))continue;
   if(blds.some(b=>Math.abs(b.cx-x)<b.w/2+50&&Math.abs(b.cy-y)<b.h/2+50&&(inPoly(x,y,b.p)||polyDist(x,y,b.p)<16||b.door&&dist(b.door[0],b.door[1],x,y)<46)))continue;
   if(d.water.some(w=>inPoly(x,y,w)))continue;if(d.roads.some(r2=>{if(r2===r||r2.c>=7)return false;const mg=r2.c>=6?2:8;const q=r2.p;for(let k=0;k+3<q.length;k+=2){const L2=Math.hypot(q[k+2]-q[k],q[k+3]-q[k+1]);if(L2<1)continue;const vx=(q[k+2]-q[k])/L2,vy=(q[k+3]-q[k+1])/L2;const tt=clamp((x-q[k])*vx+(y-q[k+1])*vy,0,L2);if(Math.hypot(x-q[k]-vx*tt,y-q[k+1]-vy*tt)<RW[r2.c]/2+mg)return true}return false}))continue;

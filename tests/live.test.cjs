@@ -606,6 +606,12 @@ test('dog 06, kneel 02, bike 02: dog picks up loose resources, kneel on one knee
  assert.match(h,/if\(o\.cr&&mv<\.08\)\{[^}]*crouchP\(u,1,true,\.04\)/,'kneel on one knee');
  assert.match(h,/for\(const x of \[-9,9\]\)\{const w=new T3\.Mesh\(GEO\.wheel,wm\);w\.scale\.setScalar\(\.8\)/,'shorter bike');
 });
+test('streets 02: wider streets (buildings pushed back from road centre lines), fewer street trees only on main roads',()=>{
+ assert.match(h,/const STW=16,RW=\[76,69,62,55,46,32,18,6\],WSC=1\.35;/,'wider carriageways');
+ assert.match(h,/d\[key\]=P2\(d\[key\]\|\|\[\]\);widenStreets\(d\);return d\}/,'applied when the map is loaded');
+ assert.match(h,/for\(const q of d\.b\)\{if\(q\.p\)q\.p=MP\(q\.p\);if\(q\.e\)q\.e=MP\(q\.e\)\}/,'buildings and doors move together');
+ assert.match(h,/for\(const r of d\.roads\)\{if\(r\.c>3\)continue;/,'street trees only along main roads');
+});
 test('dog 02: roams a small radius around the player, sniffs, moves smoothly, others see it',()=>{
  assert.match(h,/const ang=run\?P\.dir\+\(Math\.random\(\)<\.5\?-1:1\)\*rr\(\.7,2\.6\):rr\(0,6\.283\),rad=run\?rr\(26,52\):rr\(30,78\)/,'new spot to the side while running, all around while standing');
  assert.match(h,/freeC\(x,y,8\)&&isUG\(x\)===isUG\(P\.x\)&&los\(P\.x,P\.y,x,y,2\)/,'only reachable spots in sight of the player');
