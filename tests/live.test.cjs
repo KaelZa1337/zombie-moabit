@@ -750,3 +750,9 @@ test('u17: health bars above teammates, dog shows name and level', () => {
  assert.match(h,/dogLbl\(f,nm\?nm\+' · Lv '\+\(lv\|0\|\|1\):''\)/,'dog label with level');
  assert.match(h,/DOG\.sn>0,dogPk\(\)\.c,dogPk\(\)\.n,dogPk\(\)\.lv\)/,'own dog labelled too');
 });
+
+test('u18: backpack fill visible in collapsed HUD, colour warns when nearly full', () => {
+ assert.match(h,/bb\.classList\.toggle\('bw',bq>=\.75&&bq<1\);bb\.classList\.toggle\('bf',bq>=1\)/,'fill warning classes');
+ assert.doesNotMatch(h,/body\.lcolc #me #bagb/,'bag bar not hidden in collapsed column');
+ assert.match(h,/#bagb\.bf>i\{background:#d8382a!important;animation:bagF/,'full bag pulses red');
+});

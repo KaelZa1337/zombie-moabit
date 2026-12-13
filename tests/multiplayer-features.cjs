@@ -421,7 +421,16 @@ const poll = (fn,timeout=20000) => expect.poll(fn,{timeout,intervals:[50]});
   await poll(()=>guest.evaluate(()=>{const g=[...__zdbg().peers.values()].find(p=>!p.lob);return g&&g.hpBar!=null?g.hpBar>0:false}),30000).toBe(true);
   assert.equal(await guest.evaluate(()=>{const f=__zdbg().W3.figs.get('dogme');return f?f.userData.lbN:''}),'Bello · Lv '+(await guest.evaluate(()=>__zdbg().dogPk().lv)));
   await guest.evaluate(()=>{const d=__zdbg();d.P.hp=d.S().maxHp});
+  // 3ao. U18: Rucksack-Füllstand – voller Rucksack färbt die Leiste rot (bei Gast und Host), danach wieder normal.
+  const bag0=await guest.evaluate(()=>{const d=__zdbg(),b=Object.assign({},d.me.bag);d.me.bag.wood=(d.me.bag.wood|0)+999;return b});
+  await poll(()=>guest.evaluate(()=>document.querySelector('#bagb').classList.contains('bf')),20000).toBe(true);
+  await guest.evaluate(b=>{const d=__zdbg();Object.assign(d.me.bag,b)},bag0);
+  await poll(()=>guest.evaluate(()=>document.querySelector('#bagb').classList.contains('bf')),20000).toBe(false);
   await host.bringToFront();
+  const hbag0=await host.evaluate(()=>{const d=__zdbg(),b=Object.assign({},d.me.bag);d.me.bag.wood=(d.me.bag.wood|0)+999;return b});
+  await poll(()=>host.evaluate(()=>document.querySelector('#bagb').classList.contains('bf')),20000).toBe(true);
+  await host.evaluate(b=>{const d=__zdbg();Object.assign(d.me.bag,b)},hbag0);
+  console.log('Teammate health bars and dog name/level shown; a full backpack turns the HUD bar red for guest and host.');
   const kz=await host.evaluate(()=>{const d=__zdbg(),g=[...d.peers.values()].find(p=>!p.lob);let sx=g.x+80,sy=g.y;for(let k=0;k<16;k++){const a=k/16*Math.PI*2,x=g.x+Math.cos(a)*80,y=g.y+Math.sin(a)*80;if(d.freeC(x,y,14)){sx=x;sy=y;break}}const z=d.mkZ('walker',sx,sy,1,true);z.rise=1;z.hp=z.max=1e7;z.sp=0;d.zs.push(z);window.__kz=z;return z.id});
   try{await poll(()=>guest.evaluate(id=>__zdbg().zs.some(q=>q.id===id&&!q.dead),kz),30000).toBe(true)}catch(e){console.log('DIAG',kz,await host.evaluate(()=>{const d=__zdbg(),z=window.__kz,g=[...d.peers.values()].find(p=>!p.lob);return JSON.stringify({z:[z.id,z.x,z.y,z.dead,z.rise],g:[g.x,g.y],me:[d.P.x,d.P.y],n:d.zs.length,ph:d.phase})}),await guest.evaluate(()=>{const d=__zdbg();return JSON.stringify({me:[d.P.x,d.P.y],ids:d.zs.slice(-5).map(q=>[q.id,q.x|0,q.y|0,q.dead]),n:d.zs.length})}));throw e}
   await guest.evaluate(id=>{const d=__zdbg(),z=d.zs.find(q=>q.id===id);d.mKB=20;d.hurtZ(z,1,true,1,0);d.mKB=0},kz);
