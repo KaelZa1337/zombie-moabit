@@ -735,3 +735,12 @@ test('base-mauer 04 / base-tor 02: scrap wall instead of wood, gates swing open 
  assert.match(h,/for\(const q of G\.l\)q\.g\.rotation\.y=q\.c\+\(q\.op-q\.c\)\*G\.o/,'gate leaves swing between closed and open');
  assert.match(h,/function wallSolid\(x,y,r\)\{if\(phase==='night'&&wallHp<=0\)return false;const ax=Math\.abs\(x-BX\),ay=Math\.abs\(y-BY\),G2=36/,'gate passage unchanged (visual only)');
 });
+
+test('kampf 04: critical hits shown, casings, aim assist can miss, manual reload option', () => {
+ assert.match(h,/if\(c\)\{\/\* Kampf 04 · K9[^}]*KRITISCH!/,'critical hit display');
+ assert.match(h,/function shellEj\(x,y,d,g\)/,'casings');
+ assert.match(h,/function peerShot\(x,y,d,w\)\{[^}]*\}?[^]*?shellEj\(x,y,d,wd\.g\)/,'casings for other players too');
+ assert.match(h,/if\(az&&n===1&&!wd\.ex\)P\.dir\+=rr\(-1,1\)\*Math\.min\(\.06,dist\(P\.x,P\.y,az\.x,az\.y\)\*\.00012\*\(1\+\(P\.mv\|\|0\)\)\)/,'aim assist deviates with distance and movement');
+ assert.match(h,/autoRl:1/,'auto reload on by default');
+ assert.match(h,/Magazin leer – nachladen: R oder ⟳-Knopf/,'empty click when auto reload is off');
+});

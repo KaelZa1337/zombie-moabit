@@ -74,6 +74,8 @@ const poll = (fn,timeout=20000) => expect.poll(fn,{timeout,intervals:[50]});
   assert.ok(apart<900,'host and guest are close enough to see each other: '+apart);
   await guest.evaluate(()=>{const d=__zdbg();d.P.swCnt=(d.P.swCnt||0)+1});
   await poll(()=>host.evaluate(()=>__zdbg().peerShotN)).toBe(shots0+1);
+  // Kampf 04 · K10: Hülsen der Gast-Schüsse liegen auch beim Host.
+  await poll(()=>host.evaluate(()=>__zdbg().shells.length),20000).toBeGreaterThan(0);
   await host.waitForTimeout(600);
   assert.equal(await host.evaluate(()=>__sz.hp),1e7,'cosmetic peer shots never damage zombies');
   await host.evaluate(()=>{__sz.dead=1});
@@ -509,6 +511,13 @@ const poll = (fn,timeout=20000) => expect.poll(fn,{timeout,intervals:[50]});
   await guest.evaluate(()=>{const d=__zdbg();d.P.x=d.BX;d.P.y=d.BY});
   await poll(()=>gOpen(host),20000).toBeLessThan(.2);
   console.log('The south gate swings open for the guest at host and guest, and closes again when the guest walks on.');
+
+  // 3am. Kampf 04 · K9: Ein kritischer Treffer des Gasts zeigt beim Gast „KRITISCH!“ (unabhängig von den Schadenszahlen).
+  await guest.bringToFront();
+  const cr=await guest.evaluate(()=>{const d=__zdbg(),n0=d.P.critN|0,z=d.zs.find(q=>!q.dead&&q.rise>=1)||(()=>{const q=d.mkZ('walker',d.P.x+60,d.P.y,1,true);q.rise=1;d.zs.push(q);return q})(),R=Math.random,k0=d.me.sk.crit;d.me.sk.crit=5;Math.random=()=>0;try{d.hurtZ(z,1,true,1,0)}finally{Math.random=R;d.me.sk.crit=k0}return (d.P.critN|0)-n0});
+  assert.equal(cr,1,'guest critical hit is shown');
+  await host.bringToFront();
+  console.log('Guest shots leave casings at the host; a guest critical hit shows KRITISCH!.');
 
   // 4. Mauerschaden des Hosts ist beim Gast in derselben Stufe sichtbar.
   await host.evaluate(()=>{const d=__zdbg();d.dbgSet('toSpawn',50);d.dbgSet('phase','night');d.dbgSet('wallHp',d.wallMax(d.base.b.wall)*.2)});
