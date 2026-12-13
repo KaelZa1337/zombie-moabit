@@ -860,4 +860,6 @@ test('welt 05: roof paths, secret stashes, survivor tasks, fast travel', () => {
  assert.match(h,/if\(!isCl\(\)&&phase==='day'&&\(base\.surv\|\|\[\]\)\.length&&\(w5GT-=dt\)<=0\)/,'only the host creates tasks');
  assert.match(h,/function ftGo\(id\)\{.*if\(phase!=='day'\)/,'fast travel only by day');
  assert.match(h,/if\(!st\.w5G\)w5Init\(st\);/,'world props are built');
+ assert.match(h,/if\(JSON\.stringify\(a\.sq\)!==JSON\.stringify\(b\.sq\)\)d\.set\.sq=b\.sq;/,'guest task progress is sent to the host');
+ assert.match(h,/else if\(k==='sq'&&Array\.isArray\(d\.set\.sq\)\)\{for\(const v of d\.set\.sq\)\{const u=v&&\(B\.sq\|\|\[\]\)\.find/,'host only updates existing tasks');
 });
