@@ -442,8 +442,10 @@ const poll = (fn,timeout=20000) => expect.poll(fn,{timeout,intervals:[50]});
    return {a:a.id,b:b.id,cx:Math.round(co.x),cy:Math.round(co.y),kx:car.x,ky:car.y,al:car.alT>d.gt}});
   assert.ok(z5.al,'host car alarm triggered');
   await guest.bringToFront();
+  // Der aufgestandene Zombie läuft sofort los; der Gast prüft dieselbe Bedingung deshalb fortlaufend (alle 100 ms, wie bisher erst nach Fressen/Stolpern/Alarm) und merkt sich das Eintreten.
+  await guest.evaluate(q=>{window.__rose=0;clearInterval(window.__roseI);window.__z5a=0;window.__roseI=setInterval(()=>{const d=__zdbg();if(!window.__z5a){const a=d.zs.find(z=>z.id===q.a),b=d.zs.find(z=>z.id===q.b),car=d.cars.find(c=>c.x===q.kx&&c.y===q.ky);window.__z5a=!!(a&&a.eatV&&a.vr===2&&b&&b.fallV&&car&&car.alT>d.gt);return}if(!d.corpses.some(c=>c.t<30&&Math.hypot(c.x-q.cx,c.y-q.cy)<16)&&d.zs.some(z=>Math.hypot(z.x-q.cx,z.y-q.cy)<40)){window.__rose=1;clearInterval(window.__roseI)}},100)},z5);
   await poll(()=>guest.evaluate(q=>{const d=__zdbg(),a=d.zs.find(z=>z.id===q.a),b=d.zs.find(z=>z.id===q.b),car=d.cars.find(c=>c.x===q.kx&&c.y===q.ky);return !!(a&&a.eatV&&a.vr===2&&b&&b.fallV&&car&&car.alT>d.gt)},z5),40000).toBe(true);
-  await poll(()=>guest.evaluate(q=>{const d=__zdbg();return !d.corpses.some(c=>c.t<30&&Math.hypot(c.x-q.cx,c.y-q.cy)<16)&&d.zs.some(z=>Math.hypot(z.x-q.cx,z.y-q.cy)<40)},z5),40000).toBe(true);
+  await poll(()=>guest.evaluate(()=>window.__rose===1),40000).toBe(true);
   await host.bringToFront();
   await host.evaluate(q=>{const d=__zdbg();for(const z of d.zs)if(z.id===q.a||z.id===q.b)z.dead=1},z5);
   console.log('Guest sees a feeding office zombie, a stumbling zombie, a host car alarm and a corpse rising again.');
