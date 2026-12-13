@@ -744,3 +744,9 @@ test('kampf 04: critical hits shown, casings, aim assist can miss, manual reload
  assert.match(h,/autoRl:1/,'auto reload on by default');
  assert.match(h,/Magazin leer – nachladen: R oder ⟳-Knopf/,'empty click when auto reload is off');
 });
+
+test('u17: health bars above teammates, dog shows name and level', () => {
+ assert.match(h,/\/\* U17: Lebensbalken über Mitspielern \*\/const hf=clamp\(p\.hp==null\?1:\+p\.hp\|\|0,0,1\);p\.hpBar=hf;/,'teammate health bar');
+ assert.match(h,/dogLbl\(f,nm\?nm\+' · Lv '\+\(lv\|0\|\|1\):''\)/,'dog label with level');
+ assert.match(h,/DOG\.sn>0,dogPk\(\)\.c,dogPk\(\)\.n,dogPk\(\)\.lv\)/,'own dog labelled too');
+});
