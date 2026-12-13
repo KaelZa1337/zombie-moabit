@@ -808,3 +808,28 @@ test('grafik 05: smoke, gusts, laundry, paper, police barricades, lightning bolt
  assert.match(h,/boltQ\.push\(\{t:gt,x:P\.x/,'lightning bolt with the flash');
  assert.match(h,/G20: sanfter Übergang beim Betreten/,'indoor light transition');
 });
+
+test('basis 05: infirmary, dog yard, razor wire, wall repairs, party, trap preview, open warehouse', () => {
+ assert.match(h,/function baseSpot\(id,w,h\)/,'deterministic free places in the base');
+ assert.match(h,/function inMed\(x,y\)/,'infirmary area heals');
+ assert.match(h,/P\.hp=Math\.min\(mx,P\.hp\+6\*dt\)/,'infirmary heals faster');
+ assert.match(h,/me\.inf=0;b5N\.cure\+\+/,'infirmary treats infection');
+ assert.match(h,/function trainWps\(\)/,'dog training course');
+ assert.match(h,/dogXp\(5,'train'\)/,'training gives dog XP');
+ assert.equal((h.match(/dj:clamp\(\+s\.dj\|\|0,0,10\),tu:s\.tu===1,/g)||[]).length,2,'both transports read the dog jump');
+ assert.match(h,/Stacheldraht-Rollen vor der Mauer ab Mauer-Stufe 2/,'razor wire in front of the wall');
+ assert.match(h,/if\(z\.rise>=1&&!z\.under\)wireStep\(z,dt\);/,'host applies the razor wire');
+ assert.match(h,/wallHp\+dt\*\.8\*fr/,'free survivors repair the wall at night');
+ assert.match(h,/act='ham'/,'repairers hammer visibly');
+ assert.match(h,/if\(ok\)\{celebT=32;/,'survivors celebrate a survived night');
+ assert.match(h,/act:'cheer'/,'cheering pose');
+ assert.match(h,/data-a="tpv:\$\{k\}">Vorschau</,'trap preview button');
+ assert.match(h,/function ring3\(x,y,r,col,dash,lw\)/,'range circle');
+ assert.match(h,/store:\{n:'Lagerhaus'/,'store becomes a warehouse');
+ assert.match(h,/offenes Lagerhaus – Vorräte von oben sichtbar/,'open warehouse shows its stacks');
+ const c={BX:0,BY:0,BH:200,base:{b:{wall:2}},b5N:{wHit:0},decals:[],rr:()=>0,Math};
+ const f=vm.runInNewContext(h.slice(h.indexOf('function wireStep('),h.indexOf('const TRR='))+';wireStep',c);
+ const z={x:120,y:-210,hp:50,slow:0};f(z,1);assert.equal(z.slow,.6,'wire slows a zombie outside the wall');assert.ok(z.hp<50,'wire hurts');
+ const g={x:0,y:-210,hp:50,slow:0};g.x=10;f(g,1);assert.equal(g.slow,0,'gate passage stays free');
+ c.base.b.wall=1;const k={x:120,y:-210,hp:50,slow:0};f(k,1);assert.equal(k.slow,0,'no wire below wall level 2');
+});
