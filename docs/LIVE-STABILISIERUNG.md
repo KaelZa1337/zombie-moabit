@@ -676,3 +676,11 @@ Messung in Chromium mit Pixel-7-Emulation (915×412, Qualität Niedrig, Sparmodu
 - Mehrspieler-Schritte 3ak bis 3ao sind neu.
 - 3q und 3ah wurden für langsame CI-Rechner robuster gemacht.
 
+## 13.12.2026 · P9 abgeschlossen: Zombies 05, UI 03, Figuren 03, Grafik 05, Basis 05, Kampf 05/UI 04, Welt 05
+- `baseSpot(id,w,h)` sucht deterministisch freie Flächen in der Base (Krankenstation, Hundeplatz, Schnellreise-Schild), meidet Betten, Bewohnerplätze und Produktionsgebäude und bevorzugt die Südseite.
+- Das Lager ist jetzt ein offenes Lagerhaus mit sichtbaren Stapeln; `baseSig` enthält dafür Nahrung und Medizin.
+- Hund 07: Schnüffeln hält den Hund nur noch beim Folgen an.
+- Neue Mitspielerfelder: `ab` (Abzeichen), `dj` (Sprunghöhe des Hundes), `rh` (Höhe beim Dachklettern, bis 200) – in beiden Netzpfaden gelesen.
+- Welt 05: `w5Data()` erzeugt Verstecke, Dachwege und Schilder deterministisch aus den Gebäuden. Weil fast alle Häuser 136–220 hoch sind und kaum Türdaten haben, werden die Verstecke an Wandseiten gesucht und die Dachwege bis Höhe 150 zugelassen; Leitern stehen am Gebäudeende oder an der Längsseite. Die Kamera hebt sich mit `P.rh`, die Sichtverdeckung ist dabei aus.
+- Aufträge liegen in `base.sq` (von `fixBase` geprüft), die Belohnung wird pro Spieler über `me.sqd` einmal ausgezahlt.
+- Mehrspieler-Schritte 3ap bis 3av sind neu.
