@@ -666,3 +666,13 @@ Nebenbei: Der Hund wechselt von „zurück“ wieder auf „folgen“, sobald er
 
 ## 09.–13.12.2026 · Handy 01, Partikel 02, CI-Beobachtung
 Messung in Chromium mit Pixel-7-Emulation (915×412, Qualität Niedrig, Sparmodus 30 FPS, Pixelverhältnis 0,9, Zeichenfläche 823×370; Software-Rendering, daher nur Dreiecke/Draw-Calls aussagekräftig, nicht Rechenzeit). Vorher etwa 627 000 Dreiecke und 390 Draw-Calls je Bild; Hauptlast instanzierte Büsche (150 000, ohne Sichtkegel-Ausschluss), Knospen 56 000, Kronen, Mauerrohre und Stadtabschnitte. Maßnahmen: Blattbüschel auf Mittel `GB.dod`, auf Niedrig `GB.ico0`; Nebel-Sichtweite auf Niedrig ×0,82; Mauerrohre mit 6 Segmenten. Danach 355 000–404 000 Dreiecke und 298–340 Draw-Calls (Stadt/Base/Nacht). Speicher: 2,25 Min. Nachtkampf mit Rundlauf durch die Stadt, Heap nach GC konstant 211–213 MB; Geometrien steigen beim Laden neuer Stadtabschnitte und flachen ab. Partikel: `THREE.Points` mit eigenem Shader (`aS` Größe, `aA` Deckkraft, runde weiche Scheibe per `gl_PointCoord`); Pfützen mit drei Canvas-Splat-Texturen (`st.splTex`). Mehrspieler-Schritt 3aj prüft beim Gast Shader-Punkte und Splat-Pfütze. CI: Lauf 49035469061 einmalig rot in Schritt 3q (Brute-Staub beim Gast), Folgelauf 49038279950 grün ohne Teständerung.
+
+## 13.12.2026 · P9: Westhafen 01, Base-Mauer 04, Kampf 04, Anzeige 01/02
+- `shade()` liest jetzt auch rgb()- und Kurz-Hex-Farben (vorher schwarz).
+- Bei der Schrottmauer der Stufe 4 sank die Last von 114k auf 41k Dreiecke, weil der Draht aus Ringen mit wenig Segmenten besteht.
+- Torflügel werden alle 5 Frames gegen Spieler und Figuren in 64 Einheiten Abstand geprüft; die Kollision ist unverändert.
+- Hülsen werden als InstancedMesh gezeichnet, höchstens 70 gleichzeitig.
+- Der Lebensbalken eines Mitspielers ist als `p.hpBar` für Tests lesbar.
+- Mehrspieler-Schritte 3ak bis 3ao sind neu.
+- 3q und 3ah wurden für langsame CI-Rechner robuster gemacht.
+
