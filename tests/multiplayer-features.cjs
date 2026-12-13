@@ -461,10 +461,14 @@ const poll = (fn,timeout=20000) => expect.poll(fn,{timeout,intervals:[50]});
   await guest.bringToFront();
   const bk0=await host.evaluate(()=>{const g=[...__zdbg().peers.values()].find(p=>!p.lob);return g?g.bk:null});
   await guest.evaluate(()=>{const d=__zdbg();d.me.look=[4,6];d.me.inv.push({id:'tvMP',k:'v',b:'vest3',r:0,u:0});d.me.eq.v='tvMP';d.P.sit=d.SEATS[0]||{x:d.P.x,y:d.P.y,d:0};});
-  await guest.evaluate(()=>{const d=__zdbg(),D=d.DOG;if(D&&!D.away){const z=d.mkZ('walker',D.x+60,D.y,1,false);z.rise=1;z.sp=0;d.zs.push(z)}});
   await guest.waitForTimeout(1500);await host.bringToFront();
   await poll(()=>host.evaluate(()=>{const d=__zdbg(),e=[...d.peers.entries()].find(([,p])=>!p.lob);if(!e)return '';const [id,g]=e,f=d.W3.figs.get('p'+id);return [JSON.stringify(g.lk),g.si,!!(f&&f.userData.ad&&f.userData.ad.pads[0].visible),f&&f.userData.lkK].join('|')}),30000).toBe('[4,6]|true|true|4|6');
-  await poll(()=>host.evaluate(b0=>{const g=[...__zdbg().peers.values()].find(p=>!p.lob);return !!g&&g.bk!=null&&g.bk!==b0},bk0),30000).toBe(true);
+  {/* Bellen: Zombie beim Host neben dem Gast-Hund (der Host steuert die Zombies), Gast und Host abwechselnd im Vordergrund */
+   await host.evaluate(()=>{const d=__zdbg(),g=[...d.peers.values()].find(p=>!p.lob),dg=g&&g.dg;const bx=dg?dg[0]:g.x,by=dg?dg[1]:g.y;let sx=bx+90,sy=by;for(let k=0;k<16;k++){const a=k/16*Math.PI*2,x=bx+Math.cos(a)*90,y=by+Math.sin(a)*90;if(d.freeC(x,y,14)&&Math.max(Math.abs(x-d.BX),Math.abs(y-d.BY))>d.BH+60){sx=x;sy=y;break}}const z=d.mkZ('walker',sx,sy,1,false);z.rise=1;z.sp=0;z.hp=z.max=1e7;d.zs.push(z);window.__bz=z});
+   await guest.evaluate(()=>{const D=__zdbg().DOG;if(D){D.away=0;D.bkT=0}});
+   const t0=Date.now();let ok=false;while(Date.now()-t0<60000){await guest.bringToFront();await guest.waitForTimeout(900);await host.bringToFront();await host.waitForTimeout(500);ok=await host.evaluate(b0=>{const g=[...__zdbg().peers.values()].find(p=>!p.lob);return !!g&&g.bk!=null&&g.bk!==b0},bk0);if(ok)break}
+   if(!ok)console.log('DIAG bark',await guest.evaluate(()=>{const d=__zdbg(),D=d.DOG;return JSON.stringify({D:D&&[Math.round(D.x),Math.round(D.y),D.away,D.bkT],bk:d.bkN,zs:d.zs.slice(0,6).map(z=>[Math.round(z.x),Math.round(z.y),!!z.bkd])})}));
+   assert.ok(ok,'guest dog bark reaches the host');await host.evaluate(()=>{if(window.__bz)window.__bz.dead=1})}
   await guest.evaluate(()=>{const d=__zdbg();d.P.sit=null;d.me.eq.v=null});
   console.log('Host sees the guest look, combat vest details and sitting pose; guest dog bark counter '+bk0+'.');
   const kz=await host.evaluate(()=>{const d=__zdbg(),g=[...d.peers.values()].find(p=>!p.lob);let sx=g.x+80,sy=g.y;for(let k=0;k<16;k++){const a=k/16*Math.PI*2,x=g.x+Math.cos(a)*80,y=g.y+Math.sin(a)*80;if(d.freeC(x,y,14)){sx=x;sy=y;break}}const z=d.mkZ('walker',sx,sy,1,true);z.rise=1;z.hp=z.max=1e7;z.sp=0;d.zs.push(z);window.__kz=z;return z.id});
