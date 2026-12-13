@@ -540,7 +540,8 @@ const poll = (fn,timeout=20000) => expect.poll(fn,{timeout,intervals:[50]});
   await poll(()=>guest.evaluate(()=>__zdbg().P.rh|0),20000).toBeGreaterThan(20);
   await host.bringToFront();
   await poll(()=>host.evaluate(()=>{const g=[...__zdbg().peers.values()].find(p=>!p.lob);return g?+g.rh||0:0}),30000).toBeGreaterThan(8);
-  const sqid=await host.evaluate(()=>{const d=__zdbg(),id='qt'+Date.now().toString(36);d.op(B=>{B.sq=(B.sq||[]).filter(q=>!q.done);B.sq.push({id,n:'Testbewohner',k:'kill',r:'wood',need:3,have:0,done:0,rw:9,t:Date.now()})});return id});
+  // Der Host erzeugt tagsüber selbst Aufträge; vorher offene würden die Kills des Gasts zuerst bekommen, darum nur der Testauftrag.
+  const sqid=await host.evaluate(()=>{const d=__zdbg(),id='qt'+Date.now().toString(36);d.op(B=>{B.sq=[];B.sq.push({id,n:'Testbewohner',k:'kill',r:'wood',need:3,have:0,done:0,rw:9,t:Date.now()})});return id});
   await guest.bringToFront();
   await poll(()=>guest.evaluate(id=>(__zdbg().base.sq||[]).some(q=>q.id===id),sqid),30000).toBe(true);
   await guest.evaluate(()=>{const d=__zdbg();d.P.rw=null;d.P.rh=0;openSheet('goal')});await guest.waitForTimeout(800);
