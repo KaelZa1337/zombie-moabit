@@ -798,3 +798,13 @@ test('dog: sniffing never freezes a fetch or an attack', () => {
  assert.match(h,/if\(bq\)\{D\.st='p';D\.tg=bq;D\.aT=0;D\.sn=0\}/,'fetch clears sniffing');
  assert.match(h,/D\.st='a';D\.sn=0;/,'attack clears sniffing');
 });
+
+test('grafik 05: smoke, gusts, laundry, paper, police barricades, lightning bolts, moss, broken lamps, indoor fade', () => {
+ assert.match(h,/function g5Init\(st\)/,'graphics package init');
+ assert.match(h,/WINDA=\{value:1\}/,'wind gust amplitude');
+ assert.match(h,/float sw=\(sin\(uWT\*1\.6\+wq\.x\*\.013\+wq\.y\*\.011\)\*\.6\+sin\(uWT\*2\.7\+wq\.x\*\.031\)\*\.3\)\*uWA;/,'gusts move the vegetation');
+ assert.match(h,/G7: Wäsche flattert im Wind/,'laundry flutters');
+ assert.match(h,/lamps\.push\(\{x,y,on:hsh\('l'\+/,'broken lamps are the same for everyone');
+ assert.match(h,/boltQ\.push\(\{t:gt,x:P\.x/,'lightning bolt with the flash');
+ assert.match(h,/G20: sanfter Übergang beim Betreten/,'indoor light transition');
+});

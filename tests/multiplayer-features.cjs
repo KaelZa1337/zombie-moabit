@@ -471,6 +471,14 @@ const poll = (fn,timeout=20000) => expect.poll(fn,{timeout,intervals:[50]});
    assert.ok(ok,'guest dog bark reaches the host');await host.evaluate(()=>{if(window.__bz)window.__bz.dead=1})}
   await guest.evaluate(()=>{const d=__zdbg();d.P.sit=null;d.me.eq.v=null});
   console.log('Host sees the guest look, combat vest details and sitting pose; guest dog bark counter '+bk0+'.');
+  // 3as. Grafik 05: Rauchquellen, Polizeisperren, Moos/Efeu und kaputte Laternen sind bei Host und Gast gleich; ein Blitz erscheint auch beim Gast.
+  const g5=async pg=>pg.evaluate(()=>{const d=__zdbg(),s=d.W3;return JSON.stringify({sm:(s.smS||[]).map(q=>Math.round(q.x)+','+Math.round(q.y)),pol:d.g5N.pol,moss:d.g5N.moss,off:d.lamps.filter(l=>!l.on).map(l=>Math.round(l.x)).join(','),fade:!!document.querySelector('#inFade')})});
+  const g5h=await g5(host);await guest.bringToFront();const g5g=await g5(guest);
+  assert.equal(g5g,g5h,'same smoke, barricades, moss and lamps for host and guest');
+  await guest.evaluate(()=>{const d=__zdbg();d.boltQ.push({t:d.gt,x:d.P.x+50,y:d.P.y-100})});
+  await poll(()=>guest.evaluate(()=>__zdbg().g5N.bolt),20000).toBeGreaterThan(0);
+  await host.bringToFront();
+  console.log('Host and guest share smoke, police barricades, moss and broken lamps; lightning shows for the guest.');
   const kz=await host.evaluate(()=>{const d=__zdbg(),g=[...d.peers.values()].find(p=>!p.lob);let sx=g.x+80,sy=g.y;for(let k=0;k<16;k++){const a=k/16*Math.PI*2,x=g.x+Math.cos(a)*80,y=g.y+Math.sin(a)*80;if(d.freeC(x,y,14)){sx=x;sy=y;break}}const z=d.mkZ('walker',sx,sy,1,true);z.rise=1;z.hp=z.max=1e7;z.sp=0;d.zs.push(z);window.__kz=z;return z.id});
   try{await poll(()=>guest.evaluate(id=>__zdbg().zs.some(q=>q.id===id&&!q.dead),kz),30000).toBe(true)}catch(e){console.log('DIAG',kz,await host.evaluate(()=>{const d=__zdbg(),z=window.__kz,g=[...d.peers.values()].find(p=>!p.lob);return JSON.stringify({z:[z.id,z.x,z.y,z.dead,z.rise],g:[g.x,g.y],me:[d.P.x,d.P.y],n:d.zs.length,ph:d.phase})}),await guest.evaluate(()=>{const d=__zdbg();return JSON.stringify({me:[d.P.x,d.P.y],ids:d.zs.slice(-5).map(q=>[q.id,q.x|0,q.y|0,q.dead]),n:d.zs.length})}));throw e}
   await guest.evaluate(id=>{const d=__zdbg(),z=d.zs.find(q=>q.id===id);d.mKB=20;d.hurtZ(z,1,true,1,0);d.mKB=0},kz);
