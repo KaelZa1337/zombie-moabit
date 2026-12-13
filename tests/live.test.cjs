@@ -768,3 +768,15 @@ test('zombies 05: feeding, windows, cars, alarms, variants, stumbling, blood sce
  assert.match(h,/rz:!isCl\(\)&&!z\.w&&!z\.again/,'corpses rarely rise again');
  assert.match(h,/if\(m\.k==='alarm'\)\{carAlarm\(x,y\);return\}if\(m\.k==='carz'\)\{carBurst\(x,y\);return\}/,'alarm and car zombie effects for guests');
 });
+
+test('ui 03: compass, waypoints for everyone, loading tips, rotating minimap, bundled messages, more help', () => {
+ assert.match(h,/<canvas id="kmpc"/,'compass element');
+ assert.match(h,/function compass\(\)\{/,'compass drawing');
+ assert.match(h,/function setWp\(x,y\)\{/,'waypoint');
+ assert.match(h,/if\(Array\.isArray\(me\.wp\)\)s\.wp=me\.wp;/,'waypoint sent to others');
+ assert.equal((h.match(/wp:Array\.isArray\(s\.wp\)&&s\.wp\.length===2/g)||[]).length,2,'waypoint read from both peer paths');
+ assert.match(h,/<div id="ldTip"><\/div>/,'loading tips');
+ assert.match(h,/kmp:1,mmRot:0,/,'compass on, rotating minimap off by default');
+ assert.match(h,/\/\* U13: gleiche Meldungen bündeln \*\/c\._n=\(c\._n\|\|1\)\+1;c\.textContent=m\+' ×'\+c\._n;/,'bundled toasts');
+ assert.match(h,/HELP\.push\(\['🧟','Zombies kennen'/,'help pages');
+});

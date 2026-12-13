@@ -445,6 +445,16 @@ const poll = (fn,timeout=20000) => expect.poll(fn,{timeout,intervals:[50]});
   await host.bringToFront();
   await host.evaluate(q=>{const d=__zdbg();for(const z of d.zs)if(z.id===q.a||z.id===q.b)z.dead=1},z5);
   console.log('Guest sees a feeding office zombie, a stumbling zombie, a host car alarm and a corpse rising again.');
+  // 3aq. UI 03: Der Gast setzt auf der großen Karte einen Wegpunkt – der Host sieht ihn in seiner Wegpunktliste (Farbe des Gasts). Der Kompass ist bei beiden sichtbar.
+  await guest.bringToFront();
+  const wpT=await guest.evaluate(()=>{const d=__zdbg();d.me.wp=null;const x=Math.round(d.P.x+600),y=Math.round(d.P.y-400);d.setWp(x,y);return [x,y]});
+  assert.equal(await guest.evaluate(()=>getComputedStyle(document.querySelector('#kmpc')).display!=='none'),true);
+  await guest.waitForTimeout(1200);await host.bringToFront();
+  await poll(()=>host.evaluate(t=>__zdbg().wpList().some(w=>!w.me&&Math.abs(w.x-t[0])<2&&Math.abs(w.y-t[1])<2),wpT),30000).toBe(true);
+  assert.equal(await host.evaluate(()=>getComputedStyle(document.querySelector('#kmpc')).display!=='none'),true);
+  await guest.bringToFront();await guest.evaluate(t=>__zdbg().setWp(t[0],t[1]),wpT);await guest.waitForTimeout(1200);await host.bringToFront();
+  await poll(()=>host.evaluate(t=>__zdbg().wpList().some(w=>!w.me&&Math.abs(w.x-t[0])<2),wpT),30000).toBe(false);
+  console.log('Guest waypoint appears for the host and disappears again; compass visible for both.');
   const kz=await host.evaluate(()=>{const d=__zdbg(),g=[...d.peers.values()].find(p=>!p.lob);let sx=g.x+80,sy=g.y;for(let k=0;k<16;k++){const a=k/16*Math.PI*2,x=g.x+Math.cos(a)*80,y=g.y+Math.sin(a)*80;if(d.freeC(x,y,14)){sx=x;sy=y;break}}const z=d.mkZ('walker',sx,sy,1,true);z.rise=1;z.hp=z.max=1e7;z.sp=0;d.zs.push(z);window.__kz=z;return z.id});
   try{await poll(()=>guest.evaluate(id=>__zdbg().zs.some(q=>q.id===id&&!q.dead),kz),30000).toBe(true)}catch(e){console.log('DIAG',kz,await host.evaluate(()=>{const d=__zdbg(),z=window.__kz,g=[...d.peers.values()].find(p=>!p.lob);return JSON.stringify({z:[z.id,z.x,z.y,z.dead,z.rise],g:[g.x,g.y],me:[d.P.x,d.P.y],n:d.zs.length,ph:d.phase})}),await guest.evaluate(()=>{const d=__zdbg();return JSON.stringify({me:[d.P.x,d.P.y],ids:d.zs.slice(-5).map(q=>[q.id,q.x|0,q.y|0,q.dead]),n:d.zs.length})}));throw e}
   await guest.evaluate(id=>{const d=__zdbg(),z=d.zs.find(q=>q.id===id);d.mKB=20;d.hurtZ(z,1,true,1,0);d.mKB=0},kz);
