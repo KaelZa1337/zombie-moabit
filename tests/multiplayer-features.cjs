@@ -517,6 +517,36 @@ const poll = (fn,timeout=20000) => expect.poll(fn,{timeout,intervals:[50]});
   await poll(()=>host.evaluate(()=>{const g=[...__zdbg().peers.values()].find(p=>!p.lob);return g?g.ab|0:0}),30000).toBeGreaterThan(1);
   await host.evaluate(o=>{__zdbg().me.inv[0].b=o},hw5);
   console.log('Guest sees the host shovel, host sees the guest achievement badge count, guest sees the build list.');
+
+  // 3av. Welt 05: Host und Gast haben dieselben Geheimverstecke, Dachwege und Schnellreise-Schilder. Der Gast klettert über einen Dachweg –
+  // der Host sieht ihn in der Höhe. Ein Bewohner-Auftrag vom Host erscheint beim Gast; der Gast erledigt ihn, beide erhalten die Belohnung. Der Gast reist schnell – der Host sieht ihn am Ziel.
+  const w5sig=()=>{const D=__zdbg().w5Data();return D?JSON.stringify([D.st.map(q=>[q.id,q.x,q.y]),D.rw.map(r=>[r.id,r.p.length]),D.ft.map(f=>[f.id,f.x|0,f.y|0])]):null};
+  const hW5=await host.evaluate(w5sig),gW5=await guest.evaluate(w5sig);
+  assert.ok(hW5&&JSON.parse(hW5)[0].length>0&&JSON.parse(hW5)[1].length>0,'world has stashes and roof paths');
+  assert.equal(gW5,hW5,'guest has the same stashes, roof paths and signs');
+  await guest.bringToFront();
+  const gPos0=await guest.evaluate(()=>[__zdbg().P.x,__zdbg().P.y]);
+  await guest.evaluate(()=>{const d=__zdbg(),r=d.w5Data().rw[0];d.P.x=r.p[0][0];d.P.y=r.p[0][1];d.w5Do({k:'rw',r,e:0})});
+  await poll(()=>guest.evaluate(()=>__zdbg().P.rh|0),20000).toBeGreaterThan(20);
+  await host.bringToFront();
+  await poll(()=>host.evaluate(()=>{const g=[...__zdbg().peers.values()].find(p=>!p.lob);return g?+g.rh||0:0}),30000).toBeGreaterThan(8);
+  const sqid=await host.evaluate(()=>{const d=__zdbg(),id='qt'+Date.now().toString(36);d.op(B=>{B.sq=(B.sq||[]).filter(q=>!q.done);B.sq.push({id,n:'Testbewohner',k:'kill',r:'wood',need:3,have:0,done:0,rw:9,t:Date.now()})});return id});
+  await guest.bringToFront();
+  await poll(()=>guest.evaluate(id=>(__zdbg().base.sq||[]).some(q=>q.id===id),sqid),30000).toBe(true);
+  await guest.evaluate(()=>{const d=__zdbg();d.P.rw=null;d.P.rh=0;openSheet('goal')});await guest.waitForTimeout(800);
+  assert.equal(await guest.evaluate(()=>/Testbewohner: Erledige 3 Zombies/.test(document.querySelector('#body').textContent)),true,'guest sees the survivor task in Ziele');
+  await guest.keyboard.press('Escape');await guest.evaluate(()=>{closeAll();document.querySelector('#scrim').classList.remove('on')});
+  await guest.evaluate(()=>__zdbg().w5Kill(3));
+  await poll(()=>guest.evaluate(id=>(__zdbg().me.sqd||[]).includes(id),sqid),30000).toBe(true);
+  await host.bringToFront();
+  await poll(()=>host.evaluate(id=>(__zdbg().me.sqd||[]).includes(id),sqid),30000).toBe(true);
+  await guest.bringToFront();
+  const ftd=await guest.evaluate(()=>{const d=__zdbg();d.dbgSet('phase','day');for(const z of d.zs)z.dead=1;const t=d.w5Dests().find(q=>q.id!=='base'&&Math.hypot(q.x-d.P.x,q.y-d.P.y)>300);d.ftGo(t.id);return [t.x,t.y]});
+  await poll(()=>guest.evaluate(t=>Math.hypot(__zdbg().P.x-t[0],__zdbg().P.y-t[1])<40,ftd),20000).toBe(true);
+  await host.bringToFront();
+  await poll(()=>host.evaluate(t=>{const g=[...__zdbg().peers.values()].find(p=>!p.lob);return g?Math.hypot(g.x-t[0],g.y-t[1])<80:false},ftd),30000).toBe(true);
+  await guest.bringToFront();await guest.evaluate(p=>{const d=__zdbg();d.P.x=p[0];d.P.y=p[1];d.P.ftT=null},gPos0);await guest.waitForTimeout(800);await host.bringToFront();
+  console.log('Same stashes/roof paths/signs, host sees the guest on the roof, survivor task shared and rewarded for both, host sees guest fast travel.');
   const kz=await host.evaluate(()=>{const d=__zdbg(),g=[...d.peers.values()].find(p=>!p.lob);let sx=g.x+80,sy=g.y;for(let k=0;k<16;k++){const a=k/16*Math.PI*2,x=g.x+Math.cos(a)*80,y=g.y+Math.sin(a)*80;if(d.freeC(x,y,14)){sx=x;sy=y;break}}const z=d.mkZ('walker',sx,sy,1,true);z.rise=1;z.hp=z.max=1e7;z.sp=0;d.zs.push(z);window.__kz=z;return z.id});
   try{await poll(()=>guest.evaluate(id=>__zdbg().zs.some(q=>q.id===id&&!q.dead),kz),30000).toBe(true)}catch(e){console.log('DIAG',kz,await host.evaluate(()=>{const d=__zdbg(),z=window.__kz,g=[...d.peers.values()].find(p=>!p.lob);return JSON.stringify({z:[z.id,z.x,z.y,z.dead,z.rise],g:[g.x,g.y],me:[d.P.x,d.P.y],n:d.zs.length,ph:d.phase})}),await guest.evaluate(()=>{const d=__zdbg();return JSON.stringify({me:[d.P.x,d.P.y],ids:d.zs.slice(-5).map(q=>[q.id,q.x|0,q.y|0,q.dead]),n:d.zs.length})}));throw e}
   await guest.evaluate(id=>{const d=__zdbg(),z=d.zs.find(q=>q.id===id);d.mKB=20;d.hurtZ(z,1,true,1,0);d.mKB=0},kz);

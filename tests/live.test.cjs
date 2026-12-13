@@ -848,3 +848,16 @@ test('kampf 05 + ui 04: axe, shovel, crowbar, achievements with badges, what can
  assert.match(h,/function canBuildH\(\)/,'what can I build');
  assert.match(h,/if\(T2==='bld'\)h\+=canBuildH\(\)\+baseH\(\);/,'build list in the base tab');
 });
+test('welt 05: roof paths, secret stashes, survivor tasks, fast travel', () => {
+ assert.match(h,/function w5Data\(\)\{if\(W5\)return W5;/,'deterministic world data');
+ assert.match(h,/b\.h3&&b\.h3<=150&&b\.w>30/,'roof path candidates');
+ assert.match(h,/function w5Ride\(dt\)\{/,'roof ride');
+ assert.match(h,/else if\(P\.rw\)w5Ride\(dt\);/,'roof ride replaces walking');
+ assert.match(h,/cam3\.lookAt\(tx,14\+RHc,ty\)/,'camera follows onto the roof');
+ assert.equal((h.match(/rh:clamp\(\+s\.rh\|\|0,0,200\),ab:clamp/g)||[]).length,2,'both transports read the roof height');
+ assert.match(h,/me\.stash\[q\.id\]=Date\.now\(\)/,'stash cooldown per player');
+ assert.match(h,/if\(T2==='goal'\)h\+=sqH\(\)\+goalsH\(\)\+achH\(\);/,'survivor tasks in Ziele');
+ assert.match(h,/if\(!isCl\(\)&&phase==='day'&&\(base\.surv\|\|\[\]\)\.length&&\(w5GT-=dt\)<=0\)/,'only the host creates tasks');
+ assert.match(h,/function ftGo\(id\)\{.*if\(phase!=='day'\)/,'fast travel only by day');
+ assert.match(h,/if\(!st\.w5G\)w5Init\(st\);/,'world props are built');
+});
