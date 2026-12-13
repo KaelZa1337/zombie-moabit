@@ -497,6 +497,17 @@ const poll = (fn,timeout=20000) => expect.poll(fn,{timeout,intervals:[50]});
   await guest.evaluate(()=>{const d=__zdbg();d.P.x=d.BX;d.P.y=d.BY});
   console.log('Guest at the market hall entrance sees inside (roof gone, low walls); the host sees the guest there.');
 
+  // 3al. Base-Mauer 04 / Base-Tor 02: Tritt der Gast vor das Südtor, schwingt das Tor bei ihm und beim Host auf; geht er weg, schließt es.
+  await guest.bringToFront();
+  await guest.evaluate(()=>{const d=__zdbg();d.P.x=d.BX;d.P.y=d.BY+d.BH+30});
+  const gOpen=p=>p.evaluate(()=>{const W=__zdbg().W3,G=W&&W.gateL&&W.gateL.find(q=>q.y>__zdbg().BY+10);return G?G.o:-1});
+  await poll(()=>gOpen(guest),20000).toBeGreaterThan(.8);
+  await host.bringToFront();
+  await poll(()=>gOpen(host),20000).toBeGreaterThan(.8);
+  await guest.evaluate(()=>{const d=__zdbg();d.P.x=d.BX;d.P.y=d.BY});
+  await poll(()=>gOpen(host),20000).toBeLessThan(.2);
+  console.log('The south gate swings open for the guest at host and guest, and closes again when the guest walks on.');
+
   // 4. Mauerschaden des Hosts ist beim Gast in derselben Stufe sichtbar.
   await host.evaluate(()=>{const d=__zdbg();d.dbgSet('toSpawn',50);d.dbgSet('phase','night');d.dbgSet('wallHp',d.wallMax(d.base.b.wall)*.2)});
   await poll(()=>guest.evaluate(()=>__zdbg().wallDmgStage())).toBe(2);

@@ -725,3 +725,13 @@ test('westhafen 01: containers and gate rebuilt, hall roof clears at the entranc
  assert.match(h,/if\(q\.z!=='i'\|\|q\.ent\)continue/,'enterable halls keep their shed roof in the roof group');
  assert.match(h,/near=!inB&&!b\.room&&dist\(b\.door\[0\],b\.door\[1\],P\.x,P\.y\)<60/,'roof and upper walls clear when approaching the entrance');
 });
+
+test('base-mauer 04 / base-tor 02: scrap wall instead of wood, gates swing open when someone is near', () => {
+ assert.match(h,/if\(lw<=4\)\{\/\* Base-Mauer 04/,'levels 1-4 are a scrap wall');
+ assert.doesNotMatch(h,/Bretterzaun aus Resten|angespitzte Palisade/,'no wooden fence any more');
+ assert.match(h,/const bus=\(sc,q\)=>/,'old bus in the wall');
+ assert.match(h,/\|\|1\.05\)\*1\.3;/,'all wall levels about 30 % taller');
+ assert.match(h,/st\.gateL=\[\];/,'gate leaves are separate moving parts');
+ assert.match(h,/for\(const q of G\.l\)q\.g\.rotation\.y=q\.c\+\(q\.op-q\.c\)\*G\.o/,'gate leaves swing between closed and open');
+ assert.match(h,/function wallSolid\(x,y,r\)\{if\(phase==='night'&&wallHp<=0\)return false;const ax=Math\.abs\(x-BX\),ay=Math\.abs\(y-BY\),G2=36/,'gate passage unchanged (visual only)');
+});
