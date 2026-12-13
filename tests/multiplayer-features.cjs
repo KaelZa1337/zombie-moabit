@@ -362,7 +362,8 @@ const poll = (fn,timeout=20000) => expect.poll(fn,{timeout,intervals:[50]});
   await guest.evaluate(()=>{const d=__zdbg();d.dogPk().pk.wood=12;d.DOG.away=1;d.DOG.awT=999});
   await poll(gDog,20000).toBe(false);
   await guest.evaluate(()=>{__zdbg().DOG.awT=.01});
-  await poll(()=>host.evaluate(()=>__zdbg().base.res.wood|0),20000).toBeGreaterThanOrEqual(w0+12);
+  // Der Hund läuft in der Spielschleife des Gasts: Gast und Host abwechselnd im Vordergrund (im Hintergrund steht die Schleife in der CI still).
+  await poll(async()=>{await guest.bringToFront();await guest.waitForTimeout(700);await host.bringToFront();await host.waitForTimeout(500);return host.evaluate(()=>__zdbg().base.res.wood|0)},40000).toBeGreaterThanOrEqual(w0+12);
   await poll(gDog,20000).toBe(true);
   console.log('Guest dog carried its full backpack to the base and came back.');
   await host.bringToFront();
@@ -548,7 +549,7 @@ const poll = (fn,timeout=20000) => expect.poll(fn,{timeout,intervals:[50]});
   assert.equal(await guest.evaluate(()=>/Testbewohner: Erledige 3 Zombies/.test(document.querySelector('#body').textContent)),true,'guest sees the survivor task in Ziele');
   await guest.keyboard.press('Escape');await guest.evaluate(()=>{closeAll();document.querySelector('#scrim').classList.remove('on')});
   await guest.evaluate(()=>__zdbg().w5Kill(3));
-  try{await poll(()=>guest.evaluate(id=>(__zdbg().me.sqd||[]).includes(id),sqid),30000).toBe(true)}catch(e){const sd=()=>{const d=__zdbg();return JSON.stringify({sq:d.base.sq,sqd:d.me.sqd,w5K:d.w5N,dead:d.P.dead,ph:d.phase,st:typeof started!=='undefined'?started:'?'})};console.log('DIAG3av',sqid,'guest',await guest.evaluate(sd),'host',await host.evaluate(sd));throw e}
+  try{await poll(async()=>{await host.bringToFront();await host.waitForTimeout(500);await guest.bringToFront();await guest.waitForTimeout(700);return guest.evaluate(id=>(__zdbg().me.sqd||[]).includes(id),sqid)},40000).toBe(true)}catch(e){const sd=()=>{const d=__zdbg();return JSON.stringify({sq:d.base.sq,sqd:d.me.sqd,w5K:d.w5N,dead:d.P.dead,ph:d.phase,st:typeof started!=='undefined'?started:'?'})};console.log('DIAG3av',sqid,'guest',await guest.evaluate(sd),'host',await host.evaluate(sd));throw e}
   await host.bringToFront();
   await poll(()=>host.evaluate(id=>(__zdbg().me.sqd||[]).includes(id),sqid),30000).toBe(true);
   await guest.bringToFront();

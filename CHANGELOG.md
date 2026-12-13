@@ -1,6 +1,7 @@
 # Entwicklungschronik
 Geprüfte Änderungen gehen seit 07.12.2026 automatisch live (main). Auswahl aus bisherigen Projektarbeiten; Git-Historie ist maßgeblich.
 ## Welt und Begleiter
+- 13.12.2026 · CI (Test): Schritte 3ah (Hund bringt Holz) und 3av (Auftragsbelohnung) wechseln Host und Gast im Vordergrund ab, weil die Spielschleife eines Hintergrund-Tabs in der CI stillsteht; Diagnoseausgabe für 3av.
 - 13.12.2026 · CI (Test): Schritt 3av leert vor dem Testauftrag die offenen Aufträge, weil der Host tagsüber selbst welche erzeugt und die Kills des Gasts sonst einem älteren Auftrag zugutekamen.
 - 13.12.2026 · CI (Test): Schritt 3r erwartet die Waffe, die die Schnellwahl tatsächlich nimmt (seit Kampf 05 kann erbeutetes Brecheisen/Schaufel besser sein als der Test-Schläger); Schritt 3an hält die Gast-Leben während der Prüfung auf 40 %, weil die Base heilt.
 - 13.12.2026 · CI (Test): Mehrspieler-Schritt 3ap (Leiche steht wieder auf) prüft beim Gast fortlaufend, weil der aufgestandene Zombie sofort losläuft und auf langsamen CI-Rechnern sonst schon weg war; Host und Gast wechseln dabei im Vordergrund ab, der Host hält den aufgestandenen Zombie an seiner Stelle; Bedingung unverändert.
