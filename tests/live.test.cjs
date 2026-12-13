@@ -780,3 +780,15 @@ test('ui 03: compass, waypoints for everyone, loading tips, rotating minimap, bu
  assert.match(h,/\/\* U13: gleiche Meldungen bündeln \*\/c\._n=\(c\._n\|\|1\)\+1;c\.textContent=m\+' ×'\+c\._n;/,'bundled toasts');
  assert.match(h,/HELP\.push\(\['🧟','Zombies kennen'/,'help pages');
 });
+
+test('figuren 03: look editor, armour details, breath, sitting, barking, dog gear, head look', () => {
+ assert.match(h,/function lookFig\(f,lk\)/,'character look');
+ assert.match(h,/function armDet\(f,cl\)/,'armour details');
+ assert.match(h,/const cold=SEASON==='winter'\|\|\(SEASON!=='summer'&&nightA>\.55\)/,'breath clouds when cold');
+ assert.match(h,/function sitPose\(f,on\)/,'sitting');
+ assert.match(h,/function barkFx\(x,y\)/,'dog barks');
+ assert.match(h,/function dogGear\(f,ld\)/,'dog gear');
+ assert.match(h,/function headLook\(f,x,y,dir\)/,'head turns');
+ assert.equal((h.match(/lk:lookOk\(s\.lk\),si:s\.si===1,bk:/g)||[]).length,2,'both transports read look, sitting, bark');
+ assert.match(h,/data-a="look:s\$\{i\}"/,'look editor in settings');
+});
