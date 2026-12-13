@@ -431,6 +431,20 @@ const poll = (fn,timeout=20000) => expect.poll(fn,{timeout,intervals:[50]});
   await poll(()=>host.evaluate(()=>document.querySelector('#bagb').classList.contains('bf')),20000).toBe(true);
   await host.evaluate(b=>{const d=__zdbg();Object.assign(d.me.bag,b)},hbag0);
   console.log('Teammate health bars and dog name/level shown; a full backpack turns the HUD bar red for guest and host.');
+  // 3ap. Zombies 05: Ein Host-Zombie frisst (Ortsvariante Büro), ein anderer stolpert – der Gast sieht beides. Ein Schuss neben einem Auto löst den Autoalarm aus, beim Gast blinkt er ebenfalls.
+  // Eine Leiche steht wieder auf: beim Gast verschwindet die Leiche, an ihrer Stelle erhebt sich ein Zombie.
+  const z5=await host.evaluate(()=>{const d=__zdbg(),g=[...d.peers.values()].find(p=>!p.lob),out=[];for(let k=0;k<32&&out.length<3;k++){const a=k/32*Math.PI*2,x=g.x+Math.cos(a)*330,y=g.y+Math.sin(a)*330;if(d.freeC(x,y,16)&&Math.max(Math.abs(x-d.BX),Math.abs(y-d.BY))>d.BH+60)out.push([x,y])}if(out.length<3)for(let k=out.length;k<3;k++)out.push([g.x+330,g.y+k*40]);
+   const mk=(i)=>{const z=d.mkZ('walker',out[i][0],out[i][1],1,false);z.rise=1;z.sp=0;z.hp=z.max=1e7;d.zs.push(z);return z};const a=mk(0),b=mk(1);a.eat=600;a.vr=2;b.fall=600;b.fallT=d.gt;
+   window.__zRev=1;const c=mk(2);c.hp=c.max=10;d.hurtZ(c,1e6,true);const co=d.corpses[d.corpses.length-1];co.rz=co.t+1.5;window.__zRev=.08;
+   const car=d.cars.find(q=>!q.alD&&((Math.round(q.x)*11+Math.round(q.y)*5)%100)<45);d.makeNoise(car.x+10,car.y,500);
+   return {a:a.id,b:b.id,cx:Math.round(co.x),cy:Math.round(co.y),kx:car.x,ky:car.y,al:car.alT>d.gt}});
+  assert.ok(z5.al,'host car alarm triggered');
+  await guest.bringToFront();
+  await poll(()=>guest.evaluate(q=>{const d=__zdbg(),a=d.zs.find(z=>z.id===q.a),b=d.zs.find(z=>z.id===q.b),car=d.cars.find(c=>c.x===q.kx&&c.y===q.ky);return !!(a&&a.eatV&&a.vr===2&&b&&b.fallV&&car&&car.alT>d.gt)},z5),40000).toBe(true);
+  await poll(()=>guest.evaluate(q=>{const d=__zdbg();return !d.corpses.some(c=>c.t<30&&Math.hypot(c.x-q.cx,c.y-q.cy)<16)&&d.zs.some(z=>Math.hypot(z.x-q.cx,z.y-q.cy)<40)},z5),40000).toBe(true);
+  await host.bringToFront();
+  await host.evaluate(q=>{const d=__zdbg();for(const z of d.zs)if(z.id===q.a||z.id===q.b)z.dead=1},z5);
+  console.log('Guest sees a feeding office zombie, a stumbling zombie, a host car alarm and a corpse rising again.');
   const kz=await host.evaluate(()=>{const d=__zdbg(),g=[...d.peers.values()].find(p=>!p.lob);let sx=g.x+80,sy=g.y;for(let k=0;k<16;k++){const a=k/16*Math.PI*2,x=g.x+Math.cos(a)*80,y=g.y+Math.sin(a)*80;if(d.freeC(x,y,14)){sx=x;sy=y;break}}const z=d.mkZ('walker',sx,sy,1,true);z.rise=1;z.hp=z.max=1e7;z.sp=0;d.zs.push(z);window.__kz=z;return z.id});
   try{await poll(()=>guest.evaluate(id=>__zdbg().zs.some(q=>q.id===id&&!q.dead),kz),30000).toBe(true)}catch(e){console.log('DIAG',kz,await host.evaluate(()=>{const d=__zdbg(),z=window.__kz,g=[...d.peers.values()].find(p=>!p.lob);return JSON.stringify({z:[z.id,z.x,z.y,z.dead,z.rise],g:[g.x,g.y],me:[d.P.x,d.P.y],n:d.zs.length,ph:d.phase})}),await guest.evaluate(()=>{const d=__zdbg();return JSON.stringify({me:[d.P.x,d.P.y],ids:d.zs.slice(-5).map(q=>[q.id,q.x|0,q.y|0,q.dead]),n:d.zs.length})}));throw e}
   await guest.evaluate(id=>{const d=__zdbg(),z=d.zs.find(q=>q.id===id);d.mKB=20;d.hurtZ(z,1,true,1,0);d.mKB=0},kz);

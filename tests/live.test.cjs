@@ -163,7 +163,7 @@ test('zombie strike and hit reaction animate smoothly without repeated retrigger
 test('noise marks only zombies that start investigating and keeps wave zombies on their path',()=>{
  const start=h.indexOf('function makeNoise(');const src=h.slice(start,h.indexOf('}}}',start)+3);
  const zs=[{x:0,y:0},{x:10,y:0,nt:5,qT:-1},{x:20,y:0,aggro:3},{x:30,y:0,w:true},{x:900,y:0}];
- const c={gt:4,CRIT:[],WX:{rain:0},isCl:()=>false,zs,dist:(a,b,x,y)=>Math.hypot(a-x,b-y),rr:(a,b)=>(a+b)/2};
+ const c={gt:4,CRIT:[],WX:{rain:0},isCl:()=>false,carNoise:()=>{},zs,dist:(a,b,x,y)=>Math.hypot(a-x,b-y),rr:(a,b)=>(a+b)/2};
  vm.runInNewContext(src+';makeNoise(0,0,400)',c);
  assert.equal(zs[0].qT,4,'idle zombie shows it heard the noise');
  assert.equal(zs[1].qT,-1,'already investigating zombie is not marked again');
@@ -522,7 +522,7 @@ test('weather 02: fog shortens view and zombie sight, the host decides it for ev
  assert.match(h,/WX\.fg=NET\.on&&!NET\.host&&typeof NET\.wf==='number'\?NET\.wf:wxFogT\(\)/,'guests follow the host');
  assert.match(h,/wx:WX\.tg,wf:WX\.fg\}\)/);assert.match(h,/c\.send\(\{\.\.\.s,id:'host',wx:WX\.tg,wf:WX\.fg\}\)/);
  assert.match(h,/scn\.fog\.near\*=1-\.75\*fk;scn\.fog\.far\*=1-\.58\*fk/,'fog comes closer');
- assert.match(h,/\*\(1-\.35\*WX\.fog\);const see=dp<seeR/,'zombies see less in fog');
+ assert.match(h,/\*\(1-\.35\*WX\.fog\)\*\(z\.eat>0\?\.45:1\)\*\(T\.hpF<\.35\?1\.5:1\);const see=dp<seeR/,'zombies see less in fog');
  assert.match(h,/toast\('Nebel zieht auf: Zombies sehen dich später – du sie aber auch\.'\)/);
 });
 test('dog 01: every player has a dog that follows, bites once, finds loot and unloads it at the base',()=>{
@@ -755,4 +755,16 @@ test('u18: backpack fill visible in collapsed HUD, colour warns when nearly full
  assert.match(h,/bb\.classList\.toggle\('bw',bq>=\.75&&bq<1\);bb\.classList\.toggle\('bf',bq>=1\)/,'fill warning classes');
  assert.doesNotMatch(h,/body\.lcolc #me #bagb/,'bag bar not hidden in collapsed column');
  assert.match(h,/#bagb\.bf>i\{background:#d8382a!important;animation:bagF/,'full bag pulses red');
+});
+
+test('zombies 05: feeding, windows, cars, alarms, variants, stumbling, blood scent, day/night, scary moans, rising corpses', () => {
+ assert.match(h,/function carNoise\(x,y,r\)\{\/\* Z5/,'shots trigger car alarms');
+ assert.match(h,/function zVar\(x,y\)/,'zombie variants by district');
+ assert.match(h,/\|\(q\.eat>0\?1024:0\)\|\(q\.fall>0\?2048:0\)\|\(q\.win\?4096:0\)\|\(\(q\.vr\|0\)<<16\)/,'zombie states reach guests');
+ assert.match(h,/z\.vr=\(f>>16\)&3;z\.eatV=!!\(f&1024\);z\.winV=!!\(f&4096\);/,'guest reads zombie states');
+ assert.match(h,/sp\*=\.8\+\.35\*nightA;/,'roaming zombies sluggish by day, faster at night');
+ assert.match(h,/if\(!hunt&&T\.hpF<\.35&&dp<300&&!T\.dead\)/,'zombies smell blood');
+ assert.match(h,/\/\* Z17: gruselige Laute je Typ/,'scary moans');
+ assert.match(h,/rz:!isCl\(\)&&!z\.w&&!z\.again/,'corpses rarely rise again');
+ assert.match(h,/if\(m\.k==='alarm'\)\{carAlarm\(x,y\);return\}if\(m\.k==='carz'\)\{carBurst\(x,y\);return\}/,'alarm and car zombie effects for guests');
 });
