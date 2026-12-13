@@ -1,5 +1,5 @@
 # Zombie Moabit 2.0 – Roadmap
-Stand 08.12.2026. Reihenfolge als Richtschnur (Details in AGENTS.md: sichtbare Verbesserungen und Aufträge des Projektinhabers gehen vor); Detailvorschläge keine bereits implementierten Features. Siehe PROJECT_STATUS.md und TESTING.md.
+Stand 13.12.2026. Reihenfolge als Richtschnur (Details in AGENTS.md: sichtbare Verbesserungen und Aufträge des Projektinhabers gehen vor); Detailvorschläge keine bereits implementierten Features. Siehe PROJECT_STATUS.md und TESTING.md.
 ## P0 Stabilisierung – in Arbeit
 - [x] Importierten Spielstand nach Reload starten. Absturz aus #47571662107 lokal reproduziert und behoben.
 - [x] Nativen Spielstand nach Offline-Reload starten und migrierten Altstand im Slotmenü wiederfinden.
@@ -12,11 +12,15 @@ Stand 08.12.2026. Reihenfolge als Richtschnur (Details in AGENTS.md: sichtbare V
 - [x] Zwei Gast-Tabs mit demselben Charakter in Browsern mit Web Locks absichern und erneuten Beitritt nach Freigabe prüfen.
 - [ ] Multiplayer-Nachrichten und echte Host/Client-Kompatibilität prüfen; keine Servermigration. Seit 07.12.2026 automatischer Host/Gast-Funktionstest im CI (Pflicht für jede Änderung).
 - [x] Kurze Cloud-Baseline für Desktop und Touch-Simulation dokumentieren.
-- [ ] Performance auf echter Mobilhardware und Speicherwachstum über längere Sitzungen prüfen.
+- [ ] Performance auf echter Mobilhardware prüfen. Handy 01 (09.12.2026) senkt auf Niedrig die Last in der Pixel-7-Simulation von 627 000 auf 355 000–404 000 Dreiecke je Bild; Speicher über 2 Min. Nachtkampf stabil (~212 MB). Erwärmung auf einem echten Gerät steht aus.
 - [ ] Beide CI-Jobs grün, spielbare Vorschau prüfen.
 ## P1 Grafik und Atmosphäre
 Fassaden, Straßen, Dachdetails, geparkte Fahrzeuge, Vegetationsfarben und Außenbeleuchtung sind überarbeitet. Der nächste Schwerpunkt ist P2 mit Zombie-Bewegung und -Verhalten. Die bestehende Moabit-Karte bleibt die Grundlage. Für die nächste größere Grafiküberarbeitung dient ein kompletter Straßenabschnitt als Vergleichsszene. Stadtgrafik 01 verbindet Fassaden, Vegetation und Boden mit Kontaktverschattung und einer flächenabhängigen Winterpalette. Stadtgrafik 02 überarbeitet Kronenform und Astgabeln der Stadtbäume. Stadtgrafik 03 verbindet geparkte Autos und Müllcontainer über Bodenschatten mit der Straße. Stadtgrafik 04 ergänzt die Altbauten um modellierte Fensterbänke, Gesimse und gealterten Putz.
 Stadtgrafik 05 behandelt den westlichen Abschnitt der Birkenstraße als zusammenhängende Referenz für Straßenbelag, Fassaden, Bäume und Tageslicht. Stadtgrafik 06 setzt den Straßennamen auf Schilder und ergänzt Reparaturstellen am Gehweg. Stadtgrafik 07 unterscheidet dort Ladenfronten, Hauseingänge und geschlossene Werkstätten. Stadtgrafik 08 überarbeitet Schneefall und Bodenmarkierungen. Stadtgrafik 09 verankert die Flocken räumlich und staffelt Größe, Bewegung und Sichtbarkeit.
+- [x] Häuser 02 (09.12.2026): echte Stockwerkhöhen (etwa 1,6× Figur), hohes Erdgeschoss mit Läden, Türen 24×42 im Erdgeschoss, Ladenschilder und Markisen.
+- [x] Stadt 03 (09.12.2026): Dachdetails, wehende Vorhänge, Graffiti/Plakate, Müll und Einkaufswagen, Leuchtreklamen, Kerzenlicht, Glühwürmchen, Regenringe, Fußspuren im Schnee; Figuren blinzeln und reagieren mit dem Gesicht.
+- [x] Straßen 02/03 (12.12.2026): deutlich breitere Fahrbahnen, Häuser zurückgesetzt, durchgehende Gehwege bis an die Fassaden, gepflasterter Streifen um jedes Gebäude; Straßenbäume nur an Haupt- und Sammelstraßen.
+- [x] Partikel 02 (09.12.2026): Staub, Spritzer und Funken als weiche runde Punkte; Blut-/Schleimpfützen als weiche Flecken (Mehrspieler-Schritt 3aj).
 
 ## P2 Zombie-KI und Animation
 - [x] Zusammenhängendes Figurenmodell und Laufbewegung anhand des tatsächlich zurückgelegten Wegs.
@@ -41,12 +45,15 @@ Mündungsfeuer, Einschläge, Rückstoß, Nachladen, Nahkampf, Waffenunterschiede
 Platzierung, Verteidigung, Fallen, Ressourcenproduktion und Gebäudeschäden; Speicherkompatibilität und Multiplayer prüfen.
 - [x] Base 02: Gebäude gedreht zur Mitte, höher, große Türen mit Vordach, Ausstattung neben statt vor der Tür (auch im Mehrspieler).
 - [x] Ausbau 01 (Vorschlag 8, Wunsch Projektinhaber): Jede Gebäudestufe sieht man am Gebäude. Stufe 1 notdürftig (vernagelt, Plane mit Reifen, Schutt), 2 instand gesetzt (Regenrinne, Wandlampen), 3 Dachgeländer, 4 gepanzert (Stahlplatten, Flutlichter), 5 voll ausgebaut (Flagge, Banner, Solarzellen, Zierleiste). Gebäude wachsen mit jeder Stufe, das Schild nennt die Stufe. Bei Host und Gästen gleich.
+- [x] Base 03 (09.12.2026): bewohnte Siedlung mit Lounge, Esstisch, Hochbeeten, Wäscheleine und Lichterketten; Zelte, Fässer, Blut und Leichensäcke innerhalb der Mauern entfernt.
+- [x] Base 04 (12.12.2026): gepflasterter Vorplatz rund um die Mauer, asphaltierte Zufahrt je Tor zur nächsten Straße.
 - [x] Bewohner 02 (Vorschlag 7, Wunsch Projektinhaber): Bewohner arbeiten sichtbar mit Werkzeug (Schraubenschlüssel mit Funken, Gießkanne mit Wasser, Besen mit Staub, Klemmbrett, Putzlappen an der Waffe; Lagerist mit Kiste, Wache mit Gewehr wie bisher). Tagsüber zeigt jede Minute eine Ertragsanzeige über den Arbeitenden, was ihr Beruf bringt. Reine Darstellung auf jedem Client, Erträge unverändert.
 ## P5 Welt
 - [x] Wandernde Horde 01: Ab Welle 2 zieht tagsüber alle 8–12 Minuten eine Gruppe aus 8–16 Zombies (ab Welle 4 mit Kreischer, ab Welle 5 mit Brute) geschlossen über verbundene Straßen durch den Kiez, rot umrandet auf der Karte. Wer sie komplett erledigt, bekommt eine Beutekiste; am Routenende zerstreut sie sich. Host steuert, Gäste sehen Marker und Kiste.
 - [x] Besondere Orte und Plünderer 01 (Freigabe Projektinhaber: beides): Vier Wahrzeichen (Tresorraum der Bank, Baumarkt-Lager, Apotheken-Depot, Lager im Einkaufszentrum) mit Beutekiste für seltene Ausrüstung und Rohstoffe; gemeinsamer Zustand, 25 min bis zur nächsten Füllung. Ab Welle 2 besetzen alle 7–11 Minuten Plünderer (3–4 Bewaffnete, ab Welle 4 mit Anführer und Schrotflinte) einen Ort; wer sie vertreibt, bekommt die Kiste mit Bonus-Beute. Kartenrauten (gold/grau/rot), Schilder und Sandsäcke, bei Host und Gästen.
 - [x] Händlerkarawane 01 (NPC-Gruppe): Ab Welle 2 kommt tagsüber alle 10–15 Minuten eine Karawane (Händler, Handkarren, bewaffnete Wache) über die Straßen zur Base, bleibt 3 Minuten und bietet drei Ausrüstungsteile (Episch oder Legendär, bis Waffenkammer-Stufe +2) gegen Geld an; jedes Angebot nur einmal. Position aus Route und Uhrzeit, daher bei allen Spielern gleich.
 - [x] Stadtgebäude 01: große Türen an allen von außen plünderbaren Gebäuden (Laden-Doppeltür mit Vordach) und straßenseitige Haustüren an Wohnhäusern; Wohnhäuser etwas höher. Begehbar bleiben die 16 Innenraum-Gebäude, weitere geben die Kartendaten nicht her.
+- [x] Brand 01 (09.12.2026): ab Welle 2 brennt tagsüber alle 6–9 Minuten ein Stadthaus (2:20 Min.), Feuer schadet Spielern und Zombies, Kiste im Brandschutt; Mehrspieler-Schritt 3ag.
 - [ ] Weitere Ereignisse.
 Zufallsereignisse, Überlebende, NPC-Gruppen, Missionen, seltene Beute und besondere Orte.
 ## P6 UI
@@ -78,6 +85,10 @@ Ziel: realistischer wirken, ohne das Spiel komplizierter zu machen. Eigene Model
 - [x] Slotmenü: nur die zwei neuesten Sicherungen als kleine Wiederherstellen-Knöpfe.
 - [x] Treffer 02, Griff 02, Mauer 03, Tee 02, Hund 04 (Wunsch Projektinhaber): Hitstop/Rückstoß/Funken, Faustgriff an Schusswaffen, herausbrechende Mauerteile, Teebecher zum Mund, Hundename und Fellfarbe. Mehrspieler-Schritt 3af.
 - [x] Griff 03 (Wunsch Projektinhaber): Schusswaffen beidhändig mit Fäusten, Pistole mit Stützhand, Gewehre mit linker Faust am Handschutz, Low-Ready-Ruhehaltung. Mehrspieler-Schritt 3ag.
+- [x] Hund 05 (09.12.2026): Rex levelt 1–10 (Biss, Tempo, Reichweite, Rucksack), Entwicklung bei Level 6 und 10, für Mitspieler sichtbar.
+- [x] Hund 06 (09.12.2026): Rex hebt liegengebliebene Rohstoffe auf und bringt sie zur Base; nur erreichbare Ziele, Kampf geht vor Aufsammeln; Mehrspieler-Schritt 3ah.
+- [x] Messer 03 (09.12.2026): Kampfstellung mit Deckungsfaust, gerader Stich zur Körpermitte, Klinge hochkant.
+- [x] Hinknien 02 und Fahrrad 02 (09.12.2026): Ducken im Stand auf ein Knie; kürzeres, kleineres Fahrrad.
 - [x] Hund 03: Gangarten Schritt, Trab und Galopp je nach Tempo.
 - [x] Mauer 02: höhere, stabilere Mauer auf allen Stufen; gefallene Mauer als Trümmerreihe klar erkennbar.
 - [x] Teamauftrag-Anzeige dezent unter der Minimap.
