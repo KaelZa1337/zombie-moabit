@@ -487,6 +487,16 @@ const poll = (fn,timeout=20000) => expect.poll(fn,{timeout,intervals:[50]});
   await host.bringToFront();
   console.log('Host zombie died at the guest; the guest sees a soft blood splat and round particles.');
 
+  // 3ak. Westhafen 01: Geht der Gast an den Eingang der Großmarkthalle, verschwindet bei ihm das Dach samt Sheddach
+  // und die Wände werden niedrig; der Host sieht den Gast dort stehen.
+  await guest.bringToFront();
+  const hallD=await guest.evaluate(()=>{const d=__zdbg(),b=d.blds.find(q=>q.name==='Großmarkthalle');d.P.x=b.door[0]+30;d.P.y=b.door[1];return [b.door[0],b.door[1]]});
+  await poll(()=>guest.evaluate(()=>{const b=__zdbg().blds.find(q=>q.name==='Großmarkthalle');return !b.r3.roof.visible&&b.r3.walls.scale.y<.6}),20000).toBe(true);
+  await host.bringToFront();
+  await poll(()=>host.evaluate(([x,y])=>[...__zdbg().peers.values()].some(p=>!p.lob&&Math.hypot(p.x-x,p.y-y)<70),hallD),20000).toBe(true);
+  await guest.evaluate(()=>{const d=__zdbg();d.P.x=d.BX;d.P.y=d.BY});
+  console.log('Guest at the market hall entrance sees inside (roof gone, low walls); the host sees the guest there.');
+
   // 4. Mauerschaden des Hosts ist beim Gast in derselben Stufe sichtbar.
   await host.evaluate(()=>{const d=__zdbg();d.dbgSet('toSpawn',50);d.dbgSet('phase','night');d.dbgSet('wallHp',d.wallMax(d.base.b.wall)*.2)});
   await poll(()=>guest.evaluate(()=>__zdbg().wallDmgStage())).toBe(2);

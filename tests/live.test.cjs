@@ -717,3 +717,11 @@ test('handy 01 / partikel 02: lighter plants on low quality, round soft particle
  assert.match(h,/gl_PointCoord-\.5;float d=length\(c\)\*2\.;if\(d>1\.\)discard/,'particles are round, not squares');
  assert.match(h,/st\.splTex/,'puddles use soft splat textures');
 });
+
+test('westhafen 01: containers and gate rebuilt, hall roof clears at the entrance', () => {
+ assert.match(h,/function shade\(h,a\)\{let n;if\(h\[0\]==='r'\)/,'shade understands rgb() colours (no black container roofs)');
+ assert.match(h,/Westhafen 01: Container mit Riffelwänden/,'detailed containers');
+ assert.match(h,/sg\(q\[4\]\|\|'','#1d3e6a','#ffffff',x\+nx\*1\.08[^;]*;sg\(q\[4\]\|\|'','#1d3e6a','#ffffff',x-nx\*1\.08/,'gate sign readable from both sides');
+ assert.match(h,/if\(q\.z!=='i'\|\|q\.ent\)continue/,'enterable halls keep their shed roof in the roof group');
+ assert.match(h,/near=!inB&&!b\.room&&dist\(b\.door\[0\],b\.door\[1\],P\.x,P\.y\)<60/,'roof and upper walls clear when approaching the entrance');
+});
