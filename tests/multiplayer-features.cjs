@@ -274,8 +274,13 @@ const poll = (fn,timeout=20000) => expect.poll(fn,{timeout,intervals:[50]});
   // 3r. Schnellzugriffe 01: Gast wechselt per HUD-Knopf die Waffe und heilt sich; der Host sieht die neue Waffe und das höhere Leben.
   const gw=await guest.evaluate(()=>{const d=__zdbg(),cur=d.item(d.me.eq.w),isR=cur&&d.idef(cur).ty==='r',b=isR?'bat':'pistol';d.me.inv.push({id:'qtest',k:'w',b,r:1,u:0});d.me.med=1;d.P.hp=d.S().maxHp*.3;return b});
   await poll(()=>guest.evaluate(()=>document.querySelector('#qW').classList.contains('off')),5000).toBe(false);
+  const gw0=await guest.evaluate(()=>{const d=__zdbg(),c=d.item(d.me.eq.w);return c?d.idef(c).ty==='r':false});
   await guest.locator('#qW').click();
-  await poll(()=>host.evaluate(()=>{const g=[...__zdbg().peers.values()].find(p=>!p.lob);return g&&g.w}),20000).toBe(gw);
+  // Die Schnellwahl nimmt die beste Waffe des anderen Typs (seit Kampf 05 kann das auch eine erbeutete Schaufel sein); der Host muss genau diese sehen.
+  const gwN=await guest.evaluate(()=>{const d=__zdbg(),c=d.item(d.me.eq.w);return [c.b,d.idef(c).ty==='r']});
+  assert.notEqual(gwN[1],gw0,'quick switch changed the weapon type');
+  if(gwN[0]!==gw)console.log('Quick switch chose the better '+gwN[0]+' instead of the test '+gw+'.');
+  await poll(()=>host.evaluate(()=>{const g=[...__zdbg().peers.values()].find(p=>!p.lob);return g&&g.w}),20000).toBe(gwN[0]);
   const hp0=await host.evaluate(()=>[...__zdbg().peers.values()].find(p=>!p.lob).hp);
   await guest.locator('#qM').click();
   assert.equal(await guest.evaluate(()=>__zdbg().me.med),0);
@@ -416,13 +421,14 @@ const poll = (fn,timeout=20000) => expect.poll(fn,{timeout,intervals:[50]});
   await host.bringToFront();
   await poll(()=>host.evaluate(()=>{const d=__zdbg();for(const [k,f] of d.W3.figs)if(k.startsWith('dog')&&k!=='dogme'&&f.visible)return f.userData.dc+'|'+f.userData.lbN;return ''}),30000).toBe('3|Bello · Lv '+(await guest.evaluate(()=>__zdbg().dogPk().lv)));
   // 3an. U17: Lebensbalken über Mitspielern, Hund mit Name und Level. Der Gast verliert Leben, der Host sieht den Balken; der Gast sieht den Host-Balken und das Schild seines eigenen Hundes.
-  await guest.evaluate(()=>{const d=__zdbg();d.P.hp=Math.round(d.S().maxHp*.4)});
+  // Die Base heilt (Krankenstation): die Gast-Leben werden während der Prüfung auf 40 % gehalten.
+  await guest.evaluate(()=>{const d=__zdbg();d.P.hp=Math.round(d.S().maxHp*.4);clearInterval(window.__hp40);window.__hp40=setInterval(()=>{d.P.hp=Math.round(d.S().maxHp*.4)},100)});
   await guest.bringToFront();await guest.waitForTimeout(1200);await host.bringToFront();
   await poll(()=>host.evaluate(()=>{const g=[...__zdbg().peers.values()].find(p=>!p.lob);return g&&g.hpBar!=null&&g.hpBar>.3&&g.hpBar<.55}),30000).toBe(true);
   await guest.bringToFront();
   await poll(()=>guest.evaluate(()=>{const g=[...__zdbg().peers.values()].find(p=>!p.lob);return g&&g.hpBar!=null?g.hpBar>0:false}),30000).toBe(true);
   assert.equal(await guest.evaluate(()=>{const f=__zdbg().W3.figs.get('dogme');return f?f.userData.lbN:''}),'Bello · Lv '+(await guest.evaluate(()=>__zdbg().dogPk().lv)));
-  await guest.evaluate(()=>{const d=__zdbg();d.P.hp=d.S().maxHp});
+  await guest.evaluate(()=>{const d=__zdbg();clearInterval(window.__hp40);d.P.hp=d.S().maxHp});
   // 3ao. U18: Rucksack-Füllstand – voller Rucksack färbt die Leiste rot (bei Gast und Host), danach wieder normal.
   const bag0=await guest.evaluate(()=>{const d=__zdbg(),b=Object.assign({},d.me.bag);d.me.bag.wood=(d.me.bag.wood|0)+999;return b});
   await poll(()=>guest.evaluate(()=>document.querySelector('#bagb').classList.contains('bf')),20000).toBe(true);
