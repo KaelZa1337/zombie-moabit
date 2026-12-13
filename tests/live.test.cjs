@@ -792,3 +792,9 @@ test('figuren 03: look editor, armour details, breath, sitting, barking, dog gea
  assert.equal((h.match(/lk:lookOk\(s\.lk\),si:s\.si===1,bk:/g)||[]).length,2,'both transports read look, sitting, bark');
  assert.match(h,/data-a="look:s\$\{i\}"/,'look editor in settings');
 });
+
+test('dog: sniffing never freezes a fetch or an attack', () => {
+ assert.match(h,/vT=D\.sn>0&&D\.st==='f'\?0:/,'sniff only stops the dog while following');
+ assert.match(h,/if\(bq\)\{D\.st='p';D\.tg=bq;D\.aT=0;D\.sn=0\}/,'fetch clears sniffing');
+ assert.match(h,/D\.st='a';D\.sn=0;/,'attack clears sniffing');
+});

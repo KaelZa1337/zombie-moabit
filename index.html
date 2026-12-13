@@ -3147,9 +3147,9 @@ function dogUpd(dt){if(!started||!me){DOG=null;return}const dk=dogPk();if(!DOG){
  if(!home&&(P.dead>0||isUG(P.x)!==isUG(D.x)||pd>320||(st3ci&&st3ci()&&pd>60))){dogWarp();D.st='f';D.tg=null}
  const sum=dogSum(),pIn=inBase();
  if(!home&&D.st!=='a'&&sum>=DOGCAP&&P.dead<=0){D.st='h';D.hT=0;toast(`${dk.n}s Rucksack ist voll – er bringt alles zur Base und kommt gleich zurück.`)}
- if((D.st==='f'||D.st==='p')&&D.cd<=0&&P.dead<=0){/* Kampf geht vor Aufsammeln */let b=null,bd=150;for(const z of zs){if(z.dead||z.rise<1||z.under)continue;const zp=dist(z.x,z.y,P.x,P.y),zd=dist(z.x,z.y,D.x,D.y);if(zp<110+dk.lv*6&&zd<bd&&los(D.x,D.y,z.x,z.y,2)){bd=zd;b=z}}if(b){D.st='a';D.tg=b;D.aT=0}}
+ if((D.st==='f'||D.st==='p')&&D.cd<=0&&P.dead<=0){/* Kampf geht vor Aufsammeln */let b=null,bd=150;for(const z of zs){if(z.dead||z.rise<1||z.under)continue;const zp=dist(z.x,z.y,P.x,P.y),zd=dist(z.x,z.y,D.x,D.y);if(zp<110+dk.lv*6&&zd<bd&&los(D.x,D.y,z.x,z.y,2)){bd=zd;b=z}}if(b){D.st='a';D.sn=0;D.tg=b;D.aT=0}}
  /* Hund 06: hebt herumliegende Rohstoffe auf, die du nicht einsammelst (zu weit weg oder Rucksack voll) */
- if(D.st==='f'&&P.dead<=0&&sum<DOGCAP&&(D.pT=(D.pT||0)-dt)<=0){D.pT=.6;let bd=1e9,bq=null;for(const d of drops){if(d.got||d.z>0||d.t<.8||!DOGR.includes(d.r))continue;const dp=dist(d.x,d.y,P.x,P.y),dd=dist(d.x,d.y,D.x,D.y);if((dp>110||d.full)&&dp<300&&dd<bd&&isUG(d.x)===isUG(D.x)&&d.dgNo!==1&&(los(D.x,D.y,d.x,d.y,8)||los(P.x,P.y,d.x,d.y,8))){bd=dd;bq=d}}if(bq){D.st='p';D.tg=bq;D.aT=0}}
+ if(D.st==='f'&&P.dead<=0&&sum<DOGCAP&&(D.pT=(D.pT||0)-dt)<=0){D.pT=.6;let bd=1e9,bq=null;for(const d of drops){if(d.got||d.z>0||d.t<.8||!DOGR.includes(d.r))continue;const dp=dist(d.x,d.y,P.x,P.y),dd=dist(d.x,d.y,D.x,D.y);if((dp>110||d.full)&&dp<300&&dd<bd&&isUG(d.x)===isUG(D.x)&&d.dgNo!==1&&(los(D.x,D.y,d.x,d.y,8)||los(P.x,P.y,d.x,d.y,8))){bd=dd;bq=d}}if(bq){D.st='p';D.tg=bq;D.aT=0;D.sn=0}}
  let tx,ty,sp;if(D.st==='a'){const z=D.tg;D.aT+=dt;if(!z||z.dead||z.under||dist(z.x,z.y,P.x,P.y)>220||D.aT>4){D.st='r';D.cd=2}else{tx=z.x;ty=z.y;sp=205;if(dist(D.x,D.y,z.x,z.y)<(z.r||12)+10){dogBite(z);D.st='r';D.cd=3.5-(dk.lv-1)*.15;D.tg=null}}}
  if(D.st==='p'){const d=D.tg;D.aT+=dt;if(!d||d.got||D.aT>6||sum>=DOGCAP){if(d&&!d.got&&D.aT>6)d.dgNo=1;D.st='r';D.tg=null;D.cd=1}else{/* Weg verdeckt: erst zum Spieler, von dort ist das Ziel frei */const dv=los(D.x,D.y,d.x,d.y,6);tx=dv?d.x:P.x;ty=dv?d.y:P.y;sp=210;if(dist(D.x,D.y,d.x,d.y)<11){const n=Math.min(d.n,DOGCAP-sum);if(n>0){dk.pk[d.r]+=n;d.n-=n;fl(D.x,D.y-22,`${dk.n} hebt +${n} ${RN[d.r]} auf`,RCOL[d.r],12);sfx('pick');dogXp(2,'pick');if(d.n<=0){d.got=1;netDropGone(d)}else netSend({t:'dn',id:d.id,n:d.n})}D.st='r';D.tg=null;D.cd=1}}}
  if(D.st==='h'){D.hT+=dt;tx=BX;ty=BY;sp=220;
@@ -3162,7 +3162,7 @@ function dogUpd(dt){if(!started||!me){DOG=null;return}const dk=dogPk();if(!DOG){
    if(D.wo){tx=P.x+D.wo[0];ty=P.y+D.wo[1]}else[tx,ty]=dogSpot();const td=dist(D.x,D.y,tx,ty);
    sp=run?Math.max(70,Math.min(235,pm*185+td*1.3)):(pd>110?Math.min(200,90+pd*.6):D.ws);
    if(!run&&td<6&&!D.arr){D.arr=1;if(Math.random()<.7)D.sn=rr(1,2.6)}if(D.sn>0||run)D.arr=run?0:D.arr}}
- const dd=dist(D.x,D.y,tx,ty),ox=D.x,oy=D.y,vT=D.sn>0?0:Math.min(sp,D.st==='a'?sp:dd*2.4+8);D.v=(D.v||0)+clamp(vT-(D.v||0),-420*dt,(D.st==='a'?520:300)*dt);
+ const dd=dist(D.x,D.y,tx,ty),ox=D.x,oy=D.y,vT=D.sn>0&&D.st==='f'?0:Math.min(sp,D.st==='a'?sp:dd*2.4+8);D.v=(D.v||0)+clamp(vT-(D.v||0),-420*dt,(D.st==='a'?520:300)*dt);
  if(dd>(D.st==='a'?2:3)&&D.v>1){npcGo(D,tx,ty,D.v*dt);const mvd=Math.hypot(D.x-ox,D.y-oy);D.mv+=(clamp(mvd/(dt*200||1),0,1.2)-D.mv)*Math.min(1,dt*7);if(mvd>.05){const da=Math.atan2(Math.sin(Math.atan2(D.y-oy,D.x-ox)-D.dir),Math.cos(Math.atan2(D.y-oy,D.x-ox)-D.dir));D.dir+=clamp(da,-7*dt,7*dt)}D.mt+=dt*(.6+D.mv);D.stk=mvd<D.v*dt*.15&&dd>40?D.stk+dt:0;if(D.stk>1.6&&D.st!=='h')dogWarp()}
  else{D.v=Math.min(D.v,dd*2.4);D.mv=Math.max(0,D.mv-dt*3);const fa=D.sn>0?D.dir:Math.atan2(P.y-D.y,P.x-D.x),da=Math.atan2(Math.sin(fa-D.dir),Math.cos(fa-D.dir));if(Math.abs(da)>.5||D.sn<=0&&Math.abs(da)>.05)D.dir+=clamp(da,-2.5*dt,2.5*dt)*.6}
  const ib=inBase(D.x,D.y)&&pIn;
