@@ -12,7 +12,7 @@ Stand 13.12.2026. Reihenfolge als Richtschnur (Details in AGENTS.md: sichtbare V
 - [x] Zwei Gast-Tabs mit demselben Charakter in Browsern mit Web Locks absichern und erneuten Beitritt nach Freigabe prüfen.
 - [ ] Multiplayer-Nachrichten und echte Host/Client-Kompatibilität prüfen; keine Servermigration. Seit 07.12.2026 automatischer Host/Gast-Funktionstest im CI (Pflicht für jede Änderung).
 - [x] Kurze Cloud-Baseline für Desktop und Touch-Simulation dokumentieren.
-- [ ] Performance auf echter Mobilhardware prüfen. Handy 01 (09.12.2026) senkt auf Niedrig die Last in der Pixel-7-Simulation von 627 000 auf 355 000–404 000 Dreiecke je Bild; Speicher über 2 Min. Nachtkampf stabil (~212 MB). Erwärmung auf einem echten Gerät steht aus.
+- [–] Performance auf echter Mobilhardware prüfen. Handy 01 (09.12.2026) senkt auf Niedrig die Last in der Pixel-7-Simulation von 627 000 auf 355 000–404 000 Dreiecke je Bild; Speicher über 2 Min. Nachtkampf stabil (~212 MB). Erwärmung auf einem echten Gerät steht aus – zurückgestellt (Projektinhaber 13.12.2026).
 - [ ] Beide CI-Jobs grün, spielbare Vorschau prüfen.
 ## P1 Grafik und Atmosphäre
 Fassaden, Straßen, Dachdetails, geparkte Fahrzeuge, Vegetationsfarben und Außenbeleuchtung sind überarbeitet. Der nächste Schwerpunkt ist P2 mit Zombie-Bewegung und -Verhalten. Die bestehende Moabit-Karte bleibt die Grundlage. Für die nächste größere Grafiküberarbeitung dient ein kompletter Straßenabschnitt als Vergleichsszene. Stadtgrafik 01 verbindet Fassaden, Vegetation und Boden mit Kontaktverschattung und einer flächenabhängigen Winterpalette. Stadtgrafik 02 überarbeitet Kronenform und Astgabeln der Stadtbäume. Stadtgrafik 03 verbindet geparkte Autos und Müllcontainer über Bodenschatten mit der Straße. Stadtgrafik 04 ergänzt die Altbauten um modellierte Fensterbänke, Gesimse und gealterten Putz.
@@ -30,7 +30,7 @@ Stadtgrafik 05 behandelt den westlichen Abschnitt der Birkenstraße als zusammen
 - [x] Neuer Gegner Kreischer: hält Abstand, schreit alle 7–9 s und alarmiert alle Zombies im Umkreis von 650 px; Wellenzombies werden 4 s um 35 % schneller. Ab Welle 4, selten auch tagsüber.
 - [x] Animationen 02: Gangart je Zombietyp (Runner, Brute/Boss mit Staub und Beben, hinkende und greifende Walker), Schrittstaub und Umschauen für Spieler und Mitspieler.
 - [x] Packen 01 (Auswahl Projektinhaber 09.12.2026): Walker und Polizisten können zupacken (30 %, je Spieler alle 7 s), gepackt 40 % Tempo bis 1,5 s, Treffer oder Abstand befreit; Mehrspieler-Schritt 3ai.
-- [ ] Hindernisse und weitere Angriffsmuster (zur Auswahl standen noch: Sprung-Angriff der Runner, Klettern über Hindernisse, Barrikaden einschlagen).
+- [–] Hindernisse und weitere Angriffsmuster (zur Auswahl standen noch: Sprung-Angriff der Runner, Klettern über Hindernisse, Barrikaden einschlagen) – zurückgestellt (Projektinhaber 13.12.2026).
 Geräusch/Sicht, Hindernisse, Gruppenverhalten, unterschiedliche Gegner und Angriffsmuster; Lauf- und Trefferanimationen prüfen.
 ## P3 Kampf
 - [x] Kampf-Feedback 01: Trefferkreuz am getroffenen Zombie (weiß, beim Kill rot) und sichtbare Nachladebewegung für Schusswaffen außer RPG. Balance unverändert.
@@ -54,7 +54,7 @@ Platzierung, Verteidigung, Fallen, Ressourcenproduktion und Gebäudeschäden; Sp
 - [x] Händlerkarawane 01 (NPC-Gruppe): Ab Welle 2 kommt tagsüber alle 10–15 Minuten eine Karawane (Händler, Handkarren, bewaffnete Wache) über die Straßen zur Base, bleibt 3 Minuten und bietet drei Ausrüstungsteile (Episch oder Legendär, bis Waffenkammer-Stufe +2) gegen Geld an; jedes Angebot nur einmal. Position aus Route und Uhrzeit, daher bei allen Spielern gleich.
 - [x] Stadtgebäude 01: große Türen an allen von außen plünderbaren Gebäuden (Laden-Doppeltür mit Vordach) und straßenseitige Haustüren an Wohnhäusern; Wohnhäuser etwas höher. Begehbar bleiben die 16 Innenraum-Gebäude, weitere geben die Kartendaten nicht her.
 - [x] Brand 01 (09.12.2026): ab Welle 2 brennt tagsüber alle 6–9 Minuten ein Stadthaus (2:20 Min.), Feuer schadet Spielern und Zombies, Kiste im Brandschutt; Mehrspieler-Schritt 3ag.
-- [ ] Weitere Ereignisse.
+- [–] Weitere Ereignisse – zurückgestellt (Projektinhaber 13.12.2026).
 Zufallsereignisse, Überlebende, NPC-Gruppen, Missionen, seltene Beute und besondere Orte.
 ## P6 UI
 Inventar, Karte, HUD, Schnellzugriffe und Touch-Steuerung.
@@ -66,7 +66,7 @@ Inventar, Karte, HUD, Schnellzugriffe und Touch-Steuerung.
 - [x] Beute-Markierung 02: nur Bodenkreis mit kräftig gelbem Rand (Rückmeldung Projektinhaber).
 - [x] Schnellzugriffe 01: Waffe wechseln, Essen & Trinken und Heilen als HUD-Knöpfe neben dem Menü (Touch) und Tasten 1–3 (PC), mit Zustandsanzeige; Host/Gast-Test 3r.
 - [x] Zielvorschau 01: Ring zeigt vor dem Angriff das Ziel der vorhandenen Zielhilfe (Schuss und Nahkampf), Host/Gast-Test 3s.
-- [ ] Touch-Steuerung: Knopfgrößen und weitere Anpassungen nach Rückmeldung vom echten Gerät.
+- [–] Touch-Steuerung: Knopfgrößen und weitere Anpassungen nach Rückmeldung vom echten Gerät – zurückgestellt (Projektinhaber 13.12.2026).
 ## P8 Optik, Animation und Begleiter (Auswahl Projektinhaber 08.12.2026)
 Ziel: realistischer wirken, ohne das Spiel komplizierter zu machen. Eigene Modelle (Weg A), keine externen 3D-Dateien. Alles gilt für Host und Gäste.
 - [x] Figuren 01: neue Proportionen und Formen für Spieler, Bewohner und Zombies (kleinerer Kopf, längere Beine, zulaufende Glieder, Hände mit Fingern, Kleidung mit Kragen/Taschen, Gesicht); Zombies mit zerrissener Kleidung und fahler Haut, Typen klar unterscheidbar (Läufer dürr, Brute massig, Kreischer mit offenem Kiefer).
