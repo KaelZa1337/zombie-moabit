@@ -833,3 +833,18 @@ test('basis 05: infirmary, dog yard, razor wire, wall repairs, party, trap previ
  const g={x:0,y:-210,hp:50,slow:0};g.x=10;f(g,1);assert.equal(g.slow,0,'gate passage stays free');
  c.base.b.wall=1;const k={x:120,y:-210,hp:50,slow:0};f(k,1);assert.equal(k.slow,0,'no wire below wall level 2');
 });
+
+test('kampf 05 + ui 04: axe, shovel, crowbar, achievements with badges, what can I build', () => {
+ assert.match(h,/WPN\.crowbar=\{n:'Brecheisen'/,'crowbar');assert.match(h,/WPN\.shovel=\{n:'Schaufel'/,'shovel');assert.match(h,/WPN\.axe=\{n:'Feuerwehraxt'/,'axe');
+ for(const w of ['crowbar','shovel','axe'])assert.match(h,new RegExp("case'"+w+"':B\\("),w+' model');
+ assert.match(h,/meleeKB=hv0\.kb\|\|/,'weapon knockback');
+ assert.match(h,/if\(!hasCrow\(\)&&!\(T\.pick>0\)\)/,'crowbar weapon opens locked doors');
+ assert.match(h,/o\.t==='tree'\?\(eqWb\(\)==='axe'\?\.38:\.55\)/,'axe chops faster');
+ assert.match(h,/const ACH=\[\['k10'/,'achievement list');
+ assert.match(h,/tipsUpd\(\);achUpd\(\)\}/,'achievements are checked');
+ assert.match(h,/if\(!me\.ach\|\|typeof me\.ach!=='object'/,'achievements are kept in the save');
+ assert.equal((h.match(/ab:clamp\(s\.ab\|0,0,99\),dj:/g)||[]).length,2,'both transports read the badge count');
+ assert.match(h,/\(p\.ab\?' · 🏅'\+p\.ab:''\)/,'badge count at the teammate name');
+ assert.match(h,/function canBuildH\(\)/,'what can I build');
+ assert.match(h,/if\(T2==='bld'\)h\+=canBuildH\(\)\+baseH\(\);/,'build list in the base tab');
+});

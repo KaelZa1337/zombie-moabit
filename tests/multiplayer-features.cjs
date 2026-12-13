@@ -503,6 +503,20 @@ const poll = (fn,timeout=20000) => expect.poll(fn,{timeout,intervals:[50]});
   assert.equal(await guest.evaluate(()=>__zdbg().trapPv),null);
   await host.bringToFront();
   console.log('Host and guest share infirmary, dog yard and razor wire; guest sees wall repairs, the party with fireworks, the trap preview; host sees the guest dog train.');
+  // 3au. Kampf 05 + UI 04: Der Host nimmt die Schaufel – der Gast sieht sie in der Hand der Host-Figur. Der Gast schaltet Erfolge frei – der Host sieht die Abzeichen-Zahl am Namen.
+  // Beim Gast zeigt die Base-Seite „Was kann ich bauen?“.
+  const hw5=await host.evaluate(()=>{const d=__zdbg(),o=d.me.inv[0].b;d.me.inv[0].b='shovel';return o});
+  await guest.bringToFront();
+  await poll(()=>guest.evaluate(()=>{const d=__zdbg();for(const [id,p] of d.peers){if(p.lob)continue;const f=d.W3.figs.get('p'+id);return f?f.userData.wk:'nofig'}return 'none'}),30000).toBe('shovel');
+  await guest.evaluate(()=>{const d=__zdbg();d.me.kills=Math.max(d.me.kills|0,260);d.achUpd()});
+  assert.ok(await guest.evaluate(()=>__zdbg().achN()>=2),'guest unlocked achievements');
+  await guest.evaluate(()=>{openSheet('base')});await guest.waitForTimeout(800);
+  assert.equal(await guest.evaluate(()=>!!document.querySelector('#body .cbd summary')&&/Was kann ich bauen/.test(document.querySelector('#body .cbd summary').textContent)),true,'guest sees what can be built');
+  await guest.evaluate(()=>{closeAll();document.querySelector('#scrim').classList.remove('on')});await guest.waitForTimeout(800);
+  await host.bringToFront();
+  await poll(()=>host.evaluate(()=>{const g=[...__zdbg().peers.values()].find(p=>!p.lob);return g?g.ab|0:0}),30000).toBeGreaterThan(1);
+  await host.evaluate(o=>{__zdbg().me.inv[0].b=o},hw5);
+  console.log('Guest sees the host shovel, host sees the guest achievement badge count, guest sees the build list.');
   const kz=await host.evaluate(()=>{const d=__zdbg(),g=[...d.peers.values()].find(p=>!p.lob);let sx=g.x+80,sy=g.y;for(let k=0;k<16;k++){const a=k/16*Math.PI*2,x=g.x+Math.cos(a)*80,y=g.y+Math.sin(a)*80;if(d.freeC(x,y,14)){sx=x;sy=y;break}}const z=d.mkZ('walker',sx,sy,1,true);z.rise=1;z.hp=z.max=1e7;z.sp=0;d.zs.push(z);window.__kz=z;return z.id});
   try{await poll(()=>guest.evaluate(id=>__zdbg().zs.some(q=>q.id===id&&!q.dead),kz),30000).toBe(true)}catch(e){console.log('DIAG',kz,await host.evaluate(()=>{const d=__zdbg(),z=window.__kz,g=[...d.peers.values()].find(p=>!p.lob);return JSON.stringify({z:[z.id,z.x,z.y,z.dead,z.rise],g:[g.x,g.y],me:[d.P.x,d.P.y],n:d.zs.length,ph:d.phase})}),await guest.evaluate(()=>{const d=__zdbg();return JSON.stringify({me:[d.P.x,d.P.y],ids:d.zs.slice(-5).map(q=>[q.id,q.x|0,q.y|0,q.dead]),n:d.zs.length})}));throw e}
   await guest.evaluate(id=>{const d=__zdbg(),z=d.zs.find(q=>q.id===id);d.mKB=20;d.hurtZ(z,1,true,1,0);d.mKB=0},kz);
