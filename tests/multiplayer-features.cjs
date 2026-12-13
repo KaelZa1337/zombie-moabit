@@ -548,7 +548,7 @@ const poll = (fn,timeout=20000) => expect.poll(fn,{timeout,intervals:[50]});
   assert.equal(await guest.evaluate(()=>/Testbewohner: Erledige 3 Zombies/.test(document.querySelector('#body').textContent)),true,'guest sees the survivor task in Ziele');
   await guest.keyboard.press('Escape');await guest.evaluate(()=>{closeAll();document.querySelector('#scrim').classList.remove('on')});
   await guest.evaluate(()=>__zdbg().w5Kill(3));
-  await poll(()=>guest.evaluate(id=>(__zdbg().me.sqd||[]).includes(id),sqid),30000).toBe(true);
+  try{await poll(()=>guest.evaluate(id=>(__zdbg().me.sqd||[]).includes(id),sqid),30000).toBe(true)}catch(e){const sd=()=>{const d=__zdbg();return JSON.stringify({sq:d.base.sq,sqd:d.me.sqd,w5K:d.w5N,dead:d.P.dead,ph:d.phase,st:typeof started!=='undefined'?started:'?'})};console.log('DIAG3av',sqid,'guest',await guest.evaluate(sd),'host',await host.evaluate(sd));throw e}
   await host.bringToFront();
   await poll(()=>host.evaluate(id=>(__zdbg().me.sqd||[]).includes(id),sqid),30000).toBe(true);
   await guest.bringToFront();
