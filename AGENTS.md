@@ -1,4 +1,14 @@
 # Zombie Moabit
+## Arbeitsstil (Projektinhaber, Token sparen)
+- Antworten auf Deutsch, maximal 3 Zeilen. Kein Plan vorab, keine Zwischenberichte, keine Zusammenfassungen von Gelesenem.
+- Einfach umsetzen. Nur nachfragen bei echten Designentscheidungen oder destruktiven Aktionen.
+- Dateien nie komplett lesen: grep und gezielte Zeilenbereiche. Nichts doppelt lesen.
+- Pro Auftrag ein Paket: umsetzen, Schnelltests, einmal tests/full-check.sh, CHANGELOG-Zeile, Cache erhöhen, auf main mergen, pushen.
+- Abschluss nur: "Live: <Paket> · Tests grün" oder "Blockiert: <Grund in einem Satz>".
+- Rote CI oder wackelige Tests: höchstens 2 Reparaturversuche, dann Grund melden und weitermachen. Keine Serien von Diagnose-Commits.
+- Kein erneuter Volltest nach kleinen Fixes, nur der betroffene Test.
+- Mehrere Wünsche in einer Nachricht: alle nacheinander abarbeiten, am Ende eine gemeinsame Zeile pro Paket.
+
 Arbeite auf develop/live-stabilisierung. Automatisches Live-Stellen (Freigabe des Projektinhabers vom 07.12.2026): Nach jeder abgeschlossenen Änderung mit bestandener voller Prüfung (siehe Tempo-Regel) den Cache-Namen in sw.js erhöhen (const C='zombie-moabit-…'), auf develop/live-stabilisierung committen, develop/live-stabilisierung in main mergen und beide Branches pushen. main ist die Live-Seite (GitHub Pages, https://kaelza1337.github.io/zombie-moabit/). Schlagen Prüfungen fehl: nicht mergen, erst beheben. Mehrspieler-Pflicht (Projektinhaber, 07.12.2026): Jede Änderung gilt für das ganze Spiel, also immer auch für Mehrspieler (Host und Gäste, sichtbar bei allen Beteiligten). Vor jedem Merge automatisch mit tests/multiplayer-smoke.cjs und tests/multiplayer-features.cjs prüfen; neue sichtbare Funktionen erhalten dort einen Host/Gast-Prüfschritt. index.html nie komplett lesen, gezielt mit grep/Zeilenbereichen arbeiten. Bestehende Funktionen und Spielstände erhalten. Kein eigener Gameserver.
 
 ## Verbindlicher Ablauf
