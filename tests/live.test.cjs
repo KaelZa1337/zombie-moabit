@@ -457,6 +457,10 @@ test('merge 01: material, crowbar, stronger regen, merged buildings — old save
  assert.doesNotMatch(h,/cr:\{metal:\d+,cloth:/);assert.doesNotMatch(h,/const WPN=\{bat:/);assert.match(h,/const OLDW=\{bat:'crowbar',/);assert.match(h,/WPN\.crowbar=\{n:'Brecheisen',t:1,ty:'m',d:17,r:\.5,ra:60,/);
  assert.match(h,/regen:1\.2\*sk\('reg'\)/);assert.match(h,/b\.b\.housing=b\.b\.barracks=h;b\.b\.market=b\.b\.armory=m/);assert.match(h,/Object\.keys\(BLD\)\.filter\(k=>!BLD\[k\]\.hid\)/);
 });
+test('base decor 02: base decoration heights follow the bigger figures',()=>{
+ assert.match(h,/const BDK=1\.4;function mgK\(b,g,x,y,z,rx,ry,rz,sx,sy,sz,c\)\{return mgAdd\(b,g,x,y\*BDK,z,rx,ry,rz,sx,sy\*BDK,sz,c\)\}/);
+ const a=h.indexOf('function baseDress(st,scn){'),src=h.slice(a,h.indexOf('\nfunction updBaseDress',a));assert.ok(!/[^a-zA-Z]mgAdd\(/.test(src),'all base decor goes through the height scale');assert.match(src,/bul=\(x,y,z,c\)=>BUL\.push\(x,y\*BDK,z,c\)/);
+});
 test('quick bar 01: weapon swap, eat & drink and heal straight from the HUD and keys 1–3',()=>{
  for(const id of ['qW','qE','qM'])assert.match(h,new RegExp('<button class="qb" id="'+id+'"'),id+' button in the HUD bar');
  assert.match(h,/for\(const \[id,a\] of \[\['#qW','swap'\],\['#qE','qeat'\],\['#qM','med'\]\]\)/,'buttons run the same actions as the menu');

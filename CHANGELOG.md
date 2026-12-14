@@ -1,6 +1,7 @@
 # Entwicklungschronik
 Geprüfte Änderungen gehen seit 07.12.2026 automatisch live (main). Auswahl aus bisherigen Projektarbeiten; Git-Historie ist maßgeblich.
 ## Welt und Begleiter
+- Base-Deko 02 (Auftrag Projektinhaber): Die Base-Deko ist an die größeren Figuren angepasst – alle Höhen ×1,4, Lichterketten, Planen, Wäscheleine, Laternen, Flutlichter und Fahne hängen über Kopfhöhe.
 - Zusammenlegen 01 (R2/R7/R8/R27): Chemikalien und Stoff sind ein Rohstoff „Material“ (1:1, alte Bestände werden addiert); Baseballschläger geht im Brecheisen auf (Schläger-Werte, öffnet Türen, alte Schläger werden umgewandelt); Regeneration doppelt so stark (1,2 HP/s je Punkt); Kaserne in Unterkünften und Waffenlager im Markt (Markt bis Stufe 5, höhere Stufe zählt). Mehrspieler-Schritt 3ay.
 - Welt 06 (G7/G25/G22/H21): eingeschlagene Schaufenster mit Scherben vor Läden; Autowracks mit offener Tür und verstreutem Gepäck; leichte Schmerz-Unschärfe bei Treffern/wenig Leben (abschaltbar); Ruhm im Kiez (gemeinsam für alle Spieler) aus Rettungen, Lagern und Wellen – Händler bis 15 % billiger, eigene Sprüche, ab „Respektiert“ bringen Nachbarn nach jeder Welle Essen und Wasser. Mehrspieler-Schritt 3ax.
 - Balance 01: höchstens 3 Zombie-Laute gleichzeitig; Blutflecken vor allem an Eingängen; Auto-Zielen als Option (Standard aus); kein Wegwerf-Kleidungsloot mehr; 2 statt 3 Tagesaufträge mit ~1,5× Belohnung; kürzere Rettungswege (max. 800); Zufallsereignisse ~1,5× seltener.
