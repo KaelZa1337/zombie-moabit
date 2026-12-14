@@ -288,9 +288,11 @@ const poll = (fn,timeout=20000) => expect.poll(fn,{timeout,intervals:[50]});
   await poll(()=>host.evaluate(()=>[...__zdbg().peers.values()].find(p=>!p.lob).hp),20000).toBeGreaterThan(hp0);
   console.log('Guest used the quick bar (weapon swap, heal) and the host saw both.');
   // 3s. Zielvorschau 01: Ein Zombie des Hosts direkt vor dem Gast wird beim Gast als Ziel der Zielhilfe markiert.
+  await guest.evaluate(()=>setOptDev('aim',1));
   await host.evaluate(()=>{const d=__zdbg(),g=[...d.peers.values()].find(p=>!p.lob),z=d.mkZ('walker',g.x+Math.cos(g.d||0)*40,g.y+Math.sin(g.d||0)*40,1,true);z.rise=1;z.hp=z.max=1e7;z.sp=0;d.zs.push(z);window.__az=z});
   await poll(()=>guest.evaluate(()=>{const d=__zdbg();return !!(d.P.aimPv&&d.W3.aimPvM&&d.W3.aimPvM.some(m=>m.visible))}),20000).toBe(true);
   await host.evaluate(()=>{const d=__zdbg(),i=d.zs.indexOf(window.__az);if(i>=0)d.zs.splice(i,1)});
+  await guest.evaluate(()=>setOptDev('aim',0));
   console.log('Guest saw the aim preview ring on a host zombie in front.');
   // 3t. Ausbau 01 + Bewohner 02: Ausbaustufen des Hosts sieht der Gast als dieselben Gebäudemodelle; Bewohner arbeiten beim Gast sichtbar mit Werkzeug.
   const vc0=await guest.evaluate(()=>__zdbg().baseVC());
@@ -571,7 +573,7 @@ const poll = (fn,timeout=20000) => expect.poll(fn,{timeout,intervals:[50]});
    await pg.evaluate(()=>{const d=__zdbg();d.me.hun=95});
    const wb=await pg.evaluate(()=>{const d=__zdbg();return [d.wallBusN,(d.base.b.wall|0)<=4?1:0]});
    assert.equal(wb[0],wb[1],'exactly one school bus in the scrap wall');
-   await pg.evaluate(()=>openSheet('opt'));{const g0=await pg.evaluate(()=>__zdbg().gt);await pg.waitForTimeout(900);assert.ok(await pg.evaluate(g=>__zdbg().gt>g,g0),'no pause in multiplayer while the menu is open')}await pg.waitForTimeout(300);assert.equal(await pg.evaluate(()=>!!document.querySelector('#body #optMore')),true,'help and reset in a submenu');await pg.evaluate(()=>closeAll());
+   await pg.evaluate(()=>openSheet('opt'));{const g0=await pg.evaluate(()=>__zdbg().gt);await pg.waitForTimeout(900);assert.ok(await pg.evaluate(g=>__zdbg().gt>g,g0),'no pause in multiplayer while the menu is open')}await pg.waitForTimeout(300);assert.equal(await pg.evaluate(()=>!!document.querySelector('#body #optMore')),true,'help and reset in a submenu');assert.equal(await pg.evaluate(()=>{const b=document.querySelector('#body [data-a="opt:aim"]');return b&&b.textContent}),'Aus','auto-aim option visible and off by default for host and guest');await pg.evaluate(()=>closeAll());
   }
   await guest.bringToFront();
   const gPos1=await guest.evaluate(()=>{const d=__zdbg(),o=[d.P.x,d.P.y];d.P.x=d.BX+d.BH+260;d.P.y=d.BY;d.P.hp=(d.S().maxHp||100)*.2;return o});

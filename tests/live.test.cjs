@@ -432,12 +432,18 @@ test('animations 02: own gait per zombie type, idle look-around and step dust fo
  assert.match(h,/u\.head\.rotation\.y\+=\(Math\.sin\(q\)\*\.55/,'idle figures look around');
 });
 test('aim preview 01: shows beforehand which zombie the aim assist would pick, with the same rules',()=>{
- assert.match(h,/function gunAim\(wd\)\{const z=gunPick\(wd\);if\(z\)\{P\.dir=Math\.atan2/,'shooting still turns to the same pick');
+ assert.match(h,/function gunAim\(wd\)\{if\(!OPT\('aim'\)\)return null;const z=gunPick\(wd\);if\(z\)\{P\.dir=Math\.atan2/,'shooting still turns to the same pick, only with auto-aim on');
  const a=h.indexOf('function aimPreview()'),src=h.slice(a,h.indexOf('\n',h.indexOf('let best=null',a)));assert.ok(a>0);
  assert.match(src,/if\(wd\.ty==='r'\)\{[^}]*return null;return gunPick\(wd\)\}/,'guns use gunPick and need ammo');
  assert.match(src,/if\(d>wd\.ra\+z\.r\+14\)continue;const da=angD\(Math\.atan2\(z\.y-P\.y,z\.x-P\.x\),P\.dir\),sc=d\+da\*40;if\(da<1\.9/,'melee preview uses the meleeSwing reach and cone');
  assert.match(h,/function meleeSwing\(st,wd\)\{[^\n]*if\(d>wd\.ra\+z\.r\+14\)continue;[^\n]*sc=d\+da\*40;if\(da<1\.9/,'meleeSwing unchanged');
  assert.match(h,/if\(!\(st\.frame%5\)\)P\.aimPv=aimPreview\(\);/);
+});
+test('balance 01: voice cap, auto-aim option (default off), no junk loot, 2 bigger dailies, shorter rescue walks, rarer events',()=>{
+ assert.match(h,/MV=MV\.filter\(e=>e>n0\);if\(MV\.length>=3\)return;/);
+ assert.match(h,/goal:1,aim:0\}/);assert.match(h,/t\('aim','Auto-Zielen'/);assert.match(h,/if\(best&&OPT\('aim'\)\)P\.dir=/);assert.match(h,/function aimPreview\(\)\{if\(!OPT\('aim'\)/);
+ assert.match(h,/d\.t>=1&&d\.t<=maxT\)/);assert.match(h,/for\(let i=1;i<3&&pool\.length;i\+\+\)/);assert.match(h,/BX,BY\)<800\);/);
+ assert.match(h,/supT=rr\(450,630\)/);assert.match(h,/bfT=rr\(450,720\)/);assert.match(h,/DR=blds\.filter\(b=>b\.ent&&b\.door\)/);
 });
 test('quick bar 01: weapon swap, eat & drink and heal straight from the HUD and keys 1–3',()=>{
  for(const id of ['qW','qE','qM'])assert.match(h,new RegExp('<button class="qb" id="'+id+'"'),id+' button in the HUD bar');
@@ -623,7 +629,7 @@ test('houses 03 + sidewalk 03: houses keep their shape when streets widen, pavem
  assert.match(h,/if\(!best\|\|best\[0\]<=0\|\|best\[0\]>110\)continue;/,'only for facades near a street');
 });
 test('usability 01: calm HUD, one place label at a time, goal arrow, setup wizard once',()=>{
- assert.match(h,/eco:1,sh:1,hudS:1,goal:1\};/,'calm HUD and goal arrow on by default');
+ assert.match(h,/eco:1,sh:1,hudS:1,goal:1(,aim:0)?\};/,'calm HUD and goal arrow on by default');
  assert.match(h,/sh\('#hunb',me\.hun<50,'hun',me\.hun,1\);sh\('#thib',me\.thi<50,'thi',me\.thi,1\);sh\('#xpb',false,'xp',/,'hunger and thirst only when low, xp/bag/dog when they change');
  assert.match(h,/sh\('#bagb',bq>=\.75,'bag'/,'nearly full backpack stays visible');
  assert.match(h,/#me \.hq\{display:none!important\}/,'hidden rows');
