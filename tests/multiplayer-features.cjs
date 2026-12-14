@@ -273,7 +273,7 @@ const poll = (fn,timeout=20000) => expect.poll(fn,{timeout,intervals:[50]});
   await host.evaluate(()=>{const d=__zdbg(),i=d.zs.indexOf(window.__bz);if(i>=0)d.zs.splice(i,1)});
   console.log('Guest saw step dust from the host brute.');
   // 3r. Schnellzugriffe 01: Gast wechselt per HUD-Knopf die Waffe und heilt sich; der Host sieht die neue Waffe und das höhere Leben.
-  const gw=await guest.evaluate(()=>{const d=__zdbg(),cur=d.item(d.me.eq.w),isR=cur&&d.idef(cur).ty==='r',b=isR?'bat':'pistol';d.me.inv.push({id:'qtest',k:'w',b,r:1,u:0});d.me.med=1;d.P.hp=d.S().maxHp*.3;return b});
+  const gw=await guest.evaluate(()=>{const d=__zdbg(),cur=d.item(d.me.eq.w),isR=cur&&d.idef(cur).ty==='r',b=isR?'crowbar':'pistol';d.me.inv.push({id:'qtest',k:'w',b,r:1,u:0});d.me.med=1;d.P.hp=d.S().maxHp*.3;return b});
   await poll(()=>guest.evaluate(()=>document.querySelector('#qW').classList.contains('off')),5000).toBe(false);
   const gw0=await guest.evaluate(()=>{const d=__zdbg(),c=d.item(d.me.eq.w);return c?d.idef(c).ty==='r':false});
   await guest.locator('#qW').click();
@@ -590,6 +590,12 @@ const poll = (fn,timeout=20000) => expect.poll(fn,{timeout,intervals:[50]});
    for(const pg of [host,guest]){await pg.bringToFront();await poll(()=>pg.evaluate(()=>__zdbg().fameT()),20000).toBe(2);await pg.evaluate(()=>openSheet('npc'));assert.match(await pg.evaluate(()=>document.querySelector('#body').textContent),/Ruhm im Kiez: Respektiert/);await pg.evaluate(()=>closeAll())}
    await host.evaluate(()=>op(B=>{B.fame=0}));await host.bringToFront();
    console.log('Host and guest see the same broken shop windows and wrecks; shared fame rises from a guest deed, both see the same tier.')}
+  // 3ay. Zusammenlegen 01: Stoff wird beim Host zu Material, Waffenlager/Kaserne folgen Markt/Unterkünften – der Gast sieht dieselben Werte und kein eigenes Waffenlager im Baumenü.
+  {await host.bringToFront();const hv=await host.evaluate(()=>{const d=__zdbg();op(B=>{B.res.cloth=5;B.b.armory=Math.max(B.b.market|0,2)});return [d.base.res.cloth|0,d.base.b.market,d.base.b.armory,d.base.b.barracks===d.base.b.housing]});
+   assert.equal(hv[0],0,'cloth folded into material');assert.equal(hv[1],hv[2]);assert.ok(hv[3]);
+   await guest.bringToFront();await poll(()=>guest.evaluate(m=>{const d=__zdbg();return (d.base.res.cloth|0)===0&&d.base.b.market===m&&d.base.b.armory===m},hv[1]),20000).toBe(true);
+   await guest.evaluate(()=>openSheet('bld'));assert.equal(await guest.evaluate(()=>/Markt \(Waffen\)|Waffenlager|Kaserne/.test(document.querySelector('#body .bgrid')?.textContent||'')),false,'no separate armory or barracks in the guest build menu');await guest.evaluate(()=>closeAll());await host.bringToFront();
+   console.log('Material merge and merged buildings show the same for host and guest.')}
   const kz=await host.evaluate(()=>{const d=__zdbg(),g=[...d.peers.values()].find(p=>!p.lob);let sx=g.x+80,sy=g.y;for(let k=0;k<16;k++){const a=k/16*Math.PI*2,x=g.x+Math.cos(a)*80,y=g.y+Math.sin(a)*80;if(d.freeC(x,y,14)){sx=x;sy=y;break}}const z=d.mkZ('walker',sx,sy,1,true);z.rise=1;z.hp=z.max=1e7;z.sp=0;d.zs.push(z);window.__kz=z;return z.id});
   try{await poll(()=>guest.evaluate(id=>__zdbg().zs.some(q=>q.id===id&&!q.dead),kz),30000).toBe(true)}catch(e){console.log('DIAG',kz,await host.evaluate(()=>{const d=__zdbg(),z=window.__kz,g=[...d.peers.values()].find(p=>!p.lob);return JSON.stringify({z:[z.id,z.x,z.y,z.dead,z.rise],g:[g.x,g.y],me:[d.P.x,d.P.y],n:d.zs.length,ph:d.phase})}),await guest.evaluate(()=>{const d=__zdbg();return JSON.stringify({me:[d.P.x,d.P.y],ids:d.zs.slice(-5).map(q=>[q.id,q.x|0,q.y|0,q.dead]),n:d.zs.length})}));throw e}
   await guest.evaluate(id=>{const d=__zdbg(),z=d.zs.find(q=>q.id===id);d.mKB=20;d.hurtZ(z,1,true,1,0);d.mKB=0},kz);

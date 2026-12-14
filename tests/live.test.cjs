@@ -451,6 +451,12 @@ test('world 06: broken shop windows, open wreck doors with luggage, optional pai
  assert.match(h,/const fameT0=f=>f>=70\?3:f>=30\?2:f>=10\?1:0;/);assert.match(h,/\{const x=\(b\.fame\|0\)-\(a\.fame\|0\);if\(x\)d\.fame=x\}/);assert.match(h,/if\(\+d\.fame>0\)B\.fame=\(B\.fame\|0\)\+Math\.min\(5,\+d\.fame\|0\);/);
  assert.equal((h.match(/\(wk\('armory'\)\?\.8:1\)\*fameK\(\)\)/g)||[]).length,3,'fame discount on gear and ammo');
 });
+test('merge 01: material, crowbar, stronger regen, merged buildings — old saves migrate',()=>{
+ assert.match(h,/chem:'Material',cloth:'Material'/);assert.match(h,/function dropRes\(r,n,x,y,net=true\)\{if\(r==='cloth'\)r='chem';/);
+ assert.match(h,/if\(b&&b\.res&&b\.res\.cloth\)\{b\.res\.chem=\(\+b\.res\.chem\|\|0\)\+\(\+b\.res\.cloth\|\|0\);b\.res\.cloth=0\}/);assert.match(h,/if\(me\.bag\.cloth\)\{me\.bag\.chem=/);
+ assert.doesNotMatch(h,/cr:\{metal:\d+,cloth:/);assert.doesNotMatch(h,/const WPN=\{bat:/);assert.match(h,/const OLDW=\{bat:'crowbar',/);assert.match(h,/WPN\.crowbar=\{n:'Brecheisen',t:1,ty:'m',d:17,r:\.5,ra:60,/);
+ assert.match(h,/regen:1\.2\*sk\('reg'\)/);assert.match(h,/b\.b\.housing=b\.b\.barracks=h;b\.b\.market=b\.b\.armory=m/);assert.match(h,/Object\.keys\(BLD\)\.filter\(k=>!BLD\[k\]\.hid\)/);
+});
 test('quick bar 01: weapon swap, eat & drink and heal straight from the HUD and keys 1–3',()=>{
  for(const id of ['qW','qE','qM'])assert.match(h,new RegExp('<button class="qb" id="'+id+'"'),id+' button in the HUD bar');
  assert.match(h,/for\(const \[id,a\] of \[\['#qW','swap'\],\['#qE','qeat'\],\['#qM','med'\]\]\)/,'buttons run the same actions as the menu');
