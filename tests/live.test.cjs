@@ -622,6 +622,26 @@ test('houses 03 + sidewalk 03: houses keep their shape when streets widen, pavem
  assert.match(h,/Gehweg 03: Die Fläche zwischen Fassade und Gehweg wird gepflastert/,'strip between facade and sidewalk is paved');
  assert.match(h,/if\(!best\|\|best\[0\]<=0\|\|best\[0\]>110\)continue;/,'only for facades near a street');
 });
+test('usability 01: calm HUD, one place label at a time, goal arrow, setup wizard once',()=>{
+ assert.match(h,/eco:1,sh:1,hudS:1,goal:1\};/,'calm HUD and goal arrow on by default');
+ assert.match(h,/sh\('#hunb',me\.hun<50,'hun',me\.hun,1\);sh\('#thib',me\.thi<50,'thi',me\.thi,1\);sh\('#xpb',false,'xp',/,'hunger and thirst only when low, xp/bag/dog when they change');
+ assert.match(h,/sh\('#bagb',bq>=\.75,'bag'/,'nearly full backpack stays visible');
+ assert.match(h,/#me \.hq\{display:none!important\}/,'hidden rows');
+ assert.match(h,/if\(OPT\('hudS'\)&&document\.querySelector\('#me \.hq'\)\)\{hudQ\.peek=performance\.now\(\)\+6000;hud\(\);return\}/,'tap shows every row for 6 s first');
+ assert.match(h,/function plabFlush\(\)\{if\(PLB\.length&&!\(near&&P\.dead<=0\)\)/,'only the nearest place label, none while an action hint is shown');
+ assert.match(h,/\(st\.o\?txt:plab\(/,'occupied places stay visible as a warning');
+ assert.match(h,/drawW5\(\);plabFlush\(\);/,'flushed once per frame');
+ assert.match(h,/if\(!ib\)\{if\(phase==='night'\)G=\{\.\.\.B0,n:'Zur Base – Nacht'\};else if\(tn<75&&!tutCalm\(\)\)/,'goal: home at night or before it');
+ assert.match(h,/else if\(P\.hp<st\.maxHp\*\.3\)G=\{\.\.\.B0,n:'Zur Base – heilen'\};else if\(st\.cap>0&&bagSum\(\)>=st\.cap\)/,'goal: home when hurt or the bag is full');
+ assert.match(h,/if\(d>60&&d<bd\)\{bd=d;b=q\}/,'otherwise the next place with loot');
+ assert.match(h,/<div id="goalT"><\/div>/,'goal text under the compass');
+ assert.match(h,/setupShow\(0\);\/\* Bedienung 01: nur einmal pro Gerät/,'setup wizard only once per device');
+});
+test('wall 05: no vehicles under the scrap wall, exactly one school bus replaces a wall piece',()=>{
+ assert.match(h,/if\(!busD&&rest>=57&&s3>=len\*\.2\)\{busD=1;pl=56;if\(ds&&hh\(q\*1\.37\)<ds\*\.19\)rubble\(s3\+pl\/2,pl,q\);else bus\(s3\+pl\/2,q\);ptop=0\}/,'one bus, nothing stacked on it');
+ assert.doesNotMatch(h,/ptop=car\(|const car=\(sc,q\)=>/,'no small cars under the wall');
+ assert.match(h,/const bus=\(sc,q\)=>\{const \[x,y\]=at\(sc\),c=shade\('#f0b400'/,'school bus yellow');
+});
 test('dog 02: roams a small radius around the player, sniffs, moves smoothly, others see it',()=>{
  assert.match(h,/const ang=run\?P\.dir\+\(Math\.random\(\)<\.5\?-1:1\)\*rr\(\.7,2\.6\):rr\(0,6\.283\),rad=run\?rr\(26,52\):rr\(30,78\)/,'new spot to the side while running, all around while standing');
  assert.match(h,/freeC\(x,y,8\)&&isUG\(x\)===isUG\(P\.x\)&&los\(P\.x,P\.y,x,y,2\)/,'only reachable spots in sight of the player');

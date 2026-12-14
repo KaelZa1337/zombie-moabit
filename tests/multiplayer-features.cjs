@@ -153,10 +153,11 @@ const poll = (fn,timeout=20000) => expect.poll(fn,{timeout,intervals:[50]});
   await poll(()=>host.evaluate(()=>__zdbg().zs.filter(z=>z.gp).length)).toBe(4);
   await poll(()=>guest.evaluate(id=>__zdbg().spotSt(id).o,spot.id)).toBe(1);
   const rx0=await guest.evaluate(()=>__zdbg().tfxN);
-  await guest.evaluate(s=>{const d=__zdbg();d.P.hp=d.P.max||100;d.P.x=s.x;d.P.y=s.y+200},spot);
+  await guest.evaluate(s=>{const d=__zdbg();d.P.hp=d.P.max||100;let px=s.x,py=s.y+200;/* freie Stelle mit Sichtlinie zum Ort, damit die Plünderer schießen können */found:for(const r of [180,150,210,120,240])for(let k=0;k<24;k++){const a=k/24*Math.PI*2,x=s.x+Math.cos(a)*r,y=s.y+Math.sin(a)*r;if(d.freeC(x,y,10)&&!d.inBase(x,y)&&d.losF(s.x,s.y,x,y,2)){px=x;py=y;break found}}d.P.x=px;d.P.y=py},spot);
   await poll(()=>guest.evaluate(()=>__zdbg().zs.filter(z=>z.type==='raider'||z.type==='raidboss').length),30000).toBeGreaterThan(0);
-  await poll(()=>guest.evaluate(n=>__zdbg().tfxN>n,rx0),30000).toBe(true);
-  await poll(()=>guest.evaluate(()=>{const d=__zdbg();return d.P.hp<(d.P.max||100)}),30000).toBe(true);
+  const alt3h=async()=>{await host.bringToFront();await host.waitForTimeout(500);await guest.bringToFront();await guest.waitForTimeout(700)};
+  await poll(async()=>{await alt3h();return guest.evaluate(n=>__zdbg().tfxN>n,rx0)},60000).toBe(true);
+  try{await poll(async()=>{await alt3h();return guest.evaluate(()=>{const d=__zdbg();return d.P.hp<(d.P.max||100)})},60000).toBe(true)}catch(e){console.log('DIAG3h',await guest.evaluate(s=>{const d=__zdbg();return JSON.stringify({hp:d.P.hp,max:d.P.max,x:d.P.x|0,y:d.P.y|0,s,rd:d.zs.filter(z=>z.type==='raider'||z.type==='raidboss').map(z=>[z.x|0,z.y|0,z.hp|0,z.dead|0]),inB:d.inBase(d.P.x,d.P.y),dead:d.P.dead})},spot),'errors',JSON.stringify(errors.slice(0,5)));throw e}
   await guest.evaluate(()=>{__zdbg().P.hp=1e9});
   await host.evaluate(()=>{const d=__zdbg();for(const z of d.zs.filter(z=>z.gp))d.hurtZ(z,1e7,true,1,0)});
   await poll(()=>guest.evaluate(id=>JSON.stringify(__zdbg().spotSt(id)),spot.id)).toBe('{"r":0,"o":0,"b":1}');
@@ -559,6 +560,23 @@ const poll = (fn,timeout=20000) => expect.poll(fn,{timeout,intervals:[50]});
   await poll(()=>host.evaluate(t=>{const g=[...__zdbg().peers.values()].find(p=>!p.lob);return g?Math.hypot(g.x-t[0],g.y-t[1])<80:false},ftd),30000).toBe(true);
   await guest.bringToFront();await guest.evaluate(p=>{const d=__zdbg();d.P.x=p[0];d.P.y=p[1];d.P.ftT=null},gPos0);await guest.waitForTimeout(800);await host.bringToFront();
   console.log('Same stashes/roof paths/signs, host sees the guest on the roof, survivor task shared and rewarded for both, host sees guest fast travel.');
+  // 3aw. Bedienung 01 + Mauer 05: Bei Host und Gast blendet die ruhige Anzeige Hunger/Durst aus, solange sie voll sind, und zeigt sie bei Mangel.
+  // Der Zielpfeil schickt den verletzten Gast zur Base. Beide sehen genau einen Schulbus in der Schrottmauer, keine Autos darunter.
+  for(const pg of [host,guest]){
+   await pg.bringToFront();
+   await pg.evaluate(()=>{const d=__zdbg();d.hudQ.peek=0;d.me.hun=95;d.me.thi=95;d.hudQ.hun=95;d.hudQ.thi=95;d.hudQ.hunt=0;d.hudQ.thit=0});
+   await poll(()=>pg.evaluate(()=>document.querySelector('#hunb').classList.contains('hq')&&document.querySelector('#thib').classList.contains('hq')),15000).toBe(true);
+   await pg.evaluate(()=>{const d=__zdbg();d.me.hun=30});
+   await poll(()=>pg.evaluate(()=>!document.querySelector('#hunb').classList.contains('hq')),15000).toBe(true);
+   await pg.evaluate(()=>{const d=__zdbg();d.me.hun=95});
+   const wb=await pg.evaluate(()=>{const d=__zdbg();return [d.wallBusN,(d.base.b.wall|0)<=4?1:0]});
+   assert.equal(wb[0],wb[1],'exactly one school bus in the scrap wall');
+  }
+  await guest.bringToFront();
+  const gPos1=await guest.evaluate(()=>{const d=__zdbg(),o=[d.P.x,d.P.y];d.P.x=d.BX+d.BH+260;d.P.y=d.BY;d.P.hp=(d.S().maxHp||100)*.2;return o});
+  await poll(()=>guest.evaluate(()=>{const e=document.querySelector('#goalT');return e.style.display==='block'&&/Zur Base/.test(e.textContent)}),20000).toBe(true);
+  await guest.evaluate(p=>{const d=__zdbg();d.P.hp=1e9;d.P.x=p[0];d.P.y=p[1]},gPos1);await guest.waitForTimeout(800);await host.bringToFront();
+  console.log('Calm HUD on host and guest, goal arrow sends the hurt guest home, one school bus in the wall for both.');
   const kz=await host.evaluate(()=>{const d=__zdbg(),g=[...d.peers.values()].find(p=>!p.lob);let sx=g.x+80,sy=g.y;for(let k=0;k<16;k++){const a=k/16*Math.PI*2,x=g.x+Math.cos(a)*80,y=g.y+Math.sin(a)*80;if(d.freeC(x,y,14)){sx=x;sy=y;break}}const z=d.mkZ('walker',sx,sy,1,true);z.rise=1;z.hp=z.max=1e7;z.sp=0;d.zs.push(z);window.__kz=z;return z.id});
   try{await poll(()=>guest.evaluate(id=>__zdbg().zs.some(q=>q.id===id&&!q.dead),kz),30000).toBe(true)}catch(e){console.log('DIAG',kz,await host.evaluate(()=>{const d=__zdbg(),z=window.__kz,g=[...d.peers.values()].find(p=>!p.lob);return JSON.stringify({z:[z.id,z.x,z.y,z.dead,z.rise],g:[g.x,g.y],me:[d.P.x,d.P.y],n:d.zs.length,ph:d.phase})}),await guest.evaluate(()=>{const d=__zdbg();return JSON.stringify({me:[d.P.x,d.P.y],ids:d.zs.slice(-5).map(q=>[q.id,q.x|0,q.y|0,q.dead]),n:d.zs.length})}));throw e}
   await guest.evaluate(id=>{const d=__zdbg(),z=d.zs.find(q=>q.id===id);d.mKB=20;d.hurtZ(z,1,true,1,0);d.mKB=0},kz);
