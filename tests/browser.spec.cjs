@@ -217,3 +217,20 @@ test('the game starts even when the web font host never answers',async({browser}
  expect(errors).toEqual([]);
  await context.close();
 });
+
+test('houses keep their shape after the streets were widened and stand on paved ground',async({page})=>{
+ await page.addInitScript(()=>localStorage.setItem('za_dbg','1'));
+ await page.goto('http://127.0.0.1:8765/',{waitUntil:'domcontentloaded'});
+ await expect(page.locator('#goSolo')).toBeEnabled({timeout:120000});
+ const r=await page.evaluate(()=>{const M=__zdbg().MAP,O=window.__MAP;
+  const mw=p=>{let best=1e9;const n=p.length/2;for(let i=0;i<n;i++){const ax=p[2*i],ay=p[2*i+1],bx=p[(2*i+2)%p.length],by=p[(2*i+3)%p.length],L=Math.hypot(bx-ax,by-ay);if(L<1)continue;const nx=-(by-ay)/L,ny=(bx-ax)/L;let lo=1e9,hi=-1e9;for(let k=0;k<n;k++){const v=p[2*k]*nx+p[2*k+1]*ny;lo=Math.min(lo,v);hi=Math.max(hi,v)}best=Math.min(best,hi-lo)}return best};
+  const ar=p=>{let s=0;const n=p.length/2;for(let i=0;i<n;i++){const j=(i+1)%n;s+=p[2*i]*p[2*j+1]-p[2*j]*p[2*i+1]}return Math.abs(s/2)};
+  const pin=(x,y,p)=>{let c=false;for(let i=0,j=p.length-2;i<p.length;j=i,i+=2){const yi=p[i+1],yj=p[j+1];if((yi>y)!==(yj>y)&&x<(p[j]-p[i])*(y-yi)/(yj-yi)+p[i])c=!c}return c};
+  let a0=0,a1=0,squashed=0;M.b.forEach((q,i)=>{if(!q.p)return;const o=O.b[i].p.map(v=>v*1.35);a0+=ar(o);a1+=ar(q.p);if(mw(q.p)<.6*mw(o))squashed++});
+  const B=M.b.filter(q=>q.p),inside=k=>(M[k]||[]).filter(t=>B.some(q=>pin(t[0],t[1],q.p))).length;
+  return{area:a1/a0,squashed,trees:inside('trees'),bushes:inside('bushes')}});
+ expect(r.area).toBeGreaterThan(.93);
+ expect(r.squashed).toBeLessThanOrEqual(3);
+ expect(r.trees).toBe(0);
+ expect(r.bushes).toBe(0);
+});

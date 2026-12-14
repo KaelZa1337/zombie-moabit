@@ -609,8 +609,18 @@ test('dog 06, kneel 02, bike 02: dog picks up loose resources, kneel on one knee
 test('streets 02: wider streets (buildings pushed back from road centre lines), fewer street trees only on main roads',()=>{
  assert.match(h,/const STW=28,RW=\[86,79,72,65,54,32,18,6\],WSC=1\.35;/,'wider carriageways');
  assert.match(h,/d\[key\]=P2\(d\[key\]\|\|\[\]\);widenStreets\(d\);return d\}/,'applied when the map is loaded');
- assert.match(h,/for\(const q of d\.b\)\{if\(q\.p\)q\.p=MP\(q\.p\);if\(q\.e\)q\.e=MP\(q\.e\)\}/,'buildings and doors move together');
+ assert.match(h,/for\(const q of L\)\{q\.p=cur\.get\(q\);delete q\.o;if\(q\.e\)\{const \[\[t,rg\],tx,ty\]=q\.bt,eD=MP\(q\.e\);q\.e=rg\?q\.e\.map\(\(v,i\)=>v\+t\*\(i%2\?ty:tx\)\):eD\.map\(\(v,i\)=>v\+t\*\(q\.e\[i\]\+\(i%2\?ty:tx\)-v\)\)\}/,'buildings and doors move together');
  assert.match(h,/for\(const r of d\.roads\)\{if\(r\.c>3\)continue;/,'street trees only along main roads');
+});
+test('houses 03 + sidewalk 03: houses keep their shape when streets widen, pavement reaches the facades',()=>{
+ assert.match(h,/for\(const \[t,rg\] of \[\[0,1\],\[\.125,1\],/,'rigid shift of the original shape is tried first, smallest shift first');
+ assert.match(h,/if\(!bD&&inB\(C\)\)continue;if\(near\.some\(\(s,k\)=>sd\(C,s\)<Math\.min\(dD\[k\]-1,s\[4\]\)\)\)continue;if\(L\.some\(r=>r!==q&&ovl\(sh\(C\),cur\.get\(r\)\)&&!ovl\(sh\(D\),DD\.get\(r\)\)\)\)continue;/,'never onto the sidewalk, a neighbour or the base');
+ assert.match(h,/RW\[r\.c\]\/2\+\(r\.c<5\?STW\+13:8\)/,'facade may reach the sidewalk edge');
+ assert.match(h,/for\(let pass=0;pass<3;pass\+\+\)/,'row houses are retried after their neighbours moved');
+ assert.match(h,/FLT=\(\)=>\{for\(const key of \['trees','bushes'\]\)/,'no trees or bushes inside moved houses');
+ assert.match(h,/;FLT&&FLT\(\)\}/,'filter runs after trees were moved');
+ assert.match(h,/Gehweg 03: Die Fläche zwischen Fassade und Gehweg wird gepflastert/,'strip between facade and sidewalk is paved');
+ assert.match(h,/if\(!best\|\|best\[0\]<=0\|\|best\[0\]>110\)continue;/,'only for facades near a street');
 });
 test('dog 02: roams a small radius around the player, sniffs, moves smoothly, others see it',()=>{
  assert.match(h,/const ang=run\?P\.dir\+\(Math\.random\(\)<\.5\?-1:1\)\*rr\(\.7,2\.6\):rr\(0,6\.283\),rad=run\?rr\(26,52\):rr\(30,78\)/,'new spot to the side while running, all around while standing');

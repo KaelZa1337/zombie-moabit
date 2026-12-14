@@ -1,6 +1,8 @@
 # Entwicklungschronik
 Geprüfte Änderungen gehen seit 07.12.2026 automatisch live (main). Auswahl aus bisherigen Projektarbeiten; Git-Historie ist maßgeblich.
 ## Welt und Begleiter
+- 14.12.2026 · Häuser 03 + Gehweg 03 (Auftrag Projektinhaber): Die Straßenverbreiterung hat 24 Häuser zu dünnen Streifen gestaucht, eines davon auf 6 % seiner Fläche. Häuser behalten jetzt ihre Originalform und werden nur so weit verschoben, wie Gehweg, Nachbarhäuser und Base es zulassen. Die Fassade darf dafür bis an den Gehweg rücken. Häuserfläche jetzt 96 % des Originals statt 81 %. Nur noch 2 Häuser sind stärker als 40 % gestaucht, beide liegen zwischen zwei Straßen. Die Fläche zwischen Fassade und Gehweg ist gepflastert statt grün, Bäume und Büsche, die in Häusern stünden, entfallen. Gilt für alle Spieler gleich, da aus den Kartendaten berechnet.
+- 14.12.2026 · CI: Mehrspieler-Schritt 3av meldet Test-Kills sofort, statt auf das 3-Sekunden-Sammelintervall zu warten (die Spielzeit lief im CI-Hintergrund zu langsam).
 - 13.12.2026 · CI (Test): Erweiterte Diagnose für Schritt 3av (Kill-Zähler, Spielzeit, Seitenfehler des Gasts); nur Test-Zugriffe, kein Spielverhalten geändert.
 - 13.12.2026 · CI (Test): Schritte 3ah (Hund bringt Holz) und 3av (Auftragsbelohnung) wechseln Host und Gast im Vordergrund ab, weil die Spielschleife eines Hintergrund-Tabs in der CI stillsteht; Diagnoseausgabe für 3av.
 - 13.12.2026 · CI (Test): Schritt 3av leert vor dem Testauftrag die offenen Aufträge, weil der Host tagsüber selbst welche erzeugt und die Kills des Gasts sonst einem älteren Auftrag zugutekamen.
