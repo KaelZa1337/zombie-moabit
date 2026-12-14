@@ -469,6 +469,10 @@ test('base 06: the base grows with the HQ, wall moves next morning, ring plots, 
  assert.match(h,/function towerShoot\(dt\)\{if\(phase!=='night'\)return;/);assert.match(h,/const stg=\(base\.wl\|0\)>=4;/);assert.match(h,/if\(BH>=bhFor\(3\)-1\)for\(const \[a,c\] of/);
  assert.match(h,/const S=BHM\+24,inS=/,'houses and trees in the future base area are left out');assert.match(h,/st\.dressBH!==BH/);
 });
+test('base 07: buildings move outward with the wall, avenues with lamps, planters and benches, hidden plots stay hidden',()=>{
+ assert.match(h,/const BHC=\(\)=>BH0\+\(BH-BH0\)\*\.6;/);assert.match(h,/lim=BHC\(\)-14/);assert.match(h,/DONER=mkDoner\(\);BSLOT=mkSlots\(\);BUNGC=\{k:'',a:\[\]\}/);
+ assert.match(h,/function ringLay\(k,B,others=\[\]\)/);assert.match(h,/Base 07: Alleen zu den Toren/);assert.match(h,/else if\(!BLD\[o\.k\]\.hid\)\{/);assert.match(h,/if\(!\(l>0\)&&BLD\[o\.k\]\.hid\)continue;/);
+});
 test('quick bar 01: weapon swap, eat & drink and heal straight from the HUD and keys 1–3',()=>{
  for(const id of ['qW','qE','qM'])assert.match(h,new RegExp('<button class="qb" id="'+id+'"'),id+' button in the HUD bar');
  assert.match(h,/for\(const \[id,a\] of \[\['#qW','swap'\],\['#qE','qeat'\],\['#qM','med'\]\]\)/,'buttons run the same actions as the menu');

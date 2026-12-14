@@ -602,9 +602,9 @@ const poll = (fn,timeout=20000) => expect.poll(fn,{timeout,intervals:[50]});
    await host.evaluate(()=>{const d=__zdbg();d.op(B=>{if((B.wl|0)<(B.b.hq|0))B.wl=B.b.hq|0})});const want=await host.evaluate(()=>{const d=__zdbg();return d.bhFor(d.base.wl)});
    await poll(()=>host.evaluate(()=>__zdbg().BH),20000).toBe(want);assert.ok(want>o0[3]);
    await guest.bringToFront();await poll(()=>guest.evaluate(()=>__zdbg().BH),20000).toBe(want);
-   const gk=await guest.evaluate(()=>__zdbg().baseObs.filter(o=>o.lv).map(o=>o.k+':'+Math.round(o.cx)+','+Math.round(o.cy)).join('|'));await host.bringToFront();
-   const hk=await host.evaluate(()=>__zdbg().baseObs.filter(o=>o.lv).map(o=>o.k+':'+Math.round(o.cx)+','+Math.round(o.cy)).join('|'));
-   assert.equal(gk,hk,'same new building plots for host and guest');assert.match(hk,/kitchen/);assert.match(hk,/bgarden/);
+   const gk=await guest.evaluate(()=>__zdbg().baseObs.map(o=>o.k+':'+Math.round(o.cx)+','+Math.round(o.cy)).join('|'));await host.bringToFront();
+   const hk=await host.evaluate(()=>__zdbg().baseObs.map(o=>o.k+':'+Math.round(o.cx)+','+Math.round(o.cy)).join('|'));
+   assert.equal(gk,hk,'same building positions (moved outward) and new plots for host and guest');assert.match(hk,/kitchen/);assert.match(hk,/bgarden/);
    await host.evaluate(o=>{const d=__zdbg();d.op(B=>{B.b.hq=o[0];B.b.store=o[2];B.wl=o[1]})},o0);await host.waitForTimeout(600);
    console.log('Host HQ upgrade moves the wall next morning; the guest sees the same bigger wall and the same new plots.')}
   const kz=await host.evaluate(()=>{const d=__zdbg(),g=[...d.peers.values()].find(p=>!p.lob);let sx=g.x+80,sy=g.y;for(let k=0;k<16;k++){const a=k/16*Math.PI*2,x=g.x+Math.cos(a)*80,y=g.y+Math.sin(a)*80;if(d.freeC(x,y,14)){sx=x;sy=y;break}}const z=d.mkZ('walker',sx,sy,1,true);z.rise=1;z.hp=z.max=1e7;z.sp=0;d.zs.push(z);window.__kz=z;return z.id});
