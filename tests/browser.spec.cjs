@@ -218,7 +218,7 @@ test('the game starts even when the web font host never answers',async({browser}
  await context.close();
 });
 
-test('houses keep their shape after the streets were widened and stand on paved ground',async({page})=>{
+test('houses keep their shape after the streets were widened, stand on paved ground and cannot be walked through',async({page})=>{
  await page.addInitScript(()=>localStorage.setItem('za_dbg','1'));
  await page.goto('http://127.0.0.1:8765/',{waitUntil:'domcontentloaded'});
  await expect(page.locator('#goSolo')).toBeEnabled({timeout:120000});
@@ -228,9 +228,11 @@ test('houses keep their shape after the streets were widened and stand on paved 
   const pin=(x,y,p)=>{let c=false;for(let i=0,j=p.length-2;i<p.length;j=i,i+=2){const yi=p[i+1],yj=p[j+1];if((yi>y)!==(yj>y)&&x<(p[j]-p[i])*(y-yi)/(yj-yi)+p[i])c=!c}return c};
   let a0=0,a1=0,squashed=0;M.b.forEach((q,i)=>{if(!q.p)return;const o=O.b[i].p.map(v=>v*1.35);a0+=ar(o);a1+=ar(q.p);if(mw(q.p)<.6*mw(o))squashed++});
   const B=M.b.filter(q=>q.p),inside=k=>(M[k]||[]).filter(t=>B.some(q=>pin(t[0],t[1],q.p))).length;
-  return{area:a1/a0,squashed,trees:inside('trees'),bushes:inside('bushes')}});
+  let walk=0;const d=__zdbg();for(const b of d.blds){if(b.ent)continue;let n=0,f=0;for(let x=b.x+3;x<b.x+b.w-3;x+=4)for(let y=b.y+3;y<b.y+b.h-3;y+=4){if(!pin(x,y,b.p))continue;n++;if(d.freeC(x,y,1))f++}if(n&&f/n>.1)walk++}
+  return{area:a1/a0,squashed,trees:inside('trees'),bushes:inside('bushes'),walk}});
  expect(r.area).toBeGreaterThan(.93);
  expect(r.squashed).toBeLessThanOrEqual(3);
  expect(r.trees).toBe(0);
  expect(r.bushes).toBe(0);
+ expect(r.walk).toBeLessThanOrEqual(5);
 });

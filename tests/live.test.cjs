@@ -638,9 +638,11 @@ test('usability 01: calm HUD, one place label at a time, goal arrow, setup wizar
  assert.match(h,/setupShow\(0\);\/\* Bedienung 01: nur einmal pro Gerät/,'setup wizard only once per device');
 });
 test('wall 05: no vehicles under the scrap wall, exactly one school bus replaces a wall piece',()=>{
- assert.match(h,/if\(!busD&&rest>=57&&s3>=len\*\.2\)\{busD=1;pl=56;if\(ds&&hh\(q\*1\.37\)<ds\*\.19\)rubble\(s3\+pl\/2,pl,q\);else bus\(s3\+pl\/2,q\);ptop=0\}/,'one bus, nothing stacked on it');
+ assert.match(h,/if\(!busD&&rest>=91&&s3>=len\*\.2\)\{busD=1;pl=90;if\(ds&&hh\(q\*1\.37\)<ds\*\.19\)rubble\(s3\+pl\/2,pl,q\);else bus\(s3\+pl\/2,q\);ptop=0\}/,'one bus, nothing stacked on it');
  assert.doesNotMatch(h,/ptop=car\(|const car=\(sc,q\)=>/,'no small cars under the wall');
- assert.match(h,/const bus=\(sc,q\)=>\{const \[x,y\]=at\(sc\),c=shade\('#f0b400'/,'school bus yellow');
+ assert.match(h,/const bus=\(sc,q\)=>\{const \[x,y\]=at\(sc\),BL=86,W=14,y0=4\.6,Hb=Math\.max\(20,H-7\.5\),c=shade\('#e8a800'/,'large school bus, almost as high as the wall');
+ assert.match(h,/for\(const t of \[-BL\/2-1\.4,BL\/2\+1\.4\]\)\{const \[px,py\]=at\(sc\+t\);mbBox\(b,px,H\/2\+\.5,py,2\.6,H\+1,/,'steel beams join the bus to the wall');
+ assert.match(h,/if\(r2<\.32\)\{/,'damaged: boarded and broken windows');
 });
 test('dog 02: roams a small radius around the player, sniffs, moves smoothly, others see it',()=>{
  assert.match(h,/const ang=run\?P\.dir\+\(Math\.random\(\)<\.5\?-1:1\)\*rr\(\.7,2\.6\):rr\(0,6\.283\),rad=run\?rr\(26,52\):rr\(30,78\)/,'new spot to the side while running, all around while standing');
