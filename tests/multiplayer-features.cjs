@@ -571,6 +571,7 @@ const poll = (fn,timeout=20000) => expect.poll(fn,{timeout,intervals:[50]});
    await pg.evaluate(()=>{const d=__zdbg();d.me.hun=95});
    const wb=await pg.evaluate(()=>{const d=__zdbg();return [d.wallBusN,(d.base.b.wall|0)<=4?1:0]});
    assert.equal(wb[0],wb[1],'exactly one school bus in the scrap wall');
+   await pg.evaluate(()=>openSheet('opt'));{const g0=await pg.evaluate(()=>__zdbg().gt);await pg.waitForTimeout(900);assert.ok(await pg.evaluate(g=>__zdbg().gt>g,g0),'no pause in multiplayer while the menu is open')}await pg.waitForTimeout(300);assert.equal(await pg.evaluate(()=>!!document.querySelector('#body #optMore')),true,'help and reset in a submenu');await pg.evaluate(()=>closeAll());
   }
   await guest.bringToFront();
   const gPos1=await guest.evaluate(()=>{const d=__zdbg(),o=[d.P.x,d.P.y];d.P.x=d.BX+d.BH+260;d.P.y=d.BY;d.P.hp=(d.S().maxHp||100)*.2;return o});

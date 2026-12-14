@@ -614,7 +614,7 @@ test('streets 02: wider streets (buildings pushed back from road centre lines), 
 });
 test('houses 03 + sidewalk 03: houses keep their shape when streets widen, pavement reaches the facades',()=>{
  assert.match(h,/for\(const \[t,rg\] of \[\[0,1\],\[\.125,1\],/,'rigid shift of the original shape is tried first, smallest shift first');
- assert.match(h,/if\(!bD&&inB\(C\)\)continue;if\(near\.some\(\(s,k\)=>sd\(C,s\)<Math\.min\(dD\[k\]-1,s\[4\]\)\)\)continue;if\(L\.some\(r=>r!==q&&ovl\(sh\(C\),cur\.get\(r\)\)&&!ovl\(sh\(D\),DD\.get\(r\)\)\)\)continue;/,'never onto the sidewalk, a neighbour or the base');
+ assert.match(h,/if\(!bD&&inB\(C\)\)continue;if\(near\.some\(\(s,k\)=>sd\(C,s\)<Math\.min\(dD\[k\]-1,s\[4\]\)\)\)continue;\{const sC=sh\(C\),sD=sh\(D\),bC=bb\(sC\);if\(L\.some\(r=>\{if\(r===q\)return false;const B2=BBc\.get\(r\);/,'never onto the sidewalk, a neighbour or the base');
  assert.match(h,/RW\[r\.c\]\/2\+\(r\.c<5\?STW\+13:8\)/,'facade may reach the sidewalk edge');
  assert.match(h,/for\(let pass=0;pass<3;pass\+\+\)/,'row houses are retried after their neighbours moved');
  assert.match(h,/FLT=\(\)=>\{for\(const key of \['trees','bushes'\]\)/,'no trees or bushes inside moved houses');
@@ -643,6 +643,29 @@ test('wall 05: no vehicles under the scrap wall, exactly one school bus replaces
  assert.match(h,/const bus=\(sc,q\)=>\{const \[x,y\]=at\(sc\),BL=86,W=14,y0=4\.6,Hb=Math\.max\(20,H-7\.5\),c=shade\('#e8a800'/,'large school bus, almost as high as the wall');
  assert.match(h,/for\(const t of \[-BL\/2-1\.4,BL\/2\+1\.4\]\)\{const \[px,py\]=at\(sc\+t\);mbBox\(b,px,H\/2\+\.5,py,2\.6,H\+1,/,'steel beams join the bus to the wall');
  assert.match(h,/if\(r2<\.32\)\{/,'damaged: boarded and broken windows');
+});
+test('cleanup 01: bundled hints, submenu, goal chip bundles tutorial/rewards, short intro and story, calm warnings',()=>{
+ assert.match(h,/if\(h&&h\.style\.display==='block'&&h\.textContent===m\)return\}/,'R1 no toast that repeats the action hint');
+ assert.match(h,/<details class="card more" id="optMore"><summary><b>Hilfe & Zurücksetzen<\/b><\/summary>/,'R3 rare settings in a submenu');
+ assert.match(h,/if\(TUT\[me\.tut\]\)return null;/,'R4 tutorial box is the goal while it runs');
+ assert.match(h,/return\{n:'🎁 '\+r\+' Belohnung'/,'R4 rewards shown in the goal chip');
+ assert.match(h,/Math\.max\(300,1800-\(performance\.now\(\)-t0\)\)/,'R5 shorter intro');
+ assert.match(h,/if\(a==='quit'\)\{if\(mode==='multi'&&!confirm\(/,'R22 no question when leaving solo (saved)');
+ assert.doesNotMatch(h,/stickSz:120,gfx:1,/,'R14 unused option removed');
+ assert.match(h,/\.chip\.low,#bagb\.bf>i,#team \.tcon\.r\{animation-iteration-count:3!important\}/,'R19 warnings blink briefly');
+ assert.match(h,/<details class="small"><summary>Mehr zur Geschichte<\/summary>/,'S19 short story, details on request');
+});
+test('tech 01: faster load, solo pause, battery saver, no unused code',()=>{
+ assert.match(h,/A\.width=Math\.ceil\(G\.width\/2\);A\.height=Math\.ceil\(G\.height\/2\);const a=A\.getContext\('2d'\);a\.scale\(GS\/2,GS\/2\);/,'S1 road dirt at half resolution');
+ assert.match(h,/g\.drawImage\(A,0,0,G\.width,G\.height\)/,'scaled back up');
+ assert.match(h,/const B2=BBc\.get\(r\);if\(bC\[2\]<B2\[0\]/,'S1 cached house bounding boxes');
+ assert.match(h,/function soloPause\(\)\{const on=mode!=='multi'&&/,'S20 pause only in solo');
+ assert.match(h,/if\(started\)\{if\(!soloPause\(\)\)update\(dt\)\}/,'S20 the world stops');
+ assert.match(h,/if\(d>0&&base&&base\.nightAt\)base\.nightAt\+=d/,'S20 night is postponed by the pause');
+ assert.match(h,/BATLOW=!b\.charging&&b\.level<\.2\?1:0/,'R18 low battery detected');
+ assert.match(h,/const OPT=k=>\{if\(k==='eco'&&BATLOW\)return 1;if\(\(k==='film'\|\|k==='sh'\)&&BATLOW\)return 0;return OPT0\(k\)\};/,'R18 battery saver also drops film grain and shadows');
+ for(const f of ['drawBox','drawBoat','faceTex','drawBShadow','cLeaf'])assert.doesNotMatch(h,new RegExp('function '+f+'\\('),'R26 unused '+f+' removed');
+ assert.equal(fs.existsSync('docs/ERGEBNISBERICHT-2026-12-05.md'),false,'R24 old report merged');
 });
 test('dog 02: roams a small radius around the player, sniffs, moves smoothly, others see it',()=>{
  assert.match(h,/const ang=run\?P\.dir\+\(Math\.random\(\)<\.5\?-1:1\)\*rr\(\.7,2\.6\):rr\(0,6\.283\),rad=run\?rr\(26,52\):rr\(30,78\)/,'new spot to the side while running, all around while standing');
