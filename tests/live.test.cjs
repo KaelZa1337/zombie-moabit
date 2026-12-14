@@ -328,7 +328,7 @@ test('the trader caravan moves by clock along its route, waits at the base and l
  const back=A.caraPos(car,(20+180+2)*1000);assert.equal(back.ph,'leave');assert.equal(back.back,1);assert.equal(back.d,810);
  assert.equal(A.caraPos(car,A.caraEnd(car)+1),null,'gone after leaving');
  const of=A.caraOffers();assert.equal(of.length,2,'only items up to armory tier + 2, never tier 0');assert.ok(of.every(o=>o.r>=2&&o.p>0&&o.s===0));
- assert.match(h,/'camp','bq','sp','car'\]/);assert.match(h,/b\.car=b\.car&&typeof b\.car==='object'/);
+ assert.match(h,/'camp','bq','sp','car'(,'furn')?\]/);assert.match(h,/b\.car=b\.car&&typeof b\.car==='object'/);
 });
 test('the event display lists horde, raiders, supplies, caravan and survivor with distance and priority',()=>{
  const src=h.slice(h.indexOf('/* Ereignisanzeige'),h.indexOf('function minimap('));
@@ -406,7 +406,7 @@ test('visitors walking to a player behind the closed wall take the nearest gate 
 test('base buildings stand turned towards the centre with walkable gaps, clear gate lanes and garden beds outside them',()=>{
  const g=(a,e)=>{const i=h.indexOf(a);return h.slice(i,h.indexOf(e,i))};
  const src=g('const BLD={','\nconst cost=')+';'+g('const BBANG=','\nfunction bbPts(')+';'+g('let BEDS=[];','\nfunction bDoor(')+';'+g('function bDoor(o){','\n');
- for(const BH of [165,210,232]){const c={BX:1000,BY:1000,BH,baseObs:[],clamp:(v,a,b)=>v<a?a:v>b?b:v,dist:(a,b,x,y)=>Math.hypot(a-x,b-y)};
+ for(const BH of [165,210,232]){const c={BX:1000,BY:1000,BH,BH0:BH,baseObs:[],clamp:(v,a,b)=>v<a?a:v>b?b:v,dist:(a,b,x,y)=>Math.hypot(a-x,b-y)};
   vm.runInNewContext(src+';baseObs=bbLayout();this.O=baseObs;this.B=bedSpots();this.hit=bbHit;this.door=bDoor',c);const O=c.O,P=(o,u,v)=>[o.cx+o.nx*u+o.tx*v,o.cy+o.ny*u+o.ty*v];
   assert.equal(O.length,8);
   for(const o of O){const d=c.door(o);assert.ok(Math.hypot(d.x-1000,d.y-1000)<Math.hypot(o.cx-1000,o.cy-1000)-o.fd/2+1,o.k+' door faces the centre');
@@ -460,6 +460,14 @@ test('merge 01: material, crowbar, stronger regen, merged buildings — old save
 test('base decor 02: base decoration heights follow the bigger figures',()=>{
  assert.match(h,/const BDK=1\.4;function mgK\(b,g,x,y,z,rx,ry,rz,sx,sy,sz,c\)\{return mgAdd\(b,g,x,y\*BDK,z,rx,ry,rz,sx,sy\*BDK,sz,c\)\}/);
  const a=h.indexOf('function baseDress(st,scn){'),src=h.slice(a,h.indexOf('\nfunction updBaseDress',a));assert.ok(!/[^a-zA-Z]mgAdd\(/.test(src),'all base decor goes through the height scale');assert.match(src,/bul=\(x,y,z,c\)=>BUL\.push\(x,y\*BDK,z,c\)/);
+});
+test('base 06: the base grows with the HQ, wall moves next morning, ring plots, towers, steel gates, decor grows',()=>{
+ assert.match(h,/const BHF=\[1,1,1\.25,1\.5,1\.9,1\.9\],bhFor=l=>Math\.round\(BH0\*BHF\[clamp\(l\|0\|\|1,1,5\)\]\)/);assert.match(h,/BHM=Math\.round\(BH0\*1\.9\);/);
+ assert.match(h,/setBH\(bhFor\(base\.wl\|\|base\.b\.hq\)\);/);assert.match(h,/b\.wave=w\+1;if\(\(b\.wl\|0\)<\(b\.b\.hq\|0\)\)b\.wl=b\.b\.hq\|0;/,'wall moves on the next morning, host only');
+ assert.match(h,/if\(!\(b\.wl>=1\)\)b\.wl=Math\.max\(1,b\.b\.hq\|0\);/,'old saves take their HQ level');assert.match(h,/Die Bewohner haben die Mauer versetzt/);
+ for(const k of ['kitchen','bgarden','tower1','proom','tower2','tower3'])assert.ok(new RegExp(k+":\\{n:'[^']+',max:\\d,c:\\{[^}]*\\},f:[\\d.]+,pos:1,ring:\\[").test(h),k);
+ assert.match(h,/function towerShoot\(dt\)\{if\(phase!=='night'\)return;/);assert.match(h,/const stg=\(base\.wl\|0\)>=4;/);assert.match(h,/if\(BH>=bhFor\(3\)-1\)for\(const \[a,c\] of/);
+ assert.match(h,/const S=BHM\+24,inS=/,'houses and trees in the future base area are left out');assert.match(h,/st\.dressBH!==BH/);
 });
 test('quick bar 01: weapon swap, eat & drink and heal straight from the HUD and keys 1–3',()=>{
  for(const id of ['qW','qE','qM'])assert.match(h,new RegExp('<button class="qb" id="'+id+'"'),id+' button in the HUD bar');

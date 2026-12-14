@@ -596,6 +596,17 @@ const poll = (fn,timeout=20000) => expect.poll(fn,{timeout,intervals:[50]});
    await guest.bringToFront();await poll(()=>guest.evaluate(m=>{const d=__zdbg();return (d.base.res.cloth|0)===0&&d.base.b.market===m&&d.base.b.armory===m},hv[1]),20000).toBe(true);
    await guest.evaluate(()=>openSheet('bld'));assert.equal(await guest.evaluate(()=>/Markt \(Waffen\)|Waffenlager|Kaserne/.test(document.querySelector('#body .bgrid')?.textContent||'')),false,'no separate armory or barracks in the guest build menu');await guest.evaluate(()=>closeAll());await host.bringToFront();
    console.log('Material merge and merged buildings show the same for host and guest.')}
+  // 3az. Base 06: Der Host baut das HQ aus; erst am Morgen versetzen die Bewohner die Mauer. Der Gast sieht dieselbe neue Mauer und dieselben neuen Bauplätze.
+  {await host.bringToFront();const o0=await host.evaluate(()=>{const d=__zdbg(),o=[d.base.b.hq,d.base.wl,d.base.b.store,d.BH];d.op(B=>{B.b.hq=Math.max(2,B.b.hq|0);B.b.store=Math.max(2,B.b.store|0)});return o});
+   await host.waitForTimeout(400);assert.equal(await host.evaluate(()=>__zdbg().BH),o0[3],'the wall waits for the morning');
+   await host.evaluate(()=>{const d=__zdbg();d.op(B=>{if((B.wl|0)<(B.b.hq|0))B.wl=B.b.hq|0})});const want=await host.evaluate(()=>{const d=__zdbg();return d.bhFor(d.base.wl)});
+   await poll(()=>host.evaluate(()=>__zdbg().BH),20000).toBe(want);assert.ok(want>o0[3]);
+   await guest.bringToFront();await poll(()=>guest.evaluate(()=>__zdbg().BH),20000).toBe(want);
+   const gk=await guest.evaluate(()=>__zdbg().baseObs.filter(o=>o.lv).map(o=>o.k+':'+Math.round(o.cx)+','+Math.round(o.cy)).join('|'));await host.bringToFront();
+   const hk=await host.evaluate(()=>__zdbg().baseObs.filter(o=>o.lv).map(o=>o.k+':'+Math.round(o.cx)+','+Math.round(o.cy)).join('|'));
+   assert.equal(gk,hk,'same new building plots for host and guest');assert.match(hk,/kitchen/);assert.match(hk,/bgarden/);
+   await host.evaluate(o=>{const d=__zdbg();d.op(B=>{B.b.hq=o[0];B.b.store=o[2];B.wl=o[1]})},o0);await host.waitForTimeout(600);
+   console.log('Host HQ upgrade moves the wall next morning; the guest sees the same bigger wall and the same new plots.')}
   const kz=await host.evaluate(()=>{const d=__zdbg(),g=[...d.peers.values()].find(p=>!p.lob);let sx=g.x+80,sy=g.y;for(let k=0;k<16;k++){const a=k/16*Math.PI*2,x=g.x+Math.cos(a)*80,y=g.y+Math.sin(a)*80;if(d.freeC(x,y,14)){sx=x;sy=y;break}}const z=d.mkZ('walker',sx,sy,1,true);z.rise=1;z.hp=z.max=1e7;z.sp=0;d.zs.push(z);window.__kz=z;return z.id});
   try{await poll(()=>guest.evaluate(id=>__zdbg().zs.some(q=>q.id===id&&!q.dead),kz),30000).toBe(true)}catch(e){console.log('DIAG',kz,await host.evaluate(()=>{const d=__zdbg(),z=window.__kz,g=[...d.peers.values()].find(p=>!p.lob);return JSON.stringify({z:[z.id,z.x,z.y,z.dead,z.rise],g:[g.x,g.y],me:[d.P.x,d.P.y],n:d.zs.length,ph:d.phase})}),await guest.evaluate(()=>{const d=__zdbg();return JSON.stringify({me:[d.P.x,d.P.y],ids:d.zs.slice(-5).map(q=>[q.id,q.x|0,q.y|0,q.dead]),n:d.zs.length})}));throw e}
   await guest.evaluate(id=>{const d=__zdbg(),z=d.zs.find(q=>q.id===id);d.mKB=20;d.hurtZ(z,1,true,1,0);d.mKB=0},kz);
