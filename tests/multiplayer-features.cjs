@@ -580,6 +580,16 @@ const poll = (fn,timeout=20000) => expect.poll(fn,{timeout,intervals:[50]});
   await poll(()=>guest.evaluate(()=>{const e=document.querySelector('#goalT');return e.style.display==='block'&&/Zur Base/.test(e.textContent)}),20000).toBe(true);
   await guest.evaluate(p=>{const d=__zdbg();d.P.hp=1e9;d.P.x=p[0];d.P.y=p[1]},gPos1);await guest.waitForTimeout(800);await host.bringToFront();
   console.log('Calm HUD on host and guest, goal arrow sends the hurt guest home, one school bus in the wall for both.');
+  // 3ax. Welt 06: Beide sehen gleich viele zerbrochene Schaufenster und Autowracks; Ruhm im Kiez ist gemeinsam – ein Gast-Beitrag erhöht ihn beim Host, beide sehen dieselbe Stufe und Rabatt.
+  {const g6h=await host.evaluate(()=>{const d=__zdbg();return [d.g6N.win,d.g6N.wreck]});await guest.bringToFront();const g6g=await guest.evaluate(()=>{const d=__zdbg();return [d.g6N.win,d.g6N.wreck]});
+   assert.deepEqual(g6g,g6h,'same broken windows and wrecks for host and guest');assert.ok(g6h[0]>0&&g6h[1]>0);
+   await host.bringToFront();const f0=await host.evaluate(()=>{const d=__zdbg();op(B=>{B.fame=29});return d.base.fame});
+   await guest.bringToFront();await poll(()=>guest.evaluate(()=>__zdbg().base.fame|0),20000).toBe(29);
+   await guest.evaluate(()=>op(B=>{B.fame=(B.fame|0)+3}));await guest.waitForTimeout(1200);await host.bringToFront();
+   await poll(()=>host.evaluate(()=>__zdbg().base.fame|0),20000).toBe(32);
+   for(const pg of [host,guest]){await pg.bringToFront();await poll(()=>pg.evaluate(()=>__zdbg().fameT()),20000).toBe(2);await pg.evaluate(()=>openSheet('npc'));assert.match(await pg.evaluate(()=>document.querySelector('#body').textContent),/Ruhm im Kiez: Respektiert/);await pg.evaluate(()=>closeAll())}
+   await host.evaluate(()=>op(B=>{B.fame=0}));await host.bringToFront();
+   console.log('Host and guest see the same broken shop windows and wrecks; shared fame rises from a guest deed, both see the same tier.')}
   const kz=await host.evaluate(()=>{const d=__zdbg(),g=[...d.peers.values()].find(p=>!p.lob);let sx=g.x+80,sy=g.y;for(let k=0;k<16;k++){const a=k/16*Math.PI*2,x=g.x+Math.cos(a)*80,y=g.y+Math.sin(a)*80;if(d.freeC(x,y,14)){sx=x;sy=y;break}}const z=d.mkZ('walker',sx,sy,1,true);z.rise=1;z.hp=z.max=1e7;z.sp=0;d.zs.push(z);window.__kz=z;return z.id});
   try{await poll(()=>guest.evaluate(id=>__zdbg().zs.some(q=>q.id===id&&!q.dead),kz),30000).toBe(true)}catch(e){console.log('DIAG',kz,await host.evaluate(()=>{const d=__zdbg(),z=window.__kz,g=[...d.peers.values()].find(p=>!p.lob);return JSON.stringify({z:[z.id,z.x,z.y,z.dead,z.rise],g:[g.x,g.y],me:[d.P.x,d.P.y],n:d.zs.length,ph:d.phase})}),await guest.evaluate(()=>{const d=__zdbg();return JSON.stringify({me:[d.P.x,d.P.y],ids:d.zs.slice(-5).map(q=>[q.id,q.x|0,q.y|0,q.dead]),n:d.zs.length})}));throw e}
   await guest.evaluate(id=>{const d=__zdbg(),z=d.zs.find(q=>q.id===id);d.mKB=20;d.hurtZ(z,1,true,1,0);d.mKB=0},kz);

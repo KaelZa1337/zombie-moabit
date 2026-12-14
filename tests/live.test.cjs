@@ -319,7 +319,7 @@ test('special places pick landmarks, get occupied by raiders and pay a bonus aft
 });
 test('the trader caravan moves by clock along its route, waits at the base and leaves again',()=>{
  const src=h.slice(h.indexOf('/* Händlerkarawane'),h.indexOf('function mkZ('));
- const c={dist:(a,b,x,y)=>Math.hypot(a-x,b-y),clamp:(v,a,b)=>Math.min(b,Math.max(a,v)),rr:(a,b)=>a,Math,Date,base:{b:{armory:0}},WPN:{pistol:{n:'P',t:1},rpg:{n:'R',t:5}},ARM:{helm1:{n:'H',t:1},tshirt:{n:'T',t:0}},ri:(a,b)=>a};
+ const c={dist:(a,b,x,y)=>Math.hypot(a-x,b-y),clamp:(v,a,b)=>Math.min(b,Math.max(a,v)),rr:(a,b)=>a,Math,Date,base:{b:{armory:0}},WPN:{pistol:{n:'P',t:1},rpg:{n:'R',t:5}},ARM:{helm1:{n:'H',t:1},tshirt:{n:'T',t:0}},ri:(a,b)=>a,fameK:()=>1};
  vm.runInNewContext(src+';this.api={caraPos,caraAt,caraEnd,caraOffers}',c);const A=c.api;
  const car={id:'c1',t0:0,pts:[[0,0],[450,0],[450,450]],of:[]};
  assert.equal(A.caraPos(car,-1),null);const go=A.caraPos(car,5000);assert.equal(go.ph,'go');assert.equal(go.d,225);
@@ -441,9 +441,15 @@ test('aim preview 01: shows beforehand which zombie the aim assist would pick, w
 });
 test('balance 01: voice cap, auto-aim option (default off), no junk loot, 2 bigger dailies, shorter rescue walks, rarer events',()=>{
  assert.match(h,/MV=MV\.filter\(e=>e>n0\);if\(MV\.length>=3\)return;/);
- assert.match(h,/goal:1,aim:0\}/);assert.match(h,/t\('aim','Auto-Zielen'/);assert.match(h,/if\(best&&OPT\('aim'\)\)P\.dir=/);assert.match(h,/function aimPreview\(\)\{if\(!OPT\('aim'\)/);
+ assert.match(h,/goal:1,aim:0[,}]/);assert.match(h,/t\('aim','Auto-Zielen'/);assert.match(h,/if\(best&&OPT\('aim'\)\)P\.dir=/);assert.match(h,/function aimPreview\(\)\{if\(!OPT\('aim'\)/);
  assert.match(h,/d\.t>=1&&d\.t<=maxT\)/);assert.match(h,/for\(let i=1;i<3&&pool\.length;i\+\+\)/);assert.match(h,/BX,BY\)<800\);/);
  assert.match(h,/supT=rr\(450,630\)/);assert.match(h,/bfT=rr\(450,720\)/);assert.match(h,/DR=blds\.filter\(b=>b\.ent&&b\.door\)/);
+});
+test('world 06: broken shop windows, open wreck doors with luggage, optional pain blur, shared fame in the Kiez',()=>{
+ assert.match(h,/function g6Init\(st\)\{st\.g6=1;/);assert.match(h,/if\(!st\.g6\)g6Init\(st\);/);assert.match(h,/aim:0,pblur:1\}/);assert.match(h,/t\('pblur','Schmerz-Unschärfe'/);
+ assert.match(h,/R3\.domElement\.style\.filter=pn\?'blur\(1\.3px\)':''/);
+ assert.match(h,/const fameT0=f=>f>=70\?3:f>=30\?2:f>=10\?1:0;/);assert.match(h,/\{const x=\(b\.fame\|0\)-\(a\.fame\|0\);if\(x\)d\.fame=x\}/);assert.match(h,/if\(\+d\.fame>0\)B\.fame=\(B\.fame\|0\)\+Math\.min\(5,\+d\.fame\|0\);/);
+ assert.equal((h.match(/\(wk\('armory'\)\?\.8:1\)\*fameK\(\)\)/g)||[]).length,3,'fame discount on gear and ammo');
 });
 test('quick bar 01: weapon swap, eat & drink and heal straight from the HUD and keys 1–3',()=>{
  for(const id of ['qW','qE','qM'])assert.match(h,new RegExp('<button class="qb" id="'+id+'"'),id+' button in the HUD bar');
@@ -629,7 +635,7 @@ test('houses 03 + sidewalk 03: houses keep their shape when streets widen, pavem
  assert.match(h,/if\(!best\|\|best\[0\]<=0\|\|best\[0\]>110\)continue;/,'only for facades near a street');
 });
 test('usability 01: calm HUD, one place label at a time, goal arrow, setup wizard once',()=>{
- assert.match(h,/eco:1,sh:1,hudS:1,goal:1(,aim:0)?\};/,'calm HUD and goal arrow on by default');
+ assert.match(h,/eco:1,sh:1,hudS:1,goal:1(,aim:0(,pblur:1)?)?\};/,'calm HUD and goal arrow on by default');
  assert.match(h,/sh\('#hunb',me\.hun<50,'hun',me\.hun,1\);sh\('#thib',me\.thi<50,'thi',me\.thi,1\);sh\('#xpb',false,'xp',/,'hunger and thirst only when low, xp/bag/dog when they change');
  assert.match(h,/sh\('#bagb',bq>=\.75,'bag'/,'nearly full backpack stays visible');
  assert.match(h,/#me \.hq\{display:none!important\}/,'hidden rows');
