@@ -758,6 +758,25 @@ const poll = (fn,timeout=20000) => expect.poll(fn,{timeout,intervals:[50]});
   await poll(()=>guest.evaluate(()=>__zdbg().wallDmgStage())).toBe(2);
   assert.equal(await host.evaluate(()=>__zdbg().wallDmgStage()),2);
   console.log('Guest saw the same wall damage stage as the host.');
+  // 5. Host-Wechsel (S40): Ein zweiter Gast kommt ins laufende Spiel. Verlässt der Host das Spiel, wird ein Gast neuer Host;
+  // der andere Gast spielt weiter (verbindet sich mit dem neuen Host), Welle und Lager bleiben erhalten.
+  {const g2=await lobby('Featuregast2');
+   await g2.locator('#netCode').fill(code);await g2.locator('#netJoinB').click();
+   await expect(g2.locator('#lobGo')).toHaveText('Ins laufende Spiel',{timeout:45000});await g2.locator('#lobGo').click();
+   await expect(g2.locator('body')).toHaveClass(/ingame/,{timeout:45000});await g2.evaluate(()=>{__zdbg().P.hp=1e9});
+   await host.bringToFront();await host.evaluate(()=>{const d=__zdbg();d.dbgSet('phase','day')});
+   const before=await host.evaluate(()=>{const d=__zdbg();return {wave:d.base.wave,wood:d.base.res.wood|0}});
+   {const t0=Date.now();let ok=false;while(Date.now()-t0<45000){for(const p of [g2,guest,host]){await p.bringToFront();await p.waitForTimeout(500)}ok=await g2.evaluate(()=>[...__zdbg().peers.values()].filter(p=>!p.lob&&Date.now()-(p.seen||0)<6000).length>=2);if(ok)break}assert.ok(ok,'second guest sees host and first guest')}
+   await host.close({runBeforeUnload:true});
+   const pages=[guest,g2];let nh=null;const t1=Date.now();
+   while(Date.now()-t1<90000){for(const p of pages){await p.bringToFront();await p.waitForTimeout(700)}const st=await Promise.all(pages.map(p=>p.evaluate(()=>__zdbg().NET.host)));const k=st.indexOf(true);if(k>=0&&st.filter(Boolean).length===1){nh=k;break}}
+   assert.ok(nh!=null,'one guest became the new host');
+   const newHost=pages[nh],other=pages[1-nh];
+   let cont=false;const t2=Date.now();while(Date.now()-t2<60000){for(const p of [other,newHost]){await p.bringToFront();await p.waitForTimeout(700)}cont=await other.evaluate(()=>{const d=__zdbg();return document.body.classList.contains('ingame')&&!d.NET.host&&d.NET.on&&!!d.NET.hostConn&&Date.now()-d.NET.hostConn.last<6000});if(cont)cont=await newHost.evaluate(()=>[...__zdbg().peers.values()].some(p=>!p.lob&&Date.now()-(p.seen||0)<6000));if(cont)break}
+   assert.ok(cont,'the other guest keeps playing with the new host');
+   const after=await newHost.evaluate(()=>{const d=__zdbg();return {wave:d.base.wave,wood:d.base.res.wood|0}});
+   assert.equal(after.wave,before.wave,'wave kept after host switch');assert.ok(after.wood>=before.wood*.8,'stock kept after host switch');
+   console.log('Host left: a guest became the new host, the second guest kept playing, wave and stock were kept.');}
   assert.deepEqual(errors,[]);
  } finally {
   await browser.close();

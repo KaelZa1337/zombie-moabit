@@ -2455,7 +2455,7 @@ function doAction(s){const [a,x,y]=s.split(':');
  if(a==='slot'){openPop('slot:'+x);return}
  if(a==='pop'){openPop('p_'+x);return}
  if(a==='story'){storyShow(true);return}
- if(a==='quit'){if(mode==='multi'&&!confirm(NET.on&&NET.host?'Spiel beenden? Deine Freunde werden dabei getrennt.':'Spiel beenden und zum Hauptmenü?'))return;try{saveMe(true);if(ownsLocalBase()){op(()=>{});if(GID)LS.set('za_base_'+GID,base);slotTouch()}}catch(e){}setTimeout(()=>location.reload(),150);return}
+ if(a==='quit'){if(mode==='multi'&&!confirm(NET.on&&NET.host?'Spiel beenden? Ein Freund übernimmt als Host, die anderen spielen weiter.':'Spiel beenden und zum Hauptmenü?'))return;hostBye();try{saveMe(true);if(ownsLocalBase()){op(()=>{});if(GID)LS.set('za_base_'+GID,base);slotTouch()}}catch(e){}setTimeout(()=>location.reload(),150);return}
  if(a==='radio'){const r=base.camp.radio;if(r.built||!(r.a&&r.b&&r.c)||!inBase())return;if(base.res.metal<150||base.res.wood<80||me.cash<100){toast('Funkmast: 150 Metall, 80 Holz (Lager) und $100.');return}me.cash-=100;op(B=>{B.res.metal-=150;B.res.wood-=80;B.camp.radio.built=1});netToast('Funkmast steht! Das Militär hat geantwortet: Haltet durch, bis das Gegenmittel fertig ist.');sfx('lvl');saveMe(true);return}
  if(a==='swap'){swapWpn();return}
  if(a==='tool'){const T=me.tools||(me.tools={crow:0,pick:0});if(!inBase()||!base.b.workshop||!TOOLC[x]||!toolOk(x))return;const tc=TOOLC[x],tcash=Math.round(tc.cash*wsD()),tm=r=>Math.ceil((tc[r]||0)*wsD());if(x==='med'||x==='med3'){const n=x==='med3'?3:1;if((base.res.med||0)+n>medCap(base.b.store||1)){toast('Kein Platz mehr für Medizin im Lager – Lager ausbauen.','red');return}me.cash-=tcash;op(B=>{B.res.chem=(B.res.chem||0)-tm('chem');B.res.med=(B.res.med||0)+n});toast(n+' Medizin hergestellt – liegt im Lager für alle.','gold');sfx('pick');saveMe(true);if($('#sheet').classList.contains('open'))renderSheet();return}if(x==='crow'){if(T.crow)return;me.cash-=tcash;op(B=>{B.res.metal-=tm('metal')});T.crow=1;toast('Brecheisen hergestellt.')}else{me.cash-=tcash;op(B=>{B.res.metal-=tm('metal')});T.pick=(T.pick||0)+2;toast('2 Dietriche hergestellt.')}sfx('scrap');saveMe(true);return}
@@ -2726,6 +2726,9 @@ async function netTakeover(){
  BR.on=0;BRseen=true;TM=null;TMT=20;mqPub(TOP+code+'/h',{f:NET.me,m:{t:'nh'}});toast('Der Host ist weg – du hast übernommen. Die Base läuft jetzt bei dir, die anderen bleiben im Spiel.','big2');vib([100,60,100])}
 // Alter Host wacht wieder auf, aber jemand hat übernommen -> wird Gast
 function netDemote(){NET.host=false;NET.conns=[];peers.clear();const me2='p'+Math.random().toString(36).slice(2,9);netClientSetup(NET.code,me2);NET.on=true;toast('Ein Freund hat das Spiel übernommen, während du weg warst – du bist jetzt Gast.','big2')}
+// S40: Verlässt der Host das Spiel (Beenden oder Tab zu), erfahren es die Gäste sofort und einer übernimmt (netTakeover)
+function hostBye(){try{if(NET.on&&NET.host&&started&&mode==='multi'&&!NET.byeS){NET.byeS=1;for(const c of NET.conns)if(c.open)c.send({t:'hbye'})}}catch(e){}}
+addEventListener('pagehide',hostBye);
 async function netHost(id,previousCode){
  if(NET.busy)return;
  netName();
@@ -2790,6 +2793,7 @@ function netClientSetup(code,me2){NET.me=me2;
  MQ.onMsg=async(topic,m)=>{
   if(NET.hostConn!==hc)return;
   hc.last=Date.now();
+  if(m&&m.t==='hbye'){/* S40: Host hat das Spiel verlassen – sofort die Übernahme-Runde starten (ein Gast wird Host, die anderen spielen weiter) */hc.last=Date.now()-16000;NET.wakeT=0;if(started)toast('Der Host hat das Spiel verlassen – ein Freund übernimmt, gleich geht es weiter.','big2');return}
   if(m.t==='base'){
    if(!netSafe(m))return;
    const gid=typeof m.b.gid==='string'?m.b.gid.slice(0,24):'';
