@@ -198,13 +198,15 @@ test('multiplayer zombie flags carry hit, notice and noise cues to guests once p
 
 test('peer shots are cosmetic bullets and impacts differ per weapon',()=>{
  const start=h.indexOf('const IMP=');const src=h.slice(start,h.indexOf('function burst(',start));
- const parts=[],bullets=[];let n=0;const c={parts,bullets,P:{x:0,y:0},WPN:{pistol:{ty:'r',ra:300,g:'pistol'},shotgun:{ty:'r',ra:220,p:6,g:'shotgun'},rpg:{ty:'r',ex:95,g:'rpg'},bat:{ty:'m'}},dist:(a,b,x,y)=>Math.hypot(a-x,b-y),rr:(a,b)=>(a+b)/2,burst:(x,y,col,k)=>{n+=k}};
+ const parts=[],bullets=[];let n=0;const c={parts,bullets,P:{x:0,y:0},WPN:{pistol:{ty:'r',ra:300,g:'pistol'},shotgun:{ty:'r',ra:220,p:6,g:'shotgun'},rpg:{ty:'r',ex:95,g:'rpg'},bat:{ty:'m'}},dist:(a,b,x,y)=>Math.hypot(a-x,b-y),rr:(a,b)=>(a+b)/2,burst:(x,y,col,k)=>{n+=k},PCAP:420,matAt:()=>c.mat||'stone'};
  const f=vm.runInNewContext(src+';({bImpact,peerShot})',c);
  f.peerShot(10,10,0,'shotgun');assert.equal(bullets.length,6);assert.ok(bullets.every(b=>b.c===1&&b.dmg===0&&b.p===0&&b.g==='shotgun'));
  f.peerShot(10,10,0,'rpg');f.peerShot(10,10,0,'bat');f.peerShot(5000,10,0,'pistol');assert.equal(bullets.length,6,'no rockets, melee or far shots');
  const count=g=>{n=0;parts.length=0;f.bImpact(0,0,{vx:1,vy:0,g},0);return n+parts.length};
  assert.ok(count('ak')>count('pistol'));assert.ok(count('pistol')>count('shotgun'));
  parts.length=0;f.bImpact(0,0,{vx:1,vy:0,g:'ak'},{x:0,y:0,r:10});assert.ok(parts.length>=6&&parts.every(p=>p.vx>0),'exit spray follows the shot');
+ /* G58: Material bestimmt den Einschlag */const mat=m=>{c.mat=m;parts.length=0;n=0;f.bImpact(0,0,{vx:1,vy:0,g:'pistol'},0);return parts.slice()};
+ assert.ok(mat('wood').some(p=>p.g&&p.col==='#8a5a2e'),'wood splinters');assert.ok(mat('metal').some(p=>p.col==='#ffe9a0'&&p.life<=.2),'metal sparks');assert.ok(mat('stone').some(p=>p.dust),'concrete dust');
 });
 
 test('wall damage stages only at night and are part of the base rebuild signature',()=>{
@@ -446,7 +448,7 @@ test('balance 01: voice cap, auto-aim option (default off), no junk loot, 2 bigg
  assert.match(h,/supT=rr\(450,630\)/);assert.match(h,/bfT=rr\(450,720\)/);assert.match(h,/DR=blds\.filter\(b=>b\.ent&&b\.door\)/);
 });
 test('world 06: broken shop windows, open wreck doors with luggage, optional pain blur, shared fame in the Kiez',()=>{
- assert.match(h,/function g6Init\(st\)\{st\.g6=1;/);assert.match(h,/if\(!st\.g6\)g6Init\(st\);/);assert.match(h,/aim:0,pblur:1\}/);assert.match(h,/t\('pblur','Schmerz-Unschärfe'/);
+ assert.match(h,/function g6Init\(st\)\{st\.g6=1;/);assert.match(h,/if\(!st\.g6\)g6Init\(st\);/);assert.match(h,/aim:0,pblur:1,zeyes:1\}/);assert.match(h,/t\('zeyes','Leuchtende Zombie-Augen'/);assert.match(h,/t\('pblur','Schmerz-Unschärfe'/);
  assert.match(h,/R3\.domElement\.style\.filter=pn\?'blur\(1\.3px\)':''/);
  assert.match(h,/const fameT0=f=>f>=70\?3:f>=30\?2:f>=10\?1:0;/);assert.match(h,/\{const x=\(b\.fame\|0\)-\(a\.fame\|0\);if\(x\)d\.fame=x\}/);assert.match(h,/if\(\+d\.fame>0\)B\.fame=\(B\.fame\|0\)\+Math\.min\(5,\+d\.fame\|0\);/);
  assert.equal((h.match(/\(wk\('armory'\)\?\.8:1\)\*fameK\(\)\)/g)||[]).length,3,'fame discount on gear and ammo');
@@ -657,7 +659,7 @@ test('houses 03 + sidewalk 03: houses keep their shape when streets widen, pavem
  assert.match(h,/if\(!best\|\|best\[0\]<=0\|\|best\[0\]>110\)continue;/,'only for facades near a street');
 });
 test('usability 01: calm HUD, one place label at a time, goal arrow, setup wizard once',()=>{
- assert.match(h,/eco:1,sh:1,hudS:1,goal:1(,aim:0(,pblur:1)?)?\};/,'calm HUD and goal arrow on by default');
+ assert.match(h,/eco:1,sh:1,hudS:1,goal:1(,aim:0(,pblur:1(,zeyes:1)?)?)?\};/,'calm HUD and goal arrow on by default');
  assert.match(h,/sh\('#hunb',me\.hun<50,'hun',me\.hun,1\);sh\('#thib',me\.thi<50,'thi',me\.thi,1\);sh\('#xpb',false,'xp',/,'hunger and thirst only when low, xp/bag/dog when they change');
  assert.match(h,/sh\('#bagb',bq>=\.75,'bag'/,'nearly full backpack stays visible');
  assert.match(h,/#me \.hq\{display:none!important\}/,'hidden rows');

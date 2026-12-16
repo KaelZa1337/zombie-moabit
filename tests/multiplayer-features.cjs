@@ -730,6 +730,19 @@ const poll = (fn,timeout=20000) => expect.poll(fn,{timeout,intervals:[50]});
    assert.ok(ok,'host renders the guest looting animation');
    console.log('Army roadblocks match at host and guest; rescue barricade carries its door position; the host sees the guest loot.');}
 
+  // 3ao. Grafik 07: Nachts leuchten die Augen eines Host-Zombies auch beim Gast (abschaltbar); Rex des Hosts hinterlässt beim Gast Pfotenabdrücke im Schnee.
+  {await host.bringToFront();
+   const ez=await host.evaluate(()=>{const d=__zdbg(),g=[...d.peers.values()].find(p=>!p.lob);let sx=g.x+70,sy=g.y;for(let k=0;k<16;k++){const a=k/16*Math.PI*2,x=g.x+Math.cos(a)*70,y=g.y+Math.sin(a)*70;if(d.freeC(x,y,12)){sx=x;sy=y;break}}const z=d.mkZ('walker',sx,sy,1,true);z.rise=1;z.sp=0;z.hp=z.max=1e7;d.zs.push(z);d.dbgSet('phase','night');return z.id});
+   const glow=p=>p.evaluate(id=>{const d=__zdbg();for(const [,f] of d.W3.figs){const u=f.userData;if(u&&u.zG&&f.visible&&u.zG[0].visible)return 1}return 0},ez);
+   let ok=false;const t0=Date.now();while(Date.now()-t0<40000){await host.bringToFront();await host.evaluate(()=>{const d=__zdbg();if(d.phase!=='night')d.dbgSet('phase','night')});await host.waitForTimeout(500);await guest.bringToFront();await guest.waitForTimeout(900);ok=await glow(guest);if(ok)break}
+   assert.ok(ok,'guest sees glowing zombie eyes at night');
+   await guest.evaluate(()=>{__zdbg().me.opt.zeyes=0});await guest.waitForTimeout(600);assert.equal(await glow(guest),0,'eye glow can be switched off');await guest.evaluate(()=>{__zdbg().me.opt.zeyes=1});
+   const winter=await guest.evaluate(()=>!!(__zdbg().W3.fp&&__zdbg().W3.fp.dg));
+   if(winter){const n0=await guest.evaluate(()=>__zdbg().W3.fp.dg.n);let ok2=false;const t1=Date.now();while(Date.now()-t1<40000){await host.bringToFront();await host.evaluate(()=>{const d=__zdbg();d.P.x+=40;if(d.DOG){d.DOG.x=d.P.x-20;d.DOG.y=d.P.y+14}});await host.waitForTimeout(500);await guest.bringToFront();await guest.waitForTimeout(700);ok2=await guest.evaluate(n=>__zdbg().W3.fp.dg.n>n,n0);if(ok2)break}
+    assert.ok(ok2,'guest sees paw prints of the host dog in the snow')}
+   await host.bringToFront();await host.evaluate(()=>{const d=__zdbg();d.dbgSet('phase','day');d.P.x=d.BX;d.P.y=d.BY});
+   console.log('Guest sees glowing zombie eyes at night (switchable)'+(winter?' and paw prints of the host dog in the snow.':'; no snow this season.'));}
+
   // 4. Mauerschaden des Hosts ist beim Gast in derselben Stufe sichtbar.
   await host.evaluate(()=>{const d=__zdbg();d.dbgSet('toSpawn',50);d.dbgSet('phase','night');d.dbgSet('wallHp',d.wallMax(d.base.b.wall)*.2)});
   await poll(()=>guest.evaluate(()=>__zdbg().wallDmgStage())).toBe(2);
