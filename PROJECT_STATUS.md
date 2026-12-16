@@ -1,5 +1,5 @@
 # Projektstatus / Codex-Übergabe
-Stand 13.12.2026. Repository KaelZa1337/zombie-moabit, Entwicklungsbranch develop/live-stabilisierung; main wird nach bestandenen Prüfungen automatisch nachgezogen (Live-Seite).
+Stand 16.12.2026. Repository KaelZa1337/zombie-moabit, Entwicklungsbranch develop/live-stabilisierung; main wird nach bestandenen Prüfungen automatisch nachgezogen (Live-Seite).
 ## Verifizierter historischer CI-Stand
 [Run 47571662107](https://github.com/KaelZa1337/zombie-moabit/actions/runs/47571662107): Funktionstest und SW-Syntax erfolgreich, Browser 2 bestanden / 1 fehlgeschlagen, Vorschau übersprungen. Desktop- und mobile Menü-Smokes bestanden. Portable-save-Test erreicht Import, Export und Reload, scheitert nach Auswahl des importierten Slots an body-Klasse /ingame/ (Zeile 44, 30 Sekunden, tatsächliche Klasse leer). Ursache noch nicht nachgewiesen. Neuere Runs vor Arbeitsbeginn abrufen.
 ## P0 · Importstart lokal korrigiert
@@ -162,3 +162,9 @@ Auftrag Projektinhaber: Spiel familienfreundlicher. `mkKnolle` baut jetzt die Is
 **Fehler behoben:** Hund 07 – Schnüffeln fror Holen und Angriff bis zu 6 s ein; Ursache des früher wackeligen Schritts 3ah.
 **Hinweise:** Die Toröffnung bleibt laut Projektinhaber so breit wie sie ist. Vorher schon vorhanden und weiterverwendet: Brecheisen als Werkzeug (`me.tools.crow`), Heilen in der Base, Mauerreparatur in der Werkstatt. Dachwege gibt es nur dort, wo zwei Häuser nah beieinander stehen und freie Stellen für Leitern haben (aktuell 4 Stück in der Stadt). Bewohner-Aufträge erzeugt nur der Host.
 **Offen:** P0-Abnahmen auf echten Geräten (öffentlicher MQTT-Broker, Mobilhardware, lange Laufzeiten) sowie die zurückgestellten Punkte vom 13.12.2026.
+
+## Stand 16.12.2026 · Sammelnachtrag 14.–16.12.2026
+**Live:** main = develop/live-stabilisierung `927f807`, Cache `zombie-moabit-base-07`. Funktionstests lokal 98/98 grün; jedes Paket bestand vor dem Merge `tests/full-check.sh` (Browser, mp-smoke, mp-features). **CI:** letzter Lauf [49408442844](https://github.com/KaelZa1337/zombie-moabit/actions/runs/49408442844) grün, Pages-Deploy grün. Der Lauf zu Base 06 war rot, Base 07 danach grün.
+**Umgesetzt:** Aufräumen 01, Technik 01 (Ladezeit 11,3 → ca. 8,1 s), Balance 01 (R10–R17, R29, Auto-Zielen als Option), Welt 06 (G7/G25/G22/H21, Ruf im Kiez), Zusammenlegen 01 (R2 Material, R7 Brecheisen statt Schläger, R8 Regeneration auch unterwegs, R27 Markt/Unterkünfte), Base-Deko 02 (Deko ×1,4), Base 06 (Base wächst mit dem HQ, Mauerstufe `base.wl`, Küche, Großgarten, Wachtürme, Spielerzimmer, Stahltore), Base 07 (Gebäude rücken mit nach außen, Alleen zu den Toren). Mehrspieler-Schritte 3aw–3az neu.
+**Hinweise:** Alte Spielstände werden migriert (Stoff → Material, Schläger/Rohr → Brecheisen, `wl` aus HQ-Stufe). Die Live-URL ist aus der Cloud nicht erreichbar (Proxy); geprüft sind Pages-Deploy und identischer Stand main = develop mit Spielstart in der vollen Prüfung.
+**Offen:** Roadmap P1–P9 abgearbeitet. Offen bleiben die P0-Abnahmen auf echten Geräten (öffentlicher MQTT-Broker, Mobilhardware, lange Laufzeiten). Nächste Auswahl durch den Projektinhaber.

@@ -685,6 +685,9 @@ Messung in Chromium mit Pixel-7-Emulation (915×412, Qualität Niedrig, Sparmodu
 - Aufträge liegen in `base.sq` (von `fixBase` geprüft), die Belohnung wird pro Spieler über `me.sqd` einmal ausgezahlt.
 - Mehrspieler-Schritte 3ap bis 3av sind neu.
 
+## 14.–16.12.2026 · Aufräumen, Technik, Balance, Welt 06, Zusammenlegen, Base 06/07
+Ladezeit lokal von 11,3 auf ca. 8,1 s gesenkt. Rohstoffe Stoff und Chemikalien zu „Material“ zusammengelegt, Schläger/Rohr auf Brecheisen migriert, Waffenkammer und Kaserne in Markt und Unterkünfte aufgegangen. Die Base wächst mit der Mauerstufe `base.wl` (Stufe 1/2/3/4: 100/125/150/190 % Seitenlänge, Verschiebung am Morgen durch den Host); Kollision, Tore, Pfade, Betten, Deko und Bauplätze werden in `setBH` neu berechnet, Welt-Objekte im Maximalradius entfernt. Ruf im Kiez (`fame`) wird als Delta synchronisiert. Neue Mehrspieler-Schritte 3aw–3az prüfen Optionen, Welt-Zähler, Ruf, Zusammenlegung und Base-Layout bei Host und Gast. Letzter CI-Lauf 49408442844 grün.
+
 ## Anhang: Ergebnisbericht 05.12.2026 (Cloud-Baseline, zusammengeführt am 14.12.2026)
 
 ### Ergebnisbericht vom 05.12.2026

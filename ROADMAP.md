@@ -1,5 +1,5 @@
 # Zombie Moabit 2.0 – Roadmap
-Stand 13.12.2026. Reihenfolge als Richtschnur (Details in AGENTS.md: sichtbare Verbesserungen und Aufträge des Projektinhabers gehen vor); Detailvorschläge keine bereits implementierten Features. Siehe PROJECT_STATUS.md und TESTING.md.
+Stand 16.12.2026. Reihenfolge als Richtschnur (Details in AGENTS.md: sichtbare Verbesserungen und Aufträge des Projektinhabers gehen vor); Detailvorschläge keine bereits implementierten Features. Siehe PROJECT_STATUS.md und TESTING.md.
 ## P0 Stabilisierung – in Arbeit
 - [x] Importierten Spielstand nach Reload starten. Absturz aus #47571662107 lokal reproduziert und behoben.
 - [x] Nativen Spielstand nach Offline-Reload starten und migrierten Altstand im Slotmenü wiederfinden.
@@ -13,7 +13,7 @@ Stand 13.12.2026. Reihenfolge als Richtschnur (Details in AGENTS.md: sichtbare V
 - [ ] Multiplayer-Nachrichten und echte Host/Client-Kompatibilität prüfen; keine Servermigration. Seit 07.12.2026 automatischer Host/Gast-Funktionstest im CI (Pflicht für jede Änderung).
 - [x] Kurze Cloud-Baseline für Desktop und Touch-Simulation dokumentieren.
 - [–] Performance auf echter Mobilhardware prüfen. Handy 01 (09.12.2026) senkt auf Niedrig die Last in der Pixel-7-Simulation von 627 000 auf 355 000–404 000 Dreiecke je Bild; Speicher über 2 Min. Nachtkampf stabil (~212 MB). Erwärmung auf einem echten Gerät steht aus – zurückgestellt (Projektinhaber 13.12.2026).
-- [ ] Beide CI-Jobs grün, spielbare Vorschau prüfen.
+- [x] Beide CI-Jobs grün, spielbare Vorschau prüfen. 16.12.2026: CI-Lauf 49408442844 und Pages-Deploy grün; main = develop, Spielstart in der vollen Prüfung bestätigt (Live-URL aus der Cloud gesperrt).
 ## P1 Grafik und Atmosphäre
 Fassaden, Straßen, Dachdetails, geparkte Fahrzeuge, Vegetationsfarben und Außenbeleuchtung sind überarbeitet. Der nächste Schwerpunkt ist P2 mit Zombie-Bewegung und -Verhalten. Die bestehende Moabit-Karte bleibt die Grundlage. Für die nächste größere Grafiküberarbeitung dient ein kompletter Straßenabschnitt als Vergleichsszene. Stadtgrafik 01 verbindet Fassaden, Vegetation und Boden mit Kontaktverschattung und einer flächenabhängigen Winterpalette. Stadtgrafik 02 überarbeitet Kronenform und Astgabeln der Stadtbäume. Stadtgrafik 03 verbindet geparkte Autos und Müllcontainer über Bodenschatten mit der Straße. Stadtgrafik 04 ergänzt die Altbauten um modellierte Fensterbänke, Gesimse und gealterten Putz.
 Stadtgrafik 05 behandelt den westlichen Abschnitt der Birkenstraße als zusammenhängende Referenz für Straßenbelag, Fassaden, Bäume und Tageslicht. Stadtgrafik 06 setzt den Straßennamen auf Schilder und ergänzt Reparaturstellen am Gehweg. Stadtgrafik 07 unterscheidet dort Ladenfronten, Hauseingänge und geschlossene Werkstätten. Stadtgrafik 08 überarbeitet Schneefall und Bodenmarkierungen. Stadtgrafik 09 verankert die Flocken räumlich und staffelt Größe, Bewegung und Sichtbarkeit.
@@ -105,6 +105,8 @@ Zuerst erledigt: Westhafen 01 (Container, Einfahrt, Großmarkthalle mit freier S
 - Welt: [x] W7 Dachwege über Bretter · [x] W10 Geheimverstecke · [x] W12 Nebenaufgaben von Überlebenden · [x] W17 Schnellreise zwischen gesicherten Orten
 - UI: [x] U1 Kompass · [x] U2 Wegpunkt auf der Karte · [x] U5 Tipps beim Laden · [x] U6 Erfolge und Abzeichen · [x] U9 Herstellungsmenü mit „was kann ich bauen“ · [x] U12 Minikarte drehbar oder genordet · [x] U13 Meldungen bündeln · [x] U15 Hilfeseite · [x] U17 Lebensbalken über Mitspielern und Hund (Rex mit Name und Level) · [x] U18 Rucksack-Füllstand im HUD
 - Figuren: [x] F1 Charakter-Editor · [x] F3 sichtbare Rüstung · [x] F5 Atemwolken bei Kälte · [x] F9 Sitzen auf Bänken und Sofas · [x] F13 Rex bellt warnend · [x] F14 Rex mit sichtbarer Ausrüstung · [x] F16 Kopf schaut zu Zombies und Mitspielern
+## P10 Nachträge Projektinhaber 14.–16.12.2026
+- [x] Aufräumen 01 · [x] Technik 01 (Ladezeit) · [x] Balance 01 · [x] Welt 06 (G7/G25/G22/H21) · [x] Zusammenlegen 01 (R2/R7/R8/R27) · [x] Base-Deko 02 · [x] Base 06 (Base wächst mit dem HQ) · [x] Base 07 (Gebäude rücken mit, Alleen)
 ## Abschluss (zuletzt): Performance und Integration
 Performance auf echten Geräten, Regression, reale Multiplayer-Prüfung. Live-Stellen läuft laufend nach jeder geprüften Änderung (siehe AGENTS.md).
 ## Arbeitsweise
