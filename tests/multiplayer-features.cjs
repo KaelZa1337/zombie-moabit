@@ -743,6 +743,16 @@ const poll = (fn,timeout=20000) => expect.poll(fn,{timeout,intervals:[50]});
    await host.bringToFront();await host.evaluate(()=>{const d=__zdbg();d.dbgSet('phase','day');d.P.x=d.BX;d.P.y=d.BY});
    console.log('Guest sees glowing zombie eyes at night (switchable)'+(winter?' and paw prints of the host dog in the snow.':'; no snow this season.'));}
 
+  // 3ap. Rex 01 · H31: Vor der Hütte am Hundeplatz bietet der Gast „… einkleiden“ an; sein eingekleideter Rex (Nieten-Halsband, Halstuch, Westenfarbe) erscheint so beim Host.
+  {await guest.bringToFront();
+   const lab=await guest.evaluate(()=>{const d=__zdbg(),a=d.dogArea();if(!a||!d.DOG)return 'nodog';const ax=a.w>=a.h,u=-Math.max(a.w,a.h)/2+23;d.P.x=ax?a.x+u:a.x;d.P.y=ax?a.y:a.y+u;const n=d.nearest();return n?n.lab:''});
+   assert.match(lab,/einkleiden$/,'guest gets the dress-up action at the dog hut');
+   await guest.evaluate(()=>{const d=__zdbg();d.me.dog.lv=Math.max(d.me.dog.lv|0,5);d.me.dog.g=[1,1,0,2,0]});
+   let ok=false;const t0=Date.now();while(Date.now()-t0<40000){await guest.bringToFront();await guest.waitForTimeout(800);await host.bringToFront();await host.waitForTimeout(500);ok=await host.evaluate(()=>{const d=__zdbg();for(const [id,p] of d.peers){if(p.lob||!p.dgg)continue;const f=d.W3.figs.get('dog'+id);if(!f||!f.userData.dr)continue;const u=f.userData.dr;return p.dgg.join(',')==='1,1,0,2,0'&&u.G.visible&&u.studs.visible&&u.bd.visible}return false});if(ok)break}
+   assert.ok(ok,'host sees the dressed-up guest dog');
+   await guest.evaluate(()=>{const d=__zdbg();d.P.x=d.BX;d.P.y=d.BY});
+   console.log('Guest can dress Rex at the dog hut; host sees the studded collar, bandana and vest colour.');}
+
   // 4. Mauerschaden des Hosts ist beim Gast in derselben Stufe sichtbar.
   await host.evaluate(()=>{const d=__zdbg();d.dbgSet('toSpawn',50);d.dbgSet('phase','night');d.dbgSet('wallHp',d.wallMax(d.base.b.wall)*.2)});
   await poll(()=>guest.evaluate(()=>__zdbg().wallDmgStage())).toBe(2);

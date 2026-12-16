@@ -310,7 +310,7 @@ test('special places pick landmarks, get occupied by raiders and pay a bonus aft
  const src=h.slice(h.indexOf('/* Besondere Orte'),h.indexOf('function mkZ('));const toasts=[];let id=0;
  const B={wave:5,sp:{}};const c={blds:[{id:'b2',kind:'bank',x:1000,y:1000,w:100,h:100},{id:'b1',kind:'bank',x:2000,y:2000,w:100,h:100,door:[2050,2100],dn:[0,1]},{id:'b5',kind:'apo',x:100,y:100,w:40,h:40}],BX:1,BY:1,WW:5000,WH:5000,MC:10,MW:500,fdist:new Proxy([],{get:(t,k)=>k==='length'?0:0}),
   dist:(a,b,x,y)=>Math.hypot(a-x,b-y),freeC:()=>true,isUG:()=>false,base:B,started:true,isCl:()=>false,rr:(a,b)=>a,ri:(a,b)=>a,Math,Date,zs:[],plPos:()=>[{x:0,y:0}],minPl:(x,y,PL)=>Math.min(...PL.map(q=>Math.hypot(q.x-x,q.y-y))),
-  op:f=>f(B),mkZ:(type,x,y)=>({type,x,y,id:++id}),toast:m=>toasts.push(m),P:{x:0,y:0}};
+  op:f=>f(B),mkZ:(type,x,y)=>({type,x,y,id:++id}),toast:m=>toasts.push(m),P:{x:0,y:0},evBusy:()=>false};
  vm.runInNewContext(src+';this.api={spots,spotSt,spotsUpd,spotsWatch}',c);const A=c.api;
  const S=A.spots();assert.equal(S.length,1,'apo too close to base is skipped');assert.equal(S[0].k,'bank');assert.deepEqual([S[0].x,S[0].y],[2050,2152],'first building by id, in front of its door');
  A.spotsWatch();A.spotsUpd(999);assert.equal(B.sp.sp0.o,1);assert.deepEqual(c.zs.map(z=>z.type),['raider','raider','raider','raidboss']);assert.ok(c.zs.every(z=>z.gp==='sp0'));
@@ -953,4 +953,16 @@ test('welt 05: roof paths, secret stashes, survivor tasks, fast travel', () => {
  assert.match(h,/if\(!st\.w5G\)w5Init\(st\);/,'world props are built');
  assert.match(h,/if\(JSON\.stringify\(a\.sq\)!==JSON\.stringify\(b\.sq\)\)d\.set\.sq=b\.sq;/,'guest task progress is sent to the host');
  assert.match(h,/else if\(k==='sq'&&Array\.isArray\(d\.set\.sq\)\)\{for\(const v of d\.set\.sq\)\{const u=v&&\(B\.sq\|\|\[\]\)\.find/,'host only updates existing tasks');
+});
+
+test('Rex 01 / Vereinfachen: Hund einkleiden, kurze frühe Bauzeiten, Spawn außer Sicht, ruhige Minikarte, eine Hunger-/Durst-Meldung, ein Weltereignis',()=>{
+ const b0=h.indexOf('const bqDur=');const bq=vm.runInNewContext(h.slice(b0,h.indexOf('function bqLeft',b0)).replace(/;$/,'')+';({bqDur,bqTxt})',{Math});
+ assert.equal(bq.bqDur(1),20000);assert.equal(bq.bqDur(2),60000);assert.equal(bq.bqDur(3),120000);assert.equal(bq.bqDur(5),300000);assert.equal(bq.bqTxt(1),'20 s');
+ const g0=h.indexOf('function dogGrOk(');const G=vm.runInNewContext(h.slice(h.indexOf('const DGC='),h.indexOf('function dogGr(){'))+';({dogGrOk,DGC})',{clamp:(v,a,b)=>Math.max(a,Math.min(b,v)),Math});
+ assert.ok(g0>0);assert.equal(JSON.stringify(G.dogGrOk([9,99,-5,3,1])),JSON.stringify([2,G.DGC.length-1,-1,3,1]));assert.equal(G.dogGrOk('x'),null);assert.equal(G.dogGrOk([1,2]),null);
+ assert.match(h,/dgg:dogGrOk\(s\.dgg\)/);assert.match(h,/if\(DOG\)\{const g=dogGr\(\);if\(g\)s\.dgg=g\}/);assert.match(h,/lab:dogPk\(\)\.n\+' einkleiden'/);
+ assert.match(h,/function zHid\(x,y\)/);assert.match(h,/&&\(tr>=26\|\|zHid\(x,y\)\)/);
+ assert.match(h,/Hunger und Durst! Iss und trink etwas/);assert.doesNotMatch(h,/\['hun',20,'Du hast Hunger!/);
+ assert.match(h,/function evBusy\(\)\{return !!\(BF\|\|HRD\|\|base\.sreq/);assert.match(h,/hrdT=!evBusy\(\)&&hordeStart\(\)/);
+ assert.match(h,/t>0&&t<=mx&&\(k!=='w'\|\|t>=wmin\)/);
 });
