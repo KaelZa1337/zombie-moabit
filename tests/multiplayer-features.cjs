@@ -713,6 +713,23 @@ const poll = (fn,timeout=20000) => expect.poll(fn,{timeout,intervals:[50]});
   await host.bringToFront();
   console.log('Guest shots leave casings at the host; a guest critical hit shows KRITISCH!.');
 
+  // 3an. Animation & Sperren 01: Armee-Sperren stehen bei Host und Gast an denselben Kreuzungen; die Rettungs-Barrikade kommt mit Türposition beim Gast an;
+  // die neue Plünder-Animation des Gasts (vorgebeugt, Fundstück hochheben) läuft beim Host.
+  {const arm=p=>p.evaluate(()=>{const n=__zdbg().g5N;return (n.armP||[]).map(q=>[Math.round(q.x),Math.round(q.y)])});
+   await host.bringToFront();const ha=await arm(host);await guest.bringToFront();const ga=await arm(guest);
+   assert.ok(ha.length>=2,'army roadblocks exist at the host');assert.deepEqual(ga,ha,'guest sees the same army roadblocks');
+   await host.bringToFront();
+   await host.evaluate(()=>{const d=__zdbg();d.tmSet({id:991,k:'rescue',x:d.P.x+900,y:d.P.y,bx:d.P.x+880,by:d.P.y+40,ba:1.571,r:120,nm:'Testrettung',st:0,p:0,g:0,ph:'bar',bp:0})});
+   {let ok2=false;const t1=Date.now();while(Date.now()-t1<30000){await host.bringToFront();await host.waitForTimeout(500);await guest.bringToFront();await guest.waitForTimeout(700);ok2=await guest.evaluate(()=>{const M=__zdbg().TM;return !!M&&M.id===991&&Number.isFinite(M.bx)&&Number.isFinite(M.ba)});if(ok2)break}
+    assert.ok(ok2,'guest receives the rescue barricade door position')}
+   await host.bringToFront();await host.evaluate(()=>__zdbg().tmSet(null));
+   await guest.bringToFront();
+   await guest.evaluate(()=>{const P=__zdbg().P;Object.defineProperty(P,'actK',{configurable:true,get(){return 'b'},set(){}})});
+   let ok=false;const t0=Date.now();while(Date.now()-t0<30000){await guest.bringToFront();await guest.waitForTimeout(700);await host.bringToFront();await host.waitForTimeout(400);ok=await host.evaluate(()=>[...__zdbg().peers.values()].some(p=>!p.lob&&p.ak==='loot'&&p.akL==='loot'));if(ok)break}
+   await guest.evaluate(()=>{const P=__zdbg().P;delete P.actK;P.actK=null});
+   assert.ok(ok,'host renders the guest looting animation');
+   console.log('Army roadblocks match at host and guest; rescue barricade carries its door position; the host sees the guest loot.');}
+
   // 4. Mauerschaden des Hosts ist beim Gast in derselben Stufe sichtbar.
   await host.evaluate(()=>{const d=__zdbg();d.dbgSet('toSpawn',50);d.dbgSet('phase','night');d.dbgSet('wallHp',d.wallMax(d.base.b.wall)*.2)});
   await poll(()=>guest.evaluate(()=>__zdbg().wallDmgStage())).toBe(2);
