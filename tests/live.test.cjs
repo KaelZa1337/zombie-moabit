@@ -661,7 +661,7 @@ test('houses 03 + sidewalk 03: houses keep their shape when streets widen, pavem
 });
 test('usability 01: calm HUD, one place label at a time, goal arrow, setup wizard once',()=>{
  assert.match(h,/eco:1,sh:1,hudS:1,goal:1(,aim:0(,pblur:1(,zeyes:1)?)?)?\};/,'calm HUD and goal arrow on by default');
- assert.match(h,/sh\('#hunb',me\.hun<50,'hun',me\.hun,1\);sh\('#thib',me\.thi<50,'thi',me\.thi,1\);sh\('#xpb',false,'xp',/,'hunger and thirst only when low, xp/bag/dog when they change');
+ assert.match(h,/sh\('#hunb',me\.hun<50,'hun',me\.hun,1\);sh\('#thib',me\.thi<50,'thi',me\.thi,1\);sh\('#xpb',true,'xp',/,'hunger and thirst only when low, bag/dog when they change; HUD 02: XP bar with level always');
  assert.match(h,/sh\('#bagb',bq>=\.75,'bag'/,'nearly full backpack stays visible');
  assert.match(h,/#me \.hq\{display:none!important\}/,'hidden rows');
  assert.match(h,/if\(OPT\('hudS'\)&&document\.querySelector\('#me \.hq'\)\)\{hudQ\.peek=performance\.now\(\)\+6000;hud\(\);return\}/,'tap shows every row for 6 s first');
@@ -984,3 +984,9 @@ test('kampf 06: melee always turns to the nearest zombie, gun hit chance depends
  assert.match(h,/f\.rotation\.y=-\(P\.turnT>0\?/,'soft turn-in');void pick;void c});
 
 test('host switch: an NPC with a missing target never crashes the gate path',()=>{const src=h.slice(h.indexOf('function gateWay('),h.indexOf('function npcGo('));const f=vm.runInNewContext(src+';gateWay',{wallSolid:()=>true,inBase:(x,y)=>Number.isFinite(x)&&x<5,BX:0,BY:0,BH:100,dist:(a,b,c,d)=>Math.hypot(c-a,d-b),Math});const r=f(0,0,NaN,NaN);assert.ok(Array.isArray(r));assert.match(h,/function npcGo\(e,tx,ty,st\)\{if\(!\(st>0\)\|\|!Number\.isFinite\(tx\)/)});
+
+test('sound 03 and HUD 02: notice growl per type with shared voice cap, slim bars bottom centre, cash only once',()=>{
+ const g=h.slice(h.indexOf('function zGrowl('),h.indexOf('let moanT=0'));assert.match(g,/if\(!AC\|\|!OPT\('snd'\)\|\|d>440\)return;/);assert.match(g,/MV=MV\.filter\(e=>e>n0\);if\(MV\.length>=3\)return;/,'max 3 voices shared with moans');assert.match(g,/ty==='runner'\?2300:big\?520:1100/,'own variants');assert.match(g,/connect\(master\)/,'volume slider applies via master');
+ assert.match(h,/if\(z\.alT!=null&&z\.alT!==z\.alS\)\{z\.alS=z\.alT;if\(gt-z\.alT<\.5&&z\.rise>=1\)zGrowl\(z,/,'growl when a zombie notices you, host and guest (alT is synced)');
+ assert.match(h,/#vit\{position:fixed;left:50%;transform:translateX\(-50%\)/);assert.match(h,/#vit #me \.row\{display:none!important\}/,'level/cash row gone, cash only in the resource bar');
+ assert.match(h,/\$\('#xpT'\)\.innerHTML=`<span>Lv \$\{me\.lvl\}<\/span>/,'XP bar carries the level');assert.match(h,/const b=Math\.round\(innerHeight-r\.top\+6\)/,'sits above the menu bar')});

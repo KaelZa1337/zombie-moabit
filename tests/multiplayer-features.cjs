@@ -70,6 +70,11 @@ const poll = (fn,timeout=20000) => expect.poll(fn,{timeout,intervals:[50]});
   await host.evaluate(()=>{const z=__fz,t=__zdbg().gt;z.lunge=1;z.alT=t;z.qT=t;z.hkT=t;z.hkx=0;z.hky=1;z.hit=.14});
   await poll(()=>guest.evaluate(id=>{const z=__zdbg().zs.find(q=>q.id===id);return !!z&&z.alT!=null&&z.qT!=null&&z.hkx!=null&&Math.abs(z.hky-1)<.05&&z.lunge>0},zid)).toBe(true);
   console.log('Guest received strike, directional hit, notice and noise cues from the host.');
+  // Sound 03 / HUD 02: Der Gast hört das Knurren des Host-Zombies, der ihn bemerkt; beide haben die schmalen Balken unten mittig statt des Panels oben links.
+  await guest.bringToFront();await host.evaluate(()=>{window.__fz.alT=__zdbg().gt});
+  await poll(()=>guest.evaluate(()=>{const d=__zdbg();return d.GRN>0||!d.OPT('snd')}),20000).toBe(true);
+  for(const p of [host,guest])assert.equal(await p.evaluate(()=>{const v=document.querySelector('#vit'),m=document.querySelector('#me'),hp=document.querySelector('#hpb'),r=v&&v.getBoundingClientRect(),mb=document.querySelector('#mbar').getBoundingClientRect();return !!v&&m.parentNode===v&&getComputedStyle(hp).display!=='none'&&r.bottom<=mb.top+1&&r.top>innerHeight/2}),true,'slim bars bottom centre above the menu bar');
+  console.log('Sound 03 / HUD 02: guest hears the host zombie growl; host and guest show the slim bars above the menu bar.');
 
   // 2. Nachladen des Gasts ist beim Host als Pose sichtbar.
   await guest.evaluate(()=>{const d=__zdbg(),me=d.me;me.inv.push({id:'mpPistol',k:'w',b:'pistol',r:0,u:0});me.eq.w='mpPistol';me.mags=me.mags||{};me.mags.mpPistol=1;for(const k of Object.keys(me.ammo||{}))me.ammo[k]=60;});
