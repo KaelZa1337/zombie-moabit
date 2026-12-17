@@ -435,15 +435,16 @@ test('animations 02: own gait per zombie type, idle look-around and step dust fo
 });
 test('aim preview 01: shows beforehand which zombie the aim assist would pick, with the same rules',()=>{
  assert.match(h,/function gunAim\(wd\)\{if\(!OPT\('aim'\)\)return null;const z=gunPick\(wd\);if\(z\)\{P\.dir=Math\.atan2/,'shooting still turns to the same pick, only with auto-aim on');
- const a=h.indexOf('function aimPreview()'),src=h.slice(a,h.indexOf('\n',h.indexOf('let best=null',a)));assert.ok(a>0);
+ const a=h.indexOf('function aimPreview()'),src=h.slice(a,h.indexOf('return meleePick(wd)}',a)+21);assert.ok(a>0);
  assert.match(src,/if\(wd\.ty==='r'\)\{[^}]*return null;return gunPick\(wd\)\}/,'guns use gunPick and need ammo');
- assert.match(src,/if\(d>wd\.ra\+z\.r\+14\)continue;const da=angD\(Math\.atan2\(z\.y-P\.y,z\.x-P\.x\),P\.dir\),sc=d\+da\*40;if\(da<1\.9/,'melee preview uses the meleeSwing reach and cone');
- assert.match(h,/function meleeSwing\(st,wd\)\{[^\n]*if\(d>wd\.ra\+z\.r\+14\)continue;[^\n]*sc=d\+da\*40;if\(da<1\.9/,'meleeSwing unchanged');
+ assert.match(src,/return meleePick\(wd\)\}$/,'melee preview uses the same pick as meleeSwing');
+ assert.match(h,/function meleeSwing\(st,wd\)\{const best=meleePick\(wd\);/,'meleeSwing uses meleePick');
+ assert.match(h,/function meleePick\(wd\)\{[^\n]*if\(d>wd\.ra\+z\.r\+14\)continue;const sc=d\+angD\(Math\.atan2\(z\.y-P\.y,z\.x-P\.x\),P\.dir\)\*2\.5;/,'Kampf 06: nearest first, all around, direction only breaks ties');
  assert.match(h,/if\(!\(st\.frame%5\)\)P\.aimPv=aimPreview\(\);/);
 });
 test('balance 01: voice cap, auto-aim option (default off), no junk loot, 2 bigger dailies, shorter rescue walks, rarer events',()=>{
  assert.match(h,/MV=MV\.filter\(e=>e>n0\);if\(MV\.length>=3\)return;/);
- assert.match(h,/goal:1,aim:0[,}]/);assert.match(h,/t\('aim','Auto-Zielen'/);assert.match(h,/if\(best&&OPT\('aim'\)\)P\.dir=/);assert.match(h,/function aimPreview\(\)\{if\(!OPT\('aim'\)/);
+ assert.match(h,/goal:1,aim:0[,}]/);assert.match(h,/t\('aim','Auto-Zielen'/);assert.match(h,/if\(best\)\{const ad=Math\.atan2\(best\.y-P\.y,best\.x-P\.x\);/);assert.match(h,/function aimPreview\(\)\{if\(!OPT\('aim'\)/);
  assert.match(h,/d\.t>=1&&d\.t<=maxT\)/);assert.match(h,/for\(let i=1;i<3&&pool\.length;i\+\+\)/);assert.match(h,/BX,BY\)<800\);/);
  assert.match(h,/supT=rr\(450,630\)/);assert.match(h,/bfT=rr\(450,720\)/);assert.match(h,/DR=blds\.filter\(b=>b\.ent&&b\.door\)/);
 });
@@ -831,7 +832,7 @@ test('kampf 04: critical hits shown, casings, aim assist can miss, manual reload
  assert.match(h,/if\(c\)\{\/\* Kampf 04 · K9[^}]*KRITISCH!/,'critical hit display');
  assert.match(h,/function shellEj\(x,y,d,g\)/,'casings');
  assert.match(h,/function peerShot\(x,y,d,w\)\{[^}]*\}?[^]*?shellEj\(x,y,d,wd\.g\)/,'casings for other players too');
- assert.match(h,/if\(az&&n===1&&!wd\.ex\)P\.dir\+=rr\(-1,1\)\*Math\.min\(\.06,dist\(P\.x,P\.y,az\.x,az\.y\)\*\.00012\*\(1\+\(P\.mv\|\|0\)\)\)/,'aim assist deviates with distance and movement');
+ assert.match(h,/if\(az&&n===1&&!wd\.ex\)\{const ad=dist\(P\.x,P\.y,az\.x,az\.y\),hc=gunHitP\(wd,ad\);/,'aim assist deviates with distance and movement');
  assert.match(h,/autoRl:1/,'auto reload on by default');
  assert.match(h,/Magazin leer – nachladen: R oder ⟳-Knopf/,'empty click when auto reload is off');
 });
@@ -971,3 +972,13 @@ test('statistics: admin page is unlisted, SQL locks the table, failed requests s
  const src=h.slice(h.indexOf('const STAT={'),h.indexOf('addEventListener(\'visibilitychange\',()=>{if(!STAT.run)'));const calls=[];const ls=new Map([['za_name','Kalle']]);const c={OPT:()=>1,mode:'multi',NET:{on:true,code:'ABC12'},started:true,window:{},document:{hidden:false},setInterval:()=>1,clearInterval(){},crypto:require('node:crypto').webcrypto,Uint8Array,JSON,Math,Date,String,parseInt,navigator:{webdriver:false},localStorage:{getItem:k=>ls.get(k)??null,setItem:(k,v)=>ls.set(k,v)},fetch:(u,o)=>{calls.push([u,JSON.parse(o.body),o.headers]);return Promise.reject(Error('offline'))}};vm.runInNewContext(src+';statStart();',c);await new Promise(r=>setTimeout(r,10));
  assert.equal(calls.length,1);const [u,b,hd]=calls[0];assert.match(u,/\/rest\/v1\/rpc\/stat_ping$/);assert.equal(hd.Authorization,undefined);assert.equal(b.p_name,'Kalle');assert.equal(b.p_modus,'mp');assert.equal(b.p_raum,'ABC12');assert.equal(b.p_neu,true);assert.match(b.p_geraet,/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/);assert.ok(b.p_schluessel.length>=16);
  ls.set('za_dbg','1');vm.runInNewContext('statSend(false)',c);assert.equal(calls.length,1,'debug/test runs without fake send nothing')});
+
+test('kampf 06: melee always turns to the nearest zombie, gun hit chance depends on range, movement and fire rate',()=>{
+ const pick=vm.runInNewContext(h.slice(h.indexOf('function angD('),h.indexOf('\n',h.indexOf('function angD(')))+';'+h.slice(h.indexOf('function meleePick('),h.indexOf('\n',h.indexOf('function meleePick(')))+';meleePick',{zs:[],P:{x:0,y:0,dir:0},dist:(a,b,c,d)=>Math.hypot(c-a,d-b),Math});
+ const c=vm.runInNewContext('this',{});const ctx={zs:[{x:-30,y:0,r:12},{x:40,y:0,r:12},{x:200,y:0,r:12}],P:{x:0,y:0,dir:0},dist:(a,b,c,d)=>Math.hypot(c-a,d-b),Math};
+ const f=vm.runInNewContext(h.slice(h.indexOf('function angD('),h.indexOf('\n',h.indexOf('function angD(')))+';'+h.slice(h.indexOf('function meleePick('),h.indexOf('\n',h.indexOf('function meleePick(')))+';meleePick',ctx);
+ assert.equal(f({ra:40}),ctx.zs[0],'nearest zombie behind me wins');ctx.zs[0].x=-40;assert.equal(f({ra:40}),ctx.zs[1],'same distance: the one in front');ctx.zs.length=0;ctx.zs.push({x:300,y:0,r:12});assert.equal(f({ra:40}),null,'nobody in reach: no turn');
+ const P={mv:0,heat:0},hp=vm.runInNewContext(h.slice(h.indexOf('function gunHitP('),h.indexOf('\n',h.indexOf('function gunHitP(')))+';gunHitP',{P,Math});const wd={ra:500};
+ const near=hp(wd,60),far=hp(wd,480);assert.ok(near>far&&near<=.95&&far>=.2);P.mv=1;assert.ok(hp(wd,60)<near,'running lowers it');P.mv=0;P.heat=.09;assert.ok(hp(wd,60)<near,'fast firing lowers it');
+ assert.match(h,/else\{P\.dir\+=\(Math\.random\(\)<\.5\?-1:1\)\*Math\.atan2\(\(az\.r\|\|12\)\+rr\(7,16\)/,'misses fly visibly past the zombie');
+ assert.match(h,/f\.rotation\.y=-\(P\.turnT>0\?/,'soft turn-in');void pick;void c});

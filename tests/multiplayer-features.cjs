@@ -21,11 +21,11 @@ const poll = (fn,timeout=20000) => expect.poll(fn,{timeout,intervals:[50]});
  try {
   async function lobby(name){
    const context=await browser.newContext({viewport:{width:800,height:500}});
-   await context.route(/supabase\.co/,fakeStat);
+   await context.route(/supabase\.co|stat\.fake\.invalid/,fakeStat);
    const page=await context.newPage();
    page.on('pageerror',e=>errors.push(name+': '+e.message));
    await page.addInitScript(endpoint=>{
-    window.__MQB=[endpoint];window.__STAT={};
+    window.__MQB=[endpoint];window.__STAT={url:'https://stat.fake.invalid'};
     localStorage.setItem('za_help','1');
     localStorage.setItem('za_setup','1');
     localStorage.setItem('za_dbg','1');
@@ -624,6 +624,12 @@ const poll = (fn,timeout=20000) => expect.poll(fn,{timeout,intervals:[50]});
   await guest.evaluate(id=>{const d=__zdbg(),z=d.zs.find(q=>q.id===id);d.mKB=20;d.hurtZ(z,1,true,1,0);d.mKB=0},kz);
   await guest.bringToFront();await guest.waitForTimeout(1500);await host.bringToFront();
   await poll(()=>host.evaluate(()=>window.__kz.kbN|0),30000).toBeGreaterThan(0);
+  // Kampf 06: Der Gast schaut weg und schlägt zu – die Figur dreht zum Zombie im Nahkampfradius, der Treffer kommt beim Host an.
+  {const r=await guest.evaluate(id=>{const d=__zdbg(),z=d.zs.find(q=>q.id===id);const a=Math.atan2(z.y-d.P.y,z.x-d.P.x);d.P.dir=a+Math.PI;const st=d.S();d.meleeSwing(st,{...st.wd,ra:Math.hypot(z.x-d.P.x,z.y-d.P.y)});return {off:Math.abs(((d.P.dir-a)+Math.PI*3)%(Math.PI*2)-Math.PI),turn:d.P.turnT>0}},kz);
+   assert.ok(r.off<.01&&r.turn,'guest melee turns to the zombie behind with a soft turn');
+   await guest.bringToFront();await guest.waitForTimeout(1200);await host.bringToFront();
+   await poll(()=>host.evaluate(()=>window.__kz.hp<window.__kz.max),30000).toBe(true);
+   console.log('Kampf 06: guest melee turns to the zombie behind and the hit reaches the host.')}
   await host.evaluate(()=>{const d=__zdbg(),i=d.zs.indexOf(window.__kz);if(i>=0)d.zs.splice(i,1)});
   console.log('Host sees the renamed, recoloured guest dog, and a guest melee hit knocks the host zombie back.');
 

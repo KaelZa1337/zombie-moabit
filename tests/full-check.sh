@@ -21,15 +21,16 @@ memgb=$(( $(awk '/MemAvailable/{print $2}' /proc/meminfo) / 1048576 ))
 cg=$(cat /sys/fs/cgroup/memory.max 2>/dev/null); [[ "$cg" =~ ^[0-9]+$ ]] && (( cg/1073741824 < memgb )) && memgb=$(( cg/1073741824 ))
 if (( memgb >= 12 )); then
   echo "Speicher ${memgb} GB: drei Tests gleichzeitig"
-  run browser npx playwright test tests/browser.spec.cjs --workers=1 --timeout=180000 &
-  run mp-smoke node tests/multiplayer-smoke.cjs &
-  run mp-features node tests/multiplayer-features.cjs &
+  run browser npx playwright test tests/browser.spec.cjs --workers=1 --timeout=180000 & j1=$!
+  run mp-smoke node tests/multiplayer-smoke.cjs & j2=$!
+  run mp-features node tests/multiplayer-features.cjs & j3=$!
 else
   echo "Speicher ${memgb} GB: zwei Spuren"
-  ( run browser npx playwright test tests/browser.spec.cjs --workers=1 --timeout=180000; run mp-smoke node tests/multiplayer-smoke.cjs ) &
-  run mp-features node tests/multiplayer-features.cjs &
+  ( run browser npx playwright test tests/browser.spec.cjs --workers=1 --timeout=180000; run mp-smoke node tests/multiplayer-smoke.cjs ) & j1=$!
+  run mp-features node tests/multiplayer-features.cjs & j3=$!
 fi
-wait
+# Nur auf die Testspuren warten – ein vom Skript gestarteter HTTP-Server läuft weiter, bis er unten beendet wird.
+wait $j1 ${j2:-} $j3
 fail=0
 # Parallel laufen die Browser auf kleinen Rechnern (2 Kerne) am Limit. Ein Fehlschlag wird deshalb einmal allein wiederholt;
 # beide Ergebnisse stehen im Bericht, damit echte Fehler sichtbar bleiben.
