@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Zombie Moabit · Spieler-Panel</title>
+<style>
+body{margin:0;font:15px/1.4 system-ui,sans-serif;background:#141414;color:#eee}
+main{max-width:980px;margin:0 auto;padding:18px}
+h1{font-size:20px;margin:0 0 14px}h2{font-size:16px;margin:22px 0 8px}
+form{display:grid;gap:8px;max-width:320px}
+input,button{font:inherit;padding:9px 10px;border-radius:6px;border:1px solid #444;background:#222;color:#eee}
+button{background:#ff7a2f;border:0;color:#111;font-weight:600;cursor:pointer}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{text-align:left;padding:6px 8px;border-bottom:1px solid #2c2c2c}
+th{cursor:pointer;user-select:none;color:#ffb27f;white-space:nowrap}
+th.s::after{content:' ▲'}th.s.d::after{content:' ▼'}
+.on{color:#7be07b}.muted{color:#999;font-size:13px}.err{color:#ff7070}
+.bar{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.bar button{background:#333;color:#eee}
+.wrap{overflow-x:auto}
+</style>
+</head>
+<body>
+<main>
+<h1>Zombie Moabit · Spieler-Panel</h1>
+<section id="login">
+ <form id="lf">
+  <input id="em" type="email" placeholder="E-Mail" autocomplete="username" required>
+  <input id="pw" type="password" placeholder="Passwort" autocomplete="current-password" required>
+  <button>Anmelden</button>
+  <div id="lerr" class="err"></div>
+ </form>
+</section>
+<section id="panel" hidden>
+ <div class="bar"><span class="muted" id="stand"></span><button id="out" type="button">Abmelden</button></div>
+ <h2>Jetzt online (<span id="onN">0</span>)</h2>
+ <div class="wrap"><table id="onT"></table></div>
+ <h2>Alle Spieler (<span id="allN">0</span>)</h2>
+ <div class="wrap"><table id="allT"></table></div>
+ <div id="perr" class="err"></div>
+</section>
+</main>
+<script>
+// Liest die Statistik aus Supabase (nur für den angemeldeten Admin, Row Level Security). Nicht im Spiel verlinkt.
+const SB=window.__STAT_ADMIN||{url:'https://xmotgcrhqeucsalxhadd.supabase.co',key:'sb_publishable_vEbM-TF4pR1Huy_IuZIYrw_t_KRYhW6'};
+const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+let ses=null,rows=[],timer=0;const sort={on:{k:'dauer',d:1},all:{k:'zuletzt_gesehen',d:1}};
+try{ses=JSON.parse(sessionStorage.getItem('zm_admin')||'null')}catch(e){}
+async function auth(body,grant){const r=await fetch(SB.url+'/auth/v1/token?grant_type='+grant,{method:'POST',headers:{apikey:SB.key,'Content-Type':'application/json'},body:JSON.stringify(body)});const j=await r.json().catch(()=>({}));if(!r.ok)throw Error(j.error_description||j.msg||j.message||('Fehler '+r.status));ses={at:j.access_token,rt:j.refresh_token,exp:Date.now()+(j.expires_in||3600)*1000};sessionStorage.setItem('zm_admin',JSON.stringify(ses))}
+async function token(){if(ses&&Date.now()>ses.exp-60000)await auth({refresh_token:ses.rt},'refresh_token');return ses.at}
+const dur=s=>{s=Math.max(0,Math.round(s));const h=Math.floor(s/3600),m=Math.floor(s%3600/60);return h?h+' h '+m+' min':m?m+' min':s+' s'};
+const when=t=>t?new Date(t).toLocaleString('de-DE',{dateStyle:'short',timeStyle:'short'}):'–';
+const ago=t=>t?dur((Date.now()-Date.parse(t))/1000)+' her':'–';
+const modus=r=>r.modus==='mp'?'Mehrspieler'+(r.raum?' · '+r.raum:''):'Solo';
+const COLS={
+ on:[['name','Name',r=>esc(r.name)],['dauer','Online seit',r=>dur(r.dauer)],['modus','Modus',r=>esc(modus(r))],['schwierigkeit','Schwierigkeit',r=>esc(r.schwierigkeit)],['zuletzt_gesehen','Letzter Heartbeat',r=>ago(r.zuletzt_gesehen)]],
+ all:[['name','Name',r=>esc(r.name)],['sitzungen','Sitzungen',r=>r.sitzungen],['spielzeit_s','Gesamtzeit',r=>dur(r.spielzeit_s)],['zuletzt_gesehen','Zuletzt gesehen',r=>when(r.zuletzt_gesehen)],['zuerst_gesehen','Zuerst gesehen',r=>when(r.zuerst_gesehen)],['modus','Modus',r=>esc(modus(r))],['schwierigkeit','Schwierigkeit',r=>esc(r.schwierigkeit)]]};
+function table(id,list){const st=sort[id],el=$('#'+id+'T'),cols=COLS[id];
+ const v=r=>{const x=r[st.k];return st.k.includes('gesehen')?Date.parse(x)||0:typeof x==='string'?x.toLowerCase():+x||0};
+ list=list.slice().sort((a,b)=>{const x=v(a),y=v(b);return(x<y?-1:x>y?1:0)*(st.d?-1:1)});
+ el.innerHTML='<tr>'+cols.map(([k,n])=>`<th data-k="${k}" class="${st.k===k?'s'+(st.d?' d':''):''}">${n}</th>`).join('')+'</tr>'+(list.length?list.map(r=>'<tr>'+cols.map(c=>`<td${id==='on'&&c[0]==='name'?' class="on"':''}>${c[2](r)}</td>`).join('')+'</tr>').join(''):`<tr><td colspan="${cols.length}" class="muted">Niemand</td></tr>`);
+ el.querySelectorAll('th').forEach(th=>th.onclick=()=>{if(st.k===th.dataset.k)st.d=st.d?0:1;else{st.k=th.dataset.k;st.d=1}render()})}
+function render(){const now=Date.now(),on=rows.filter(r=>now-Date.parse(r.zuletzt_gesehen)<120000).map(r=>({...r,dauer:(now-Date.parse(r.sitzung_seit||r.zuletzt_gesehen))/1000}));
+ $('#onN').textContent=on.length;$('#allN').textContent=rows.length;table('on',on);table('all',rows)}
+async function load(){try{const at=await token();const r=await fetch(SB.url+'/rest/v1/spieler?select=geraet_id,name,zuerst_gesehen,zuletzt_gesehen,sitzungen,spielzeit_s,sitzung_seit,modus,raum,schwierigkeit',{headers:{apikey:SB.key,Authorization:'Bearer '+at},cache:'no-store'});
+  if(r.status===401){logout();$('#lerr').textContent='Sitzung abgelaufen, bitte neu anmelden.';return}if(!r.ok)throw Error('Laden fehlgeschlagen ('+r.status+')');
+  rows=await r.json();$('#perr').textContent='';$('#stand').textContent='Stand '+new Date().toLocaleTimeString('de-DE')+' · aktualisiert alle 30 s';render()}catch(e){$('#perr').textContent=e.message}}
+function show(){$('#login').hidden=!!ses;$('#panel').hidden=!ses;clearInterval(timer);if(ses){load();timer=setInterval(load,30000)}}
+function logout(){ses=null;sessionStorage.removeItem('zm_admin');show()}
+$('#lf').onsubmit=async e=>{e.preventDefault();$('#lerr').textContent='';try{await auth({email:$('#em').value.trim(),password:$('#pw').value},'password');$('#pw').value='';show()}catch(x){$('#lerr').textContent=x.message}};
+$('#out').onclick=logout;show();
+</script>
+</body>
+</html>

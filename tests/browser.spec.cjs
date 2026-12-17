@@ -1,6 +1,10 @@
 const {test,expect}=require('@playwright/test');
+// Statistik 01: echte Supabase-Aufrufe sind in Tests gesperrt (Abbruch = "nicht erreichbar"); das Spiel muss trotzdem normal laufen.
+const STATRX=/supabase\.co/,statHits=[];
+test.beforeEach(async({context})=>{await context.route(STATRX,r=>{statHits.push(r.request().url());return r.abort()})});
 for(const mobile of [false,true])test('menu and save slot smoke '+(mobile?'mobile':'desktop'),async({browser})=>{
  const context=await browser.newContext({viewport:mobile?{width:844,height:390}:{width:1280,height:720},isMobile:mobile,hasTouch:mobile});
+ await context.route(STATRX,r=>r.abort());
  const page=await context.newPage(),errors=[];
  page.on('pageerror',e=>errors.push(e.message));
  await page.goto('http://127.0.0.1:8765/',{waitUntil:'domcontentloaded'});
@@ -18,6 +22,7 @@ for(const mobile of [false,true])test('menu and save slot smoke '+(mobile?'mobil
 });
 
 test('portable save import export and reload',async({page})=>{
+ await page.addInitScript(()=>{window.__STAT={}});
  const errors=[];
  page.on('pageerror',e=>errors.push(e.message));
  await page.goto('http://127.0.0.1:8765/',{waitUntil:'domcontentloaded'});
@@ -75,6 +80,10 @@ test('portable save import export and reload',async({page})=>{
  await page.locator('#slotP .slotb').filter({hasText:'Welle 7'}).click();
  await expect(page.locator('body')).toHaveClass(/ingame/,{timeout:30000});
  await expect(page.locator('#hpT')).toContainText('100');
+ // Statistik: Sitzungsmeldung geht raus, Supabase ist nicht erreichbar – keine Fehlermeldung, Spiel läuft weiter.
+ await expect.poll(()=>statHits.some(u=>u.includes('/rest/v1/rpc/stat_ping')),{timeout:15000}).toBe(true);
+ await expect(page.locator('body')).toHaveClass(/ingame/);
+ await expect(page.locator('#toasts').filter({hasText:/supabase|statistik/i})).toHaveCount(0);
  expect(errors).toEqual([]);
 });
 
@@ -210,6 +219,7 @@ test('only one tab can play the same solo save at a time',async({page,context})=
 test('the game starts even when the web font host never answers',async({browser})=>{
  const context=await browser.newContext();
  await context.route(/fonts\.(googleapis|gstatic)\.com/,()=>{});
+ await context.route(STATRX,r=>r.abort());
  const page=await context.newPage(),errors=[];
  page.on('pageerror',e=>errors.push(e.message));
  await page.goto('http://127.0.0.1:8765/',{waitUntil:'domcontentloaded',timeout:60000});

@@ -7,6 +7,11 @@ const broker = require('aedes')();
 const { WebSocketServer, createWebSocketStream } = require('ws');
 const server = new WebSocketServer({host:'127.0.0.1', port:0});
 server.on('connection', socket => broker.handle(createWebSocketStream(socket)));
+// Statistik 01: Fake statt Supabase; echte Aufrufe erreichen nie das Netz.
+const STAT=new Map();
+async function fakeStat(route){const req=route.request(),u=req.url();let b={};try{b=JSON.parse(req.postData()||'{}')}catch(e){}
+ if(u.endsWith('/rest/v1/rpc/stat_ping')&&b.p_geraet){const o=STAT.get(b.p_geraet)||{sitzungen:0,zeit:0};Object.assign(o,{name:b.p_name,modus:b.p_modus,raum:b.p_raum,last:Date.now()});if(b.p_neu)o.sitzungen++;o.zeit+=b.p_sekunden|0;STAT.set(b.p_geraet,o)}
+ if(u.endsWith('/rest/v1/rpc/stat_forget'))STAT.delete(b.p_geraet);return route.fulfill({status:204,body:''})}
 const poll = (fn,timeout=20000) => expect.poll(fn,{timeout,intervals:[50]});
 (async () => {
  await new Promise((resolve,reject)=>{server.once('listening',resolve);server.once('error',reject)});
@@ -16,16 +21,17 @@ const poll = (fn,timeout=20000) => expect.poll(fn,{timeout,intervals:[50]});
  try {
   async function lobby(name){
    const context=await browser.newContext({viewport:{width:800,height:500}});
+   await context.route(/supabase\.co/,fakeStat);
    const page=await context.newPage();
    page.on('pageerror',e=>errors.push(name+': '+e.message));
    await page.addInitScript(endpoint=>{
-    window.__MQB=[endpoint];
+    window.__MQB=[endpoint];window.__STAT={};
     localStorage.setItem('za_help','1');
     localStorage.setItem('za_setup','1');
     localStorage.setItem('za_dbg','1');
     localStorage.setItem('za_devopt',JSON.stringify({q:0}));
    },url);
-   await page.goto('http://127.0.0.1:8765/',{waitUntil:'domcontentloaded',timeout:120000});
+   await page.goto('http://127.0.0.1:8765/',{waitUntil:'commit',timeout:120000});
    await page.locator('#goMulti').click({timeout:120000});
    await page.locator('#netName').fill(name);
    return page;
@@ -47,6 +53,12 @@ const poll = (fn,timeout=20000) => expect.poll(fn,{timeout,intervals:[50]});
   await expect(guest.locator('body')).toHaveClass(/ingame/,{timeout:45000});
   await poll(()=>host.evaluate(()=>[...__zdbg().peers.values()].some(p=>!p.lob&&p.x>0)),45000).toBe(true);
   for(const p of [host,guest])await p.evaluate(()=>{__zdbg().P.hp=1e9});
+  // Statistik 01: Host und Gast melden ihre Sitzung (Mehrspieler, gleicher Raum) und erscheinen beide als online.
+  {const online=()=>[...STAT.values()].filter(o=>Date.now()-o.last<120000&&o.modus==='mp'&&o.raum===code&&o.sitzungen===1).map(o=>o.name).sort().join(',');
+   await poll(online,20000).toBe('Featuregast,Featurehost');
+   await guest.evaluate(()=>{const d=__zdbg();d.STAT.last=Date.now()-30000;d.statSend(false)});
+   await poll(()=>[...STAT.values()].find(o=>o.name==='Featuregast').zeit,10000).toBeGreaterThanOrEqual(29);
+   console.log('Host and guest both show up as online in the player statistics (fake Supabase).')}
 
   // 1. Zombie-Hinweise des Hosts erreichen den Gast: Zuschlag, Treffer mit Richtung, "!" und "?".
   const zid=await host.evaluate(()=>{

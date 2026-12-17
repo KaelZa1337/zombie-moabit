@@ -32,6 +32,7 @@ broker.on('publish',(packet,client)=>{
  try {
   async function lobby(name,context){
    context??=await browser.newContext({viewport:{width:800,height:500}});
+   await context.route(/supabase\.co/,r=>r.abort());
    const page=await context.newPage();
    page.on('pageerror',e=>errors.push(name+': '+e.message));
    await page.addInitScript(endpoint=>{
