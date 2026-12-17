@@ -675,7 +675,7 @@ test('usability 01: calm HUD, one place label at a time, goal arrow, setup wizar
  assert.match(h,/setupShow\(0\);\/\* Bedienung 01: nur einmal pro Gerät/,'setup wizard only once per device');
 });
 test('wall 05: no vehicles under the scrap wall, exactly one school bus replaces a wall piece',()=>{
- assert.match(h,/if\(!busD&&rest>=91&&s3>=len\*\.2\)\{busD=1;pl=90;if\(ds&&hh\(q\*1\.37\)<ds\*\.19\)rubble\(s3\+pl\/2,pl,q\);else bus\(s3\+pl\/2,q\);ptop=0\}/,'one bus, nothing stacked on it');
+ assert.match(h,/if\(!busD&&rest>=91&&s3>=len\*\.2\)\{busD=1;pl=90;if\(ds&&hh\(q\*1\.37\)<RF\)rubble\(s3\+pl\/2,pl,q\);else bus\(s3\+pl\/2,q\);ptop=0\}/,'one bus, nothing stacked on it');
  assert.doesNotMatch(h,/ptop=car\(|const car=\(sc,q\)=>/,'no small cars under the wall');
  assert.match(h,/const bus=\(sc,q\)=>\{const \[x,y\]=at\(sc\),BL=86,W=14,y0=4\.6,Hb=Math\.max\(20,H-7\.5\),c=shade\('#e8a800'/,'large school bus, almost as high as the wall');
  assert.match(h,/for\(const t of \[-BL\/2-1\.4,BL\/2\+1\.4\]\)\{const \[px,py\]=at\(sc\+t\);mbBox\(b,px,H\/2\+\.5,py,2\.6,H\+1,/,'steel beams join the bus to the wall');
@@ -731,7 +731,7 @@ test('animationen 05, hund 03, mauer 02, auftrag unter minimap', () => {
   assert.match(h, /function crouchP\(u,d,kneel,La=0\)/);
   assert.doesNotMatch(h, /crouchP\(u,inn,k==='bed'\);lean\(\.62\)/);
   assert.match(h, /OW=\[\.25,\.75,0,\.5\],OT=\[0,\.5,\.5,0\],OG=/);
-  assert.match(h, /k=broken\?\.1:\(\[0,1\.85,/);
+  assert.match(h, /k=\(\[0,1\.85,[^;]*\*1\.3\*\(broken\?\.55:1\);/);assert.match(h, /const ds=broken\?3:wallDmgStage\(\),RF=broken\?\.6:ds\*\.19,/,'Base 06: fallen wall is a ruin with gaps and rubble');
   assert.match(h, /if\(broken\)\{const rc=/);
   assert.match(h, /ch\.id='tmc';document\.body\.appendChild\(ch\)/);
 });
@@ -822,7 +822,7 @@ test('base-mauer 04 / base-tor 02: scrap wall instead of wood, gates swing open 
  assert.match(h,/if\(lw<=4\)\{\/\* Base-Mauer 04/,'levels 1-4 are a scrap wall');
  assert.doesNotMatch(h,/Bretterzaun aus Resten|angespitzte Palisade/,'no wooden fence any more');
  assert.match(h,/const bus=\(sc,q\)=>/,'old bus in the wall');
- assert.match(h,/\|\|1\.05\)\*1\.3;/,'all wall levels about 30 % taller');
+ assert.match(h,/\|\|1\.05\)\*1\.3\*\(broken\?\.55:1\);/,'all wall levels about 30 % taller');
  assert.match(h,/st\.gateL=\[\];/,'gate leaves are separate moving parts');
  assert.match(h,/for\(const q of G\.l\)q\.g\.rotation\.y=q\.c\+\(q\.op-q\.c\)\*G\.o/,'gate leaves swing between closed and open');
  assert.match(h,/function wallSolid\(x,y,r\)\{if\(phase==='night'&&wallHp<=0\)return false;const ax=Math\.abs\(x-BX\),ay=Math\.abs\(y-BY\),G2=36/,'gate passage unchanged (visual only)');
@@ -906,7 +906,7 @@ test('basis 05: infirmary, dog yard, razor wire, wall repairs, party, trap previ
  assert.match(h,/function inMed\(x,y\)/,'infirmary area heals');
  assert.match(h,/P\.hp=Math\.min\(mx,P\.hp\+6\*dt\)/,'infirmary heals faster');
  assert.match(h,/me\.inf=0;b5N\.cure\+\+/,'infirmary treats infection');
- assert.match(h,/function trainWps\(\)/,'dog training course');
+ assert.match(h,/function dogTrain\(\)\{/,'Base 06: dog training via the hut menu');assert.doesNotMatch(h,/function trainWps\(|function trainJumps\(/,'Base 06: no hurdle/slalom course');assert.match(h,/dogArea=\(\)=>baseSpot\('dog',30,26\)/,'hut only, small spot');assert.match(h,/if\(o\.t==='hut'\)\{dogPanel\(true\);return\}/,'training button only at the hut');
  assert.match(h,/dogXp\(5,'train'\)/,'training gives dog XP');
  assert.equal((h.match(/dj:clamp\(\+s\.dj\|\|0,0,10\),tu:s\.tu===1,/g)||[]).length,2,'both transports read the dog jump');
  assert.match(h,/Stacheldraht-Rollen vor der Mauer ab Mauer-Stufe 2/,'razor wire in front of the wall');
@@ -982,3 +982,5 @@ test('kampf 06: melee always turns to the nearest zombie, gun hit chance depends
  const near=hp(wd,60),far=hp(wd,480);assert.ok(near>far&&near<=.95&&far>=.2);P.mv=1;assert.ok(hp(wd,60)<near,'running lowers it');P.mv=0;P.heat=.09;assert.ok(hp(wd,60)<near,'fast firing lowers it');
  assert.match(h,/else\{P\.dir\+=\(Math\.random\(\)<\.5\?-1:1\)\*Math\.atan2\(\(az\.r\|\|12\)\+rr\(7,16\)/,'misses fly visibly past the zombie');
  assert.match(h,/f\.rotation\.y=-\(P\.turnT>0\?/,'soft turn-in');void pick;void c});
+
+test('host switch: an NPC with a missing target never crashes the gate path',()=>{const src=h.slice(h.indexOf('function gateWay('),h.indexOf('function npcGo('));const f=vm.runInNewContext(src+';gateWay',{wallSolid:()=>true,inBase:(x,y)=>Number.isFinite(x)&&x<5,BX:0,BY:0,BH:100,dist:(a,b,c,d)=>Math.hypot(c-a,d-b),Math});const r=f(0,0,NaN,NaN);assert.ok(Array.isArray(r));assert.match(h,/function npcGo\(e,tx,ty,st\)\{if\(!\(st>0\)\|\|!Number\.isFinite\(tx\)/)});

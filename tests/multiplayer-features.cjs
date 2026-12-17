@@ -23,7 +23,7 @@ const poll = (fn,timeout=20000) => expect.poll(fn,{timeout,intervals:[50]});
    const context=await browser.newContext({viewport:{width:800,height:500}});
    await context.route(/supabase\.co|stat\.fake\.invalid/,fakeStat);
    const page=await context.newPage();
-   page.on('pageerror',e=>errors.push(name+': '+e.message));
+   page.on('pageerror',e=>errors.push(name+': '+e.message+' @ '+String(e.stack||'').split('\n').slice(1,3).join(' | ').replace(/http:\/\/127\.0\.0\.1:8765\//g,'')));
    await page.addInitScript(endpoint=>{
     window.__MQB=[endpoint];window.__STAT={url:'https://stat.fake.invalid'};
     localStorage.setItem('za_help','1');
@@ -520,7 +520,9 @@ const poll = (fn,timeout=20000) => expect.poll(fn,{timeout,intervals:[50]});
   await guest.bringToFront();await poll(()=>guest.evaluate(c=>{const d=__zdbg();return d.b5N.cele>c&&d.celebT>0},ce0),30000).toBe(true);
   await guest.waitForTimeout(1500);assert.ok(await guest.evaluate(()=>__zdbg().b5N.fw>0),'guest sees fireworks');
   await guest.evaluate(()=>{const d=__zdbg(),a=d.dogArea();d.celebT=0;d.P.x=a.x;d.P.y=a.y;d.P.mv=0;const D=d.DOG;if(D){D.away=0;D.st='f';D.x=a.x+6;D.y=a.y;D.trT=0}for(const z of d.zs)z.dead=1});
-  {const t0=Date.now();let ok=false;while(Date.now()-t0<60000){await guest.bringToFront();await guest.evaluate(()=>{const d=__zdbg(),a=d.dogArea();d.P.x=a.x;d.P.y=a.y});await guest.waitForTimeout(900);await host.bringToFront();await host.waitForTimeout(400);ok=await host.evaluate(()=>{const g=[...__zdbg().peers.values()].find(p=>!p.lob);return !!g&&g.dj>0});if(ok)break}
+  // Base 06: Training über das Hütten-Menü (kein Parcours mehr); der Host sieht die Sprünge vor der Hütte.
+  assert.equal(await guest.evaluate(()=>{const d=__zdbg();d.dogPanel(true);const b=document.querySelector('#dogTr');const v=b&&b.style.display!=='none';b.click();return v}),true,'guest gets the training button at the hut');
+  {const t0=Date.now();let ok=false;while(Date.now()-t0<60000){await guest.bringToFront();await guest.evaluate(()=>{const d=__zdbg(),a=d.dogArea();d.P.x=a.x;d.P.y=a.y;if(d.DOG&&d.DOG.st!=='t'&&d.b5N.train<5){d.DOG.trX=-99;d.dogTrain()}});await guest.waitForTimeout(900);await host.bringToFront();await host.waitForTimeout(400);ok=await host.evaluate(()=>{const g=[...__zdbg().peers.values()].find(p=>!p.lob);return !!g&&g.dj>0});if(ok)break}
    if(!ok)console.log('DIAG train',await guest.evaluate(()=>{const d=__zdbg(),D=d.DOG;return JSON.stringify({D:D&&[D.st,D.ti,D.trT,D.away],ph:d.phase,ib:Math.round(d.P.x-d.BX)+','+Math.round(d.P.y-d.BY)})}));
    assert.ok(ok,'host sees the guest dog training')}
   await guest.bringToFront();await guest.evaluate(()=>{const d=__zdbg();d.trapPv={k:'wire',t:d.gt+30}});
@@ -776,6 +778,13 @@ const poll = (fn,timeout=20000) => expect.poll(fn,{timeout,intervals:[50]});
   await poll(()=>guest.evaluate(()=>__zdbg().wallDmgStage())).toBe(2);
   assert.equal(await host.evaluate(()=>__zdbg().wallDmgStage()),2);
   console.log('Guest saw the same wall damage stage as the host.');
+  // Base 06: Fällt die Mauer, sieht der Gast dieselbe Ruine (andere Geometrie als Stufe 2); nach der Reparatur ist sie wieder heil.
+  {const vc2=await guest.evaluate(()=>__zdbg().baseVC());
+   await host.evaluate(()=>{__zdbg().dbgSet('wallHp',0)});
+   await guest.bringToFront();await poll(()=>guest.evaluate(v=>{const d=__zdbg();return d.wallHp<=0&&d.baseVC()!==v},vc2),30000).toBe(true);
+   await host.bringToFront();await host.evaluate(()=>{const d=__zdbg();d.dbgSet('wallHp',d.wallMax(d.base.b.wall))});
+   await guest.bringToFront();await poll(()=>guest.evaluate(()=>{const d=__zdbg();return d.wallHp>0&&d.wallDmgStage()===0}),30000).toBe(true);
+   console.log('Base 06: host and guest see the fallen wall as a ruin, and whole again after repair.')}
   // 5. Host-Wechsel (S40): Ein zweiter Gast kommt ins laufende Spiel. Verlässt der Host das Spiel, wird ein Gast neuer Host;
   // der andere Gast spielt weiter (verbindet sich mit dem neuen Host), Welle und Lager bleiben erhalten.
   {const g2=await lobby('Featuregast2');
