@@ -837,8 +837,10 @@ const poll = (fn,timeout=20000) => expect.poll(fn,{timeout,intervals:[50]});
   // der andere Gast spielt weiter (verbindet sich mit dem neuen Host), Welle und Lager bleiben erhalten.
   // CI hat 2 Kerne: Host und Gast rendern weiter, die dritte Seite lädt dann zu langsam. Beide kurz einfrieren, bis das Menü des
   // zweiten Gasts steht; danach laufen sie normal weiter (MQTT verbindet bei Bedarf neu).
-  {const frz=async st=>{for(const p of [host,guest]){try{const c=await p.context().newCDPSession(p);await c.send('Page.setWebLifecycleState',{state:st});await c.detach()}catch(e){}}};
-   await frz('frozen');let g2;try{g2=await lobby('Featuregast2')}finally{await frz('active')}
+  {/* Zusätzlich JS per Debugger anhalten: eingefrorene Seiten rendern auf 2 CI-Kernen sonst teils weiter (eigene Kontexte = eigene Prozesse) */
+   const cdps=[],frz=async on=>{if(on){for(const p of [host,guest]){try{const c=await p.context().newCDPSession(p);cdps.push(c);await c.send('Debugger.enable');await c.send('Debugger.pause');await c.send('Page.setWebLifecycleState',{state:'frozen'}).catch(()=>{})}catch(e){}}}
+    else for(const c of cdps.splice(0)){try{await c.send('Page.setWebLifecycleState',{state:'active'}).catch(()=>{});await c.send('Debugger.resume').catch(()=>{});await c.send('Debugger.disable').catch(()=>{});await c.detach()}catch(e){}}};
+   await frz(true);let g2;try{g2=await lobby('Featuregast2')}finally{await frz(false)}
    for(const p of [host,guest]){await p.bringToFront();await p.waitForTimeout(1500)}await g2.bringToFront();
    await g2.locator('#netCode').fill(code);await g2.locator('#netJoinB').click();
    await expect(g2.locator('#lobGo')).toHaveText('Ins laufende Spiel',{timeout:45000});await g2.locator('#lobGo').click();

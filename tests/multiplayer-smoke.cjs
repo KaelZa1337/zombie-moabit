@@ -132,9 +132,9 @@ broker.on('publish',(packet,client)=>{
   await existingSlot.click();
   await expect(secondHost.locator('#netStat')).toContainText('in einem anderen Tab geöffnet',{timeout:30000});
   await host.close();
-  await secondHost.locator('#netHostB').click();
-  await existingSlot.click();
-  await expect(secondHost.locator('#netStat .code')).toBeVisible({timeout:45000});
+  // Die Tab-Sperre des geschlossenen Tabs wird asynchron frei: meldet der Slot noch „anderer Tab“, erneut versuchen.
+  for(let k=0;k<4;k++){await secondHost.locator('#netHostB').click();await existingSlot.click();
+   try{await expect(secondHost.locator('#netStat .code')).toBeVisible({timeout:k<3?20000:45000});break}catch(e){if(k===3||!/anderen Tab/.test(await secondHost.locator('#netStat').textContent()||''))throw e;await secondHost.waitForTimeout(1500)}}
   const secondCode=await secondHost.locator('#netStat .code').textContent();
   await secondHost.locator('#lobGo').click();
   await expect(secondHost.locator('body')).toHaveClass(/ingame/,{timeout:30000});
