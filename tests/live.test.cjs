@@ -1053,3 +1053,9 @@ test('figures 04 / graphics 08: soft merged figure parts, face details, headwear
  assert.match(h,/VCM\.customProgramCacheKey=\(\)=>'vcm8'\+\(G8ON\(\)\?'':'b'\)/,'procedural plaster and wood grain without textures');
  assert.match(h,/const _DG=\{\};function DGs\(k,f\)/,'dogs share their geometries');
 });
+test('zombies 06 fix: thumbs to the side, flow field avoids dumpsters, staggered anti-stuck with off-screen relocation',()=>{
+ assert.match(h,/hO\[0\]\.scale\.z=-1;if\(!zom\)/,'left hand mirrored so the thumb sits inside');
+ assert.match(h,/for\(const o of dumps\.concat\(trees\)\)\{if\(isUG\(o\.x\)\)continue;[\s\S]{0,300}dil\[j\*MW\+i\]=1\}\}\n fdist=/,'dumpsters and trees enter the flow mask');
+ assert.match(h,/z\.pgC=\(z\.pgC\?\?Math\.random\(\)\*1\.5\)\+dt;if\(z\.pgC>1\.5\)/,'stuck check staggered every 1.5 s per zombie');
+ assert.match(h,/function zUnstuck\(z,tx,ty,PL\)\{[\s\S]{0,200}!PL\.some\(q=>dist\(q\.x,q\.y,z\.x,z\.y\)<420&&los/,'relocation only out of sight');
+});

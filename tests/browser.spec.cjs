@@ -246,3 +246,22 @@ test('houses keep their shape after the streets were widened, stand on paved gro
  expect(r.bushes).toBe(0);
  expect(r.walk).toBeLessThanOrEqual(5);
 });
+test('a night wave reaches the base: no zombie stays stuck behind dumpsters or obstacles',async({page})=>{
+ test.setTimeout(240000);const errors=[];page.on('pageerror',e=>errors.push(e.message));
+ await page.addInitScript(()=>{localStorage.setItem('za_help','1');localStorage.setItem('za_setup','1');localStorage.setItem('za_dbg','1')});
+ await page.goto('http://127.0.0.1:8765/',{waitUntil:'domcontentloaded'});
+ await page.locator('#goSolo').click({timeout:120000});await page.locator('#slotP [data-s="new"]').click({timeout:30000});
+ await page.waitForFunction(()=>document.body.classList.contains('ingame'),null,{timeout:60000});await page.waitForTimeout(1500);
+ // Zombies 06: Welle direkt hinter Müllcontainern (von der Base aus gesehen) und ringsum verteilt; Mauer und Kern unzerstörbar
+ const n=await page.evaluate(()=>{const d=__zdbg();d.P.hp=1e9;for(const z of d.zs)z.dead=1;d.dbgSet('toSpawn',0);d.dbgSet('phase','night');d.dbgSet('coreHp',1e9);d.dbgSet('wallHp',1e9);
+  const W=d.world(),ok=(x,y)=>d.freeC(x,y,10),add=(x,y)=>{const z=d.mkZ('walker',x,y,1,true);z.rise=1;d.zs.push(z)};
+  const ds=W.dumps.filter(o=>{const c=Math.max(Math.abs(o.x-d.BX),Math.abs(o.y-d.BY));return c>d.BH+150&&c<1500}).sort((a,b)=>Math.hypot(a.x-d.BX,a.y-d.BY)-Math.hypot(b.x-d.BX,b.y-d.BY));
+  for(const o of ds.slice(0,16)){const a=Math.atan2(o.y-d.BY,o.x-d.BX),x=o.x+Math.cos(a)*24,y=o.y+Math.sin(a)*24;if(ok(x,y))add(x,y)}
+  for(let k=0;k<12;k++)for(let R=1200;R>500;R-=50){const a=k/12*6.283,x=d.BX+Math.cos(a)*R,y=d.BY+Math.sin(a)*R;if(ok(x,y)){add(x,y);break}}
+  window.__wz=d.zs.filter(z=>z.w&&!z.dead);return window.__wz.length});
+ expect(n).toBeGreaterThan(12);
+ await page.waitForFunction(()=>{const d=__zdbg();return window.__wz.every(z=>z.dead||!d.zs.includes(z)||Math.max(Math.abs(z.x-d.BX),Math.abs(z.y-d.BY))-d.BH-z.r<120)},null,{timeout:150000,polling:1000}).catch(()=>{});
+ const left=await page.evaluate(()=>{const d=__zdbg();return window.__wz.filter(z=>!z.dead&&d.zs.includes(z)&&Math.max(Math.abs(z.x-d.BX),Math.abs(z.y-d.BY))-d.BH-z.r>=120).map(z=>[Math.round(z.x),Math.round(z.y)])});
+ expect(left).toEqual([]);
+ expect(errors).toEqual([]);
+});

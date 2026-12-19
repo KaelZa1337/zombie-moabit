@@ -243,7 +243,9 @@ const poll = (fn,timeout=20000) => expect.poll(fn,{timeout,intervals:[50]});
   await guest.evaluate(()=>{const d=__zdbg();d.me.ammo.p=d.AMX('p')});
   const gpos=await guest.evaluate(()=>{const d=__zdbg();return [d.P.x,d.P.y]});
   await host.evaluate(([x,y])=>{__zdbg().dropRes('am_p',15,x+50,y,true)},gpos);
-  await poll(()=>guest.evaluate(()=>__zdbg().drops.filter(q=>q.r==='am_p'&&q.full).length),30000).toBeGreaterThan(0);
+  // CI-Lauf 50440066829: Host im Hintergrund sendet die Kiste gedrosselt – abwechselnd Host und Gast nach vorn.
+  await poll(async()=>{await host.bringToFront();await host.waitForTimeout(400);await guest.bringToFront();await guest.waitForTimeout(600);return guest.evaluate(()=>__zdbg().drops.filter(q=>q.r==='am_p'&&q.full).length)},45000).toBeGreaterThan(0);
+  await guest.bringToFront();
   await guest.evaluate(()=>{const d=__zdbg();for(const q of d.drops)if(q.r==='am_p'){q.x=d.P.x+2;q.y=d.P.y}});
   await poll(()=>guest.evaluate(()=>{const d=__zdbg();return d.drops.filter(q=>q.r==='am_p').every(q=>Math.hypot(q.x-d.P.x,q.y-d.P.y)>=30)}),30000).toBe(true);
   assert.equal(await guest.evaluate(()=>__zdbg().me.ammo.p),await guest.evaluate(()=>__zdbg().AMX('p')));
