@@ -796,6 +796,16 @@ const poll = (fn,timeout=20000) => expect.poll(fn,{timeout,intervals:[50]});
    await host.bringToFront();await host.evaluate(()=>{const d=__zdbg();d.dbgSet('wallHp',d.wallMax(d.base.b.wall))});
    await guest.bringToFront();await poll(()=>guest.evaluate(()=>{const d=__zdbg();return d.wallHp>0&&d.wallDmgStage()===0}),30000).toBe(true);
    console.log('Base 06: host and guest see the fallen wall as a ruin, and whole again after repair.')}
+  await host.bringToFront();await host.evaluate(()=>{__zdbg().dbgSet('phase','day')});
+  // Bewegung & Kampf 07: Der Gast sprintet (Shift + W) – der Host sieht den Sprint; der dritte Kombo-Schlag des Gasts kommt beim Host an.
+  const gpos7=await guest.evaluate(()=>{const P=__zdbg().P;return [P.x,P.y,P.dir]});
+  await guest.bringToFront();await guest.keyboard.down('Shift');await guest.keyboard.down('w');
+  try{await poll(()=>host.evaluate(()=>[...__zdbg().peers.values()].some(p=>!p.lob&&p.spr)),20000).toBe(true);
+   assert.ok(await guest.evaluate(()=>{const P=__zdbg().P;return P.spr&&P.sta<100}),'guest sprint drains stamina')}finally{await guest.keyboard.up('w');await guest.keyboard.up('Shift')}
+  await guest.evaluate(()=>{const d=__zdbg();d.P.cmb=3;d.P.cmbT=d.gt;window.__swFix=.9});
+  try{await poll(()=>host.evaluate(()=>[...__zdbg().peers.values()].some(p=>!p.lob&&p.k3)),20000).toBe(true)}finally{await guest.evaluate(q=>{window.__swFix=null;const P=__zdbg().P;P.cmb=0;P.x=q[0];P.y=q[1];P.dir=q[2];P.vx=P.vy=0},gpos7)}
+  await guest.waitForTimeout(1200);
+  console.log('Bewegung & Kampf 07: host sees the guest sprint and the third combo hit.');
   // 5. Host-Wechsel (S40): Ein zweiter Gast kommt ins laufende Spiel. Verlässt der Host das Spiel, wird ein Gast neuer Host;
   // der andere Gast spielt weiter (verbindet sich mit dem neuen Host), Welle und Lager bleiben erhalten.
   // CI hat 2 Kerne: Host und Gast rendern weiter, die dritte Seite lädt dann zu langsam. Beide kurz einfrieren, bis das Menü des

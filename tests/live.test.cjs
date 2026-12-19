@@ -438,7 +438,7 @@ test('aim preview 01: shows beforehand which zombie the aim assist would pick, w
  const a=h.indexOf('function aimPreview()'),src=h.slice(a,h.indexOf('return meleePick(wd)}',a)+21);assert.ok(a>0);
  assert.match(src,/if\(wd\.ty==='r'\)\{[^}]*return null;return gunPick\(wd\)\}/,'guns use gunPick and need ammo');
  assert.match(src,/return meleePick\(wd\)\}$/,'melee preview uses the same pick as meleeSwing');
- assert.match(h,/function meleeSwing\(st,wd\)\{const best=meleePick\(wd\);/,'meleeSwing uses meleePick');
+ assert.match(h,/function meleeSwing\(st,wd,kbM=1\)\{const best=meleePick\(wd\);/,'meleeSwing uses meleePick');
  assert.match(h,/function meleePick\(wd\)\{[^\n]*if\(d>wd\.ra\+z\.r\+14\)continue;const sc=d\+angD\(Math\.atan2\(z\.y-P\.y,z\.x-P\.x\),P\.dir\)\*2\.5;/,'Kampf 06: nearest first, all around, direction only breaks ties');
  assert.match(h,/if\(!\(st\.frame%5\)\)P\.aimPv=aimPreview\(\);/);
 });
@@ -479,7 +479,7 @@ test('base 07: buildings move outward with the wall, avenues with lamps, planter
 test('quick bar 01: weapon swap, eat & drink and heal straight from the HUD and keys 1–3',()=>{
  for(const id of ['qW','qE','qM'])assert.match(h,new RegExp('<button class="qb" id="'+id+'"'),id+' button in the HUD bar');
  assert.match(h,/for\(const \[id,a\] of \[\['#qW','swap'\],\['#qE','qeat'\],\['#qM','med'\]\]\)/,'buttons run the same actions as the menu');
- assert.match(h,/swap:'1',eat:'2',med:'3'\}/,'default keys 1–3, rebindable');
+ assert.match(h,/swap:'1',eat:'2',med:'3'[,}]/,'default keys 1–3, rebindable');
  assert.match(h,/function swapWpn\(\)\{P\.rl=0;const nx=swapCand\(\);/,'swap and quick bar share one weapon choice');
  assert.match(h,/function medOk\(\)\{const ib=inBase\(\),lm=base\.res\.med\|\|0;return\(\(ib&&lm>0\)\|\|me\.med>0\)&&\(me\.inf>0\|\|P\.hp<S\(\)\.maxHp\)\}/,'heal follows the menu rule');
  assert.match(h,/@media \(pointer:coarse\)\{#mbar \.qb \.qk\{display:none\}\}/,'key hints only with a keyboard');
@@ -929,7 +929,7 @@ test('basis 05: infirmary, dog yard, razor wire, wall repairs, party, trap previ
 test('kampf 05 + ui 04: axe, shovel, crowbar, achievements with badges, what can I build', () => {
  assert.match(h,/WPN\.crowbar=\{n:'Brecheisen'/,'crowbar');assert.match(h,/WPN\.shovel=\{n:'Schaufel'/,'shovel');assert.match(h,/WPN\.axe=\{n:'Feuerwehraxt'/,'axe');
  for(const w of ['crowbar','shovel','axe'])assert.match(h,new RegExp("case'"+w+"':B\\("),w+' model');
- assert.match(h,/meleeKB=hv0\.kb\|\|/,'weapon knockback');
+ assert.match(h,/meleeKB=\(hv0\.kb\|\|/,'weapon knockback');
  assert.match(h,/if\(!hasCrow\(\)&&!\(T\.pick>0\)\)/,'crowbar weapon opens locked doors');
  assert.match(h,/o\.t==='tree'\?\(eqWb\(\)==='axe'\?\.38:\.55\)/,'axe chops faster');
  assert.match(h,/const ACH=\[\['k10'/,'achievement list');
@@ -997,3 +997,11 @@ test('schwierigkeit 01: per save, host decides, changes zombie strength and aim 
  assert.match(h,/hs=1\.17\*\*\(wave-1\)\*ngm\*df\.hp,ds=1\.09\*\*\(wave-1\)\*ngm\*df\.dmg;/);assert.match(h,/if\(a==='dif'\)\{if\(\(mode==='multi'&&NET\.on&&!NET\.host\)\|\|!DIFF\[x\]\)return;op\(B=>\{B\.dif=x\}\)/,'only host or solo sets it, via the shared base');
  assert.match(h,/function fixBase0\(b\)\{if\(b&&typeof b==='object'&&!\['leicht','normal','schwer'\]\.includes\(b\.dif\)\)b\.dif='normal';/,'old saves: normal (no DIFF lookup: fixBase0 runs before DIFF exists)');assert.match(h,/p_schwierigkeit:\(base&&base\.dif\)\|\|'normal'/);
  const q=fs.readFileSync('docs/supabase.sql','utf8');assert.match(q,/p_schwierigkeit text default 'normal'/);assert.match(q,/schwierigkeit = excluded\.schwierigkeit/)});
+
+test('bewegung & kampf 07: sprint with stamina and noise, knife combo, Zähigkeit',()=>{
+ assert.match(h,/vit:\{n:'Zähigkeit',d:'\+12 Max-HP'/,'renamed, same values and key');assert.doesNotMatch(h,/n:'Ausdauer',d:'\+12/);
+ assert.match(h,/const sp=st\.spd\*\(P\.spr\?1\.45:\.85\)\*/,'walk 15 % slower, sprint faster');assert.match(h,/P\.sta=Math\.max\(0,P\.sta-dt\*18\)/);assert.match(h,/makeNoise\(P\.x,P\.y,240,1\)/,'sprinting is loud');
+ assert.match(h,/K\[KB\('sprint'\)\]\|\|\(COARSE&&joy>=\.96\)/,'shift on PC, joystick edge on phones');assert.match(h,/sprint:'shift'\}/);
+ assert.ok(128*.85>102,'walking still outpaces an average runner');assert.ok(128*1.45>122*1.1,'sprint escapes even the fastest biker');
+ assert.match(h,/P\.cmb=kn&&gt-\(P\.cmbT\?\?-9\)<st\.rate\+\.55\?\(P\.cmb%3\)\+1:1;/,'pause resets the combo');assert.match(h,/meleeSwing\(\{\.\.\.st,dmg:st\.dmg\*1\.8\},wd,1\.5\)/,'third hit stronger');
+ assert.match(h,/spr:P\.spr\?1:0,k3:P\.cmb===3&&P\.swing>0\?1:0,/,'sent to others');assert.equal((h.match(/spr:s\.spr===1,k3:s\.k3===1,/g)||[]).length,2,'both receivers read it');assert.match(h,/const WU=o\.k3\?K\.wu3:K\.wup,TH=o\.k3\?K\.th3:K\.thr;/,'own animation')});
