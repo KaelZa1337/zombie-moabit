@@ -559,7 +559,7 @@ test('weather 02: fog shortens view and zombie sight, the host decides it for ev
  assert.match(h,/WX\.fg=NET\.on&&!NET\.host&&typeof NET\.wf==='number'\?NET\.wf:wxFogT\(\)/,'guests follow the host');
  assert.match(h,/wx:WX\.tg,wf:WX\.fg\}\)/);assert.match(h,/c\.send\(\{\.\.\.s,id:'host',wx:WX\.tg,wf:WX\.fg\}\)/);
  assert.match(h,/scn\.fog\.near\*=1-\.75\*fk;scn\.fog\.far\*=1-\.58\*fk/,'fog comes closer');
- assert.match(h,/\*\(1-\.35\*WX\.fog\)\*\(z\.eat>0\?\.45:1\)\*\(T\.hpF<\.35\?1\.5:1\);const see=dp<seeR/,'zombies see less in fog');
+ assert.match(h,/\*\(1-\.35\*WX\.fog\)\*\(z\.eat>0\|\|z\.dz>0\?\.45:1\)\*\(T\.hpF<\.35\?1\.5:1\)\*\(z\.sr>0\?1\.3:1\);const see=dp<seeR/,'zombies see less in fog');
  assert.match(h,/toast\('Nebel zieht auf: Zombies sehen dich später – du sie aber auch\.'\)/);
 });
 test('dog 01: every player has a dog that follows, bites once, finds loot and unloads it at the base',()=>{
@@ -1001,7 +1001,7 @@ test('schwierigkeit 01: per save, host decides, changes zombie strength and aim 
 test('bewegung & kampf 07: sprint with stamina and noise, knife combo, Zähigkeit',()=>{
  assert.match(h,/vit:\{n:'Zähigkeit',d:'\+12 Max-HP'/,'renamed, same values and key');assert.doesNotMatch(h,/n:'Ausdauer',d:'\+12/);
  assert.match(h,/const sp=st\.spd\*\(P\.spr\?1\.45:\.85\)\*/,'walk 15 % slower, sprint faster');assert.match(h,/P\.sta=Math\.max\(0,P\.sta-dt\*18\)/);assert.match(h,/makeNoise\(P\.x,P\.y,240,1\)/,'sprinting is loud');
- assert.match(h,/K\[KB\('sprint'\)\]\|\|\(COARSE&&joy>=\.96\)/,'shift on PC, joystick edge on phones');assert.match(h,/sprint:'shift'\}/);
+ assert.match(h,/K\[KB\('sprint'\)\]\|\|\(COARSE&&joy>=\.96\)/,'shift on PC, joystick edge on phones');assert.match(h,/sprint:'shift'[,}]/);
  assert.ok(128*.85>102,'walking still outpaces an average runner');assert.ok(128*1.45>122*1.1,'sprint escapes even the fastest biker');
  assert.match(h,/P\.cmb=kn&&gt-\(P\.cmbT\?\?-9\)<st\.rate\+\.55\?\(P\.cmb%3\)\+1:1;/,'pause resets the combo');assert.match(h,/meleeSwing\(\{\.\.\.st,dmg:st\.dmg\*1\.8\},wd,1\.5\)/,'third hit stronger');
  assert.match(h,/spr:P\.spr\?1:0,k3:P\.cmb===3&&P\.swing>0\?1:0,/,'sent to others');assert.equal((h.match(/spr:s\.spr===1,k3:s\.k3===1,/g)||[]).length,2,'both receivers read it');assert.match(h,/const WU=o\.k3\?K\.wu3:K\.wup,TH=o\.k3\?K\.th3:K\.thr;/,'own animation')});
@@ -1058,4 +1058,14 @@ test('zombies 06 fix: thumbs to the side, flow field avoids dumpsters, staggered
  assert.match(h,/for\(const o of dumps\.concat\(trees\)\)\{if\(isUG\(o\.x\)\)continue;[\s\S]{0,300}dil\[j\*MW\+i\]=1\}\}\n fdist=/,'dumpsters and trees enter the flow mask');
  assert.match(h,/z\.pgC=\(z\.pgC\?\?Math\.random\(\)\*1\.5\)\+dt;if\(z\.pgC>1\.5\)/,'stuck check staggered every 1.5 s per zombie');
  assert.match(h,/function zUnstuck\(z,tx,ty,PL\)\{[\s\S]{0,200}!PL\.some\(q=>dist\(q\.x,q\.y,z\.x,z\.y\)<420&&los/,'relocation only out of sight');
+});
+test('zombies 06: startle, view cone, search, delayed herd with limited chain, headlamp synced to guests',()=>{
+ assert.match(h,/cone=z\.w\?\(behind\?\.65:1\):fc>=\.5\?1:fc>=-\.34\?\.55:\.27/,'front cone full range, sides shorter, behind mostly hearing');
+ assert.match(h,/nightA>\.5\?\(T\.lo\?\.65:1\.12\):1/,'headlamp on = noticed earlier, off = harder to spot');
+ assert.match(h,/z\.sn=z\.eat>0\|\|z\.dz>0\?\.6:\.3/,'feeding or dozing zombies sniff 0.6 s before rushing');
+ assert.match(h,/if\(z\.sn<=0\)\{z\.rsT=1\.4;z\.alT=gt;zGrowl\(/,'hiss then rush');
+ assert.match(h,/z\.sr=rr\(5,10\);z\.nx=z\.lkx;z\.ny=z\.lky/,'search 5-10 s at the last known spot');
+ assert.match(h,/q\.hfD=rr\(\.35,1\.1\);q\.hfG=\(src\.hfG\|0\)\+1/,'herd follows with a delay');assert.match(h,/if\(\(z\.hfG\|0\)<3\)zAlarm\(z,150/,'chain limited');
+ assert.match(h,/zPs\(q\)\]\);/,'pose code sent to guests');assert.match(h,/z\.psV=ps\}/,'guests apply the pose code');
+ assert.match(h,/lo:LAMPOFF\?1:0/,'lamp state sent');assert.match(h,/if\(p\.lob\|\|p\.lo\|\|/,'peers without lamp draw no beam');
 });

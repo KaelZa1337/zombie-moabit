@@ -842,6 +842,16 @@ const poll = (fn,timeout=20000) => expect.poll(fn,{timeout,intervals:[50]});
    for(const p of [host,guest]){await p.bringToFront();await poll(()=>p.evaluate(()=>{const d=__zdbg(),f=d.fig4('me');return !!f&&f.rim>.2&&f.tm>1.2}),30000).toBe(true)}
    await host.bringToFront();await host.evaluate(()=>__zdbg().dbgSet('phase','day'))}
   console.log('Figuren 04 / Grafik 08: host and guest see each other as soft figures with soles and the same headwear; rim light and night grading on both.');
+  // Zombies 06: Der Host entscheidet die Wahrnehmung (Aufschrecken, Herde, Suchen); der Gast sieht die Schnüffel-Pose über den Pose-Code. Stirnlampe: Gast schaltet aus, der Host sieht es (kein Kegel, Zombies bemerken ihn später).
+  {await host.bringToFront();
+   await host.evaluate(()=>{const d=__zdbg();let g=null;for(const [,p] of d.peers)if(!p.lob)g=p;const z=d.mkZ('walker',g.x-90,g.y,1,false);z.rise=1;z.hp=z.max=1e7;z.dir=z.hd=0;z.eat=30;z.wt=99;z.id='s06';d.zs.push(z);window.__s06=z;window.__s06p=0;const t=setInterval(()=>{if(d.zPs(z)===1)window.__s06p=1},16);setTimeout(()=>clearInterval(t),30000)});
+   let seen=false;const t1=Date.now();while(Date.now()-t1<30000&&!seen){await host.bringToFront();await host.evaluate(()=>{const z=window.__s06;if(!(z.sn>0)&&!z.hu){z.aggro=0;z.eat=30}});await host.waitForTimeout(250);await guest.bringToFront();seen=await guest.evaluate(()=>{const t0=performance.now();return new Promise(r=>{const f=()=>{const z=__zdbg().zs.find(q=>q.id==='s06');if(z&&z.psV===1)return r(true);if(performance.now()-t0>900)return r(false);requestAnimationFrame(f)};f()})})}
+   assert.ok(await host.evaluate(()=>window.__s06p===1),'host: the feeding zombie startles and sniffs');assert.ok(seen,'guest sees the sniff pose');
+   await host.bringToFront();await host.evaluate(()=>{window.__s06.dead=1});
+   await guest.bringToFront();await guest.evaluate(()=>{const d=__zdbg();if(d.lampOff)d.lampTog();d.lampTog()});
+   await poll(async()=>{await host.bringToFront();await host.waitForTimeout(300);return host.evaluate(()=>{const d=__zdbg();for(const [,p] of d.peers)if(!p.lob)return !!p.lo&&d.plPos().some(q=>q.c&&q.lo);return false})},20000).toBe(true);
+   await guest.bringToFront();await guest.evaluate(()=>__zdbg().lampTog())}
+  console.log('Zombies 06: the guest sees a feeding zombie startle and sniff; the host sees the guest switch the headlamp off.');
   // 5. Host-Wechsel (S40): Ein zweiter Gast kommt ins laufende Spiel. Verlässt der Host das Spiel, wird ein Gast neuer Host;
   // der andere Gast spielt weiter (verbindet sich mit dem neuen Host), Welle und Lager bleiben erhalten.
   // CI hat 2 Kerne: Host und Gast rendern weiter, die dritte Seite lädt dann zu langsam. Beide kurz einfrieren, bis das Menü des
