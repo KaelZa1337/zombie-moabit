@@ -75,6 +75,12 @@ const poll = (fn,timeout=20000) => expect.poll(fn,{timeout,intervals:[50]});
   await poll(()=>guest.evaluate(()=>{const d=__zdbg();return d.GRN>0||!d.OPT('snd')}),20000).toBe(true);
   for(const p of [host,guest])assert.equal(await p.evaluate(()=>{const v=document.querySelector('#vit'),m=document.querySelector('#me'),hp=document.querySelector('#hpb'),r=v&&v.getBoundingClientRect(),mb=document.querySelector('#mbar').getBoundingClientRect();return !!v&&m.parentNode===v&&getComputedStyle(hp).display!=='none'&&r.bottom<=mb.top+1&&r.top>innerHeight/2}),true,'slim bars bottom centre above the menu bar');
   console.log('Sound 03 / HUD 02: guest hears the host zombie growl; host and guest show the slim bars above the menu bar.');
+  // Schwierigkeit 01: Der Host stellt „Leicht“ ein – der Gast spielt mit derselben Stufe, kann sie aber nicht ändern.
+  await host.bringToFront();await host.evaluate(()=>{__zdbg().op(B=>{B.dif='leicht'})});
+  await guest.bringToFront();await poll(()=>guest.evaluate(()=>__zdbg().difOf().n),20000).toBe('Leicht');
+  assert.match(await guest.evaluate(()=>optsH()),/Legt der Host fest[\s\S]*disabled>Leicht/,'guest sees the host setting, read-only');
+  await host.bringToFront();await host.evaluate(()=>{__zdbg().op(B=>{B.dif='normal'})});await guest.bringToFront();await poll(()=>guest.evaluate(()=>__zdbg().difOf().n),20000).toBe('Normal');
+  console.log('Schwierigkeit 01: host sets Leicht, the guest plays with it and cannot change it.');
 
   // 2. Nachladen des Gasts ist beim Host als Pose sichtbar.
   await guest.evaluate(()=>{const d=__zdbg(),me=d.me;me.inv.push({id:'mpPistol',k:'w',b:'pistol',r:0,u:0});me.eq.w='mpPistol';me.mags=me.mags||{};me.mags.mpPistol=1;for(const k of Object.keys(me.ammo||{}))me.ammo[k]=60;});

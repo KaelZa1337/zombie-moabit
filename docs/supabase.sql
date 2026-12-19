@@ -32,21 +32,23 @@ create policy "admin liest" on public.spieler for select to authenticated using 
 
 -- Spieler schreiben nur über diese Funktionen. Ein Eintrag lässt sich nur mit dem passenden
 -- Geräteschlüssel ändern oder löschen: Jeder kann nur seinen eigenen Eintrag anlegen/ändern.
+drop function if exists public.stat_ping(uuid, text, text, text, text, boolean, integer);
 create or replace function public.stat_ping(
   p_geraet uuid, p_schluessel text, p_name text, p_modus text, p_raum text,
-  p_neu boolean, p_sekunden integer)
+  p_neu boolean, p_sekunden integer, p_schwierigkeit text default 'normal')
 returns void language plpgsql security definer set search_path = public, extensions as $$
 declare h text := encode(digest(coalesce(p_schluessel, ''), 'sha256'), 'hex');
         n text := left(coalesce(nullif(trim(p_name), ''), 'Spieler'), 16);
         m text := case when p_modus = 'mp' then 'mp' else 'solo' end;
         r text := left(nullif(p_raum, ''), 12);
         s integer := greatest(0, least(coalesce(p_sekunden, 0), 120));
+        d text := case when p_schwierigkeit in ('leicht', 'normal', 'schwer') then p_schwierigkeit else 'normal' end;
 begin
   if p_geraet is null or length(coalesce(p_schluessel, '')) < 16 then return; end if;
-  insert into spieler as t (geraet_id, schluessel, name, sitzungen, spielzeit_s, sitzung_seit, modus, raum)
-  values (p_geraet, h, n, case when p_neu then 1 else 0 end, s, now(), m, r)
+  insert into spieler as t (geraet_id, schluessel, name, sitzungen, spielzeit_s, sitzung_seit, modus, raum, schwierigkeit)
+  values (p_geraet, h, n, case when p_neu then 1 else 0 end, s, now(), m, r, d)
   on conflict (geraet_id) do update set
-    name = excluded.name, modus = excluded.modus, raum = excluded.raum,
+    name = excluded.name, modus = excluded.modus, raum = excluded.raum, schwierigkeit = excluded.schwierigkeit,
     zuletzt_gesehen = now(),
     sitzungen = t.sitzungen + case when p_neu then 1 else 0 end,
     spielzeit_s = t.spielzeit_s + s,
@@ -60,8 +62,8 @@ returns void language sql security definer set search_path = public, extensions 
     and schluessel = encode(digest(coalesce(p_schluessel, ''), 'sha256'), 'hex');
 $$;
 
-revoke all on function public.stat_ping(uuid, text, text, text, text, boolean, integer) from public;
+revoke all on function public.stat_ping(uuid, text, text, text, text, boolean, integer, text) from public;
 revoke all on function public.stat_forget(uuid, text) from public;
-grant execute on function public.stat_ping(uuid, text, text, text, text, boolean, integer) to anon, authenticated;
+grant execute on function public.stat_ping(uuid, text, text, text, text, boolean, integer, text) to anon, authenticated;
 grant execute on function public.stat_forget(uuid, text) to anon, authenticated;
 
