@@ -487,10 +487,10 @@ const poll = (fn,timeout=20000) => expect.poll(fn,{timeout,intervals:[50]});
   // 3aq. UI 03: Der Gast setzt auf der großen Karte einen Wegpunkt – der Host sieht ihn in seiner Wegpunktliste (Farbe des Gasts). Der Kompass ist bei beiden sichtbar.
   await guest.bringToFront();
   const wpT=await guest.evaluate(()=>{const d=__zdbg();d.me.wp=null;const x=Math.round(d.P.x+600),y=Math.round(d.P.y-400);d.setWp(x,y);return [x,y]});
-  {const k0=await guest.evaluate(()=>__zdbg().kmpN);await guest.waitForTimeout(400);assert.ok(await guest.evaluate(k=>__zdbg().kmpN>k&&!document.querySelector('#kmpc'),k0),'compass drawn on the minimap')}
+  {const k0=await guest.evaluate(()=>__zdbg().kmpN);await poll(()=>guest.evaluate(k=>__zdbg().kmpN>k&&!document.querySelector('#kmpc'),k0),8000).toBe(true)}
   await guest.waitForTimeout(1200);await host.bringToFront();
   await poll(()=>host.evaluate(t=>__zdbg().wpList().some(w=>!w.me&&Math.abs(w.x-t[0])<2&&Math.abs(w.y-t[1])<2),wpT),30000).toBe(true);
-  {const k0=await host.evaluate(()=>__zdbg().kmpN);await host.waitForTimeout(400);assert.ok(await host.evaluate(k=>__zdbg().kmpN>k&&!document.querySelector('#kmpc'),k0),'compass drawn on the minimap')}
+  {const k0=await host.evaluate(()=>__zdbg().kmpN);await poll(()=>host.evaluate(k=>__zdbg().kmpN>k&&!document.querySelector('#kmpc'),k0),8000).toBe(true)}
   await guest.bringToFront();await guest.evaluate(t=>__zdbg().setWp(t[0],t[1]),wpT);await guest.waitForTimeout(1200);await host.bringToFront();
   await poll(()=>host.evaluate(t=>__zdbg().wpList().some(w=>!w.me&&Math.abs(w.x-t[0])<2),wpT),30000).toBe(false);
   console.log('Guest waypoint appears for the host and disappears again; compass visible for both.');
@@ -833,6 +833,13 @@ const poll = (fn,timeout=20000) => expect.poll(fn,{timeout,intervals:[50]});
    assert.equal(await guest.evaluate(()=>!/data-a="party"/.test(document.body.innerHTML)),true,'no party button');
    assert.equal(await guest.evaluate(()=>(__zdbg().achH().match(/class="achr/g)||[]).length),14,'achievements grouped in 14 rows with Bronze/Silber/Gold')}
   console.log('Base 07: host starts the party by itself at low mood, the guest celebrates and sees the mood; achievements are tiered.');
+  // Figuren 04 / Grafik 08: Host und Gast sehen die weichen Figuren des anderen (zusammengeführter Kopf, Schuh mit Sohle) und dieselbe Kopfbedeckung nach Ausrüstung; nachts Randlicht und Nacht-Farbstimmung bei beiden.
+  {for(const a of [guest,host]){await a.bringToFront();
+    await poll(()=>a.evaluate(()=>{const d=__zdbg();for(const [k,p] of d.peers)if(!p.lob){const f=d.fig4('p'+k);if(f)return f.soft&&f.shoe&&f.hat===f.win}return false}),20000).toBe(true)}
+   await host.bringToFront();await host.evaluate(()=>__zdbg().dbgSet('phase','night'));
+   for(const p of [host,guest]){await p.bringToFront();await poll(()=>p.evaluate(()=>{const d=__zdbg(),f=d.fig4('me');return !!f&&f.rim>.2&&f.tm>1.2}),30000).toBe(true)}
+   await host.bringToFront();await host.evaluate(()=>__zdbg().dbgSet('phase','day'))}
+  console.log('Figuren 04 / Grafik 08: host and guest see each other as soft figures with soles and the same headwear; rim light and night grading on both.');
   // 5. Host-Wechsel (S40): Ein zweiter Gast kommt ins laufende Spiel. Verlässt der Host das Spiel, wird ein Gast neuer Host;
   // der andere Gast spielt weiter (verbindet sich mit dem neuen Host), Welle und Lager bleiben erhalten.
   // CI hat 2 Kerne: Host und Gast rendern weiter, die dritte Seite lädt dann zu langsam. Beide kurz einfrieren, bis das Menü des

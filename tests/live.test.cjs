@@ -533,7 +533,7 @@ test('animations 03: hit zones, articulated deaths and crawling zombies after le
  assert.match(h,/if\(z\.crawl&&z\.type!=='kriech'\)\{[^\n]*\}\n  else if\(z\.type==='kriech'\)/,'crawl pose replaces the walk pose');
 });
 test('graphics 02: sun shadows around the player, shadow catcher over ground decals, muted colour grading',()=>{
- assert.match(h,/R3\.shadowMap\.enabled=true;R3\.shadowMap\.type=T3\.PCFShadowMap;R3\.shadowMap\.autoUpdate=false/);
+ assert.match(h,/R3\.shadowMap\.enabled=true;R3\.shadowMap\.type=BATLOW\?T3\.PCFShadowMap:T3\.PCFSoftShadowMap[\s\S]{0,80}?;R3\.shadowMap\.autoUpdate=false/,'graphics 08: soft shadow edges, battery mode keeps PCF');
  assert.match(h,/if\(sk>\.02&&\(!\(st\.frame%cfg\.n\)\|\|st\.shX!==tx\|\|st\.shY!==ty\)\)\{R3\.shadowMap\.needsUpdate=true/,'shadow map every second frame on low and medium');
  assert.match(h,/const shOn=OPT\('sh'\)&&\(!SWR\|\|OPT\('sh'\)===2\),sk=started&&shOn\?clamp\(/,'no shadow pass in menu, lobby or without a graphics card');
  assert.match(h,/function shadowUpd\(st\)\{if\(!started\|\|!\(OPT\('sh'\)&&\(!SWR\|\|OPT\('sh'\)===2\)\)\)\{[^}]*return\}/,'nothing to do without shadows');
@@ -543,7 +543,7 @@ test('graphics 02: sun shadows around the player, shadow catcher over ground dec
  assert.match(h,/lootRings3\(st\);shadowUpd\(st\);/);
  assert.match(h,/new T3\.ShadowMaterial\(\{opacity:\.42/,'one catcher plane shows shadows on every ground surface');
  assert.match(h,/st\.shC\.material\.opacity=\.42\*sk;st\.shC\.visible=sk>\.02;sun\.castShadow=sk>\.02;/,'no shadows at night or indoors');
- assert.match(h,/c\.isMesh&&c!==sh&&c\.geometry!==GEO2\.eye[^;]*\)c\.castShadow=true/,'figures cast shadows');
+ assert.match(h,/c\.isMesh&&c!==sh&&!NS\.has\(c\)&&c\.geometry!==GEO2\.eye[^;]*\)c\.castShadow=true/,'figures cast shadows');
  assert.match(h,/hemi\.intensity=\(\.7-nA\*\.41\)\*/);assert.match(h,/sun\.intensity=\(\.9-nA\*\.83\)\*/,'night light unchanged');
  assert.match(h,/html:not\(\.swr\) body\.ingame #gl\{filter:saturate\(\.84\) contrast\(1\.07\) brightness\(1\.02\)\}/,'colour grading only in game and with a graphics card');assert.match(h,/if\(SWR\)document\.documentElement\.classList\.add\('swr'\)/);
  assert.match(h,/function clothTex\(col,kind\)\{/);assert.match(h,/map:clothTex\('#d0d0d0','den'\)/,'denim trousers');
@@ -572,7 +572,7 @@ test('dog 01: every player has a dog that follows, bites once, finds loot and un
  assert.match(h,/if\(isCl\(\)\)netHitOut\(\{id:z\.id/,'guest dog bites reach the host');
  assert.match(h,/op\(B=>\{for\(const k of DOGR\)B\.res\[k\]=/,'unloads into the base store');
  assert.match(h,/if\(DOG\)s\.dg=\[/,'dog position is sent');assert.equal((h.match(/tu:s\.tu===1,dg:Array\.isArray\(s\.dg\)/g)||[]).length,2,'both transports read it');
- assert.match(h,/function mkDog\(\)\{[\s\S]{0,900}?roundGeo\(11\.5,3\.2,7\.2,1\.4\),blk/,'German shepherd with black saddle');assert.match(h,/new T3\.ConeGeometry\(1\.35,4\.2,4\),blk/,'upright ears');
+ assert.match(h,/function mkDog\(\)\{[\s\S]{0,900}?RG\(11\.5,3\.2,7\.2,1\.4\),blk/,'German shepherd with black saddle');assert.match(h,/DGc\('co',T3\.ConeGeometry,1\.35,4\.2,4\),blk/,'upright ears');assert.match(h,/DGs\('ear',\(\)=>new T3\.ConeGeometry\(1\.4,4\.3,10,1,true\)[^\n]{0,40}?,blk/,'figures 04: soft upright ears');
  assert.match(h,/sum>=DOGCAP&&P\.dead<=0\)\{D\.st='h'/,'full backpack: dog runs to the base');assert.match(h,/D\.away=1;D\.awT=clamp\(dist\(D\.x,D\.y,BX,BY\)\/220,8,40\)/,'trip time by distance');
  assert.match(h,/if\(D\.awT<=0\)\{const n=dogUnload\(D,dk\);/,'unloads at the base, then returns');assert.match(h,/DOG\.bN%100,DOG\.away\?1:0[,\]]/,'others do not see it while away');assert.match(h,/shadowUpd\(st\);dogs3\(st\);/);assert.match(h,/id="dogb"/);
 });
@@ -1037,4 +1037,19 @@ test('base 07: mood shown on residents, automatic party, defence explained, tier
  const src=h.slice(h.indexOf('const ACHG='),h.indexOf('const achN='));const me={kills:300,best:4,lvl:12,st:{},dog:{lv:9},ach:{}};const {ACH}=vm.runInNewContext(src+';({ACH})',{me});
  for(const id of ids)assert.ok(ACH.some(a=>a[0]===id),'old achievement '+id+' kept');assert.equal(ACH.length,42);
  const got=ACH.filter(a=>a[4]()).map(a=>a[0]);assert.equal(JSON.stringify(got),JSON.stringify(['k10','k250','w3','lvl10','dog5','dog8']));assert.equal(JSON.stringify([...new Set(ACH.map(a=>a[6]))]),'[0,1,2]');
+});
+
+test('figures 04 / graphics 08: soft merged figure parts, face details, headwear by gear, grading, rim light, contact shadows, bevels',()=>{
+ assert.match(h,/function mkFig\(o\)\{const g=new T3\.Group\(\),body=new T3\.Group\(\);g\.add\(body\);const zom=!!o\.zom,F4=!BATLOW,/,'battery mode keeps the simple figures');
+ for(const k of ['headH:head4(0,0)','headZ:[0,1,2].map(v=>head4(1,v))','hairH:hair4(0)','shoeH:shoe4(','beltH:belt4(0)','eyes:mergeC(','hat:mergeC(','hood:mergeC('])assert.ok(h.includes(k),'merged geometry '+k);
+ assert.match(h,/function skull4\(zom,v\)\{[\s\S]{0,900}?addScaledVector\(nv\.fromBufferAttribute\(n,i\),-\.42\*k\)/,'zombie eyes sunken into the skull');
+ assert.match(h,/for\(const e of u\.eyes\)e\.scale\.set\(1,ey,e\.userData\.m\?1:ex\)/,'merged eyes still blink');
+ assert.match(h,/figHat\(f,cl\.b==='flannel'\|\|SEASON==='winter',!b\)\}/,'hat and hood follow the equipment, so host and guests see the same');
+ assert.match(h,/R3\.toneMapping=T3\.CustomToneMapping;/);assert.match(h,/const G8ON=\(\)=>!BATLOW&&OPT\('q'\)>0;/,'shader effects from medium quality, low quality tints light only');assert.match(h,/R3\.toneMappingExposure=\(dA\*\(1-nN\)\+\(1\+nN\)\*nN\)\*\(1-ci\*\.5\);RIMU\.value=BATLOW\?0:\.55\*nN\*\(1-ci\)/,'day, dusk and night grading plus rim light at night');
+ assert.match(h,/if\(F4\)for\(const k in M\)if\(!M\[k\]\.isMeshBasicMaterial\)rimMat\(M\[k\]\);/);
+ assert.match(h,/st\.carS=mk\('car',cars,60,30\);st\.dmpS=mk\('dmp',dumps,34,22\)/,'contact shadows under cars and bins');
+ assert.match(h,/bev:roundGeo\(1,1,1,\.07,2\)/);assert.match(h,/mgAdd\(p,\(BATLOW\?GB\.box:GB\.bev\),0,6\.5,0,0,0,0,44,7,20,'#ffffff'\)/,'bevelled car body');
+ assert.match(h,/Außenecken mit Fase[\s\S]{0,900}?rp\.p\.push\(x,y,z\);rp\.n\.push\(qx,0,qz\)/,'house corners chamfered (one outward face per corner)');
+ assert.match(h,/VCM\.customProgramCacheKey=\(\)=>'vcm8'\+\(G8ON\(\)\?'':'b'\)/,'procedural plaster and wood grain without textures');
+ assert.match(h,/const _DG=\{\};function DGs\(k,f\)/,'dogs share their geometries');
 });
