@@ -1005,3 +1005,17 @@ test('bewegung & kampf 07: sprint with stamina and noise, knife combo, Zähigkei
  assert.ok(128*.85>102,'walking still outpaces an average runner');assert.ok(128*1.45>122*1.1,'sprint escapes even the fastest biker');
  assert.match(h,/P\.cmb=kn&&gt-\(P\.cmbT\?\?-9\)<st\.rate\+\.55\?\(P\.cmb%3\)\+1:1;/,'pause resets the combo');assert.match(h,/meleeSwing\(\{\.\.\.st,dmg:st\.dmg\*1\.8\},wd,1\.5\)/,'third hit stronger');
  assert.match(h,/spr:P\.spr\?1:0,k3:P\.cmb===3&&P\.swing>0\?1:0,/,'sent to others');assert.equal((h.match(/spr:s\.spr===1,k3:s\.k3===1,/g)||[]).length,2,'both receivers read it');assert.match(h,/const WU=o\.k3\?K\.wu3:K\.wup,TH=o\.k3\?K\.th3:K\.thr;/,'own animation')});
+
+test('ausrüstung 02: Oberteil und Jacke sind ein Platz, alte Stände behalten Stärke',()=>{
+ assert.match(h,/const SLOTS=\[\['w','Waffe'\],\['h','Helm'\],\['b','Oberteil'\],\['v','Weste'\],\['l','Hose'\]\]/);assert.doesNotMatch(h,/sl:'j'/);
+ assert.match(h,/jacket:\{n:'Lederjacke',sl:'b',t:1,a:10,h:18,/);assert.match(h,/moto:\{n:'Motorradjacke',sl:'b',t:2,a:14,h:26,/);assert.match(h,/flannel:\{n:'Holzfällerhemd',sl:'b',t:1,a:10,h:18,/);
+ const source=h.slice(h.indexOf('function normMe('),h.indexOf('let base=fixBase(defBase())'));
+ const ARM={tshirt:{sl:'b',a:1,h:0},flannel:{sl:'b',a:10,h:18},jacket:{sl:'b',a:10,h:18,jk:1},moto:{sl:'b',a:14,h:26,jk:1}},RAR=[{m:1},{m:1.15},{m:1.3},{m:1.5}];
+ const run=(inv,eq)=>{const me={inv,eq};vm.runInNewContext(source+';normMe()',{me,OLDW:{},WPN:{},ARM,RAR,clamp:(n,a,b)=>Math.max(a,Math.min(b,n))});return me};
+ const mu=it=>RAR[it.r].m*(1+.12*(it.u|0)),old={tshirt:[1,0],flannel:[4,8],jacket:[6,10],moto:[10,18]};
+ const cases=[[{id:'a',k:'a',b:'moto',r:3,u:5},{id:'b',k:'a',b:'flannel',r:3,u:10}],[{id:'a',k:'a',b:'jacket',r:0,u:0},{id:'b',k:'a',b:'tshirt',r:0,u:0}],[{id:'a',k:'a',b:'moto',r:1,u:0},null]];
+ for(const [J,B] of cases){const inv=[J,B].filter(Boolean).map(x=>({...x})),ov=[J,B].filter(Boolean).reduce((s,it)=>s+old[it.b][0]*mu(it)+old[it.b][1]*mu(it)/2,0);
+  const me=run(inv,{j:J.id,...(B?{b:B.id}:{})});assert.equal(me.eq.j,undefined,'Jacken-Platz entfernt');const k=me.inv.find(i=>i.id===me.eq.b);assert.ok(k,'eins bleibt angelegt');assert.equal(me.inv.length,inv.length,'das andere bleibt im Inventar');
+  assert.ok(ARM[k.b].a*mu(k)+ARM[k.b].h*mu(k)/2+1e-6>=ov||k.u===10,'niemand wird schwächer')}
+ const me=run([{id:'x',k:'a',b:'flannel',r:0,u:0}],{b:'x'});assert.equal(me.eq.b,'x');assert.equal(me.eqMig,undefined,'neue Stände unverändert');
+});

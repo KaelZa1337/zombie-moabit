@@ -1,6 +1,7 @@
 # Entwicklungschronik
 Geprüfte Änderungen gehen seit 07.12.2026 automatisch live (main). Auswahl aus bisherigen Projektarbeiten; Git-Historie ist maßgeblich.
 ## Welt und Begleiter
+- 19.12.2026 · Ausrüstung 02 (Auftrag Projektinhaber): E3 Oberteil und Jacke sind ein Platz „Oberteil“; Jacken/Hemd auf das Niveau früherer Kombinationen angehoben (Hemd/Lederjacke R10/LP18, Motorradjacke R14/LP26); alte Stände: das stärkere Teil bleibt angelegt, das andere liegt im Inventar, fehlende Stärke wird über Aufwertungsstufen ausgeglichen; MP-Prüfschritt (Host sieht die Jacke am Gast).
 - 19.12.2026 · Bewegung & Kampf 07 (Auftrag Projektinhaber): N2 Sprinten – Gehen 15 % langsamer, Sprint ×1,45 (Shift, am Handy Joystick ganz außen) mit Ausdauerbalken unten (nur wenn nicht voll), Sprint macht Lärm, Gehen bleibt schneller als ein Runner; N3 Messer-Kombo – drei Stiche, der dritte ×1,8 mit eigenem Hieb von oben, Pause setzt zurück, mit Auto-Eindrehen; E1 „Ausdauer“ (+Max-HP) heißt jetzt „Zähigkeit“ (Werte/Stände unverändert); MP-Schritt Sprint/Kombo.
 - 19.12.2026 · Schwierigkeit 01 (Auftrag Projektinhaber): Leicht/Normal/Schwer je Spielstand in den Einstellungen (MP: Host legt fest, Gäste sehen es) – Leicht: Zombies −20 % Leben/−30 % Schaden, Zielhilfe trifft öfter; Schwer: +20 %/+30 %, Zielhilfe strenger; alte Stände Normal; Statistik meldet die Stufe (docs/supabase.sql erweitert); MP-Schritt.
 - 19.12.2026 · CI-Fix: Feature-Test friert Host und Gast ein, während die Seite des zweiten Gasts lädt (2-Kern-CI lud sie nicht rechtzeitig); Status und Fahrplan nachgetragen.

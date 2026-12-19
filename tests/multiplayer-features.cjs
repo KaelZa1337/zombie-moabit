@@ -806,6 +806,12 @@ const poll = (fn,timeout=20000) => expect.poll(fn,{timeout,intervals:[50]});
   try{await poll(()=>host.evaluate(()=>[...__zdbg().peers.values()].some(p=>!p.lob&&p.k3)),20000).toBe(true)}finally{await guest.evaluate(q=>{window.__swFix=null;const P=__zdbg().P;P.cmb=0;P.x=q[0];P.y=q[1];P.dir=q[2];P.vx=P.vy=0},gpos7)}
   await guest.waitForTimeout(1200);
   console.log('Bewegung & Kampf 07: host sees the guest sprint and the third combo hit.');
+  // Ausrüstung 02 (E3): Ein Oberteil-Platz – die Jacke liegt im Platz „Oberteil“ und der Host sieht sie am Gast.
+  {const old=await guest.evaluate(()=>{const d=__zdbg(),me=d.me,o=me.eq.b;const it={id:'mpjk7',k:'a',b:'moto',r:0,u:0};me.inv.push(it);me.eq.b=it.id;return o||null});
+   try{assert.ok(await guest.evaluate(()=>!('j' in (__zdbg().me.eq||{}))),'no separate jacket slot');
+    await poll(()=>host.evaluate(()=>[...__zdbg().peers.values()].some(p=>!p.lob&&(p.cl||[])[0]==='moto')),20000).toBe(true)}
+   finally{await guest.evaluate(o=>{const me=__zdbg().me;me.eq.b=o;me.inv=me.inv.filter(i=>i.id!=='mpjk7')},old)}}
+  console.log('Ausrüstung 02: guest wears the jacket in the single top slot and the host sees it.');
   // 5. Host-Wechsel (S40): Ein zweiter Gast kommt ins laufende Spiel. Verlässt der Host das Spiel, wird ein Gast neuer Host;
   // der andere Gast spielt weiter (verbindet sich mit dem neuen Host), Welle und Lager bleiben erhalten.
   // CI hat 2 Kerne: Host und Gast rendern weiter, die dritte Seite lädt dann zu langsam. Beide kurz einfrieren, bis das Menü des
