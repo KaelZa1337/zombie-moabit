@@ -487,10 +487,10 @@ const poll = (fn,timeout=20000) => expect.poll(fn,{timeout,intervals:[50]});
   // 3aq. UI 03: Der Gast setzt auf der großen Karte einen Wegpunkt – der Host sieht ihn in seiner Wegpunktliste (Farbe des Gasts). Der Kompass ist bei beiden sichtbar.
   await guest.bringToFront();
   const wpT=await guest.evaluate(()=>{const d=__zdbg();d.me.wp=null;const x=Math.round(d.P.x+600),y=Math.round(d.P.y-400);d.setWp(x,y);return [x,y]});
-  assert.equal(await guest.evaluate(()=>getComputedStyle(document.querySelector('#kmpc')).display!=='none'),true);
+  {const k0=await guest.evaluate(()=>__zdbg().kmpN);await guest.waitForTimeout(400);assert.ok(await guest.evaluate(k=>__zdbg().kmpN>k&&!document.querySelector('#kmpc'),k0),'compass drawn on the minimap')}
   await guest.waitForTimeout(1200);await host.bringToFront();
   await poll(()=>host.evaluate(t=>__zdbg().wpList().some(w=>!w.me&&Math.abs(w.x-t[0])<2&&Math.abs(w.y-t[1])<2),wpT),30000).toBe(true);
-  assert.equal(await host.evaluate(()=>getComputedStyle(document.querySelector('#kmpc')).display!=='none'),true);
+  {const k0=await host.evaluate(()=>__zdbg().kmpN);await host.waitForTimeout(400);assert.ok(await host.evaluate(k=>__zdbg().kmpN>k&&!document.querySelector('#kmpc'),k0),'compass drawn on the minimap')}
   await guest.bringToFront();await guest.evaluate(t=>__zdbg().setWp(t[0],t[1]),wpT);await guest.waitForTimeout(1200);await host.bringToFront();
   await poll(()=>host.evaluate(t=>__zdbg().wpList().some(w=>!w.me&&Math.abs(w.x-t[0])<2),wpT),30000).toBe(false);
   console.log('Guest waypoint appears for the host and disappears again; compass visible for both.');
@@ -812,6 +812,18 @@ const poll = (fn,timeout=20000) => expect.poll(fn,{timeout,intervals:[50]});
     await poll(()=>host.evaluate(()=>[...__zdbg().peers.values()].some(p=>!p.lob&&(p.cl||[])[0]==='moto')),20000).toBe(true)}
    finally{await guest.evaluate(o=>{const me=__zdbg().me;me.eq.b=o;me.inv=me.inv.filter(i=>i.id!=='mpjk7')},old)}}
   console.log('Ausrüstung 02: guest wears the jacket in the single top slot and the host sees it.');
+  // Oberfläche 05: Der Host kündigt eine Horde an (☠ mit Richtung) – der Gast sieht die Warnung; eine Versorgungskiste raucht bei beiden.
+  {await host.bringToFront();await host.evaluate(()=>{const d=__zdbg();d.dbgSet('phase','day');if(d.base.wave<2)d.base.wave=2;d.hrdT=44});
+   {const t0=Date.now();while(Date.now()-t0<8000&&!await host.evaluate(()=>!!__zdbg().hrdW))await host.waitForTimeout(400);await host.evaluate(()=>{const d=__zdbg();if(!d.hrdW&&!d.hrdC)d.hordeWarn([Math.round(d.P.x+900),Math.round(d.P.y-700)])})}
+   const hw0=await guest.evaluate(()=>__zdbg().hwN);
+   {const t0=Date.now();let ok=false;while(Date.now()-t0<30000&&!ok){await guest.bringToFront();await guest.waitForTimeout(700);ok=await guest.evaluate(n=>{const d=__zdbg();return !!d.hrdW&&d.hwN>n||!!d.hrdC},hw0);if(!ok){await host.bringToFront();await host.waitForTimeout(500)}}assert.ok(ok,'guest got the horde warning')}
+   await host.bringToFront();const sp=await host.evaluate(()=>{const d=__zdbg(),id='smk'+Date.now().toString(36),x=Math.round(d.P.x+60),y=Math.round(d.P.y);d.addSupply(id,x,y,d.gt-1);return {id,x,y}});
+   await host.evaluate(q=>{const d=__zdbg();for(const c of d.NET.conns||[])try{c.open&&c.send({t:'sup',id:q.id,x:q.x,y:q.y})}catch(e){}},sp);
+   const s0=await host.evaluate(()=>__zdbg().supSmN);await host.waitForTimeout(600);assert.ok(await host.evaluate(n=>__zdbg().supSmN>n,s0),'host sees the crate smoke');
+   await guest.bringToFront();await poll(()=>guest.evaluate(id=>__zdbg().supplies.some(q=>q.id===id),sp.id),20000).toBe(true);
+   {const g0=await guest.evaluate(()=>__zdbg().supSmN);await poll(()=>guest.evaluate(n=>__zdbg().supSmN>n,g0),25000).toBe(true)}
+   await host.bringToFront();await host.evaluate(id=>{const d=__zdbg(),q=d.supplies.find(o=>o.id===id);if(q)q.cd=1;d.hordeWarn(0);d.hrdT=1e6},sp.id);await guest.evaluate(id=>{const q=__zdbg().supplies.find(o=>o.id===id);if(q)q.cd=1},sp.id)}
+  console.log('Oberfläche 05: guest gets the horde warning with direction, host and guest see the smoking supply crate.');
   // 5. Host-Wechsel (S40): Ein zweiter Gast kommt ins laufende Spiel. Verlässt der Host das Spiel, wird ein Gast neuer Host;
   // der andere Gast spielt weiter (verbindet sich mit dem neuen Host), Welle und Lager bleiben erhalten.
   // CI hat 2 Kerne: Host und Gast rendern weiter, die dritte Seite lädt dann zu langsam. Beide kurz einfrieren, bis das Menü des

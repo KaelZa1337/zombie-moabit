@@ -607,7 +607,7 @@ test('fire 01: host sets a nearby city house on fire, it hurts players and zombi
  assert.match(h,/P\.burn=Math\.max\(P\.burn\|\|0,1\.6\);P\.hp-=2;/,'players inside burn');
  assert.match(h,/if\(!isCl\(\)\)for\(const z of zs\)\{[^}]*bfIn\(b,z\.x,z\.y\)\)\{hurtZ\(z,8,0\)/,'host burns zombies');
  assert.match(h,/bf:BF\?\[BF\.i,Math\.ceil\(BF\.e-gt\)\]:0\}/,'sent to guests');
- assert.match(h,/hordeNet\(m\.hd\);bfNet\(m\.bf\);/,'guests read it');
+ assert.match(h,/hordeNet\(m\.hd\);hordeWarn\(m\.hw\);bfNet\(m\.bf\);/,'guests read it');
  assert.match(h,/addSupply\(id,x,y,gt\+1,BFEND\);netSend\(\{t:'sup',id,x,y,f:1\}\)/,'rubble crate for everyone');
  assert.match(h,/beams3\(st\);fire3\(st\);/,'drawn in 3D');
  assert.match(h,/E\.push\(\{k:'bf',x:b\.cx,y:b\.cy,n:'Feuer'/,'shown in the event display');
@@ -862,8 +862,8 @@ test('zombies 05: feeding, windows, cars, alarms, variants, stumbling, blood sce
 });
 
 test('ui 03: compass, waypoints for everyone, loading tips, rotating minimap, bundled messages, more help', () => {
- assert.match(h,/<canvas id="kmpc"/,'compass element');
- assert.match(h,/function compass\(\)\{/,'compass drawing');
+ assert.doesNotMatch(h,/<canvas id="kmpc"/,'E6: compass strip merged into the minimap');assert.match(h,/if\(OPT\('kmp'\)\)\{\/\* Oberfläche 05 \(E6\)/,'compass on the minimap');
+ assert.match(h,/function compass\(\)\{/,'goal display');
  assert.match(h,/function setWp\(x,y\)\{/,'waypoint');
  assert.match(h,/if\(Array\.isArray\(me\.wp\)\)s\.wp=me\.wp;/,'waypoint sent to others');
  assert.equal((h.match(/wp:Array\.isArray\(s\.wp\)&&s\.wp\.length===2/g)||[]).length,2,'waypoint read from both peer paths');
@@ -948,7 +948,7 @@ test('welt 05: roof paths, secret stashes, survivor tasks, fast travel', () => {
  assert.match(h,/cam3\.lookAt\(tx,14\+RHc,ty\)/,'camera follows onto the roof');
  assert.equal((h.match(/rh:clamp\(\+s\.rh\|\|0,0,200\),ab:clamp/g)||[]).length,2,'both transports read the roof height');
  assert.match(h,/me\.stash\[q\.id\]=Date\.now\(\)/,'stash cooldown per player');
- assert.match(h,/if\(T2==='goal'\)h\+=sqH\(\)\+goalsH\(\)\+achH\(\);/,'survivor tasks in Ziele');
+ assert.match(h,/if\(T2==='goal'\)h\+=goalsH\(\)\+achH\(\);/,'survivor tasks in Ziele');assert.match(h,/h\+=sqH\(\)\+missH\(\)\+d\.q\.map\(/,'one list');
  assert.match(h,/if\(!isCl\(\)&&phase==='day'&&\(base\.surv\|\|\[\]\)\.length&&\(w5GT-=dt\)<=0\)/,'only the host creates tasks');
  assert.match(h,/function ftGo\(id\)\{.*if\(phase!=='day'\)/,'fast travel only by day');
  assert.match(h,/if\(!st\.w5G\)w5Init\(st\);/,'world props are built');
@@ -1018,4 +1018,13 @@ test('ausrüstung 02: Oberteil und Jacke sind ein Platz, alte Stände behalten S
   const me=run(inv,{j:J.id,...(B?{b:B.id}:{})});assert.equal(me.eq.j,undefined,'Jacken-Platz entfernt');const k=me.inv.find(i=>i.id===me.eq.b);assert.ok(k,'eins bleibt angelegt');assert.equal(me.inv.length,inv.length,'das andere bleibt im Inventar');
   assert.ok(ARM[k.b].a*mu(k)+ARM[k.b].h*mu(k)/2+1e-6>=ov||k.u===10,'niemand wird schwächer')}
  const me=run([{id:'x',k:'a',b:'flannel',r:0,u:0}],{b:'x'});assert.equal(me.eq.b,'x');assert.equal(me.eqMig,undefined,'neue Stände unverändert');
+});
+
+test('oberfläche 05: compass in minimap, collapsible goal, near labels, one goal list, simple/advanced settings, horde warning, supply smoke',()=>{
+ assert.match(h,/localStorage\.setItem\('za_goalC',goalCol\(\)\?'0':'1'\)/,'E7 remembered');assert.match(h,/#goalT\{position:fixed;left:50%;top:calc\(max\(8px,env\(safe-area-inset-top\)\) \+ 54px\);transform:translateX\(-50%\);z-index:5;pointer-events:auto;/);
+ assert.match(h,/if\(dist\(P\.x,P\.y,o\.cx,o\.cy\)>130\)continue;/,'E8');assert.match(h,/u\.lb\.scale\.set\(15\/FS,3\.75\/FS,1\)/,'E9 smaller');assert.match(h,/lb\.visible=!!nm&&dist\(P\.x,P\.y,x,y\)<150;/,'E9 near only');
+ assert.match(h,/data-a="optv:0">Einfach<\/button><button class="\$\{adv\?'on':''\}" data-a="optv:1">Erweitert/,'E15');assert.match(h,/if\(a==='optv'\)\{/);
+ assert.match(h,/hw:hrdW&&!hrdC\?\[Math\.round\(hrdW\.x\),Math\.round\(hrdW\.y\)\]:0,/,'V3 sent to guests');assert.match(h,/if\(hrdT<=45&&!hrdPre&&!evBusy\(\)\)\{hrdPre=hordeRoute\(plPos\(\)\);/,'V3 warned ahead');assert.match(h,/const pts=hrdPre\|\|hordeRoute\(plPos\(\)\);/,'same route as announced');
+ assert.match(h,/rote Rauchsäule und flackernde Fackel/,'V4');
+ const opt=h.slice(h.indexOf('function optsH(){'),h.indexOf('/* ---------- Ersteinrichtung'));for(const k of ['snd','mus','eco','aim','cmp','stat','stickFix','camAuto','vib','dmgNum','kmp','mmRot','autoRl','names','pblur','zeyes','goal','hudS'])assert.equal((opt.match(new RegExp("t\\('"+k+"',",'g'))||[]).length,1,k+' exactly once');
 });
