@@ -824,6 +824,15 @@ const poll = (fn,timeout=20000) => expect.poll(fn,{timeout,intervals:[50]});
    {const g0=await guest.evaluate(()=>__zdbg().supSmN);await poll(()=>guest.evaluate(n=>__zdbg().supSmN>n,g0),25000).toBe(true)}
    await host.bringToFront();await host.evaluate(id=>{const d=__zdbg(),q=d.supplies.find(o=>o.id===id);if(q)q.cd=1;d.hordeWarn(0);d.hrdT=1e6},sp.id);await guest.evaluate(id=>{const q=__zdbg().supplies.find(o=>o.id===id);if(q)q.cd=1},sp.id)}
   console.log('Oberfläche 05: guest gets the horde warning with direction, host and guest see the smoking supply crate.');
+  // Base 07: Schlechte Stimmung + genug Vorräte – der Host startet die Feier von selbst, der Gast feiert mit und sieht die Stimmung; Erfolge in Stufen.
+  {await host.bringToFront();const g0=await guest.evaluate(()=>__zdbg().ptyN);
+   await host.evaluate(()=>{const d=__zdbg();d.dbgSet('phase','day');d.op(B=>{B.moral=30;B.res.food=Math.max(B.res.food|0,60);B.res.weed=Math.max(B.res.weed|0,30);B.pty=0})});
+   assert.equal(await host.evaluate(()=>__zdbg().moodIc()),'😟','host sees the bad mood');
+   await poll(()=>host.evaluate(()=>__zdbg().ptyN>0&&__zdbg().base.moral>=45),20000).toBe(true);
+   {const t0=Date.now();let ok=false;while(Date.now()-t0<30000&&!ok){await guest.bringToFront();await guest.waitForTimeout(700);ok=await guest.evaluate(n=>__zdbg().ptyN>n&&__zdbg().moodIc()==='😐',g0);if(!ok){await host.bringToFront();await host.waitForTimeout(500)}}assert.ok(ok,'guest celebrates the automatic party and sees the better mood')}
+   assert.equal(await guest.evaluate(()=>!/data-a="party"/.test(document.body.innerHTML)),true,'no party button');
+   assert.equal(await guest.evaluate(()=>(__zdbg().achH().match(/class="achr/g)||[]).length),14,'achievements grouped in 14 rows with Bronze/Silber/Gold')}
+  console.log('Base 07: host starts the party by itself at low mood, the guest celebrates and sees the mood; achievements are tiered.');
   // 5. Host-Wechsel (S40): Ein zweiter Gast kommt ins laufende Spiel. Verlässt der Host das Spiel, wird ein Gast neuer Host;
   // der andere Gast spielt weiter (verbindet sich mit dem neuen Host), Welle und Lager bleiben erhalten.
   // CI hat 2 Kerne: Host und Gast rendern weiter, die dritte Seite lädt dann zu langsam. Beide kurz einfrieren, bis das Menü des

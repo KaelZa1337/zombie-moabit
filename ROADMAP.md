@@ -110,6 +110,9 @@ Zuerst erledigt: Westhafen 01 (Container, Einfahrt, Großmarkthalle mit freier S
 - Figuren: [x] F1 Charakter-Editor · [x] F3 sichtbare Rüstung · [x] F5 Atemwolken bei Kälte · [x] F9 Sitzen auf Bänken und Sofas · [x] F13 Rex bellt warnend · [x] F14 Rex mit sichtbarer Ausrüstung · [x] F16 Kopf schaut zu Zombies und Mitspielern
 ## P10 Nachträge Projektinhaber 14.–16.12.2026
 - [x] Aufräumen 01 · [x] Technik 01 (Ladezeit) · [x] Balance 01 · [x] Welt 06 (G7/G25/G22/H21) · [x] Zusammenlegen 01 (R2/R7/R8/R27) · [x] Base-Deko 02 · [x] Base 06 (Base wächst mit dem HQ) · [x] Base 07 (Gebäude rücken mit, Alleen)
+## P11 Auftrag Projektinhaber 19.12.2026
+- [x] Schwierigkeit 01 · [x] Bewegung & Kampf 07 (N2/N3/E1) · [x] Ausrüstung 02 (E3) · [x] Oberfläche 05 (E6/E7/E8/E9/E13/E15/V3/V4) · [x] Base 07 (V5/E12/E11/E4)
+
 ## Abschluss (zuletzt): Performance und Integration
 Performance auf echten Geräten, Regression, reale Multiplayer-Prüfung. Live-Stellen läuft laufend nach jeder geprüften Änderung (siehe AGENTS.md).
 ## Arbeitsweise

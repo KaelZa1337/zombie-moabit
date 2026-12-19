@@ -458,7 +458,7 @@ test('merge 01: material, crowbar, stronger regen, merged buildings — old save
  assert.match(h,/chem:'Material',cloth:'Material'/);assert.match(h,/function dropRes\(r,n,x,y,net=true\)\{if\(r==='cloth'\)r='chem';/);
  assert.match(h,/if\(b&&b\.res&&b\.res\.cloth\)\{b\.res\.chem=\(\+b\.res\.chem\|\|0\)\+\(\+b\.res\.cloth\|\|0\);b\.res\.cloth=0\}/);assert.match(h,/if\(me\.bag\.cloth\)\{me\.bag\.chem=/);
  assert.doesNotMatch(h,/cr:\{metal:\d+,cloth:/);assert.doesNotMatch(h,/const WPN=\{bat:/);assert.match(h,/const OLDW=\{bat:'crowbar',/);assert.match(h,/WPN\.crowbar=\{n:'Brecheisen',t:1,ty:'m',d:17,r:\.5,ra:60,/);
- assert.match(h,/regen:1\.2\*sk\('reg'\)/);assert.match(h,/b\.b\.housing=b\.b\.barracks=h;b\.b\.market=b\.b\.armory=m/);assert.match(h,/Object\.keys\(BLD\)\.filter\(k=>!BLD\[k\]\.hid\)/);
+ assert.match(h,/regen:1\.2\*sk\('reg'\)/);assert.match(h,/b\.b\.housing=b\.b\.barracks=h;b\.b\.market=b\.b\.armory=m/);assert.match(h,/Object\.keys\(BLD\)\.filter\(k=>!BLD\[k\]\.hid(&&!\/\^tower\/\.test\(k\))?\)/);
 });
 test('base decor 02: base decoration heights follow the bigger figures',()=>{
  assert.match(h,/const BDK=1\.4;function mgK\(b,g,x,y,z,rx,ry,rz,sx,sy,sz,c\)\{return mgAdd\(b,g,x,y\*BDK,z,rx,ry,rz,sx,sy\*BDK,sz,c\)\}/);
@@ -932,7 +932,7 @@ test('kampf 05 + ui 04: axe, shovel, crowbar, achievements with badges, what can
  assert.match(h,/meleeKB=\(hv0\.kb\|\|/,'weapon knockback');
  assert.match(h,/if\(!hasCrow\(\)&&!\(T\.pick>0\)\)/,'crowbar weapon opens locked doors');
  assert.match(h,/o\.t==='tree'\?\(eqWb\(\)==='axe'\?\.38:\.55\)/,'axe chops faster');
- assert.match(h,/const ACH=\[\['k10'/,'achievement list');
+ assert.match(h,/const ACHG=\[\['kill','🧟','Zombiejäger','\{n\} Zombies erledigt',\[\['k10',10\]/,'achievement list');
  assert.match(h,/tipsUpd\(\);achUpd\(\)\}/,'achievements are checked');
  assert.match(h,/if\(!me\.ach\|\|typeof me\.ach!=='object'/,'achievements are kept in the save');
  assert.equal((h.match(/ab:clamp\(s\.ab\|0,0,99\),dj:/g)||[]).length,2,'both transports read the badge count');
@@ -1027,4 +1027,14 @@ test('oberfläche 05: compass in minimap, collapsible goal, near labels, one goa
  assert.match(h,/hw:hrdW&&!hrdC\?\[Math\.round\(hrdW\.x\),Math\.round\(hrdW\.y\)\]:0,/,'V3 sent to guests');assert.match(h,/if\(hrdT<=45&&!hrdPre&&!evBusy\(\)\)\{hrdPre=hordeRoute\(plPos\(\)\);/,'V3 warned ahead');assert.match(h,/const pts=hrdPre\|\|hordeRoute\(plPos\(\)\);/,'same route as announced');
  assert.match(h,/rote Rauchsäule und flackernde Fackel/,'V4');
  const opt=h.slice(h.indexOf('function optsH(){'),h.indexOf('/* ---------- Ersteinrichtung'));for(const k of ['snd','mus','eco','aim','cmp','stat','stickFix','camAuto','vib','dmgNum','kmp','mmRot','autoRl','names','pblur','zeyes','goal','hudS'])assert.equal((opt.match(new RegExp("t\\('"+k+"',",'g'))||[]).length,1,k+' exactly once');
+});
+
+test('base 07: mood shown on residents, automatic party, defence explained, tiered achievements keep old unlocks',()=>{
+ assert.match(h,/const moodIc=\(\)=>base\.moral<40\?'😟':base\.moral<70\?'😐':'😊'/,'V5 icon');assert.match(h,/if\(md<40\)\{u\.head\.rotation\.x=\.38;u\.body\.rotation\.x=\.14\}/,'V5 posture');assert.match(h,/const L=md<40\?SAYL:md<70\?SAYM:SAYH/,'V5 sayings');
+ assert.doesNotMatch(h,/data-a="party"/,'E12 button removed');assert.doesNotMatch(h,/if\(a==='party'\)/);assert.match(h,/if\(phase==='day'&&base\.moral<40&&\(r\.food\|0\)>=20&&\(r\.weed\|0\)>=10&&Date\.now\(\)-\(base\.pty\|\|0\)>300000\)/,'E12 automatic');assert.match(h,/startNight\(\);partyCk\(dt\);/);
+ assert.match(h,/<b>💂 Wachen \$\{gn\}<\/b>/,'E11');assert.match(h,/h\+=`<h4 class="ksh">Verteidigung<\/h4><div class="defg">/);assert.match(h,/filter\(k=>!BLD\[k\]\.hid&&!\/\^tower\/\.test\(k\)\)/,'watchtowers listed under defence');
+ const ids=['k10','k250','k1000','w3','w10','loot25','build5','rev3','res2','chop50','scrap20','harv20','del1k','big10','gift5','lvl10','lvl25','dog5'];
+ const src=h.slice(h.indexOf('const ACHG='),h.indexOf('const achN='));const me={kills:300,best:4,lvl:12,st:{},dog:{lv:9},ach:{}};const {ACH}=vm.runInNewContext(src+';({ACH})',{me});
+ for(const id of ids)assert.ok(ACH.some(a=>a[0]===id),'old achievement '+id+' kept');assert.equal(ACH.length,42);
+ const got=ACH.filter(a=>a[4]()).map(a=>a[0]);assert.equal(JSON.stringify(got),JSON.stringify(['k10','k250','w3','lvl10','dog5','dog8']));assert.equal(JSON.stringify([...new Set(ACH.map(a=>a[6]))]),'[0,1,2]');
 });
