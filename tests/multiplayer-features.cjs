@@ -792,7 +792,11 @@ const poll = (fn,timeout=20000) => expect.poll(fn,{timeout,intervals:[50]});
    console.log('Base 06: host and guest see the fallen wall as a ruin, and whole again after repair.')}
   // 5. Host-Wechsel (S40): Ein zweiter Gast kommt ins laufende Spiel. Verlässt der Host das Spiel, wird ein Gast neuer Host;
   // der andere Gast spielt weiter (verbindet sich mit dem neuen Host), Welle und Lager bleiben erhalten.
-  {const g2=await lobby('Featuregast2');
+  // CI hat 2 Kerne: Host und Gast rendern weiter, die dritte Seite lädt dann zu langsam. Beide kurz einfrieren, bis das Menü des
+  // zweiten Gasts steht; danach laufen sie normal weiter (MQTT verbindet bei Bedarf neu).
+  {const frz=async st=>{for(const p of [host,guest]){try{const c=await p.context().newCDPSession(p);await c.send('Page.setWebLifecycleState',{state:st});await c.detach()}catch(e){}}};
+   await frz('frozen');let g2;try{g2=await lobby('Featuregast2')}finally{await frz('active')}
+   for(const p of [host,guest]){await p.bringToFront();await p.waitForTimeout(1500)}await g2.bringToFront();
    await g2.locator('#netCode').fill(code);await g2.locator('#netJoinB').click();
    await expect(g2.locator('#lobGo')).toHaveText('Ins laufende Spiel',{timeout:45000});await g2.locator('#lobGo').click();
    await expect(g2.locator('body')).toHaveClass(/ingame/,{timeout:45000});await g2.evaluate(()=>{__zdbg().P.hp=1e9});

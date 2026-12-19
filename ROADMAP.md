@@ -33,6 +33,9 @@ Stadtgrafik 05 behandelt den westlichen Abschnitt der Birkenstraße als zusammen
 - [–] Hindernisse und weitere Angriffsmuster (zur Auswahl standen noch: Sprung-Angriff der Runner, Klettern über Hindernisse, Barrikaden einschlagen) – zurückgestellt (Projektinhaber 13.12.2026).
 Geräusch/Sicht, Hindernisse, Gruppenverhalten, unterschiedliche Gegner und Angriffsmuster; Lauf- und Trefferanimationen prüfen.
 ## P3 Kampf
+- [x] Kampf 06 (17.12.2026): Nahkampf dreht immer weich zum nächsten Zombie; Schusswaffen-Trefferchance nach Entfernung, Laufen und Feuertempo, sichtbare Fehlschüsse.
+- [x] Sound & HUD 02 (17.12.2026): Knurren beim Bemerken je Typ; schmale Balken unten mittig, Geld nur in der Ressourcenleiste.
+- [x] Base 06 (17.12.2026): Rex-Hütte ohne Parcours, Training im Hütten-Menü; gefallene Mauer als Ruine.
 - [x] Kampf-Feedback 01: Trefferkreuz am getroffenen Zombie (weiß, beim Kill rot) und sichtbare Nachladebewegung für Schusswaffen außer RPG. Balance unverändert.
 - [x] Kampf-Feedback 02: Nahkampftreffer mit Kamerastoß (stärker bei langsamen Waffen), Aufprallfunke, Ring und kurzer Vibration.
 - [x] Kampf-Feedback 03: Einschläge je Waffe (Staub/Funken an Wänden, Austrittsspritzer am Zombie); Schüsse anderer Spieler als schadlose Leuchtspuren mit Einschlag sichtbar. Nachladen anderer Spieler seit Mehrspieler 01 sichtbar.

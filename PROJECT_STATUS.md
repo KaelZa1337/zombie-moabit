@@ -1,5 +1,7 @@
 # Projektstatus / Codex-Übergabe
-Stand 16.12.2026. Repository KaelZa1337/zombie-moabit, Entwicklungsbranch develop/live-stabilisierung; main wird nach bestandenen Prüfungen automatisch nachgezogen (Live-Seite).
+Stand 19.12.2026. Repository KaelZa1337/zombie-moabit, Entwicklungsbranch develop/live-stabilisierung; main wird nach bestandenen Prüfungen automatisch nachgezogen (Live-Seite).
+## Sitzung 17.–19.12.2026
+Live: Spieler-Panel 01 (Supabase nur als Statistik, docs/supabase.sql muss der Projektinhaber im SQL Editor ausführen; admin.html), Kampf 06, Base 06, Sound & HUD 02; Fix Gast-Absturz nach Host-Wechsel (gateWay/NaN). CI-Mehrspielerjob war wegen Ladezeit der dritten Seite auf 2 Kernen rot; Test friert Host/Gast beim Laden kurz ein. Offen: Schwierigkeitsstufen (Spalte „schwierigkeit“ vorbereitet, Zielhilfe auf „Leicht“ noch nicht großzügiger).
 ## Verifizierter historischer CI-Stand
 [Run 47571662107](https://github.com/KaelZa1337/zombie-moabit/actions/runs/47571662107): Funktionstest und SW-Syntax erfolgreich, Browser 2 bestanden / 1 fehlgeschlagen, Vorschau übersprungen. Desktop- und mobile Menü-Smokes bestanden. Portable-save-Test erreicht Import, Export und Reload, scheitert nach Auswahl des importierten Slots an body-Klasse /ingame/ (Zeile 44, 30 Sekunden, tatsächliche Klasse leer). Ursache noch nicht nachgewiesen. Neuere Runs vor Arbeitsbeginn abrufen.
 ## P0 · Importstart lokal korrigiert
