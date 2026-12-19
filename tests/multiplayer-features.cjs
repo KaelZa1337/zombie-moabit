@@ -852,6 +852,13 @@ const poll = (fn,timeout=20000) => expect.poll(fn,{timeout,intervals:[50]});
    await poll(async()=>{await host.bringToFront();await host.waitForTimeout(300);return host.evaluate(()=>{const d=__zdbg();for(const [,p] of d.peers)if(!p.lob)return !!p.lo&&d.plPos().some(q=>q.c&&q.lo);return false})},20000).toBe(true);
    await guest.bringToFront();await guest.evaluate(()=>__zdbg().lampTog())}
   console.log('Zombies 06: the guest sees a feeding zombie startle and sniff; the host sees the guest switch the headlamp off.');
+  // Zombies 07: Der Host entscheidet Dösen, liegende Leichen und Türschäden; der Gast sieht die Posen (Pose-Code) und dieselbe beschädigte Haustür.
+  {await host.bringToFront();
+   const bid=await host.evaluate(()=>{const d=__zdbg();let g=null;for(const [,p] of d.peers)if(!p.lob)g=p;const mk=(x,y,o)=>{const z=d.mkZ('walker',x,y,1,false);z.rise=1;z.hp=z.max=1e7;z.wt=999;Object.assign(z,o);__zdbg().zs.push(z);return z};
+    window.__z7=[mk(g.x+260,g.y+200,{id:'z7d',dz:999}),mk(g.x-260,g.y+200,{id:'z7l',ly:1})];const b=d.world().blds.filter(b=>b.ent&&b.door&&b.dn).sort((a,b)=>Math.hypot(a.door[0]-g.x,a.door[1]-g.y)-Math.hypot(b.door[0]-g.x,b.door[1]-g.y))[0];for(let i=0;i<5;i++)d.doorHit(b,window.__z7[0]);return b.id});
+   await poll(async()=>{await host.bringToFront();await host.waitForTimeout(300);await guest.bringToFront();await guest.waitForTimeout(400);return guest.evaluate(id=>{const d=__zdbg(),a=d.zs.find(q=>q.id==='z7d'),b=d.zs.find(q=>q.id==='z7l'),dr=d.DOORS.get(id);return !!a&&a.psV===8&&!!b&&b.psV>=10&&!!dr&&dr.hp<1&&!dr.br},bid)},30000).toBe(true);
+   await host.bringToFront();await host.evaluate(()=>{for(const z of window.__z7)z.dead=1})}
+  console.log('Zombies 07: the guest sees a dozing zombie, a lying corpse and the same damaged front door as the host.');
   // 5. Host-Wechsel (S40): Ein zweiter Gast kommt ins laufende Spiel. Verlässt der Host das Spiel, wird ein Gast neuer Host;
   // der andere Gast spielt weiter (verbindet sich mit dem neuen Host), Welle und Lager bleiben erhalten.
   // CI hat 2 Kerne: Host und Gast rendern weiter, die dritte Seite lädt dann zu langsam. Beide kurz einfrieren, bis das Menü des

@@ -606,7 +606,7 @@ test('fire 01: host sets a nearby city house on fire, it hurts players and zombi
  assert.match(h,/b\.room\|\|b\.lm\|\|b\.z==='p'/,'no landmarks or park houses');
  assert.match(h,/P\.burn=Math\.max\(P\.burn\|\|0,1\.6\);P\.hp-=2;/,'players inside burn');
  assert.match(h,/if\(!isCl\(\)\)for\(const z of zs\)\{[^}]*bfIn\(b,z\.x,z\.y\)\)\{hurtZ\(z,8,0\)/,'host burns zombies');
- assert.match(h,/bf:BF\?\[BF\.i,Math\.ceil\(BF\.e-gt\)\]:0\}/,'sent to guests');
+ assert.match(h,/bf:BF\?\[BF\.i,Math\.ceil\(BF\.e-gt\)\]:0[,}]/,'sent to guests');
  assert.match(h,/hordeNet\(m\.hd\);hordeWarn\(m\.hw\);bfNet\(m\.bf\);/,'guests read it');
  assert.match(h,/addSupply\(id,x,y,gt\+1,BFEND\);netSend\(\{t:'sup',id,x,y,f:1\}\)/,'rubble crate for everyone');
  assert.match(h,/beams3\(st\);fire3\(st\);/,'drawn in 3D');
@@ -1066,6 +1066,16 @@ test('zombies 06: startle, view cone, search, delayed herd with limited chain, h
  assert.match(h,/if\(z\.sn<=0\)\{z\.rsT=1\.4;z\.alT=gt;zGrowl\(/,'hiss then rush');
  assert.match(h,/z\.sr=rr\(5,10\);z\.nx=z\.lkx;z\.ny=z\.lky/,'search 5-10 s at the last known spot');
  assert.match(h,/q\.hfD=rr\(\.35,1\.1\);q\.hfG=\(src\.hfG\|0\)\+1/,'herd follows with a delay');assert.match(h,/if\(\(z\.hfG\|0\)<3\)zAlarm\(z,150/,'chain limited');
- assert.match(h,/zPs\(q\)\]\);/,'pose code sent to guests');assert.match(h,/z\.psV=ps\}/,'guests apply the pose code');
+ assert.match(h,/zPs\(q\)\]\);/,'pose code sent to guests');assert.match(h,/z\.psV=ps[;}]/,'guests apply the pose code');
  assert.match(h,/lo:LAMPOFF\?1:0/,'lamp state sent');assert.match(h,/if\(p\.lob\|\|p\.lo\|\|/,'peers without lamp draw no beam');
+});
+test('zombies 07: idle poses, dozing, door banging until it breaks for the day, limping, grabbing corpses away from entrances',()=>{
+ assert.match(h,/function zIdlePick\(z\)\{if\(Math\.random\(\)<\(nightA<\.5\?\.35:\.12\)\)\{z\.dz=rr\(10,25\)/,'dozing more often by day');
+ assert.match(h,/z\.ipq=\{k:3,[\s\S]{0,40}a:a\+Math\.PI\}/,'leans with the back to a wall');assert.match(h,/z\.ipq=\{k:4,/,'stares at a shop window');
+ assert.match(h,/const need=13\*Math\.max\(\.6,\(difOf\(\)\.hp\|\|1\)\)/,'door strength by difficulty, faster with more zombies');
+ assert.match(h,/function doorBroken\(b\)\{const d=DOORS\.get\(b\.id\);return !!d&&d\.br&&d\.day===doorDay\(\)\}/,'broken until the next day');
+ assert.match(h,/dr:doorNet\(\)/,'door state to guests');assert.match(h,/doorNetIn\(m\.dr\)/);
+ assert.match(h,/if\(z\.legD>z\.max\*\.2\)z\.lm=1;if\(z\.legD>z\.max\*\.5&&!z\.crawl/,'leg hits: limp, then crawl');
+ assert.match(h,/function lieOk\(x,y\)\{if\(Math\.max\(Math\.abs\(x-BX\),Math\.abs\(y-BY\)\)<BH\+400\)return false;for\(const b of blds\)if\(b\.door/,'no grabbing corpses at entrances');
+ assert.match(h,/\(P\.air>0&&\(gz\.ly\|\|gz\.psV===12\)\)/,'dodge frees from a corpse');
 });
