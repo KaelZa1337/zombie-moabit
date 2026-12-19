@@ -510,8 +510,8 @@ test('building fix 01: armory and market workers pay every player, survivor guar
  assert.match(h,/function reasonRec\(\)\{const n=base\.guards\.filter\(g=>!g\.loyal\)\.length\+\(svGuard\(\)\?1:0\);/,'survivor guard counts as a post');
  assert.ok(!/hurtZ\(tg,22,'g'\)/.test(h),'old invisible survivor hit removed');
  assert.match(h,/function guardPick\(g,R\)\{[\s\S]{0,600}?if\(sc<bs&&los\(g\.x,g\.y,z\.x,z\.y,2\)\)/,'guards need line of sight');
- assert.match(h,/function guardAct\(g,pi,lv,dt,st\)\{[^\n]*rad=night\?BH-14:BH-34/,'night post on the wall');
- assert.match(h,/npcGo\(g,g\.tx,g\.ty,/,'guards walk with collision');
+ assert.match(h,/function guardAct\(g,pi,lv,dt,st,cmd\)\{[^\n]*rad=night\?BH-14:BH-34/,'night post on the wall');
+ assert.match(h,/npcGo\(g,dx2,dy2,/,'guards walk with collision');
 });
 test('figures 01: realistic proportions, tapered limbs and hands with fingers for every figure',()=>{
  assert.match(h,/const FDY=4\.4,FIG=\{hip:13\+FDY,sh:24\.4\+FDY,head:30\.6\+FDY,up:8\.6,fo:7\.0\};/);
@@ -1078,4 +1078,18 @@ test('zombies 07: idle poses, dozing, door banging until it breaks for the day, 
  assert.match(h,/if\(z\.legD>z\.max\*\.2\)z\.lm=1;if\(z\.legD>z\.max\*\.5&&!z\.crawl/,'leg hits: limp, then crawl');
  assert.match(h,/function lieOk\(x,y\)\{if\(Math\.max\(Math\.abs\(x-BX\),Math\.abs\(y-BY\)\)<BH\+400\)return false;for\(const b of blds\)if\(b\.door/,'no grabbing corpses at entrances');
  assert.match(h,/\(P\.air>0&&\(gz\.ly\|\|gz\.psV===12\)\)/,'dodge frees from a corpse');
+});
+test('wachen 02: patrol by day, posts with sway by night, half run to an attacked section, chase zombies inside, melee, retreat to the infirmary, calls, reload, orders; host only',()=>{
+ assert.match(h,/\.slice\(0,Math\.max\(1,Math\.floor\(L\.length\/2\)\)\);for\(const g of av\)g\.as=gAlarm/,'at most half answer an attack');
+ assert.match(h,/if\(ch<BH-4&&cmd!=='h'&&!\(g\.rt>0\)\)\{if\(gt-gZinT>8\)\{gZinT=gt;gShout\(g,9\)\}if\(d>60\)\{dx2=tg\.x;dy2=tg\.y/,'zombies inside the base are chased');
+ assert.match(h,/if\(d<tg\.r\+16\)\{if\(g\.cd<=0\)\{g\.cd=\.8;g\.lunge=1;hurtZ\(tg,guardDmg\(lv\)\*st\.moral/,'melee with unchanged damage');
+ assert.match(h,/if\(!\(g\.rt>0\)&&g\.hp<35\)\{g\.rt=1;gShout\(g,11\)\}/,'retreat when hurt');assert.match(h,/const m=medSpot\(\)\|\|\{x:BX,y:BY\}/,'to the infirmary');
+ assert.match(h,/function guardPlan\(dt\)\{if\(isCl\(\)\)return;/,'plan only on the host');assert.match(h,/if\(isCl\(\)&&guardCl\(dt\)\)return;/,'guests only display');
+ assert.match(h,/gd:guardNet\(\)/);assert.match(h,/guardNetIn\(m\.gd\)/);
+ assert.match(h,/data-a="gcm:\$\{i\}">Befehl: \$\{GCMD\[g\.cmd\|\|'p'\]\}/,'order per guard');assert.match(h,/g\.cmd==='h'\|\|g\.cmd==='f'\?\{cmd:g\.cmd\}:\{\}/,'order survives save');
+});
+test('herr s. 02: tips only houses whose main crate is still full',()=>{
+ assert.match(h,/function herrsMain\(b\)\{return b\.crate\?!\(b\.crate\.cd>0\):!\(b\.cd>0\)\}/);
+ assert.match(h,/function herrsTip\(n\)\{let best=null;const C=\[\];for\(const b of blds\)\{if\(!b\.loot\|\|!b\.ent\|\|!herrsMain\(b\)\)continue;/);
+ assert.match(h,/if\(!best\)\{nSay\(n,'thx'\);return\}/,'existing line when nothing is found');
 });

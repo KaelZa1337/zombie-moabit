@@ -272,3 +272,23 @@ test('a night wave reaches the base: no zombie stays stuck behind dumpsters or o
  expect([...stalled]).toEqual([]);
  expect(errors).toEqual([]);
 });
+test('Herr S. only names houses whose main crate is still full; a full shelf does not count',async({page})=>{
+ const errors=[];page.on('pageerror',e=>errors.push(e.message));
+ await page.addInitScript(()=>{localStorage.setItem('za_help','1');localStorage.setItem('za_setup','1');localStorage.setItem('za_dbg','1')});
+ await page.goto('http://127.0.0.1:8765/',{waitUntil:'domcontentloaded'});
+ await page.locator('#goSolo').click({timeout:120000});await page.locator('#slotP [data-s="new"]').click({timeout:30000});
+ await page.waitForFunction(()=>document.body.classList.contains('ingame'),null,{timeout:60000});await page.waitForTimeout(1000);
+ const r=await page.evaluate(()=>{const d=__zdbg(),W=d.world();
+  // Standort mit mehreren betretbaren Häusern in Reichweite
+  const hs=W.blds.filter(b=>b.loot&&b.ent&&b.crate);let n=null;for(const b of hs){const near=hs.filter(c=>{const q=dist2(b,c);return q>200&&q<1100}).length;if(near>=3){n={key:'herrs',x:b.cx,y:b.cy};break}}
+  function dist2(a,c){const ax=a.door?a.door[0]:a.cx,ay=a.door?a.door[1]:a.cy,cx=c.door?c.door[0]:c.cx,cy=c.door?c.door[1]:c.cy;return Math.hypot(ax-cx,ay-cy)}
+  if(!n)return {skip:1};const t1=d.herrsTip(n);if(!t1)return {none:1};const m1=d.herrsMain(t1);
+  t1.crate.cd=300;t1.cd=0;const t2=d.herrsTip(n),m2=t2?d.herrsMain(t2):null;
+  // alle Hauptkisten geplündert -> nichts nennen (bestehender Spruch)
+  for(const b of hs)if(b.crate)b.crate.cd=300;const t3=d.herrsTip(n);
+  return {t1:t1.id,main1:m1,t2:t2?t2.id:null,main2:m2,t3:t3?t3.id:null,say:n.say||''}});
+ expect(r.skip).toBeUndefined();expect(r.none).toBeUndefined();
+ expect(r.main1).toBe(true);expect(r.t2).not.toBe(r.t1);if(r.t2)expect(r.main2).toBe(true);
+ expect(r.t3).toBeNull();
+ expect(errors).toEqual([]);
+});

@@ -828,8 +828,10 @@ const poll = (fn,timeout=20000) => expect.poll(fn,{timeout,intervals:[50]});
   console.log('Oberfläche 05: guest gets the horde warning with direction, host and guest see the smoking supply crate.');
   // Base 07: Schlechte Stimmung + genug Vorräte – der Host startet die Feier von selbst, der Gast feiert mit und sieht die Stimmung; Erfolge in Stufen.
   {await host.bringToFront();const g0=await guest.evaluate(()=>__zdbg().ptyN);
-   await host.evaluate(()=>{const d=__zdbg();d.dbgSet('phase','day');d.op(B=>{B.moral=30;B.res.food=Math.max(B.res.food|0,60);B.res.weed=Math.max(B.res.weed|0,30);B.pty=0})});
+   /* CI-Lauf 50513563840: die Feier startete schon vor der Prüfung (Prüfung alle 4 s) – erst gesperrt die schlechte Stimmung prüfen, dann freigeben */
+   await host.evaluate(()=>{const d=__zdbg();d.dbgSet('phase','day');d.op(B=>{B.moral=30;B.res.food=Math.max(B.res.food|0,60);B.res.weed=Math.max(B.res.weed|0,30);B.pty=Date.now()})});
    assert.equal(await host.evaluate(()=>__zdbg().moodIc()),'😟','host sees the bad mood');
+   await host.evaluate(()=>__zdbg().op(B=>{B.pty=0}));
    await poll(()=>host.evaluate(()=>__zdbg().ptyN>0&&__zdbg().base.moral>=45),20000).toBe(true);
    {const t0=Date.now();let ok=false;while(Date.now()-t0<30000&&!ok){await guest.bringToFront();await guest.waitForTimeout(700);ok=await guest.evaluate(n=>__zdbg().ptyN>n&&__zdbg().moodIc()==='😐',g0);if(!ok){await host.bringToFront();await host.waitForTimeout(500)}}assert.ok(ok,'guest celebrates the automatic party and sees the better mood')}
    assert.equal(await guest.evaluate(()=>!/data-a="party"/.test(document.body.innerHTML)),true,'no party button');
@@ -859,6 +861,16 @@ const poll = (fn,timeout=20000) => expect.poll(fn,{timeout,intervals:[50]});
    await poll(async()=>{await host.bringToFront();await host.waitForTimeout(300);await guest.bringToFront();await guest.waitForTimeout(400);return guest.evaluate(id=>{const d=__zdbg(),a=d.zs.find(q=>q.id==='z7d'),b=d.zs.find(q=>q.id==='z7l'),dr=d.DOORS.get(id);return !!a&&a.psV===8&&!!b&&b.psV>=10&&!!dr&&dr.hp<1&&!dr.br},bid)},30000).toBe(true);
    await host.bringToFront();await host.evaluate(()=>{for(const z of window.__z7)z.dead=1})}
   console.log('Zombies 07: the guest sees a dozing zombie, a lying corpse and the same damaged front door as the host.');
+  // Wachen 02: Zombie in der Base → eine Wache läuft hin und bekämpft ihn (Host entscheidet); der Gast sieht die Wache an derselben Stelle und ihren Ruf.
+  {await host.bringToFront();
+   await host.evaluate(()=>{const d=__zdbg();window.__gB=JSON.stringify(d.base.guards);d.op(B=>{B.guards=[{n:'Ali',lv:2},{n:'Bea',lv:2}]});d.dbgSet('coreHp',1e9)});
+   await host.waitForTimeout(1500);
+   await host.evaluate(()=>{const d=__zdbg();/* Prüfung isolieren: übrige Zombies weg, Wachen unverletzt (frühere Schritte hinterlassen Zombies, die sonst Vorrang haben können) */for(const q of d.zs)q.dead=1;for(const g of d.gLocal){g.hp=100;g.rt=0;g.tg=null}/* freie Stelle in der Base mit Sicht zu einer Wache (Gebäude der Base können sonst verdecken) */let px=d.BX+60,py=d.BY+80;const g0=d.gLocal[0];for(let k=0;k<40;k++){const a=k*.9,r=70+k*4,x=g0.x+Math.cos(a)*r,y=g0.y+Math.sin(a)*r;if(Math.max(Math.abs(x-d.BX),Math.abs(y-d.BY))<d.BH-30&&d.freeC(x,y,12)&&d.losF(g0.x,g0.y,x,y)){px=x;py=y;break}}const z=d.mkZ('walker',px,py,1,true);z.rise=1;z.hp=z.max=1e6;z.sp=0;z.id='w02';d.zs.push(z);window.__w02=z;window.__w02d=Math.min(...d.gLocal.map(g=>Math.hypot(g.x-z.x,g.y-z.y)))});
+   await poll(async()=>{await host.bringToFront();await host.waitForTimeout(400);return host.evaluate(()=>{const d=__zdbg(),z=window.__w02;const m=Math.min(...d.gLocal.map(g=>Math.hypot(g.x-z.x,g.y-z.y)));return d.gLocal.some(g=>g.tg===z)&&(m<75||m<window.__w02d-40)&&z.hp<z.max})},30000).toBe(true);
+   const hg=await host.evaluate(()=>__zdbg().gLocal.map(g=>[g.x,g.y]));
+   await poll(async()=>{await host.bringToFront();await host.waitForTimeout(250);await guest.bringToFront();await guest.waitForTimeout(500);const r=await guest.evaluate(()=>{const d=__zdbg();return {p:d.gLocal.map(g=>[g.x,g.y]),say:d.gLocal.some(g=>g.sayI===9&&g.sayN>0)}});const hp=await host.evaluate(()=>__zdbg().gLocal.map(g=>[g.x,g.y]));return r.say&&r.p.length===hp.length&&r.p.every((q,i)=>Math.hypot(q[0]-hp[i][0],q[1]-hp[i][1])<70)},30000).toBe(true);
+   await host.bringToFront();await host.evaluate(()=>{const d=__zdbg();window.__w02.dead=1;const g0=JSON.parse(window.__gB);d.op(B=>{B.guards=g0})})}
+  console.log('Wachen 02: a zombie inside the base is chased and fought by a guard; the guest sees the guard at the same spot and its call.');
   // 5. Host-Wechsel (S40): Ein zweiter Gast kommt ins laufende Spiel. Verlässt der Host das Spiel, wird ein Gast neuer Host;
   // der andere Gast spielt weiter (verbindet sich mit dem neuen Host), Welle und Lager bleiben erhalten.
   // CI hat 2 Kerne: Host und Gast rendern weiter, die dritte Seite lädt dann zu langsam. Beide kurz einfrieren, bis das Menü des
