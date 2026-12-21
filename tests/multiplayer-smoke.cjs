@@ -31,7 +31,7 @@ broker.on('publish',(packet,client)=>{
  const errors=[];
  try {
   async function lobby(name,context){
-   context??=await browser.newContext({viewport:{width:800,height:500}});
+   /* Hochformat 01: der Gast spielt am hochkant gehaltenen Handy, der Host am PC */context??=await browser.newContext(name==='Testgast'?{viewport:{width:390,height:844},isMobile:true,hasTouch:true}:{viewport:{width:800,height:500}});
    await context.route(/supabase\.co/,r=>r.abort());
    const page=await context.newPage();
    page.on('pageerror',e=>errors.push(name+': '+e.message));

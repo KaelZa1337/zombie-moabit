@@ -20,7 +20,8 @@ const poll = (fn,timeout=20000) => expect.poll(fn,{timeout,intervals:[50]});
  const errors=[];
  try {
   async function lobby(name){
-   const context=await browser.newContext({viewport:{width:800,height:500}});
+   const phone=name==='Featuregast';/* Hochformat 01: der Gast spielt am hochkant gehaltenen Handy, der Host am PC */
+   const context=await browser.newContext(phone?{viewport:{width:390,height:844},isMobile:true,hasTouch:true}:{viewport:{width:800,height:500}});
    await context.route(/supabase\.co|stat\.fake\.invalid/,fakeStat);
    const page=await context.newPage();
    page.on('pageerror',e=>errors.push(name+': '+e.message+' @ '+String(e.stack||'').split('\n').slice(1,3).join(' | ').replace(/http:\/\/127\.0\.0\.1:8765\//g,'')));
@@ -29,7 +30,8 @@ const poll = (fn,timeout=20000) => expect.poll(fn,{timeout,intervals:[50]});
     localStorage.setItem('za_help','1');
     localStorage.setItem('za_setup','1');
     localStorage.setItem('za_dbg','1');
-    localStorage.setItem('za_devopt',JSON.stringify({q:0}));
+    /* Automatik aus, solange einzelne Aktionen gezielt geprüft werden; der Ein-Daumen-Schritt schaltet sie beim Gast ein */
+    localStorage.setItem('za_devopt',JSON.stringify({q:0,aatk:0,aloot:0,aeat:0}));
    },url);
    await page.goto('http://127.0.0.1:8765/',{waitUntil:'commit',timeout:120000});
    await page.locator('#goMulti').click({timeout:120000});
@@ -871,6 +873,29 @@ const poll = (fn,timeout=20000) => expect.poll(fn,{timeout,intervals:[50]});
    await poll(async()=>{await host.bringToFront();await host.waitForTimeout(250);await guest.bringToFront();await guest.waitForTimeout(500);const r=await guest.evaluate(()=>{const d=__zdbg();return {p:d.gLocal.map(g=>[g.x,g.y]),say:d.gLocal.some(g=>g.sayI===9&&g.sayN>0)}});const hp=await host.evaluate(()=>__zdbg().gLocal.map(g=>[g.x,g.y]));return r.say&&r.p.length===hp.length&&r.p.every((q,i)=>Math.hypot(q[0]-hp[i][0],q[1]-hp[i][1])<70)},30000).toBe(true);
    await host.bringToFront();await host.evaluate(()=>{const d=__zdbg();window.__w02.dead=1;const g0=JSON.parse(window.__gB);d.op(B=>{B.guards=g0})})}
   console.log('Wachen 02: a zombie inside the base is chased and fought by a guard; the guest sees the guard at the same spot and its call.');
+  // Ein-Daumen 01: Gast (Handy hochkant) läuft, greift dabei automatisch einen Zombie an, bleibt stehen und plündert eine Kiste; der Host sieht beides.
+  {await guest.bringToFront();const cdp=await guest.context().newCDPSession(guest),touch=(type,x,y)=>cdp.send('Input.dispatchTouchEvent',{type,touchPoints:type==='touchEnd'?[]:[{x,y,id:1}]});
+   assert.equal(await guest.evaluate(()=>document.body.classList.contains('pt')&&getComputedStyle(document.querySelector('#rot')).display==='none'),true,'guest plays upright');
+   for(const p of [guest,host]){for(let i=0;i<5&&await p.locator('#stOk').isVisible();i++){await p.locator('#stOk').click();await p.waitForTimeout(300)}}
+   const spot=await host.evaluate(()=>{const d=__zdbg(),W=d.world();d.dbgSet('phase','day');for(const z of d.zs)z.dead=1;const far=o=>Math.max(Math.abs(o.x-d.BX),Math.abs(o.y-d.BY));
+    for(let i=0;i<W.dumps.length;i++){const o=W.dumps[i];if(far(o)<d.BH+200||far(o)>1600)continue;for(let k=0;k<16;k++){const a=k/16*6.283,x=o.x+Math.cos(a)*34,y=o.y+Math.sin(a)*34,x2=o.x+Math.cos(a)*150,y2=o.y+Math.sin(a)*150;if(d.freeC(x,y,14)&&d.freeC(x2,y2,14)&&d.losF(x,y,x2,y2,10)){o.cd=0;return{i,x,y,x2,y2}}}}return null});
+   assert.ok(spot,'free crate spot');
+   await guest.evaluate(s=>{const d=__zdbg();d.me.opt={...(d.me.opt||{}),aatk:1,aloot:1};document.body.classList.remove('noaa','noal');for(const k of ['#scrim'])document.querySelector(k).classList.remove('on');document.querySelector('#pop').classList.remove('on');document.querySelector('#sheet').classList.remove('open');d.world().dumps[s.i].cd=0;d.P.hp=1e9;d.P.x=s.x2;d.P.y=s.y2;d.P.vx=d.P.vy=0},spot);
+   const both=async f=>{await host.bringToFront();await host.waitForTimeout(250);await guest.bringToFront();await guest.waitForTimeout(350);return f()};
+   await poll(()=>both(()=>host.evaluate(s=>[...__zdbg().peers.values()].some(p=>!p.lob&&Math.hypot(p.x-s.x2,p.y-s.y2)<30),spot)),20000).toBe(true);
+   await host.evaluate(s=>{const d=__zdbg();for(const z of d.zs)z.dead=1;const a=Math.atan2(s.y2-s.y,s.x2-s.x),z=d.mkZ('brute',s.x2+Math.cos(a+.4)*46,s.y2+Math.sin(a+.4)*46,1,false);z.rise=1;z.sp=20;z.hp=z.max=5000;z.aggro=7;d.zs.push(z);window.__edz=z},spot);
+   await guest.bringToFront();const gp=await guest.evaluate(()=>[__zdbg().P.x,__zdbg().P.y]);
+   let ran=false,side=1;const t0=Date.now();while(Date.now()-t0<40000){/* kleine Schleife laufen, der Daumen bleibt auf dem Stick */
+    await touch('touchStart',195,640);await touch('touchMove',195+24*side,640);side=-side;
+    for(let i=0;i<8&&!ran;i++){await guest.waitForTimeout(70);ran=await guest.evaluate(q=>{const d=__zdbg();return d.TH.a===1&&d.P.mv>.15&&Math.hypot(d.P.x-q[0],d.P.y-q[1])>3},gp)}
+    await touch('touchEnd');await host.bringToFront();await host.waitForTimeout(250);const hit=await host.evaluate(()=>window.__edz.hp<5000);await guest.bringToFront();if(ran&&hit)break}
+   assert.equal(ran,true,'guest attacks by itself while walking');assert.equal(await host.evaluate(()=>window.__edz.hp<5000),true,'host sees the damage of the automatic attack');
+   await host.evaluate(()=>{for(const z of __zdbg().zs)z.dead=1});
+   await guest.evaluate(s=>{const d=__zdbg();d.P.x=s.x;d.P.y=s.y;d.P.vx=d.P.vy=0},spot);
+   await poll(()=>both(async()=>{await host.evaluate(()=>{for(const z of __zdbg().zs)z.dead=1});return host.evaluate(i=>__zdbg().world().dumps[i].cd>0,spot.i)}),40000).toBe(true);
+   assert.ok(await guest.evaluate(i=>__zdbg().TH.done>0&&__zdbg().world().dumps[i].cd>0,spot.i),'guest looted without a button');
+   await guest.evaluate(()=>{const d=__zdbg();d.me.opt.aatk=0;d.me.opt.aloot=0})}
+  console.log('Ein-Daumen 01: a guest on an upright phone attacks while walking and loots a crate by standing still; the host sees both.');
   // 5. Host-Wechsel (S40): Ein zweiter Gast kommt ins laufende Spiel. Verlässt der Host das Spiel, wird ein Gast neuer Host;
   // der andere Gast spielt weiter (verbindet sich mit dem neuen Host), Welle und Lager bleiben erhalten.
   // CI hat 2 Kerne: Host und Gast rendern weiter, die dritte Seite lädt dann zu langsam. Beide kurz einfrieren, bis das Menü des

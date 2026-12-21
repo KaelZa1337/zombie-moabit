@@ -434,7 +434,7 @@ test('animations 02: own gait per zombie type, idle look-around and step dust fo
  assert.match(h,/u\.head\.rotation\.y\+=\(Math\.sin\(q\)\*\.55/,'idle figures look around');
 });
 test('aim preview 01: shows beforehand which zombie the aim assist would pick, with the same rules',()=>{
- assert.match(h,/function gunAim\(wd\)\{if\(!OPT\('aim'\)\)return null;const z=gunPick\(wd\);if\(z\)\{P\.dir=Math\.atan2/,'shooting still turns to the same pick, only with auto-aim on');
+ assert.match(h,/function gunAim\(wd\)\{if\(!OPT\('aim'\)&&!TH\.a\)return null;const z=gunPick\(wd\);if\(z\)\{P\.dir=Math\.atan2/,'shooting still turns to the same pick, only with auto-aim on or in one-thumb auto combat');
  const a=h.indexOf('function aimPreview()'),src=h.slice(a,h.indexOf('return meleePick(wd)}',a)+21);assert.ok(a>0);
  assert.match(src,/if\(wd\.ty==='r'\)\{[^}]*return null;return gunPick\(wd\)\}/,'guns use gunPick and need ammo');
  assert.match(src,/return meleePick\(wd\)\}$/,'melee preview uses the same pick as meleeSwing');
@@ -945,7 +945,7 @@ test('welt 05: roof paths, secret stashes, survivor tasks, fast travel', () => {
  assert.match(h,/b\.h3&&b\.h3<=150&&b\.w>30/,'roof path candidates');
  assert.match(h,/function w5Ride\(dt\)\{/,'roof ride');
  assert.match(h,/else if\(P\.rw\)w5Ride\(dt\);/,'roof ride replaces walking');
- assert.match(h,/cam3\.lookAt\(tx,14\+RHc,ty\)/,'camera follows onto the roof');
+ assert.match(h,/cam3\.lookAt\(tx\+ldx,14\+RHc,ty\+ldy\)/,'camera follows onto the roof');
  assert.equal((h.match(/rh:clamp\(\+s\.rh\|\|0,0,200\),ab:clamp/g)||[]).length,2,'both transports read the roof height');
  assert.match(h,/me\.stash\[q\.id\]=Date\.now\(\)/,'stash cooldown per player');
  assert.match(h,/if\(T2==='goal'\)h\+=goalsH\(\)\+achH\(\);/,'survivor tasks in Ziele');assert.match(h,/h\+=sqH\(\)\+missH\(\)\+d\.q\.map\(/,'one list');
@@ -1092,4 +1092,12 @@ test('herr s. 02: tips only houses whose main crate is still full',()=>{
  assert.match(h,/function herrsMain\(b\)\{return b\.crate\?!\(b\.crate\.cd>0\):!\(b\.cd>0\)\}/);
  assert.match(h,/function herrsTip\(n\)\{let best=null;const C=\[\];for\(const b of blds\)\{if\(!b\.loot\|\|!b\.ent\|\|!herrsMain\(b\)\)continue;/);
  assert.match(h,/if\(!best\)\{nSay\(n,'thx'\);return\}/,'existing line when nothing is found');
+});
+
+test('hochformat 01 / ein-daumen 01: touch only, phones upright, guest messages checked, no new save fields required', () => {
+ assert.match(h,/Handy hochkant halten/);assert.doesNotMatch(h,/Handy quer halten/);
+ assert.equal(JSON.parse(fs.readFileSync('manifest.webmanifest','utf8')).orientation,'any','tablets may choose, phones are locked in code');
+ assert.match(h,/if\(COARSE\)\{thumbUpd\(dt,m\)/,'automation runs on touch devices only');
+ assert.match(h,/stickFix:COARSE\?0:1/);assert.match(h,/aatk:1,aloot:1,aeat:1/,'automation and auto food are on by default');
+ assert.match(h,/m\.t==='npt'\)\{[^}]*dist\(n\.x,n\.y,q\.x,q\.y\)<110/,'host checks the distance before a guest tap talks to a figure');
 });
