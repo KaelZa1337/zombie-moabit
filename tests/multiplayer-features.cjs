@@ -456,7 +456,7 @@ const poll = (fn,timeout=20000) => expect.poll(fn,{timeout,intervals:[50]});
   // Die Base heilt (Krankenstation): die Gast-Leben werden während der Prüfung auf 40 % gehalten.
   await guest.evaluate(()=>{const d=__zdbg();d.P.hp=Math.round(d.S().maxHp*.4);clearInterval(window.__hp40);window.__hp40=setInterval(()=>{d.P.hp=Math.round(d.S().maxHp*.4)},100)});
   await guest.bringToFront();await guest.waitForTimeout(1200);await host.bringToFront();
-  await poll(()=>host.evaluate(()=>{const g=[...__zdbg().peers.values()].find(p=>!p.lob);return g&&g.hpBar!=null&&g.hpBar>.3&&g.hpBar<.55}),30000).toBe(true);
+  /* abwechselnd nach vorn: der Gast-Tab meldet sein Leben, der Host-Tab zeichnet den Balken */await poll(async()=>{await guest.bringToFront();await guest.waitForTimeout(600);await host.bringToFront();await host.waitForTimeout(500);return host.evaluate(()=>{const g=[...__zdbg().peers.values()].find(p=>!p.lob);return g&&g.hpBar!=null&&g.hpBar>.3&&g.hpBar<.55?'ok':JSON.stringify(g&&[g.hpBar,g.hp,g.dn,Math.round(g.x-__zdbg().P.x),Math.round(g.y-__zdbg().P.y)])})},40000).toBe('ok');
   await guest.bringToFront();
   await poll(()=>guest.evaluate(()=>{const g=[...__zdbg().peers.values()].find(p=>!p.lob);return g&&g.hpBar!=null?g.hpBar>0:false}),30000).toBe(true);
   assert.equal(await guest.evaluate(()=>{const f=__zdbg().W3.figs.get('dogme');return f?f.userData.lbN:''}),'Bello · Lv '+(await guest.evaluate(()=>__zdbg().dogPk().lv)));
