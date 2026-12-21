@@ -75,7 +75,7 @@ const poll = (fn,timeout=20000) => expect.poll(fn,{timeout,intervals:[50]});
   // Sound 03 / HUD 02: Der Gast hört das Knurren des Host-Zombies, der ihn bemerkt; beide haben die schmalen Balken unten mittig statt des Panels oben links.
   await guest.bringToFront();await host.evaluate(()=>{window.__fz.alT=__zdbg().gt});
   await poll(()=>guest.evaluate(()=>{const d=__zdbg();return d.GRN>0||!d.OPT('snd')}),20000).toBe(true);
-  for(const p of [host,guest])assert.equal(await p.evaluate(()=>{const v=document.querySelector('#vit'),m=document.querySelector('#me'),hp=document.querySelector('#hpb'),r=v&&v.getBoundingClientRect(),mb=document.querySelector('#mbar').getBoundingClientRect();return !!v&&m.parentNode===v&&getComputedStyle(hp).display!=='none'&&r.bottom<=mb.top+1&&r.top>innerHeight/2}),true,'slim bars bottom centre above the menu bar');
+  for(const p of [host,guest])assert.equal(await p.evaluate(()=>{const v=document.querySelector('#vit'),m=document.querySelector('#me'),hp=document.querySelector('#hpb'),r=v&&v.getBoundingClientRect(),mb=document.querySelector('#mbar').getBoundingClientRect(),a=document.querySelector('#bMen').getBoundingClientRect(),b=document.querySelector('#bBag').getBoundingClientRect();/* HUD 05: am Handy liegen die Balken zwischen Menü (links) und Rucksack (rechts) */return !!v&&m.parentNode===v&&getComputedStyle(hp).display!=='none'&&(document.body.classList.contains('pt')?r.left>=a.right&&r.right<=b.left&&r.bottom<=innerHeight:r.bottom<=mb.top+1)&&r.top>innerHeight/2}),true,'slim bars bottom centre above the menu bar');
   console.log('Sound 03 / HUD 02: guest hears the host zombie growl; host and guest show the slim bars above the menu bar.');
   // Schwierigkeit 01: Der Host stellt „Leicht“ ein – der Gast spielt mit derselben Stufe, kann sie aber nicht ändern.
   await host.bringToFront();await host.evaluate(()=>{__zdbg().op(B=>{B.dif='leicht'})});
@@ -299,18 +299,18 @@ const poll = (fn,timeout=20000) => expect.poll(fn,{timeout,intervals:[50]});
   await host.bringToFront();
   await host.evaluate(()=>{const d=__zdbg(),i=d.zs.indexOf(window.__bz);if(i>=0)d.zs.splice(i,1)});
   console.log('Guest saw step dust from the host brute.');
-  // 3r. Schnellzugriffe 01: Gast wechselt per HUD-Knopf die Waffe und heilt sich; der Host sieht die neue Waffe und das höhere Leben.
+  // 3r. Schnellzugriffe 01: Gast wechselt die Waffe und heilt sich; der Host sieht die neue Waffe und das höhere Leben.
   const gw=await guest.evaluate(()=>{const d=__zdbg(),cur=d.item(d.me.eq.w),isR=cur&&d.idef(cur).ty==='r',b=isR?'crowbar':'pistol';d.me.inv.push({id:'qtest',k:'w',b,r:1,u:0});d.me.med=1;d.P.hp=d.S().maxHp*.3;return b});
   await poll(()=>guest.evaluate(()=>document.querySelector('#qW').classList.contains('off')),5000).toBe(false);
   const gw0=await guest.evaluate(()=>{const d=__zdbg(),c=d.item(d.me.eq.w);return c?d.idef(c).ty==='r':false});
-  await guest.locator('#qW').click();
+  /* HUD 05: am Handy gibt es die Knöpfe nicht mehr – Wechsel per Taste 1 (gleiche Aktion), Heilen über den Rucksack */await guest.keyboard.press('1');
   // Die Schnellwahl nimmt die beste Waffe des anderen Typs (seit Kampf 05 kann das auch eine erbeutete Schaufel sein); der Host muss genau diese sehen.
   const gwN=await guest.evaluate(()=>{const d=__zdbg(),c=d.item(d.me.eq.w);return [c.b,d.idef(c).ty==='r']});
   assert.notEqual(gwN[1],gw0,'quick switch changed the weapon type');
   if(gwN[0]!==gw)console.log('Quick switch chose the better '+gwN[0]+' instead of the test '+gw+'.');
   await poll(()=>host.evaluate(()=>{const g=[...__zdbg().peers.values()].find(p=>!p.lob);return g&&g.w}),20000).toBe(gwN[0]);
   const hp0=await host.evaluate(()=>[...__zdbg().peers.values()].find(p=>!p.lob).hp);
-  await guest.locator('#qM').click();
+  await guest.locator('#bBag').click();await guest.locator('#body [data-a="med"]').click();await guest.keyboard.press('Escape');
   assert.equal(await guest.evaluate(()=>__zdbg().me.med),0);
   await poll(()=>host.evaluate(()=>[...__zdbg().peers.values()].find(p=>!p.lob).hp),20000).toBeGreaterThan(hp0);
   console.log('Guest used the quick bar (weapon swap, heal) and the host saw both.');
@@ -433,7 +433,7 @@ const poll = (fn,timeout=20000) => expect.poll(fn,{timeout,intervals:[50]});
   // und die Figur des Hosts hält das Messer beim Gast mit geschlossener Faust (Griff quer durch die Hand).
   await host.evaluate(()=>{const d=__zdbg();d.tmSet({id:990,k:'hold',x:d.P.x+900,y:d.P.y,r:120,nm:'Testauftrag',st:0,p:0,g:60,need:1,inZ:0})});
   await guest.bringToFront();
-  await poll(()=>guest.evaluate(()=>{const d=__zdbg(),c=document.querySelector('#tmc'),m=document.querySelector('#mm');if(!d.TM||!c||!m||getComputedStyle(c).display==='none')return 'none';const a=c.getBoundingClientRect(),b=m.getBoundingClientRect();return a.top>=b.bottom-1&&a.top-b.bottom<20&&Math.abs(a.right-b.right)<2&&c.parentNode===document.body?'ok':'bad '+[a.top,b.bottom,a.right,b.right]}),30000).toBe('ok');
+  await poll(()=>guest.evaluate(()=>{const d=__zdbg(),c=document.querySelector('#tmc'),m=document.querySelector('#mm');if(document.body.classList.contains('pt')){/* HUD 05: am Handy steht der Auftrag im einen Ziel-Chip, die alte Anzeige ist weg */const g=document.querySelector('#goalT');return d.TM&&g.style.display==='block'&&/Funkauftrag · Testauftrag/.test(g.textContent)&&/\d m/.test(g.textContent)&&getComputedStyle(c).display==='none'?'ok':'chip '+g.textContent}if(!d.TM||!c||!m||getComputedStyle(c).display==='none')return 'none';const a=c.getBoundingClientRect(),b=m.getBoundingClientRect();return a.top>=b.bottom-1&&a.top-b.bottom<20&&Math.abs(a.right-b.right)<2&&c.parentNode===document.body?'ok':'bad '+[a.top,b.bottom,a.right,b.right]}),30000).toBe('ok');
   const hostGrip=await guest.evaluate(()=>{const d=__zdbg();for(const [id,p] of d.peers){if(p.lob)continue;const f=d.W3.figs.get('p'+id);if(f&&f.userData.hG)return {g:f.userData.hG[1].visible,o:f.userData.hO[1].visible,wk:f.userData.wk,inFist:!!(f.userData.wpn&&f.userData.wpn.position.y<-2)}}return null});
   if(!hostGrip||hostGrip.wk!=='knife'||!hostGrip.g||hostGrip.o||!hostGrip.inFist)throw new Error('Guest does not see the host knife in a closed fist: '+JSON.stringify(hostGrip));
   await host.evaluate(()=>__zdbg().tmSet(null));
@@ -894,7 +894,14 @@ const poll = (fn,timeout=20000) => expect.poll(fn,{timeout,intervals:[50]});
    await guest.evaluate(s=>{const d=__zdbg();d.P.x=s.x;d.P.y=s.y;d.P.vx=d.P.vy=0},spot);
    await poll(()=>both(async()=>{await host.evaluate(()=>{for(const z of __zdbg().zs)z.dead=1});return host.evaluate(i=>__zdbg().world().dumps[i].cd>0,spot.i)}),40000).toBe(true);
    assert.ok(await guest.evaluate(i=>__zdbg().TH.done>0&&__zdbg().world().dumps[i].cd>0,spot.i),'guest looted without a button');
-   await guest.evaluate(()=>{const d=__zdbg();d.me.opt.aatk=0;d.me.opt.aloot=0})}
+   await guest.evaluate(()=>{const d=__zdbg();d.me.opt.aatk=0;d.me.opt.aloot=0});
+   // Kamera & Steuerung 02 / HUD 05: Gast zieht den Stick nach oben und läuft nach Norden, die Kamera dreht nicht; der Host sieht dieselbe Bewegung.
+   {await guest.evaluate(s=>{const d=__zdbg();d.P.x=s.x2;d.P.y=s.y2;d.P.vx=d.P.vy=0},spot);const dir=await guest.evaluate(()=>{const d=__zdbg();return[[0,-1],[0,1],[1,0],[-1,0]].find(([a,b])=>[20,40,60].every(k=>d.freeC(d.P.x+a*k,d.P.y+b*k,14)))||null});assert.ok(dir,'free way');
+    await poll(()=>both(()=>host.evaluate(s=>[...__zdbg().peers.values()].some(p=>!p.lob&&Math.hypot(p.x-s.x2,p.y-s.y2)<12),spot)),20000).toBe(true);await guest.bringToFront();
+    await touch('touchStart',195,600);await touch('touchMove',195+dir[0]*40,600+dir[1]*40);await poll(()=>guest.evaluate(a=>{const d=__zdbg();return(d.P.x-a[0])*a[2]+(d.P.y-a[1])*a[3]},[spot.x2,spot.y2,...dir]),15000).toBeGreaterThan(30);await touch('touchEnd');
+    assert.ok(await guest.evaluate(()=>Math.abs(__zdbg().camS.yaw+Math.PI/2)<1e-6&&getComputedStyle(document.querySelector('#bBag')).display!=='none'),'fixed camera and new HUD for the guest');
+    await poll(()=>both(()=>host.evaluate(a=>[...__zdbg().peers.values()].some(p=>!p.lob&&(p.x-a[0])*a[2]+(p.y-a[1])*a[3]>22),[spot.x2,spot.y2,...dir])),20000).toBe(true);
+    console.log('Kamera & Steuerung 02 / HUD 05: stick direction equals screen direction for the guest, camera fixed; the host sees the same walk.')}}
   console.log('Ein-Daumen 01: a guest on an upright phone attacks while walking and loots a crate by standing still; the host sees both.');
   // 5. Host-Wechsel (S40): Ein zweiter Gast kommt ins laufende Spiel. Verlässt der Host das Spiel, wird ein Gast neuer Host;
   // der andere Gast spielt weiter (verbindet sich mit dem neuen Host), Welle und Lager bleiben erhalten.

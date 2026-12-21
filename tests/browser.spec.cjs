@@ -314,22 +314,49 @@ test('phones play upright: HUD keeps the joystick half free on three sizes, menu
   await page.setViewportSize({width:w,height:h});await page.waitForTimeout(1200);
   await expect(page.locator('#rot')).toBeHidden();
   const r=await page.evaluate(()=>{const H=innerHeight,W=innerWidth,R=id=>{const e=document.querySelector(id);if(!e||getComputedStyle(e).display==='none')return null;const b=e.getBoundingClientRect();return b.width?[b.left,b.top,b.right,b.bottom]:null};
-   const vit=R('#vit'),out=[],top={},stick=R('#stick');for(const id of ['#res','#wave','#bSet','#mm','#goalT','#rcol','#lcol','#tmc','#vit','#mbar']){const b=R(id);if(!b)continue;if(b[0]<-1||b[2]>W+1||b[1]<-1||b[3]>H+1)out.push(id);if(!['#vit','#mbar'].includes(id))top[id]=b[3]}
+   const vit=R('#vit'),out=[],top={},stick=R('#stick');for(const id of ['#res','#wave','#mm','#goalT','#lcol','#vit','#bMen','#bBag']){const b=R(id);if(!b)continue;if(b[0]<-1||b[2]>W+1||b[1]<-1||b[3]>H+1)out.push(id);if(!['#vit','#bMen','#bBag'].includes(id))top[id]=b[3]}
    const ov=(a,b)=>a&&b&&a[0]<b[2]-1&&b[0]<a[2]-1&&a[1]<b[3]-1&&b[1]<a[3]-1;
-   return{out,low:Object.entries(top).filter(q=>q[1]>H/2).map(q=>q[0]),btns:R('#btns'),clash:[['#res','#bSet'],['#res','#wave'],['#mm','#bSet'],['#mm','#goalT'],['#wave','#goalT'],['#vit','#mbar'],['#mm','#lcol']].filter(([a,b])=>ov(R(a),R(b))).map(q=>q.join()),stick:[stick[0],stick[2]-W,Math.round(stick[1]-H/2)],free:vit[1]-H/2,hit:document.elementFromPoint(W/2,H*.7).id}});
+   return{out,low:Object.entries(top).filter(q=>q[1]>H/2).map(q=>q[0]),btns:R('#btns'),clash:[['#res','#wave'],['#res','#goalT'],['#mm','#res'],['#mm','#wave'],['#mm','#goalT'],['#wave','#goalT'],['#vit','#bMen'],['#vit','#bBag'],['#mm','#lcol']].filter(([a,b])=>ov(R(a),R(b))).map(q=>q.join()),gone:['#bSet','#qW','#qE','#qM','#bJump','#bBetter','#tmc','#quest','#shb','#stab'].filter(R),chips:document.querySelectorAll('#res .chip').length,wave:document.querySelector('#wave').textContent,round:getComputedStyle(document.querySelector('#mm')).borderRadius,stick:[stick[0],stick[2]-W,Math.round(stick[1]-H/2)],free:vit[1]-H/2,hit:document.elementFromPoint(W/2,H*.7).id}});
   expect(r.out).toEqual([]);expect(r.low).toEqual([]);expect(r.clash).toEqual([]);expect(r.btns).toBe(null);
+  // HUD 05: alte Knöpfe weg, Geld + 3 Rohstoffe, Welle mit Zeit, runde Minikarte
+  expect(r.gone).toEqual([]);expect(r.chips).toBe(4);expect(r.wave).toMatch(/^Welle \d+\/25(\d+:\d\d|Ruhe)$/);expect(r.round).toBe('50%');
   expect(r.stick).toEqual([0,0,0]);expect(r.hit).toBe('stick');expect(r.free).toBeGreaterThan(180);
   // Fenster: volle Breite, nichts ragt seitlich heraus, Reiter und Knöpfe groß genug
   await page.evaluate(()=>document.querySelector('#bMen').click());await page.waitForTimeout(500);
   for(const t of ['char','inv','skill','base','goal']){await page.evaluate(k=>document.querySelector(`#tabs [data-t="${k}"]`).click(),t);await page.waitForTimeout(120);
    const m=await page.evaluate(()=>{const b=document.querySelector('#body'),s=document.querySelector('#sheet').getBoundingClientRect();return{wide:b.scrollWidth-b.clientWidth,top:s.top,scroll:getComputedStyle(b).overflowY,small:[...document.querySelectorAll('#tabs button,#body .btn,#closeX')].filter(e=>{const r=e.getBoundingClientRect();return r.height>0&&r.height<40}).map(e=>e.className+':'+e.textContent.slice(0,20))}});
    expect(m.wide,t+' '+w).toBeLessThanOrEqual(1);expect(m.top).toBeGreaterThanOrEqual(0);expect(m.scroll).toBe('auto');expect(m.small,t).toEqual([])}
-  await page.evaluate(()=>document.querySelector('#closeX').click());await page.waitForTimeout(300)}
+  // Zahnrad sitzt im Menü, Zurück führt wieder zu den Reitern; Rucksack-Knopf und Ziel-Chip öffnen ihre Listen
+  await page.locator('#tabs [data-t="opt"]').click();await expect(page.locator('#tabs .sttl')).toHaveText('Einstellungen');await expect(page.locator('#body [data-o="camDist"],#body [data-o="sens"]')).toHaveCount(0);
+  await page.locator('#tabs .gr5').click();await expect(page.locator('#tabs [data-t="char"]')).toBeVisible();
+  await page.evaluate(()=>document.querySelector('#closeX').click());await page.waitForTimeout(400);
+  await page.locator('#bBag').click();await expect(page.locator('#tabs .on')).toHaveAttribute('data-t','inv');await expect(page.locator('#body .res5')).toContainText('Lager');await page.evaluate(()=>document.querySelector('#closeX').click());await page.waitForTimeout(400);
+  await page.locator('#goalT').click();await expect(page.locator('#tabs .on')).toHaveAttribute('data-t','goal');await page.evaluate(()=>document.querySelector('#closeX').click());await page.waitForTimeout(400)}
  await page.setViewportSize({width:844,height:390});await expect(page.locator('#rot')).toBeVisible();await expect(page.locator('#rot')).toContainText('Handy hochkant halten');
  expect(g.errors).toEqual([]);await g.context.close();
  const t=await browser.newContext({viewport:{width:820,height:1180},isMobile:true,hasTouch:true});await t.route(STATRX,r=>r.abort());const tp=await t.newPage();await tp.goto('http://127.0.0.1:8765/',{waitUntil:'domcontentloaded'});
  await expect(tp.locator('body')).toHaveClass(/\bpt\b/,{timeout:60000});await expect(tp.locator('#rot')).toBeHidden();
  await tp.setViewportSize({width:1180,height:820});await expect(tp.locator('body')).not.toHaveClass(/\bpt\b/);await expect(tp.locator('#rot')).toBeHidden();await t.close();
+});
+test('fixed phone camera: north up, stick equals screen direction, figure stays inside, no drag or jump, walls in front fade',async({browser})=>{
+ test.setTimeout(300000);
+ const g=await phoneGame(browser,{width:390,height:844}),{page,touch}=g,X=195,Y=640;
+ const o=await page.evaluate(()=>{const d=__zdbg();setInterval(()=>{for(const z of d.zs)z.dead=1;d.P.hp=1e6},40);for(let r=d.BH+220;r<1500;r+=30)for(let q=0;q<48;q++){const x=d.BX+Math.cos(q*.1309)*r,y=d.BY+Math.sin(q*.1309)*r;let ok=true;for(let k=-110;k<=110&&ok;k+=10)if(!d.freeC(x+k,y,14)||!d.freeC(x,y+k,14))ok=false;if(ok)return[x,y]}return null});expect(o).not.toBe(null);
+ await page.evaluate(()=>{window.__f=[];const q=()=>{const d=__zdbg(),a=d.proj3(d.P.x,14,d.P.y);__f.push([a[0]/innerWidth,a[1]/innerHeight,d.camS.yaw,d.camS.pitch,d.camS.dist]);requestAnimationFrame(q)};q()});
+ for(const [n,dx,dy] of [['up',0,-45],['right',45,0],['down',0,45],['left',-45,0]]){
+  await page.evaluate(o=>{const d=__zdbg();d.P.x=o[0];d.P.y=o[1];d.P.vx=d.P.vy=0;d.P.dir=1},o);await page.waitForTimeout(900);await page.evaluate(()=>{__f.length=0});
+  const s0=await page.evaluate(o=>__zdbg().proj3(o[0],0,o[1]).slice(0,2),o);
+  await touch('touchStart',X,Y);await touch('touchMove',X+dx,Y+dy);await expect.poll(()=>page.evaluate(o=>Math.hypot(__zdbg().P.x-o[0],__zdbg().P.y-o[1]),o),{intervals:[40]}).toBeGreaterThan(70);
+  const r=await page.evaluate(o=>{const d=__zdbg(),mm=k=>[Math.min(...__f.map(f=>f[k])),Math.max(...__f.map(f=>f[k]))];return{x:mm(0),y:mm(1),yaw:mm(2),pit:mm(3),dist:mm(4),dx:d.P.x-o[0],dy:d.P.y-o[1]}},o);await touch('touchEnd');
+  expect(Math.sign(Math.round((dx?r.dx:r.dy)/20)),n).toBe(Math.sign(dx||dy));expect(Math.abs(dx?r.dy:r.dx),n).toBeLessThan(35);
+  for(const k of ['yaw','pit','dist'])expect(r[k][1]-r[k][0],n+' '+k).toBeLessThan(1e-6);expect(r.yaw[0]).toBeCloseTo(-Math.PI/2,5);expect(r.pit[0]*180/Math.PI).toBeGreaterThanOrEqual(55);expect(r.pit[0]*180/Math.PI).toBeLessThanOrEqual(60);
+  expect(r.x[0],n).toBeGreaterThan(.33);expect(r.x[1],n).toBeLessThan(.67);expect(r.y[0],n).toBeGreaterThan(.4);expect(r.y[1],n).toBeLessThan(.7);expect(s0[0]).toBeGreaterThan(0)}
+ // Wischen oben dreht nichts, Springen gibt es am Handy nicht, Q dreht nicht
+ await touch('touchStart',120,330);await touch('touchMove',260,300);await touch('touchEnd');await page.keyboard.down('q');await page.waitForTimeout(300);await page.keyboard.up('q');await page.keyboard.press(' ');await page.waitForTimeout(200);
+ const c=await page.evaluate(()=>{const d=__zdbg();return[d.camS.yaw,d.P.jT>=0]});expect(c[0]).toBeCloseTo(-Math.PI/2,5);expect(c[1]).toBe(false);
+ // Haus direkt südlich der Figur steht zwischen Kamera und Figur: Sichtloch aktiv, Wände mit Lochschalter
+ const oc=await page.evaluate(()=>{const d=__zdbg();return{r:d.OCU.r.value,h:d.OCU.c.value.y,mats:d.occN()}});expect(oc.r).toBeGreaterThan(20);expect(oc.h).toBeGreaterThan(190);expect(oc.mats).toBeGreaterThan(8);
+ expect(g.errors).toEqual([]);await g.context.close();
 });
 test('one thumb: floating stick, sprint, auto attack while running, weapon choice, loot on release with kept progress, tapping, auto food',async({browser})=>{
  test.setTimeout(300000);
@@ -361,7 +388,8 @@ test('one thumb: floating stick, sprint, auto attack while running, weapon choic
  await page.evaluate(()=>{const d=__zdbg();for(const z of d.zs)z.dead=1;const z=d.mkZ('walker',d.P.x-Math.cos(d.camS.yaw)*330,d.P.y-Math.sin(d.camS.yaw)*330,1,false);z.rise=1;z.sp=0;d.zs.push(z)});
  await expect.poll(()=>page.evaluate(()=>__zdbg().dangerN)).toBeGreaterThan(0);
  // Antippen in der Base: Gebäude öffnet sein Fenster
- await page.evaluate(()=>{const d=__zdbg();for(const z of d.zs)z.dead=1;const o=d.baseObs.find(o=>o.k==='workshop');d.P.x=o.cx+o.nx*(o.fd/2+45);d.P.y=o.cy+o.ny*(o.fd/2+45);d.P.vx=d.P.vy=0;d.camS.yaw=Math.atan2(o.cy-d.P.y,o.cx-d.P.x)});await page.waitForTimeout(1500);
+ await page.evaluate(()=>{const d=__zdbg();for(const z of d.zs)z.dead=1;const o=d.baseObs.find(o=>o.k==='workshop');let b=null;for(let r=o.fd/2+30;r<140&&!b;r+=10)for(const a of [1.57,1.2,1.94,.8,2.34]){const x=o.cx+Math.cos(a)*r,y=o.cy+Math.sin(a)*r;if(d.freeC(x,y,14)){b=[x,y];break}}[d.P.x,d.P.y]=b;d.P.vx=d.P.vy=0});
+ await expect.poll(async()=>{const f=()=>page.evaluate(()=>{const d=__zdbg(),o=d.baseObs.find(o=>o.k==='workshop');return d.proj3(o.cx,14,o.cy)}),a=await f();await page.waitForTimeout(250);const b=await f();return b[0]>20&&b[0]<370&&b[1]>200&&b[1]<740&&Math.hypot(a[0]-b[0],a[1]-b[1])<1.5}).toBe(true);
  const at=await page.evaluate(()=>{const d=__zdbg(),o=d.baseObs.find(o=>o.k==='workshop'),q=d.proj3(o.cx,14,o.cy);return[q[0],q[1]]});await touch('touchStart',at[0],at[1]);await touch('touchEnd');
  await expect(page.locator('#pop')).toHaveClass(/on/);await expect(page.locator('#pop')).toContainText('Werkstatt');await page.evaluate(()=>document.querySelector('#scrim').dispatchEvent(new PointerEvent('pointerdown',{bubbles:true,cancelable:true})));
  // Auto-Essen und -Trinken

@@ -99,7 +99,7 @@ broker.on('publish',(packet,client)=>{
   for(let i=0;i<6&&!gone;i++){
    // Mögliche Overlays wie ein Spieler schließen: Story, „Dein Team“ nach der Besprechung, offenes Popup.
    for(const sel of ['#stOk','#brief [data-br="ok"]','#brief [data-br="go"]'])if(await guest.locator(sel).isVisible().catch(()=>false))await guest.locator(sel).click({timeout:3000}).catch(()=>{});
-   if(!await guest.locator('[data-a="quit"]').isVisible().catch(()=>false))await guest.locator('#bSet').click({timeout:5000}).catch(()=>{});
+   if(!await guest.locator('[data-a="quit"]').isVisible().catch(()=>false)){/* HUD 05: am Handy liegen die Einstellungen im Menü */await guest.locator('#bMen').click({timeout:5000}).catch(()=>{});await guest.locator('#tabs [data-t="opt"]').click({timeout:5000}).catch(()=>{})}
    // Ab dem zweiten Versuch denselben Knopf direkt im DOM auslösen (CI-Rechner: Klicksimulation traf ihn teils nicht); der echte Beenden-Handler samt Bestätigung läuft trotzdem.
    const clicked=i===0?await guest.locator('[data-a="quit"]').click({timeout:8000}).then(()=>true,()=>false):await guest.evaluate(()=>{let q=document.querySelector('[data-a="quit"]');if(!q||q.offsetParent===null){document.querySelector('#bSet').click();q=document.querySelector('[data-a="quit"]')}if(!q)return false;setTimeout(()=>q.click(),0);return true}).catch(()=>false);
    const t0=Date.now();while(!(gone=await fresh())&&Date.now()-t0<15000)await guest.waitForTimeout(300).catch(()=>{});

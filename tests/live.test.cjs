@@ -945,7 +945,7 @@ test('welt 05: roof paths, secret stashes, survivor tasks, fast travel', () => {
  assert.match(h,/b\.h3&&b\.h3<=150&&b\.w>30/,'roof path candidates');
  assert.match(h,/function w5Ride\(dt\)\{/,'roof ride');
  assert.match(h,/else if\(P\.rw\)w5Ride\(dt\);/,'roof ride replaces walking');
- assert.match(h,/cam3\.lookAt\(tx\+ldx,14\+RHc,ty\+ldy\)/,'camera follows onto the roof');
+ assert.match(h,/cam3\.lookAt\(X,12\+RHc,Z\)/,'camera follows onto the roof');
  assert.equal((h.match(/rh:clamp\(\+s\.rh\|\|0,0,200\),ab:clamp/g)||[]).length,2,'both transports read the roof height');
  assert.match(h,/me\.stash\[q\.id\]=Date\.now\(\)/,'stash cooldown per player');
  assert.match(h,/if\(T2==='goal'\)h\+=goalsH\(\)\+achH\(\);/,'survivor tasks in Ziele');assert.match(h,/h\+=sqH\(\)\+missH\(\)\+d\.q\.map\(/,'one list');
@@ -1100,4 +1100,10 @@ test('hochformat 01 / ein-daumen 01: touch only, phones upright, guest messages 
  assert.match(h,/if\(COARSE\)\{thumbUpd\(dt,m\)/,'automation runs on touch devices only');
  assert.match(h,/stickFix:COARSE\?0:1/);assert.match(h,/aatk:1,aloot:1,aeat:1/,'automation and auto food are on by default');
  assert.match(h,/m\.t==='npt'\)\{[^}]*dist\(n\.x,n\.y,q\.x,q\.y\)<110/,'host checks the distance before a guest tap talks to a figure');
+});
+
+test('kamera & steuerung 02 / hud 05: fixed touch camera, view hole, noise-safe ground shader, one goal chip', () => {
+ assert.match(h,/function camFollow\(dt,my\)\{if\(COARSE\)\{camFixed\(\);return\}/);assert.match(h,/function camMove\(mx,my\)\{if\(COARSE\)return\[mx,my\]/,'stick = screen direction');
+ assert.match(h,/new T3\.MeshLambertMaterial\(\{map:gt0\}\)/,'no pow(0,0) on the ground');assert.match(h,/rebuildBase\(\);occScan\(st\.baseG\)/,'base buildings get the view hole too');
+ assert.match(h,/function jumpStart\(\)\{if\(COARSE\|\|/);assert.match(h,/function goal5\(\)/);assert.match(h,/if\(PT\)return Math\.min\(3000/,'short toasts');
 });
