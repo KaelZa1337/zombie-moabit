@@ -433,6 +433,7 @@ const poll = (fn,timeout=20000) => expect.poll(fn,{timeout,intervals:[50]});
   // und die Figur des Hosts hält das Messer beim Gast mit geschlossener Faust (Griff quer durch die Hand).
   await host.evaluate(()=>{const d=__zdbg();d.tmSet({id:990,k:'hold',x:d.P.x+900,y:d.P.y,r:120,nm:'Testauftrag',st:0,p:0,g:60,need:1,inZ:0})});
   await guest.bringToFront();
+  /* Nachts geht außerhalb der Base der Heimweg vor – für den Auftrag im Ziel-Chip steht der Gast deshalb in der Base */await guest.evaluate(()=>{const d=__zdbg();d.P.x=d.BX+60;d.P.y=d.BY+90});
   await poll(()=>guest.evaluate(()=>{const d=__zdbg(),c=document.querySelector('#tmc'),m=document.querySelector('#mm');if(document.body.classList.contains('pt')){/* HUD 05: am Handy steht der Auftrag im einen Ziel-Chip, die alte Anzeige ist weg */const g=document.querySelector('#goalT');return d.TM&&g.style.display==='block'&&/Funkauftrag · Testauftrag/.test(g.textContent)&&/\d m/.test(g.textContent)&&getComputedStyle(c).display==='none'?'ok':'chip '+g.textContent}if(!d.TM||!c||!m||getComputedStyle(c).display==='none')return 'none';const a=c.getBoundingClientRect(),b=m.getBoundingClientRect();return a.top>=b.bottom-1&&a.top-b.bottom<20&&Math.abs(a.right-b.right)<2&&c.parentNode===document.body?'ok':'bad '+[a.top,b.bottom,a.right,b.right]}),30000).toBe('ok');
   const hostGrip=await guest.evaluate(()=>{const d=__zdbg();for(const [id,p] of d.peers){if(p.lob)continue;const f=d.W3.figs.get('p'+id);if(f&&f.userData.hG)return {g:f.userData.hG[1].visible,o:f.userData.hO[1].visible,wk:f.userData.wk,inFist:!!(f.userData.wpn&&f.userData.wpn.position.y<-2)}}return null});
   if(!hostGrip||hostGrip.wk!=='knife'||!hostGrip.g||hostGrip.o||!hostGrip.inFist)throw new Error('Guest does not see the host knife in a closed fist: '+JSON.stringify(hostGrip));
@@ -462,9 +463,9 @@ const poll = (fn,timeout=20000) => expect.poll(fn,{timeout,intervals:[50]});
   await guest.evaluate(()=>{const d=__zdbg();clearInterval(window.__hp40);d.P.hp=d.S().maxHp});
   // 3ao. U18: Rucksack-Füllstand – voller Rucksack färbt die Leiste rot (bei Gast und Host), danach wieder normal.
   const bag0=await guest.evaluate(()=>{const d=__zdbg(),b=Object.assign({},d.me.bag);d.me.bag.wood=(d.me.bag.wood|0)+999;return b});
-  await poll(()=>guest.evaluate(()=>document.querySelector('#bagb').classList.contains('bf')),20000).toBe(true);
+  await poll(()=>guest.evaluate(()=>document.body.classList.contains('pt')?document.querySelector('#bBag').classList.contains('full'):document.querySelector('#bagb').classList.contains('bf')),20000).toBe(true);
   await guest.evaluate(b=>{const d=__zdbg();Object.assign(d.me.bag,b)},bag0);
-  await poll(()=>guest.evaluate(()=>document.querySelector('#bagb').classList.contains('bf')),20000).toBe(false);
+  await poll(()=>guest.evaluate(()=>document.body.classList.contains('pt')?document.querySelector('#bBag').classList.contains('full'):document.querySelector('#bagb').classList.contains('bf')),20000).toBe(false);
   await host.bringToFront();
   const hbag0=await host.evaluate(()=>{const d=__zdbg(),b=Object.assign({},d.me.bag);d.me.bag.wood=(d.me.bag.wood|0)+999;return b});
   await poll(()=>host.evaluate(()=>document.querySelector('#bagb').classList.contains('bf')),20000).toBe(true);
@@ -793,6 +794,18 @@ const poll = (fn,timeout=20000) => expect.poll(fn,{timeout,intervals:[50]});
   await poll(()=>guest.evaluate(()=>__zdbg().wallDmgStage())).toBe(2);
   assert.equal(await host.evaluate(()=>__zdbg().wallDmgStage()),2);
   console.log('Guest saw the same wall damage stage as the host.');
+  // Base-Alarm 01: Der Host bestimmt die Stufe. Zombies an der Nordmauer → Stufe 1 und 2, Mauer fällt → Stufe 3, repariert → „Base gesichert“ – jeweils bei beiden.
+  {const seen=p=>p.evaluate(()=>{window.__alT=[];new MutationObserver(()=>{for(const c of document.querySelectorAll('#toasts .toast'))if(!__alT.includes(c.textContent))__alT.push(c.textContent)}).observe(document.querySelector('#toasts'),{childList:true,subtree:true})});await seen(host);await seen(guest);
+   const setW=f=>host.evaluate(f=>{const d=__zdbg();clearInterval(window.__alI);for(const z of __zdbg().zs)z.dead=1;d.dbgSet('toSpawn',50);d.dbgSet('coreHp',1e6);d.dbgSet('wallHp',d.wallMax(d.base.b.wall));window.__alF=f;const z=[];for(let i=0;i<3;i++){const q=d.mkZ('walker',d.BX-40+i*40,d.BY-d.BH-26,1,true);q.rise=1;q.hp=q.max=1e7;q.dmg=1;__zdbg().zs.push(q);z.push(q)}window.__alI=setInterval(()=>{const m=d.wallMax(d.base.b.wall);const w=__zdbg().wallHp;if(w>m*__alF||w<m*(__alF-.08))d.dbgSet('wallHp',m*__alF)},50)},f);
+   const st=(p,n,re)=>poll(async()=>{await host.bringToFront();await host.waitForTimeout(500);await p.bringToFront();await p.waitForTimeout(700);return p.evaluate(([n,re])=>{const d=__zdbg(),c=document.querySelector('#alC'),r=document.querySelector('#alR');return d.AL.v===n&&(n?new RegExp(re).test(c.textContent)&&getComputedStyle(c).display==='flex'&&r.className.startsWith('s'+n)&&+r.style.opacity>.05:getComputedStyle(c).display==='none')?'ok':d.AL.v+' '+c.textContent+' '+r.className+' '+r.style.opacity},[n,re])},45000).toBe('ok');
+   await setW(.9);for(const p of [guest,host])await st(p,1,'Base angegriffen – Nord');
+   await setW(.25);for(const p of [guest,host])await st(p,2,'Mauer kritisch – Nord');
+   await host.evaluate(()=>{clearInterval(__alI);__zdbg().dbgSet('wallHp',0);window.__alI=setInterval(()=>{const d=__zdbg();/* ein Zombie bleibt in der Base, damit die Stufe hält */for(const z of __zdbg().zs)if(z.w&&!z.dead){z.rise=1;z.x=d.BX+20;z.y=d.BY-d.BH+60}},50)});
+   for(const p of [guest,host])await st(p,3,'Mauer gefallen – Nord');
+   await host.evaluate(()=>{clearInterval(__alI);const d=__zdbg();d.dbgSet('toSpawn',50);for(const z of __zdbg().zs)z.dead=1;d.dbgSet('wallHp',d.wallMax(d.base.b.wall));window.__alI=setInterval(()=>{for(const z of __zdbg().zs)z.dead=1},50)});
+   for(const p of [guest,host]){await st(p,0,'');await poll(()=>p.evaluate(()=>__alT.some(t=>/^Base gesichert/.test(t))),15000).toBe(true)}
+   await host.evaluate(()=>{clearInterval(__alI);__zdbg().dbgSet('wallHp',__zdbg().wallMax(__zdbg().base.b.wall)*.2)});
+   console.log('Base-Alarm 01: guest and host showed the attack, the critical wall and the fallen wall in the north; both were told the base is secured after the repair.')}
   // Base 06: Fällt die Mauer, sieht der Gast dieselbe Ruine (andere Geometrie als Stufe 2); nach der Reparatur ist sie wieder heil.
   {const vc2=await guest.evaluate(()=>__zdbg().baseVC());
    await host.evaluate(()=>{__zdbg().dbgSet('wallHp',0)});

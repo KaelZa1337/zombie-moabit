@@ -358,6 +358,24 @@ test('fixed phone camera: north up, stick equals screen direction, figure stays 
  const oc=await page.evaluate(()=>{const d=__zdbg();return{r:d.OCU.r.value,h:d.OCU.c.value.y,mats:d.occN()}});expect(oc.r).toBeGreaterThan(20);expect(oc.h).toBeGreaterThan(190);expect(oc.mats).toBeGreaterThan(8);
  expect(g.errors).toEqual([]);await g.context.close();
 });
+test('base alarm: three stages with one edge layer, chip with side, banner, reduced flashing, end message',async({browser})=>{
+ test.setTimeout(240000);const g=await phoneGame(browser,{width:360,height:640}),{page}=g;
+ await page.evaluate(()=>{const d=__zdbg();window.__T=[];new MutationObserver(()=>{for(const c of document.querySelectorAll('#toasts .toast'))__T.push(c.textContent)}).observe(document.querySelector('#toasts'),{childList:true,subtree:true});d.P.hp=1e6;d.dbgSet('coreHp',1e6);d.dbgSet('toSpawn',30);d.dbgSet('phase','night');d.P.x=d.BX+300;d.P.y=d.BY+d.BH+260;
+  window.__W=(f,y)=>{clearInterval(window.__I);for(const z of __zdbg().zs)z.dead=1;const m=d.wallMax(d.base.b.wall);d.dbgSet('wallHp',m*f+(f>0?1:0));if(y!=null)for(let i=0;i<3;i++){const z=d.mkZ('walker',d.BX+(f>0?-40+i*40:0),d.BY-d.BH+y,1,true);z.rise=1;z.hp=z.max=1e7;z.dmg=1;__zdbg().zs.push(z)}window.__I=setInterval(()=>{d.P.hp=1e6;d.P.x=d.BX+300;d.P.y=d.BY+d.BH+260;if(f>0&&__zdbg().wallHp<m*f-6)d.dbgSet('wallHp',m*f);for(const z of __zdbg().zs)if(y==null||!z.w)z.dead=1;else if(!f){z.rise=1;z.x=d.BX;z.y=d.BY-d.BH+y}},50)}});
+ const v=()=>page.evaluate(()=>{const c=document.querySelector('#alC'),r=document.querySelector('#alR'),b=document.querySelector('#alB'),q=c.getBoundingClientRect(),s=getComputedStyle(r);return{s:__zdbg().AL.v,t:c.textContent,c:getComputedStyle(c).display,b:getComputedStyle(b).display,o:+r.style.opacity,cls:r.className,an:s.animationName,pe:s.pointerEvents,fit:q.left>=0&&q.right<=innerWidth-100&&q.bottom<innerHeight*.25,arrow:!!c.querySelector('svg')}});
+ const span=async ms=>page.evaluate(ms=>new Promise(res=>{const a=[],t=setInterval(()=>a.push(+document.querySelector('#alR').style.opacity),20);setTimeout(()=>{clearInterval(t);res([Math.min(...a),Math.max(...a)])},ms)}),ms);
+ for(const [n,f,y,txt] of [[1,.9,-26,'Base angegriffen – Nord'],[2,.25,-26,'Mauer kritisch – Nord'],[3,0,60,'Mauer gefallen – Nord']]){
+  await page.evaluate(([f,y])=>__W(f,y),[f,y]);await expect.poll(async()=>(await v()).s,{timeout:20000}).toBe(n);
+  if(n===3){const b=await v();expect(b.b).toBe('block');expect(b.c).toBe('none');await expect(page.locator('#alB')).toHaveText('MAUER GEFALLEN!');await expect(page.locator('#alB')).toBeHidden({timeout:15000})}
+  await expect.poll(async()=>(await v()).t).toContain(txt);const r=await v();expect(r).toMatchObject({s:n,c:'flex',b:'none',cls:'s'+n,an:'none',pe:'none',fit:true,arrow:true});
+  await page.waitForTimeout(900);const p=await span(3000);expect(p[1]).toBeGreaterThan([0,.4,.7,.9][n]);expect(p[1]-p[0],'pulse '+n).toBeGreaterThan([0,.1,.12,.12][n])}
+ // Barrierefreiheit: gleiche Farbe, kein Blinken
+ await page.evaluate(()=>{const d=__zdbg();d.me.opt={...(d.me.opt||{}),alq:1}});await page.waitForTimeout(1500);const q=await span(2500);expect(q[1]-q[0]).toBeLessThan(.03);expect(q[0]).toBeGreaterThan(.7);
+ // In der Base schwächer; nach der Reparatur blendet der Rand aus und es kommt eine Meldung
+ await page.evaluate(()=>{const d=__zdbg();clearInterval(__I);__I=setInterval(()=>{d.P.hp=1e6;d.P.x=d.BX+40;d.P.y=d.BY+120;for(const z of __zdbg().zs)if(z.w){z.rise=1;z.x=d.BX;z.y=d.BY-d.BH+60}else z.dead=1},50)});await expect.poll(async()=>(await v()).o).toBeLessThan(.6);expect((await v()).c).toBe('flex');
+ await page.evaluate(()=>__W(1,null));await expect.poll(async()=>{const r=await v();return[r.s,r.c,r.o].join()},{timeout:20000}).toBe('0,none,0');expect(await page.evaluate(()=>__T.some(t=>/^Base gesichert/.test(t)))).toBe(true);
+ expect(g.errors).toEqual([]);await g.context.close();
+});
 test('one thumb: floating stick, sprint, auto attack while running, weapon choice, loot on release with kept progress, tapping, auto food',async({browser})=>{
  test.setTimeout(300000);
  const g=await phoneGame(browser,{width:390,height:844}),{page,touch}=g,X=230,Y=620;

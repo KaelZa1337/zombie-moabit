@@ -1107,3 +1107,12 @@ test('kamera & steuerung 02 / hud 05: fixed touch camera, view hole, noise-safe 
  assert.match(h,/new T3\.MeshLambertMaterial\(\{map:gt0\}\)/,'no pow(0,0) on the ground');assert.match(h,/rebuildBase\(\);occScan\(st\.baseG\)/,'base buildings get the view hole too');
  assert.match(h,/function jumpStart\(\)\{if\(COARSE\|\|/);assert.match(h,/function goal5\(\)/);assert.match(h,/if\(PT\)return Math\.min\(3000/,'short toasts');
 });
+
+test('base alarm: host decides stage and side, guests take it from the net, one layer without CSS animation', () => {
+ const src=h.slice(h.indexOf('const AL={s:0'),h.indexOf('function alarmPt()'));
+ const c={gt:100,zs:[],BX:0,BY:0,BH:300,phase:'night',wallHp:100,base:{b:{wall:1}},wallMax:()=>100};const [AL,sim]=vm.runInNewContext(src+';[AL,alarmSim]',c),tick=(s=.25)=>{for(let i=0;i<s*4;i++){c.gt+=.25;sim(.25)}return AL.s};
+ const z=(x,y)=>({w:1,x,y,r:12,rise:1});assert.equal(tick(),0);c.zs=[z(320,10),z(322,40)];assert.equal(tick(3),0,'standing at the wall is no attack yet');
+ c.wallHp=90;assert.equal(tick(),1);assert.equal(AL.d,3,'east');c.wallHp=29;assert.equal(tick(),2);c.wallHp=0;assert.equal(tick(),3);c.zs=[z(10,10)];assert.equal(tick(20),3,'stays while zombies are inside');c.zs=[];assert.equal(tick(4),0);
+ c.zs=[z(10,10)];assert.equal(tick(),3);c.zs=[];c.wallHp=35;assert.equal(tick(),0,'repaired');c.wallHp=20;c.phase='day';assert.equal(tick(),0);
+ assert.match(h,/function alarmUpd\(dt\)\{if\(!isCl\(\)\)alarmSim\(dt\)/);assert.match(h,/al:\[AL\.s,AL\.d\]/);assert.match(h,/Array\.isArray\(m\.al\)/);assert.doesNotMatch(h,/#alR[^}]*animation/);assert.match(h,/'alq','Warnblinken reduzieren'/);
+});
