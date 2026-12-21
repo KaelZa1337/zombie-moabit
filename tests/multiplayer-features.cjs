@@ -93,6 +93,8 @@ const poll = (fn,timeout=20000) => expect.poll(fn,{timeout,intervals:[50]});
 
   // 2b. Schüsse des Gasts erscheinen beim Host als kosmetische Projektile ohne Schaden.
   await guest.waitForTimeout(1600);
+  /* Der Eckturm der Base kann den Prüfzombie sonst selbst treffen: für diesen Schritt aus, danach wieder wie vorher */
+  const tur0=await host.evaluate(()=>{const d=__zdbg(),t=[...d.base.tur];d.op(B=>{B.tur=[0,0,0,0]});return t});await poll(()=>host.evaluate(()=>__zdbg().base.tur.every(n=>!n))).toBe(true);
   const shot=await host.evaluate(()=>{const d=__zdbg(),g=[...d.peers.values()].find(p=>!p.lob);const z=d.mkZ('walker',g.x+Math.cos(g.d||0)*90,g.y+Math.sin(g.d||0)*90,1,true);z.rise=1;z.hp=z.max=1e7;z.sp=0;d.zs.push(z);window.__sz=z;return 1});
   const shots0=await host.evaluate(()=>__zdbg().peerShotN);
   const apart=await host.evaluate(()=>{const d=__zdbg(),g=[...d.peers.values()].find(p=>!p.lob);return Math.hypot(g.x-d.P.x,g.y-d.P.y)});
@@ -103,6 +105,7 @@ const poll = (fn,timeout=20000) => expect.poll(fn,{timeout,intervals:[50]});
   await poll(()=>host.evaluate(()=>__zdbg().shells.length),20000).toBeGreaterThan(0);
   await host.waitForTimeout(600);
   assert.equal(await host.evaluate(()=>__sz.hp),1e7,'cosmetic peer shots never damage zombies');
+  await host.evaluate(t=>__zdbg().op(B=>{B.tur=t}),tur0);
   await host.evaluate(()=>{__sz.dead=1});
   console.log('Host saw the guest shot as a harmless tracer.');
 
@@ -433,11 +436,11 @@ const poll = (fn,timeout=20000) => expect.poll(fn,{timeout,intervals:[50]});
   // und die Figur des Hosts hält das Messer beim Gast mit geschlossener Faust (Griff quer durch die Hand).
   await host.evaluate(()=>{const d=__zdbg();d.tmSet({id:990,k:'hold',x:d.P.x+900,y:d.P.y,r:120,nm:'Testauftrag',st:0,p:0,g:60,need:1,inZ:0})});
   await guest.bringToFront();
-  /* Nachts geht außerhalb der Base der Heimweg vor – für den Auftrag im Ziel-Chip steht der Gast deshalb in der Base */await guest.evaluate(()=>{const d=__zdbg();d.P.x=d.BX+60;d.P.y=d.BY+90});
+  /* Nachts geht außerhalb der Base der Heimweg vor – für den Auftrag im Ziel-Chip steht der Gast deshalb in der Base */const gp0=await guest.evaluate(()=>{const d=__zdbg(),o=[d.P.x,d.P.y];d.P.x=d.BX+60;d.P.y=d.BY+90;return o});
   await poll(()=>guest.evaluate(()=>{const d=__zdbg(),c=document.querySelector('#tmc'),m=document.querySelector('#mm');if(document.body.classList.contains('pt')){/* HUD 05: am Handy steht der Auftrag im einen Ziel-Chip, die alte Anzeige ist weg */const g=document.querySelector('#goalT');return d.TM&&g.style.display==='block'&&/Funkauftrag · Testauftrag/.test(g.textContent)&&/\d m/.test(g.textContent)&&getComputedStyle(c).display==='none'?'ok':'chip '+g.textContent}if(!d.TM||!c||!m||getComputedStyle(c).display==='none')return 'none';const a=c.getBoundingClientRect(),b=m.getBoundingClientRect();return a.top>=b.bottom-1&&a.top-b.bottom<20&&Math.abs(a.right-b.right)<2&&c.parentNode===document.body?'ok':'bad '+[a.top,b.bottom,a.right,b.right]}),30000).toBe('ok');
   const hostGrip=await guest.evaluate(()=>{const d=__zdbg();for(const [id,p] of d.peers){if(p.lob)continue;const f=d.W3.figs.get('p'+id);if(f&&f.userData.hG)return {g:f.userData.hG[1].visible,o:f.userData.hO[1].visible,wk:f.userData.wk,inFist:!!(f.userData.wpn&&f.userData.wpn.position.y<-2)}}return null});
   if(!hostGrip||hostGrip.wk!=='knife'||!hostGrip.g||hostGrip.o||!hostGrip.inFist)throw new Error('Guest does not see the host knife in a closed fist: '+JSON.stringify(hostGrip));
-  await host.evaluate(()=>__zdbg().tmSet(null));
+  await host.evaluate(()=>__zdbg().tmSet(null));await guest.evaluate(o=>{const d=__zdbg();[d.P.x,d.P.y]=o},gp0);/* zurück: in der Base würde der Rucksack von selbst ausgeleert */
   await host.bringToFront();
   console.log('Guest sees the team mission under the minimap and the host holding the knife in a closed fist.');
 
