@@ -307,7 +307,7 @@ const poll = (fn,timeout=20000) => expect.poll(fn,{timeout,intervals:[50]});
   console.log('Guest saw step dust from the host brute.');
   // 3r. Schnellzugriffe 01: Gast wechselt die Waffe und heilt sich; der Host sieht die neue Waffe und das höhere Leben.
   const gw=await guest.evaluate(()=>{const d=__zdbg(),cur=d.item(d.me.eq.w),isR=cur&&d.idef(cur).ty==='r',b=isR?'crowbar':'pistol';d.me.inv.push({id:'qtest',k:'w',b,r:1,u:0});d.me.med=1;d.P.hp=d.S().maxHp*.3;return b});
-  await poll(()=>guest.evaluate(()=>document.querySelector('#qW').classList.contains('off')),5000).toBe(false);
+  await poll(()=>guest.evaluate(()=>!!__zdbg().swapCand()),5000).toBe(true);
   const gw0=await guest.evaluate(()=>{const d=__zdbg(),c=d.item(d.me.eq.w);return c?d.idef(c).ty==='r':false});
   /* HUD 05: am Handy gibt es die Knöpfe nicht mehr – Wechsel per Taste 1 (gleiche Aktion), Heilen über den Rucksack */await guest.keyboard.press('1');
   // Die Schnellwahl nimmt die beste Waffe des anderen Typs (seit Kampf 05 kann das auch eine erbeutete Schaufel sein); der Host muss genau diese sehen.
@@ -440,22 +440,22 @@ const poll = (fn,timeout=20000) => expect.poll(fn,{timeout,intervals:[50]});
   await host.evaluate(()=>{const d=__zdbg();d.tmSet({id:990,k:'hold',x:d.P.x+900,y:d.P.y,r:120,nm:'Testauftrag',st:0,p:0,g:60,need:1,inZ:0})});
   await guest.bringToFront();
   /* Nachts geht außerhalb der Base der Heimweg vor – für den Auftrag im Ziel-Chip steht der Gast deshalb in der Base */const gp0=await guest.evaluate(()=>{const d=__zdbg(),o=[d.P.x,d.P.y];d.P.x=d.BX+60;d.P.y=d.BY+90;return o});
-  await poll(()=>guest.evaluate(()=>{const d=__zdbg(),c=document.querySelector('#tmc'),m=document.querySelector('#mm');if(document.body.classList.contains('h6')){/* HUD 05/Desktop 01: der Auftrag steht der Auftrag im einen Ziel-Chip, die alte Anzeige ist weg */const g=document.querySelector('#goalT');return d.TM&&g.style.display==='block'&&/Funkauftrag · Testauftrag/.test(g.textContent)&&/\d m/.test(g.textContent)&&getComputedStyle(c).display==='none'?'ok':'chip '+g.textContent}if(!d.TM||!c||!m||getComputedStyle(c).display==='none')return 'none';const a=c.getBoundingClientRect(),b=m.getBoundingClientRect();return a.top>=b.bottom-1&&a.top-b.bottom<20&&Math.abs(a.right-b.right)<2&&c.parentNode===document.body?'ok':'bad '+[a.top,b.bottom,a.right,b.right]}),30000).toBe('ok');
+  await poll(()=>guest.evaluate(()=>{const d=__zdbg(),g=document.querySelector('#goalT');return d.TM&&g.style.display==='block'&&/Funkauftrag · Testauftrag/.test(g.textContent)&&/\d m/.test(g.textContent)?'ok':'chip '+g.textContent}),30000).toBe('ok');
   const hostGrip=await guest.evaluate(()=>{const d=__zdbg();for(const [id,p] of d.peers){if(p.lob)continue;const f=d.W3.figs.get('p'+id);if(f&&f.userData.hG)return {g:f.userData.hG[1].visible,o:f.userData.hO[1].visible,wk:f.userData.wk,inFist:!!(f.userData.wpn&&f.userData.wpn.position.y<-2)}}return null});
   if(!hostGrip||hostGrip.wk!=='knife'||!hostGrip.g||hostGrip.o||!hostGrip.inFist)throw new Error('Guest does not see the host knife in a closed fist: '+JSON.stringify(hostGrip));
   await host.evaluate(()=>__zdbg().tmSet(null));await guest.evaluate(o=>{const d=__zdbg();[d.P.x,d.P.y]=o},gp0);/* zurück: in der Base würde der Rucksack von selbst ausgeleert */
   await host.bringToFront();
   console.log('Guest sees the team mission under the minimap and the host holding the knife in a closed fist.');
 
-  // 3af. Hund anpassen und Treffer-Rückstoß: Der Gast benennt und färbt seinen Hund über die Hundeleiste; der Host sieht Fellfarbe und Namen.
+  // 3af. Hund anpassen und Treffer-Rückstoß: Der Gast benennt und färbt seinen Hund über Rucksack → Hund; der Host sieht Fellfarbe und Namen.
   // Ein Nahkampftreffer des Gasts stößt den Host-Zombie zurück (Rückstoß reist im Trefferpaket mit).
   await guest.bringToFront();
-  await guest.evaluate(()=>document.querySelector('#dogb').click());
+  await guest.locator('#bBag').click();await guest.locator('[data-a="dog5"]').click();
   await guest.locator('#dogP.on #dogN').fill('Bello');
   await guest.locator('#dogP [data-dc="3"]').click();
   await guest.locator('#dogOk').click();
   assert.deepEqual(await guest.evaluate(()=>{const d=__zdbg().dogPk();return [d.n,d.c,document.querySelector('#dogP').classList.contains('on')]}),['Bello',3,false]);
-  await poll(()=>guest.evaluate(()=>document.querySelector('#dogT').textContent),15000).toContain('Bello');
+  await poll(()=>guest.evaluate(()=>__zdbg().dogPk().n),15000).toContain('Bello');
   await host.bringToFront();
   await poll(()=>host.evaluate(()=>{const d=__zdbg();for(const [k,f] of d.W3.figs)if(k.startsWith('dog')&&k!=='dogme'&&f.visible)return f.userData.dc+'|'+f.userData.lbN;return ''}),30000).toBe('3|Bello · Lv '+(await guest.evaluate(()=>__zdbg().dogPk().lv)));
   // 3an. U17: Lebensbalken über Mitspielern, Hund mit Name und Level. Der Gast verliert Leben, der Host sieht den Balken; der Gast sieht den Host-Balken und das Schild seines eigenen Hundes.
@@ -474,7 +474,7 @@ const poll = (fn,timeout=20000) => expect.poll(fn,{timeout,intervals:[50]});
   await poll(()=>guest.evaluate(()=>document.querySelector('#bBag').classList.contains('full')),20000).toBe(false);
   await host.bringToFront();
   const hbag0=await host.evaluate(()=>{const d=__zdbg(),b=Object.assign({},d.me.bag);d.me.bag.wood=(d.me.bag.wood|0)+999;return b});
-  await poll(()=>host.evaluate(()=>document.querySelector('#bagb').classList.contains('bf')),20000).toBe(true);
+  await poll(()=>host.evaluate(()=>document.querySelector('#bBag').classList.contains('full')),20000).toBe(true);
   await host.evaluate(b=>{const d=__zdbg();Object.assign(d.me.bag,b)},hbag0);
   console.log('Teammate health bars and dog name/level shown; a full backpack turns the HUD bar red for guest and host.');
   // 3ap. Zombies 05: Ein Host-Zombie frisst (Ortsvariante Büro), ein anderer stolpert – der Gast sieht beides. Ein Schuss neben einem Auto löst den Autoalarm aus, beim Gast blinkt er ebenfalls.
@@ -599,15 +599,10 @@ const poll = (fn,timeout=20000) => expect.poll(fn,{timeout,intervals:[50]});
   await poll(()=>host.evaluate(t=>{const g=[...__zdbg().peers.values()].find(p=>!p.lob);return g?Math.hypot(g.x-t[0],g.y-t[1])<80:false},ftd),30000).toBe(true);
   await guest.bringToFront();await guest.evaluate(p=>{const d=__zdbg();d.P.x=p[0];d.P.y=p[1];d.P.ftT=null},gPos0);await guest.waitForTimeout(800);await host.bringToFront();
   console.log('Same stashes/roof paths/signs, host sees the guest on the roof, survivor task shared and rewarded for both, host sees guest fast travel.');
-  // 3aw. Bedienung 01 + Mauer 05: Bei Host und Gast blendet die ruhige Anzeige Hunger/Durst aus, solange sie voll sind, und zeigt sie bei Mangel.
+  // 3aw. Bedienung 01 + Mauer 05: Einstellungen halten das Spiel nicht an, der Zielpfeil schickt Verletzte heim.
   // Der Zielpfeil schickt den verletzten Gast zur Base. Beide sehen genau einen Schulbus in der Schrottmauer, keine Autos darunter.
   for(const pg of [host,guest]){
    await pg.bringToFront();
-   await pg.evaluate(()=>{const d=__zdbg();d.hudQ.peek=0;d.me.hun=95;d.me.thi=95;d.hudQ.hun=95;d.hudQ.thi=95;d.hudQ.hunt=0;d.hudQ.thit=0});
-   await poll(()=>pg.evaluate(()=>document.querySelector('#hunb').classList.contains('hq')&&document.querySelector('#thib').classList.contains('hq')),15000).toBe(true);
-   await pg.evaluate(()=>{const d=__zdbg();d.me.hun=30});
-   await poll(()=>pg.evaluate(()=>!document.querySelector('#hunb').classList.contains('hq')),15000).toBe(true);
-   await pg.evaluate(()=>{const d=__zdbg();d.me.hun=95});
    const wb=await pg.evaluate(()=>{const d=__zdbg();return [d.wallBusN,(d.base.b.wall|0)<=4?1:0]});
    assert.equal(wb[0],wb[1],'exactly one school bus in the scrap wall');
    await pg.evaluate(()=>openSheet('opt'));{const g0=await pg.evaluate(()=>__zdbg().gt);await pg.waitForTimeout(900);assert.ok(await pg.evaluate(g=>__zdbg().gt>g,g0),'no pause in multiplayer while the menu is open')}await pg.waitForTimeout(300);assert.equal(await pg.evaluate(()=>!!document.querySelector('#body #optMore')),true,'help and reset in a submenu');assert.equal(await pg.evaluate(()=>{const b=document.querySelector('#body [data-a="opt:aim"]');return b&&b.textContent}),'Aus','auto-aim option visible and off by default for host and guest');
@@ -619,7 +614,7 @@ const poll = (fn,timeout=20000) => expect.poll(fn,{timeout,intervals:[50]});
   const gPos1=await guest.evaluate(()=>{const d=__zdbg(),o=[d.P.x,d.P.y];d.P.x=d.BX+d.BH+260;d.P.y=d.BY;d.P.hp=(d.S().maxHp||100)*.2;return o});
   await poll(()=>guest.evaluate(()=>{const e=document.querySelector('#goalT');return e.style.display==='block'&&/Zur Base/.test(e.textContent)}),20000).toBe(true);
   await guest.evaluate(p=>{const d=__zdbg();d.P.hp=1e9;d.P.x=p[0];d.P.y=p[1]},gPos1);await guest.waitForTimeout(800);await host.bringToFront();
-  console.log('Calm HUD on host and guest, goal arrow sends the hurt guest home, one school bus in the wall for both.');
+  console.log('Goal arrow sends the hurt guest home, one school bus in the wall for both.');
   // 3ax. Welt 06: Beide sehen gleich viele zerbrochene Schaufenster und Autowracks; Ruhm im Kiez ist gemeinsam – ein Gast-Beitrag erhöht ihn beim Host, beide sehen dieselbe Stufe und Rabatt.
   {const g6h=await host.evaluate(()=>{const d=__zdbg();return [d.g6N.win,d.g6N.wreck]});await guest.bringToFront();const g6g=await guest.evaluate(()=>{const d=__zdbg();return [d.g6N.win,d.g6N.wreck]});
    assert.deepEqual(g6g,g6h,'same broken windows and wrecks for host and guest');assert.ok(g6h[0]>0&&g6h[1]>0);

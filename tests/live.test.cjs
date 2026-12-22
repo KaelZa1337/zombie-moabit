@@ -359,8 +359,9 @@ test('inventory filters by slot, cycles sorting, compares with the equipped item
  A.invSet('f','h');assert.equal(A.invList([rest[0]]).f,'all','an empty slot filter shows everything');
  c.me.eq.w='e';SC.e=20;const up=A.invCmp(rest[0]),dn=A.invCmp(rest[2]);assert.equal(up.t,'+50 %');assert.equal(up.c,1);assert.equal(A.invCmp(rest[1]).c,-1);assert.equal(dn.t,'neu','nothing equipped in that slot');
 });
+/* Text einer Funktion ab ihrem Anfang bis zur schließenden Klammer */function fnSrc(t,a){let e=t.indexOf('}',a);for(;;e=t.indexOf('}',e+1)){const q=t.slice(a,e+1);try{new vm.Script('('+q+')');return q}catch(_){if(e<0)throw _}}}
 test('full ammo drops stay on the ground instead of sticking to the player feet',()=>{
- const a=h.indexOf('function updDrops('),src=h.slice(a,h.indexOf('\nfunction drawDrop(',a));
+ const a=h.indexOf('function updDrops('),src=fnSrc(h,a);
  const c={S:()=>({cap:60}),P:{x:0,y:0,dead:0},me:{ammo:{p:120},bag:{}},AMX:()=>120,bagSum:()=>0,blk:()=>false,dist:(a,b,x,y)=>Math.hypot(a-x,b-y),Math,
   ammoAdd:(k,n)=>{const g=Math.max(0,Math.min(n,120-c.me.ammo[k]));c.me.ammo[k]+=g;return g},fl(){},gain6(){},rr:()=>0,gt:10,sfx(){},RN:{am_p:'9mm'},RCOL:{am_p:'#fff'},burst(){},netDropGone(){},netSend(){},saveMe(){},fullWarn(){},
   drops:[{r:'am_p',n:20,x:60,y:0,z:0,vz:0,t:1,s:0},{r:'am_p',n:5,x:3,y:0,z:0,vz:0,t:1,s:0}]};
@@ -474,15 +475,14 @@ test('base 06: the base grows with the HQ, wall moves next morning, ring plots, 
 });
 test('base 07: buildings move outward with the wall, avenues with lamps, planters and benches, hidden plots stay hidden',()=>{
  assert.match(h,/const BHC=\(\)=>BH0\+\(BH-BH0\)\*\.6;/);assert.match(h,/lim=BHC\(\)-14/);assert.match(h,/DONER=mkDoner\(\);BSLOT=mkSlots\(\);BUNGC=\{k:'',a:\[\]\}/);
- assert.match(h,/function ringLay\(k,B,others=\[\]\)/);assert.match(h,/Base 07: Alleen zu den Toren/);assert.match(h,/else if\(!BLD\[o\.k\]\.hid\)\{/);assert.match(h,/if\(!\(l>0\)&&BLD\[o\.k\]\.hid\)continue;/);
+ assert.match(h,/function ringLay\(k,B,others=\[\]\)/);assert.match(h,/Base 07: Alleen zu den Toren/);assert.match(h,/if\(!\(l>0\)&&BLD\[o\.k\]\.hid\)continue;/);
 });
 test('quick bar 01: weapon swap, eat & drink and heal straight from the HUD and keys 1–3',()=>{
- for(const id of ['qW','qE','qM'])assert.match(h,new RegExp('<button class="qb" id="'+id+'"'),id+' button in the HUD bar');
- assert.match(h,/for\(const \[id,a\] of \[\['#qW','swap'\],\['#qE','qeat'\],\['#qM','med'\]\]\)/,'buttons run the same actions as the menu');
+ /* Aufräumen 01: die Knopfleiste ist weg, die Aktionen bleiben über Tasten 1–3, Waffenanzeige, Rucksack und Automatik erreichbar */assert.doesNotMatch(h,/#mbar \.qb|id="q[WEM]"/);
+ assert.match(h,/function qAct\(a\)\{[^\n]*doAction\(a\)\}/,'keys run the same actions as the menu');
  assert.match(h,/swap:'1',eat:'2',med:'3'[,}]/,'default keys 1–3, rebindable');
  assert.match(h,/function swapWpn\(\)\{P\.rl=0;const nx=swapCand\(\);/,'swap and quick bar share one weapon choice');
  assert.match(h,/function medOk\(\)\{const ib=inBase\(\),lm=base\.res\.med\|\|0;return\(\(ib&&lm>0\)\|\|me\.med>0\)&&\(me\.inf>0\|\|P\.hp<S\(\)\.maxHp\)\}/,'heal follows the menu rule');
- assert.match(h,/@media \(pointer:coarse\)\{#mbar \.qb \.qk\{display:none\}\}/,'key hints only with a keyboard');
 });
 test('base tiers 01: every building level is visible on the building itself and in the label',()=>{
  const a=h.indexOf('// Ausbau 01:'),src=h.slice(a,h.indexOf('if(b.p.length)st.baseG.add',a));assert.ok(a>0);
@@ -574,7 +574,7 @@ test('dog 01: every player has a dog that follows, bites once, finds loot and un
  assert.match(h,/if\(DOG\)s\.dg=\[/,'dog position is sent');assert.equal((h.match(/tu:s\.tu===1,dg:Array\.isArray\(s\.dg\)/g)||[]).length,2,'both transports read it');
  assert.match(h,/function mkDog\(\)\{[\s\S]{0,900}?RG\(11\.5,3\.2,7\.2,1\.4\),blk/,'German shepherd with black saddle');assert.match(h,/DGc\('co',T3\.ConeGeometry,1\.35,4\.2,4\),blk/,'upright ears');assert.match(h,/DGs\('ear',\(\)=>new T3\.ConeGeometry\(1\.4,4\.3,10,1,true\)[^\n]{0,40}?,blk/,'figures 04: soft upright ears');
  assert.match(h,/sum>=DOGCAP&&P\.dead<=0\)\{D\.st='h'/,'full backpack: dog runs to the base');assert.match(h,/D\.away=1;D\.awT=clamp\(dist\(D\.x,D\.y,BX,BY\)\/220,8,40\)/,'trip time by distance');
- assert.match(h,/if\(D\.awT<=0\)\{const n=dogUnload\(D,dk\);/,'unloads at the base, then returns');assert.match(h,/DOG\.bN%100,DOG\.away\?1:0[,\]]/,'others do not see it while away');assert.match(h,/shadowUpd\(st\);dogs3\(st\);/);assert.match(h,/id="dogb"/);
+ assert.match(h,/if\(D\.awT<=0\)\{const n=dogUnload\(D,dk\);/,'unloads at the base, then returns');assert.match(h,/DOG\.bN%100,DOG\.away\?1:0[,\]]/,'others do not see it while away');assert.match(h,/shadowUpd\(st\);dogs3\(st\);/);assert.match(h,/data-a="dog5"/);assert.match(h,/if\(a==='dog5'\)\{closeAll\(\);[^}]*dogPanel\(\);return\}/,'dog window opens from the backpack');
 });
 
 test('ground textures 01: cobblestone, puddles and leaves from map data, wet ground follows the rain',()=>{
@@ -660,11 +660,8 @@ test('houses 03 + sidewalk 03: houses keep their shape when streets widen, pavem
  assert.match(h,/if\(!best\|\|best\[0\]<=0\|\|best\[0\]>110\)continue;/,'only for facades near a street');
 });
 test('usability 01: calm HUD, one place label at a time, goal arrow, setup wizard once',()=>{
- assert.match(h,/eco:1,sh:1,hudS:1,goal:1(,aim:0(,pblur:1(,zeyes:1)?)?)?\};/,'calm HUD and goal arrow on by default');
- assert.match(h,/sh\('#hunb',me\.hun<50,'hun',me\.hun,1\);sh\('#thib',me\.thi<50,'thi',me\.thi,1\);sh\('#xpb',true,'xp',/,'hunger and thirst only when low, bag/dog when they change; HUD 02: XP bar with level always');
- assert.match(h,/sh\('#bagb',bq>=\.75,'bag'/,'nearly full backpack stays visible');
- assert.match(h,/#me \.hq\{display:none!important\}/,'hidden rows');
- assert.match(h,/if\(OPT\('hudS'\)&&document\.querySelector\('#me \.hq'\)\)\{hudQ\.peek=performance\.now\(\)\+6000;hud\(\);return\}/,'tap shows every row for 6 s first');
+ assert.match(h,/eco:1,sh:1,goal:1(,aim:0(,pblur:1(,zeyes:1)?)?)?\};/,'goal arrow on by default');
+ for(const id of ['bSet','rcol','quest','bBetter','tmc','tmq','alB','emk','emkBar','bFunk','hunb','thib','bagb','shb','dogb','bJump','bJoint','bLamp'])assert.doesNotMatch(h,new RegExp('[#"\']'+id+'["\' ,.{]'),id+' of the old HUD is gone');
  assert.match(h,/function plabFlush\(\)\{if\(PLB\.length&&!\(near&&P\.dead<=0\)\)/,'only the nearest place label, none while an action hint is shown');
  assert.match(h,/\(st\.o\?txt:plab\(/,'occupied places stay visible as a warning');
  assert.match(h,/drawW5\(\);plabFlush\(\);/,'flushed once per frame');
@@ -689,7 +686,7 @@ test('cleanup 01: bundled hints, submenu, goal chip bundles tutorial/rewards, sh
  assert.match(h,/Math\.max\(300,1800-\(performance\.now\(\)-t0\)\)/,'R5 shorter intro');
  assert.match(h,/if\(a==='quit'\)\{if\(mode==='multi'&&!confirm\(/,'R22 no question when leaving solo (saved)');
  assert.doesNotMatch(h,/stickSz:120,gfx:1,/,'R14 unused option removed');
- assert.match(h,/\.chip\.low,#bagb\.bf>i,#team \.tcon\.r\{animation-iteration-count:3!important\}/,'R19 warnings blink briefly');
+
  assert.match(h,/<details class="small"><summary>Mehr zur Geschichte<\/summary>/,'S19 short story, details on request');
 });
 test('tech 01: faster load, solo pause, battery saver, no unused code',()=>{
@@ -733,7 +730,7 @@ test('animationen 05, hund 03, mauer 02, auftrag unter minimap', () => {
   assert.match(h, /OW=\[\.25,\.75,0,\.5\],OT=\[0,\.5,\.5,0\],OG=/);
   assert.match(h, /k=\(\[0,1\.85,[^;]*\*1\.3\*\(broken\?\.55:1\);/);assert.match(h, /const ds=broken\?3:wallDmgStage\(\),RF=broken\?\.6:ds\*\.19,/,'Base 06: fallen wall is a ruin with gaps and rubble');
   assert.match(h, /if\(broken\)\{const rc=/);
-  assert.match(h, /ch\.id='tmc';document\.body\.appendChild\(ch\)/);
+  assert.match(h, /function tmPct\(M\)/);
 });
 
 test('sicherungen: höchstens 2 neueste als kleine Knöpfe, alle bleiben gespeichert', () => {
@@ -757,7 +754,7 @@ test('patient 0: family friendly base core in an isolation capsule, herbs and he
  assert.match(h,/const mp=low\?U\.scrR:U\.scrT;/,'monitor turns red at low health');assert.match(h,/low=hp<\.35,bl=low&&Math\.sin\(gt\*14\)>0/,'and blinks');
  assert.match(h,/function plus3\(st\)\{if\(st\.kcN!=null&&careN!==st\.kcN\)/,'green plus signs on every care');
  assert.match(h,/ch:Math\.round\(coreHp\),cn:careN,/,'host sends the care counter');assert.match(h,/if\(Number\.isFinite\(m\.cn\)\)careN=m\.cn\|0;/,'guests read it');
- assert.match(h,/weed:'Heilkräuter'/,'resource name');assert.match(h,/aria-label="Kräutertee trinken"/,'tea button');
+ assert.match(h,/weed:'Heilkräuter'/,'resource name');assert.match(h,/data-a="tea5"[^\n]*?>Kräutertee trinken</,'tea button');
  assert.doesNotMatch(h,/scn\.fog\.color\.lerp\(STC\.setHSL/,'no hallucination colors');
  assert.match(h,/const bl=chap\(\)===3\|\|!!C\.won;/,'antidote only in chapter 3');
 });
@@ -844,9 +841,9 @@ test('u17: health bars above teammates, dog shows name and level', () => {
 });
 
 test('u18: backpack fill visible in collapsed HUD, colour warns when nearly full', () => {
- assert.match(h,/bb\.classList\.toggle\('bw',bq>=\.75&&bq<1\);bb\.classList\.toggle\('bf',bq>=1\)/,'fill warning classes');
- assert.doesNotMatch(h,/body\.lcolc #me #bagb/,'bag bar not hidden in collapsed column');
- assert.match(h,/#bagb\.bf>i\{background:#d8382a!important;animation:bagF/,'full bag pulses red');
+ assert.match(h,/#bBag[^\n]*classList\.toggle\('full'/,'full backpack marks the bag button');
+
+
 });
 
 test('zombies 05: feeding, windows, cars, alarms, variants, stumbling, blood scent, day/night, scary moans, rising corpses', () => {
@@ -1026,7 +1023,7 @@ test('oberfläche 05: compass in minimap, collapsible goal, near labels, one goa
  assert.match(h,/data-a="optv:0">Einfach<\/button><button class="\$\{adv\?'on':''\}" data-a="optv:1">Erweitert/,'E15');assert.match(h,/if\(a==='optv'\)\{/);
  assert.match(h,/hw:hrdW&&!hrdC\?\[Math\.round\(hrdW\.x\),Math\.round\(hrdW\.y\)\]:0,/,'V3 sent to guests');assert.match(h,/if\(hrdT<=45&&!hrdPre&&!evBusy\(\)\)\{hrdPre=hordeRoute\(plPos\(\)\);/,'V3 warned ahead');assert.match(h,/const pts=hrdPre\|\|hordeRoute\(plPos\(\)\);/,'same route as announced');
  assert.match(h,/rote Rauchsäule und flackernde Fackel/,'V4');
- const opt=h.slice(h.indexOf('function optsH(){'),h.indexOf('/* ---------- Ersteinrichtung'));for(const k of ['snd','mus','eco','aim','cmp','stat','stickFix','vib','dmgNum','kmp','autoRl','names','pblur','zeyes','goal','hudS'])assert.equal((opt.match(new RegExp("t\\('"+k+"',",'g'))||[]).length,1,k+' exactly once');
+ const opt=h.slice(h.indexOf('function optsH(){'),h.indexOf('/* ---------- Ersteinrichtung'));for(const k of ['snd','mus','eco','aim','stat','stickFix','vib','dmgNum','kmp','autoRl','names','pblur','zeyes','goal'])assert.equal((opt.match(new RegExp("t\\('"+k+"',",'g'))||[]).length,1,k+' exactly once');
 });
 
 test('base 07: mood shown on residents, automatic party, defence explained, tiered achievements keep old unlocks',()=>{
@@ -1177,4 +1174,18 @@ test('Grafik 09: stages, soft shadows, light chain and the cascade are wired; lo
  for(const f of ['c9Mask(m);','c9Paint(g);','creek9(st);','trees9(st);','plants9(st);','treeUpd9(st,ocT,ocN,cullR);','creekUpd9(st,nA,ci);','if(PP.ms)fx9(W3)','facCrack9(g,c.width'])assert.ok(h.includes(f),f);
  assert.match(h,/float pcss9\(/);assert.match(h,/sun\.shadow\.radius=l\?/);assert.match(h,/#ifdef G9GRID/);assert.match(h,/alphaTest:\.4/);assert.match(h,/2\.\*A\*sin\(nA\)/);
  assert.match(h,/st\.spG\.visible=!BATLOW/);assert.match(h,/haloM\.opacity=PX9\(\)\|\|BATLOW/);assert.match(h,/uG9\.value=BATLOW\?-1:G9L\(\)/);
+});
+
+test('leistung 01: costly effects are off on touch devices without Kino-Look, the watchdog lowers step by step',()=>{
+ const a=h.indexOf('let G9X=0;'),src=h.slice(a,h.indexOf('const N9=',a))+h.slice(h.indexOf('let W9={t:0'),h.indexOf('// ---- Fassaden'));
+ const mk=(COARSE,o,eco)=>vm.runInNewContext(src+';({lv:()=>[G9L(),PX9()],X:()=>G9X,run:(ms,s)=>{SMDT=ms/1000;for(let t=0;t<s*1000;t+=ms)g9Watch()}})',{COARSE,BATLOW:0,SWR:0,G9F:0,OPT:k=>k==='eco'?eco:o[k],SMDT:.016,started:true,document:{hidden:false},BENCH:{on:false}});
+ assert.deepEqual([...mk(true,{q:1,film:0},1).lv()],[0,0],'phone default');assert.deepEqual([...mk(true,{q:1,film:1},1).lv()],[1,1],'phone with Kino-Look');assert.deepEqual([...mk(false,{q:1,film:1},0).lv()],[1,1],'PC default');
+ const p=mk(false,{q:2,film:1},0);p.run(20,30);assert.equal(p.X(),0,'50 fps stays');p.run(30,12);assert.deepEqual([...p.lv()],[2,0],'below 40 fps: post chain first');p.run(30,12);assert.deepEqual([...p.lv()],[1,0]);p.run(30,30);assert.equal(p.X(),3,'then fine shadows, never further');
+ const e=mk(true,{q:1,film:0},1);e.run(33.4,60);assert.equal(e.X(),0,'30 fps saver is not a stutter');e.run(45,14);assert.equal(e.X(),3,'nothing else to drop: straight to small shadows');
+ assert.match(h,/zeyes:1\}/);assert.match(h,/,q:1,eco:1/,'Mittel is the default everywhere');assert.match(h,/SHML=\{m:1024,R:320,all:1,n:3\}/,'smaller shadow map on phones');
+});
+test('aufräumen 01: every element addressed by id exists in the page or is created by the game',()=>{
+ const st=[...h.matchAll(/<style[^>]*>([\s\S]*?)<\/style>/g)].map(m=>m[1]).join('').replace(/\/\*[\s\S]*?\*\//g,'').replace(/\{[^{}]*\}/g,'{}'),rest=h.replace(/<style[^>]*>[\s\S]*?<\/style>/g,'');
+ const ids=new Set([...st.matchAll(/#([A-Za-z_][\w-]*)/g)].map(m=>m[1])),has=new Set(rest.match(/[A-Za-z_][\w-]*/g));assert.deepEqual([...ids].filter(i=>!has.has(i)),[],'no style for removed elements');
+ const js=new Set([...rest.matchAll(/\$\('#([A-Za-z_]\w*)'\)\./g)].map(m=>m[1]));assert.deepEqual([...js].filter(i=>!new RegExp('id="'+i+'"|\\.id=[\'"]'+i+'[\'"]|id=\\\\?["\']'+i).test(rest)),[],'no script access to removed elements');
 });
