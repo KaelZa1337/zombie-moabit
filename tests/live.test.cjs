@@ -1175,3 +1175,9 @@ test('hud 06: accent colours, static glow only, one message zone, hit direction 
  // Warteschlange: Warnungen rücken vor, höchstens fünf warten, gleiche zählen mit
  const src=h.slice(h.indexOf('const M6={'),h.indexOf('function msg6Next(')),c={document:{},setTimeout:()=>1,clearTimeout(){},toastMs:()=>1,msg6End(){},msg6Next(){}};vm.runInNewContext(src+';this.M6=M6;this.f=msg6',c);c.M6.on={m:'x',n:1,el:{classList:{contains:()=>false}}};for(const m of ['a','b','b','c','d','e','f'])c.f(m);c.f('W','red');assert.equal(c.M6.q[0].m,'W');assert.equal(c.M6.q.length,5);assert.ok(c.M6.q.every(o=>o.n===1)||c.M6.q.find(o=>o.m==='b').n===2);
 });
+test('Grafik 09: stages, soft shadows, light chain and the cascade are wired; low and battery stay on the cheap path',()=>{
+ assert.match(h,/const G9L=\(\)=>BATLOW\|\|SWR&&!G9F\?0:/);assert.match(h,/PX9=\(\)=>G9L\(\)>0&&OPT\('film'\)/);
+ for(const f of ['c9Mask(m);','c9Paint(g);','creek9(st);','trees9(st);','plants9(st);','treeUpd9(st,ocT,ocN,cullR);','creekUpd9(st,nA,ci);','if(PP.ms)fx9(W3)','facCrack9(g,c.width'])assert.ok(h.includes(f),f);
+ assert.match(h,/float pcss9\(/);assert.match(h,/sun\.shadow\.radius=l\?/);assert.match(h,/#ifdef G9GRID/);assert.match(h,/alphaTest:\.4/);assert.match(h,/2\.\*A\*sin\(nA\)/);
+ assert.match(h,/st\.spG\.visible=!BATLOW/);assert.match(h,/haloM\.opacity=PX9\(\)\|\|BATLOW/);assert.match(h,/uG9\.value=BATLOW\?-1:G9L\(\)/);
+});
