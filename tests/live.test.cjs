@@ -868,7 +868,7 @@ test('ui 03: compass, waypoints for everyone, loading tips, rotating minimap, bu
  assert.match(h,/if\(Array\.isArray\(me\.wp\)\)s\.wp=me\.wp;/,'waypoint sent to others');
  assert.equal((h.match(/wp:Array\.isArray\(s\.wp\)&&s\.wp\.length===2/g)||[]).length,2,'waypoint read from both peer paths');
  assert.match(h,/<div id="ldTip"><\/div>/,'loading tips');
- assert.match(h,/kmp:1,mmRot:1,/,'compass on, minimap turns with the view by default (Kamera 03)');
+ assert.match(h,/kmp:1,names:1/,'compass on');assert.doesNotMatch(h,/mmE\.style\.transform/,'minimap keeps north up (Kamera 04)');
  assert.match(h,/M6\.on\.n\+\+;M6\.on\.el\.textContent=m\+' ×'\+M6\.on\.n/,'bundled toasts');assert.match(h,/function toast\(m,cls=''\)\{m=String\(m\);[^\n]*msg6\(m,cls\)\}/,'every device uses the one-message queue');
  assert.match(h,/HELP\.push\(\['🧟','Zombies kennen'/,'help pages');
 });
@@ -945,7 +945,7 @@ test('welt 05: roof paths, secret stashes, survivor tasks, fast travel', () => {
  assert.match(h,/b\.h3&&b\.h3<=150&&b\.w>30/,'roof path candidates');
  assert.match(h,/function w5Ride\(dt\)\{/,'roof ride');
  assert.match(h,/else if\(P\.rw\)w5Ride\(dt\);/,'roof ride replaces walking');
- assert.match(h,/cam3\.position\.set\(px[^;]*,ch\+RHc\+/,'camera follows onto the roof');
+ assert.match(h,/Y=FC\.up\+RHc;/,'camera follows onto the roof');
  assert.equal((h.match(/rh:clamp\(\+s\.rh\|\|0,0,200\),ab:clamp/g)||[]).length,2,'both transports read the roof height');
  assert.match(h,/me\.stash\[q\.id\]=Date\.now\(\)/,'stash cooldown per player');
  assert.match(h,/if\(T2==='goal'\)h\+=goalsH\(\)\+achH\(\);/,'survivor tasks in Ziele');assert.match(h,/h\+=sqH\(\)\+missH\(\)\+d\.q\.map\(/,'one list');
@@ -1026,7 +1026,7 @@ test('oberfläche 05: compass in minimap, collapsible goal, near labels, one goa
  assert.match(h,/data-a="optv:0">Einfach<\/button><button class="\$\{adv\?'on':''\}" data-a="optv:1">Erweitert/,'E15');assert.match(h,/if\(a==='optv'\)\{/);
  assert.match(h,/hw:hrdW&&!hrdC\?\[Math\.round\(hrdW\.x\),Math\.round\(hrdW\.y\)\]:0,/,'V3 sent to guests');assert.match(h,/if\(hrdT<=45&&!hrdPre&&!evBusy\(\)\)\{hrdPre=hordeRoute\(plPos\(\)\);/,'V3 warned ahead');assert.match(h,/const pts=hrdPre\|\|hordeRoute\(plPos\(\)\);/,'same route as announced');
  assert.match(h,/rote Rauchsäule und flackernde Fackel/,'V4');
- const opt=h.slice(h.indexOf('function optsH(){'),h.indexOf('/* ---------- Ersteinrichtung'));for(const k of ['snd','mus','eco','aim','cmp','stat','stickFix','camAuto','vib','dmgNum','kmp','mmRot','autoRl','names','pblur','zeyes','goal','hudS'])assert.equal((opt.match(new RegExp("t\\('"+k+"',",'g'))||[]).length,1,k+' exactly once');
+ const opt=h.slice(h.indexOf('function optsH(){'),h.indexOf('/* ---------- Ersteinrichtung'));for(const k of ['snd','mus','eco','aim','cmp','stat','stickFix','vib','dmgNum','kmp','autoRl','names','pblur','zeyes','goal','hudS'])assert.equal((opt.match(new RegExp("t\\('"+k+"',",'g'))||[]).length,1,k+' exactly once');
 });
 
 test('base 07: mood shown on residents, automatic party, defence explained, tiered achievements keep old unlocks',()=>{
@@ -1102,13 +1102,10 @@ test('hochformat 01 / ein-daumen 01: touch only, phones upright, guest messages 
  assert.match(h,/m\.t==='npt'\)\{[^}]*dist\(n\.x,n\.y,q\.x,q\.y\)<110/,'host checks the distance before a guest tap talks to a figure');
 });
 
-test('kamera 03 / hud 05: shoulder camera, damped yaw, view hole, noise-safe ground shader, one goal chip', () => {
- {const src=h.slice(h.indexOf('const TPC={'),h.indexOf('/* Kamera an Hindernissen')),c={camS:{yaw:0,pitch:0,dist:92},TH:{}};const [T,steer,yawTo]=vm.runInNewContext(src+';[TPC,tpSteer,yawTo]',c),q=c.camS;q.yaw=q.h=0;
-  assert.ok(T.pit>.25&&T.pit<.4&&T.dist>60&&T.dist<100,'close behind the shoulder');
-  for(const dt of [.016,.05]){q.yaw=q.h=q.v=0;let top=0;for(let i=0;i<3/dt;i++){yawTo(1.5,T.tau,dt);top=Math.max(top,q.yaw);if(Math.abs(i*dt-T.tau)<dt/2)assert.ok(q.yaw>.5&&q.yaw<1.3,'about 0.3 s behind')}assert.ok(top<=1.5+1e-9&&Math.abs(q.yaw-1.5)<.01,'no overshoot')}
-  q.yaw=q.h=0;let v=steer(.016,0,-1,1);assert.ok(v[0]>.99&&Math.abs(v[1])<1e-6,'stick up = forward');steer(.1,1,0,1);assert.ok(q.h>.2,'stick right turns right');q.yaw=q.h=0;steer(.1,-1,0,1);assert.ok(q.h<-.2);
-  q.yaw=q.h=0;v=steer(.016,0,1,1);assert.ok(v[0]<-.99&&q.bk===1&&q.yaw===0,'stick down = towards the camera, camera waits')}
- assert.match(h,/camS\.h=camS\.yaw\}else if\(TH\.l\|\|TH\.want\)/,'slow follow while the figure attacks by itself');assert.match(h,/requestPointerLock/);assert.doesNotMatch(h,/camFixed/);
+test('kamera 04 / hud 05: fixed camera, screen directions, view hole, noise-safe ground shader, one goal chip', () => {
+ {const F=vm.runInNewContext('('+h.match(/const FC=(\{[^\n]*?\});/)[1]+')');assert.ok(F.pit>=.55&&F.pit<=.65&&F.min<F.dist&&F.dist<F.max);}
+ for(const old of [/TPC\b/,/camFixed/,/requestPointerLock/,/camAuto/,/mlock/,/mmRot/,/camReset/,/function (tpSteer|camFollow|camMove|yawTo|camSnap|camHit)\b/,/OPT\('sens'\).{0,40}yaw/])assert.doesNotMatch(h,old,'old turning camera is gone: '+old);
+ assert.match(h,/cfx=started\?0:Math\.cos\(camS\.yaw\),cfy=started\?-1:/,'north is always up in the game');assert.match(h,/vOcW\.z>uOcP\.z\+1\./,'only houses south of the figure are cut open');
  assert.match(h,/const ob=m\.onBeforeCompile,ck=m\.customProgramCacheKey\(\);/,'every material keeps its own shader program');
  assert.match(h,/new T3\.MeshLambertMaterial\(\{map:gt0\}\)/,'no pow(0,0) on the ground');assert.match(h,/rebuildBase\(\);occScan\(st\.baseG\)/,'base buildings get the view hole too');
  assert.match(h,/function jumpStart\(\)\{if\(COARSE\|\|/);assert.match(h,/function goal5\(\)/);assert.match(h,/function toastMs\(m,cls\)\{return Math\.min\(3000/,'short toasts');
@@ -1124,7 +1121,7 @@ test('base alarm: host decides stage and side, guests take it from the net, one 
 });
 test('deckung 01: cover direction, reduced ranged damage only from beyond the cover, sliding stops at the edge',()=>{
  const src=h.slice(h.indexOf('let uiCov=false;const COV='),h.indexOf('/* Haltung: mit der Schulter'));
- const MW=100,MH=100,MC=4,c={Math,MW,MH,MC,COVM:new Uint8Array(MW*MH),BX:9e3,BY:9e3,BH:263,base:{traps:[]},baseDecor:[],wallSolid:()=>false,isUG:()=>false,isCl:()=>false,RAIDT:{},zs:[],me:{covH:1},toast:()=>{},inp:{},TH:{},camS:{yaw:-Math.PI/2},dist:(a,b,x,y)=>Math.hypot(a-x,b-y),clamp:(v,a,b)=>Math.min(b,Math.max(a,v)),angD:(a,b)=>Math.abs(Math.atan2(Math.sin(a-b),Math.cos(a-b))),P:{x:200,y:220,mv:0,dead:0}};
+ const MW=100,MH=100,MC=4,c={Math,MW,MH,MC,COVM:new Uint8Array(MW*MH),BX:9e3,BY:9e3,BH:263,base:{traps:[]},baseDecor:[],wallSolid:()=>false,isUG:()=>false,isCl:()=>false,RAIDT:{},zs:[],me:{covH:1},toast:()=>{},inp:{},TH:{},dist:(a,b,x,y)=>Math.hypot(a-x,b-y),clamp:(v,a,b)=>Math.min(b,Math.max(a,v)),angD:(a,b)=>Math.abs(Math.atan2(Math.sin(a-b),Math.cos(a-b))),P:{x:200,y:220,mv:0,dead:0}};
  vm.runInNewContext(src+';this.api={COV,covBox,covAt,covF,covUpd,covSlide}',c);const A=c.api,P=c.P;A.covBox(200,196,0,42,18);
  const a=A.covAt(200,220);assert.ok(Math.abs(a+Math.PI/2)<.2,'cover lies north');assert.equal(A.covAt(200,280),null,'too far away');
  const q={x:200,y:220,cv:true};assert.equal(A.covF(q,200,50),.35);assert.equal(A.covF(q,200,380),1,'from behind: full damage');assert.equal(A.covF({...q,cv:false},200,50),1);assert.equal(A.covF({x:200,y:280,cv:true},200,50),1,'the host checks the place itself');
@@ -1132,7 +1129,7 @@ test('deckung 01: cover direction, reduced ranged damage only from beyond the co
  run(2);assert.ok(!P.cov,'no threat, no cover');
  c.zs.push({x:200,y:80,type:'spitter',rise:1});run(.1,0,-1);run(.2);assert.ok(!P.cov);run(.4);assert.ok(P.cov,'ducks after a short stop');
  assert.ok(A.covSlide(1,0)[0]>.9,'slides to the right along the car');for(let i=0;i<200;i++){A.covUpd(.02,1,0,1);const v=P.cov&&A.covSlide(1,0);if(v){P.x+=v[0]*2;P.y+=v[1]*2}}assert.ok(P.cov&&P.x>210&&P.x<245,'glides to the edge and stays there: '+P.x);assert.equal(A.covF({x:P.x,y:P.y,cv:true},200,80),.35,'still protected at the edge');
- run(.04,0,-1);assert.ok(!P.cov,'forward leaves the cover');P.x=200;P.y=220;run(.6);assert.ok(P.cov);c.zs[0].dead=1;run(2.5);assert.ok(!P.cov,'stands up when the threat is gone');
+ run(.04,0,-1);assert.ok(!P.cov,'straight at it leaves the cover');P.x=200;P.y=220;run(.6);assert.ok(P.cov);c.zs[0].dead=1;run(2.5);assert.ok(!P.cov,'stands up when the threat is gone');
  c.zs[0]={x:200,y:300,type:'walker',aggro:5,rise:1};run(1);assert.ok(!P.cov,'a zombie on the open side: no cover');
  assert.match(h,/cr:P\.cr\?1:0,cv:P\.cov\?1:0,ca:/);assert.equal((h.match(/cv:s\.cv===1,covA:/g)||[]).length,2,'both receivers read the pose');
  assert.match(h,/const danger=TH\.a\|\|P\.cov\|\|/,'no auto loot in cover');
