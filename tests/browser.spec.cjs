@@ -552,3 +552,20 @@ test('one thumb: floating stick, sprint, auto attack while running, weapon choic
  await expect.poll(()=>page.evaluate(()=>{const d=__zdbg();return d.me.hun>60&&d.me.thi>60}),{timeout:15000}).toBe(true);
  expect(g.errors).toEqual([]);await g.context.close();
 });
+test('grafik 09: cascade and footbridge, fractal trees with cut-out leaves, cracked ground, soft shadows, light chain without shader errors, battery mode stays cheap',async({browser})=>{
+ test.setTimeout(240000);
+ for(const full of [false,true]){const o=full?{viewport:{width:640,height:360}}:{viewport:{width:390,height:844},isMobile:true,hasTouch:true},context=await browser.newContext(o),page=await context.newPage(),errors=[];await context.route(/supabase\.co/,r=>r.abort());page.on('pageerror',e=>errors.push(e.message));page.on('console',m=>{if(/THREE\.WebGLProgram|GL_INVALID|Shader Error|incomplete/i.test(m.text()))errors.push(m.text().slice(0,400))});
+  await page.addInitScript(f=>{for(const k of ['za_help','za_setup','za_dbg'])localStorage.setItem(k,'1');if(f)localStorage.setItem('za_fx9','1');localStorage.setItem('za_devopt',JSON.stringify(f?{q:2,film:1,sh:2}:{q:0}))},full);
+  await page.goto('http://127.0.0.1:8765/',{waitUntil:'domcontentloaded'});await page.locator('#goSolo').click({timeout:60000});await page.locator('#slotP [data-s="new"]').click();await page.waitForFunction(()=>document.body.classList.contains('ingame'),null,{timeout:60000});
+  await page.evaluate(()=>{setInterval(()=>{const d=__zdbg();d.P.hp=1e6;d.dbgSet('hrdT',1e9);for(const z of d.zs)z.dead=1;if(window.__at){d.P.x=__at[0];d.P.y=__at[1];d.camS.yaw=d.camS.h=-2}},40)});
+  // Ort: Wasser und Fels sperren, der Steg ist begehbar und für Zombies erreichbar; wer im Wasser steht, kommt ans Ufer
+  const w=await page.evaluate(()=>{const d=__zdbg(),k=d.C9.dk,c=Math.cos(k.a),n=Math.sin(k.a),walk=[];for(let u=-k.hl-14;u<=k.hl+14;u+=4)walk.push(d.freeC(k.x+c*u,k.y+n*u,10));const p=d.C9.pts[24],o={x:p.x,y:p.y};return{walk:walk.every(Boolean),wet:d.C9.pts.filter(q=>!d.C9.inDeck(q.x,q.y,5)).every(q=>d.blk(q.x,q.y)),rail:d.blk(k.x-n*k.hw,k.y+c*k.hw),out:d.c9Out(o)&&d.freeC(o.x,o.y,9),base:d.C9.pts.concat(d.C9.rocks).every(q=>Math.max(Math.abs(q.x-d.BX),Math.abs(q.y-d.BY))>d.world().BHM+24&&!d.blds.some(b=>q.x>b.x-6&&q.x<b.x+b.w+6&&q.y>b.y-6&&q.y<b.y+b.h+6)),trees:d.g5N.tree9,c9:d.g5N.c9}});
+  expect(w).toMatchObject({walk:true,wet:true,rail:true,out:true,base:true});expect(w.trees.lv).toBe(5);expect(w.trees.br).toBeGreaterThan(60);expect(w.c9.lp).toBe(4);
+  await page.evaluate(()=>{{const k=__zdbg().C9.dk;window.__at=[k.x+Math.cos(k.a)*60,k.y+Math.sin(k.a)*60]}});await expect.poll(()=>page.evaluate(()=>{const s=__zdbg().W3;return !!s.c9G&&s.c9G.visible&&s.spG.visible&&s.wtU.tm.value>0}),{timeout:60000}).toBe(true);
+  const s=await page.evaluate(()=>{const d=__zdbg(),s=d.W3;let n=0;for(const k of s.tr9)for(const q of k)n+=q.bark.count;return{lv:d.G9L(),px:d.PX9(),n,cut:s.lfM.alphaTest>0,grid:!!(s.gr9&&s.gr9.visible),flat:s.gr.visible,bump:!!s.facM.bumpMap,chain:!!d.Q9&&d.Q9.b.length}});
+  expect(s).toMatchObject(full?{lv:2,px:1,cut:true,grid:true,flat:false,bump:true,chain:5}:{lv:0,px:0,cut:true,grid:false,flat:true,bump:false,chain:false});expect(s.n).toBeGreaterThan(5);
+  // Nacht: Laternen am Steg leuchten; mit Lichtkette überstrahlt (HDR), auf Niedrig als weicher Lichthof
+  await page.evaluate(()=>{const d=__zdbg();d.dbgSet('coreHp',1e6);d.dbgSet('toSpawn',50);d.dbgSet('phase','night')});
+  await expect.poll(()=>page.evaluate(f=>{const s=__zdbg().W3;return f?s.lnM.color.r>1.5:s.halo.visible&&s.haloM.opacity>.1},full),{timeout:60000}).toBe(true);
+  expect(errors).toEqual([]);await context.close()}
+});

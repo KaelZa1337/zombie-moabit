@@ -518,7 +518,8 @@ const poll = (fn,timeout=20000) => expect.poll(fn,{timeout,intervals:[50]});
   await guest.evaluate(()=>{const d=__zdbg();d.P.sit=null;d.me.eq.v=null});
   console.log('Host sees the guest look, combat vest details and sitting pose; guest dog bark counter '+bk0+'.');
   // 3as. Grafik 05: Rauchquellen, Polizeisperren, Moos/Efeu und kaputte Laternen sind bei Host und Gast gleich; ein Blitz erscheint auch beim Gast.
-  const g5=async pg=>pg.evaluate(()=>{const d=__zdbg(),s=d.W3;return JSON.stringify({sm:(s.smS||[]).map(q=>Math.round(q.x)+','+Math.round(q.y)),pol:d.g5N.pol,moss:d.g5N.moss,off:d.lamps.filter(l=>!l.on).map(l=>Math.round(l.x)).join(','),fade:!!document.querySelector('#inFade')})});
+  const g5=async pg=>pg.evaluate(()=>{const d=__zdbg(),s=d.W3;return JSON.stringify({sm:(s.smS||[]).map(q=>Math.round(q.x)+','+Math.round(q.y)),pol:d.g5N.pol,moss:d.g5N.moss,off:d.lamps.filter(l=>!l.on).map(l=>Math.round(l.x)).join(','),fade:!!document.querySelector('#inFade'),c9:[d.g5N.c9,d.g5N.fern,d.g5N.tree9,d.blk(d.C9.pts[24].x,d.C9.pts[24].y),d.freeC(d.C9.dk.x,d.C9.dk.y,10),d.C9.rocks.length],tr:d.trees.map(t=>[Math.round(t.x),Math.round(t.y),t.kind,t.vr,t.dead,t.sc.toFixed(2)].join()).join(';')})});
+  assert.equal(await host.evaluate(()=>__zdbg().g5N.c9.lp),4,'cascade with four lanterns exists at the host');
   const g5h=await g5(host);await guest.bringToFront();const g5g=await g5(guest);
   assert.equal(g5g,g5h,'same smoke, barricades, moss and lamps for host and guest');
   await guest.evaluate(()=>{const d=__zdbg();d.boltQ.push({t:d.gt,x:d.P.x+50,y:d.P.y-100})});
@@ -763,7 +764,8 @@ const poll = (fn,timeout=20000) => expect.poll(fn,{timeout,intervals:[50]});
    assert.ok(ha.length>=2,'army roadblocks exist at the host');assert.deepEqual(ga,ha,'guest sees the same army roadblocks');
    await host.bringToFront();
    await host.evaluate(()=>{const d=__zdbg();d.tmSet({id:991,k:'rescue',x:d.P.x+900,y:d.P.y,bx:d.P.x+880,by:d.P.y+40,ba:1.571,r:120,nm:'Testrettung',st:0,p:0,g:0,ph:'bar',bp:0})});
-   {let ok2=false;const t1=Date.now();while(Date.now()-t1<75000){/* langsame Rechner: mehr Zeit; ein vom Spiel ersetzter Auftrag wird erneut gesetzt */await host.bringToFront();await host.evaluate(()=>{const d=__zdbg();if(!d.TM||d.TM.id!==991)d.tmSet({id:991,k:'rescue',x:d.P.x+900,y:d.P.y,bx:d.P.x+880,by:d.P.y+40,ba:1.571,r:120,nm:'Testrettung',st:0,p:0,g:0,ph:'bar',bp:0})});await host.waitForTimeout(500);await guest.bringToFront();await guest.waitForTimeout(700);ok2=await guest.evaluate(()=>{const M=__zdbg().TM;return !!M&&M.id===991&&Number.isFinite(M.bx)&&Number.isFinite(M.ba)});if(ok2)break}
+   const run1=async p=>{/* statt fester Wartezeit: das Spiel dieser Seite muss 0,7 s weiter sein, sonst wurde nichts gesendet oder gelesen */const g0=await p.evaluate(()=>__zdbg().gt);await p.waitForFunction(g=>__zdbg().gt>g+.7,g0,{timeout:20000}).catch(()=>{})};
+   {let ok2=false;const t1=Date.now();while(Date.now()-t1<75000){/* langsame Rechner: mehr Zeit; ein vom Spiel ersetzter Auftrag wird erneut gesetzt */await host.bringToFront();await host.evaluate(()=>{const d=__zdbg();if(!d.TM||d.TM.id!==991)d.tmSet({id:991,k:'rescue',x:d.P.x+900,y:d.P.y,bx:d.P.x+880,by:d.P.y+40,ba:1.571,r:120,nm:'Testrettung',st:0,p:0,g:0,ph:'bar',bp:0})});await run1(host);await guest.bringToFront();await run1(guest);ok2=await guest.evaluate(()=>{const M=__zdbg().TM;return !!M&&M.id===991&&Number.isFinite(M.bx)&&Number.isFinite(M.ba)});if(ok2)break}
     assert.ok(ok2,'guest receives the rescue barricade door position')}
    await host.bringToFront();await host.evaluate(()=>__zdbg().tmSet(null));
    await guest.bringToFront();
