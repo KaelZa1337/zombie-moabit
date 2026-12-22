@@ -394,6 +394,19 @@ test('base alarm: three stages with one edge layer, chip with side, banner, redu
  await page.evaluate(()=>__W(1,null));await expect.poll(async()=>{const r=await v();return[r.s,r.c,r.o].join()},{timeout:20000}).toBe('0,none,0');expect(await page.evaluate(()=>__T.some(t=>/^Base gesichert/.test(t)))).toBe(true);
  expect(g.errors).toEqual([]);await g.context.close();
 });
+test('deaths: the zombie itself falls over by direction and weapon and stays as the corpse, then rises again',async({browser})=>{
+ test.setTimeout(180000);const g=await phoneGame(browser,{width:390,height:844}),{page}=g;await clean(page);
+ /* freie Straße außerhalb der Base (drinnen schiebt das Spiel Zombies vor die Mauer) */expect(await page.evaluate(()=>{const d=__zdbg();for(let y=200;y<d.BY*2;y+=40)for(let x=200;x<d.BX*2;x+=40){if(Math.max(Math.abs(x-d.BX),Math.abs(y-d.BY))<d.BHM+250)continue;let ok=1;for(let i=-3;i<=3&&ok;i++)for(let j=-3;j<=3;j++)if(!d.freeC(x+i*45,y+j*45,16)){ok=0;break}if(ok){d.P.x=x;d.P.y=y;d.P.vx=d.P.vy=0;return true}}return false})).toBe(true);
+ const kill=(hk,s)=>page.evaluate(([hk,s])=>{const d=__zdbg();for(const z of d.zs)z.dead=1;d.P.hp=1e6;d.me.opt={...(d.me.opt||{}),aatk:0};let a=d.camS.yaw;for(let i=0;i<24&&![40,70,100,130].every(k=>d.freeC(d.P.x+Math.cos(a)*k,d.P.y+Math.sin(a)*k,14));i++)a+=.26;d.camS.yaw=d.camS.h=a;const z=d.mkZ('walker',d.P.x+Math.cos(a)*70,d.P.y+Math.sin(a)*70,1,false);z.rise=1;z.sp=0;z.hp=z.max=10;{const w=s>0?a+Math.PI:a;Object.defineProperty(z,'dir',{get:()=>w,set(){}})}d.zs.push(z);window.__k=[z,a,hk]},[hk,s]);
+ const go=()=>page.evaluate(()=>{const d=__zdbg(),[z,a,hk]=window.__k;window.__f=d.st().figs.get('z'+z.id);d.setHK(hk);d.hurtZ(z,1e6,true,Math.cos(a),Math.sin(a));const c=d.corpses[d.corpses.length-1];window.__c=c;return{fig:!!window.__f,fd:c.fd,go:Math.hypot(c.x-c.sx,c.y-c.sy)}});
+ const seen=()=>expect.poll(()=>page.evaluate(()=>!!__zdbg().st().figs.get('z'+window.__k[0].id)),{timeout:15000}).toBe(true);
+ await kill('s',1);await seen();const s=await go();expect(s.fig).toBe(true);expect(s.fd).toBe(5);expect(s.go).toBeGreaterThan(25);
+ await expect.poll(()=>page.evaluate(()=>window.__c.t>1&&__zdbg().st().figs.get(window.__c.ck)===window.__f&&Math.abs(window.__f.rotation.z)>1.4&&Math.hypot(window.__f.position.x-window.__c.x,window.__f.position.z-window.__c.y)<1),{timeout:15000}).toBe(true);
+ await kill('k',1);await seen();const k=await go();expect([4,6]).toContain(k.fd);expect(k.go).toBeLessThan(2);
+ await kill('p',-1);await seen();expect([0,4]).toContain((await go()).fd);
+ await page.evaluate(()=>{window.__c.rz=window.__c.t+.3});await expect.poll(()=>page.evaluate(()=>window.__c.t>=90&&__zdbg().zs.some(z=>!z.dead&&z.again&&Math.hypot(z.x-window.__c.x,z.y-window.__c.y)<60)),{timeout:15000}).toBe(true);
+ expect(g.errors).toEqual([]);await g.context.close();
+});
 test('report a problem: form from menu and settings, kept offline and sent later, own errors grouped and capped, admin tabs',async({browser})=>{
  test.setTimeout(240000);const got=[];let up=false;const hd={'access-control-allow-origin':'*','access-control-allow-headers':'*','access-control-allow-methods':'*'};
  const context=await browser.newContext({viewport:{width:360,height:640},isMobile:true,hasTouch:true});

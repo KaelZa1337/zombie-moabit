@@ -525,8 +525,8 @@ test('figures 01: realistic proportions, tapered limbs and hands with fingers fo
 test('animations 03: hit zones, articulated deaths and crawling zombies after leg injuries',()=>{
  assert.match(h,/u\.hZ=q<\.22\?1:q<\.42\?2:0/,'head, leg or torso hit zone');
  assert.match(h,/if\(u\.hZ===1\)\{u\.head\.rotation\.z-=f\*1\.1\*r/,'head snaps back');
- assert.match(h,/function deathPose\(u,c,fd,tb,fa\)\{/);assert.match(h,/deathPose\(f\.userData,c,fd,tb,fa\);/);
- assert.match(h,/c\.t>9\?-\(c\.t-9\)\*6/,'bodies stay a while before sinking');
+ assert.match(h,/function deathPose\(u,c,fd,kn,fa\)\{/);assert.match(h,/deathPose\(f\.userData,c,fd,kn,fa\);/);
+ assert.match(h,/c\.t>9\?h\*sc-\(c\.t-9\)\*6/,'bodies stay a while before sinking');
  assert.match(h,/const CRAWLZ=\['walker','runner','cop'\];/);assert.match(h,/z\.hp-d<z\.max\*\.35&&rHash\(z\.id\+\.71,Math\.round\(z\.hp\)\)<\.3\)\{z\.crawl=1/,'host decides crawling');
  assert.match(h,/\(q\.crawl\?256:0\)/,'crawl flag goes to guests');assert.match(h,/if\(f&256&&!z\.crawl\)\{z\.crawl=1/);
  assert.match(h,/if\(z\.crawl\)sp\*=\.42;/,'crawlers are slower');
@@ -1147,4 +1147,15 @@ test('rückmeldung 01: table is insert-only for players, admin reads, deletes an
  const r=f('Fehler bei max@example.org in https://example.org/zm/index.html?raum=ABC12:12:34 Raum ABC12 Geraet 0f8fad5b-d9cb-469f-a165-70867728950e',500);
  for(const x of ['max@','example.org','ABC12','0f8fad5b'])assert.ok(!r.includes(x),x+' in '+r);assert.equal(f('x'.repeat(20),10).length,10);
  assert.match(h,/za_dbg'\)\|\|navigator\.webdriver\)&&!window\.__STAT\)return false\}catch\(e\)\{return false\}return typeof fetch==='function'\}\nfunction rmPut/,'tests never reach the real address');
+});
+test('treffer 03: death depends on hit direction and weapon, stops at walls, guests replay the choice of the host',()=>{
+ const src=h.slice(h.indexOf('let HK=null;'),h.indexOf('function hurtZ(z,d,fromP,kx,ky){'));let wall=1e9;const A=vm.runInNewContext(src+';({deathKind,deathEnd,hkOf})',{Math,freeC:x=>x<wall,hitBase:()=>false});
+ const z={type:'walker',x:100,y:100,dir:0},k=(w,kx,ky,q=.1,o=z)=>A.deathKind(o,w,kx,ky,q);
+ assert.equal(k('p',-1,0).fd,1,'shot from the front: backwards');assert.ok(Math.abs(Math.cos(k('p',-1,0).d)-1)<1e-9,'keeps facing the shooter');assert.equal(k('p',-1,0,.9).fd,4,'or down on the knees');
+ assert.equal(k('p',1,0).fd,0,'shot in the back: forwards');assert.equal(k('p',0,1).fd,2);assert.equal(k('p',0,-1).fd,3);
+ for(const w of ['s','b','e']){assert.equal(k(w,-1,0).fd,5);assert.ok(k(w,-1,0).f>k('p',-1,0).f,'heavy hits throw further')}assert.equal(k('k',-1,0).fd,6,'knife: slumps down');assert.equal(k('k',-1,0).f,0);
+ assert.equal(k('p',-1,0,.1,{...z,crawl:1}).fd,7);assert.ok(k('s',-1,0,.1,{...z,type:'boss'}).f<5,'bosses are too heavy');assert.ok([4,6].includes(k(null,null,null).fd));
+ assert.deepEqual([...A.deathEnd(z,{f:42},1,0)],[142,100]);wall=120;assert.ok(A.deathEnd(z,{f:42},1,0)[0]<120,'stops at the wall');
+ assert.equal(A.hkOf({ty:'r',g:'shotgun'}),'s');assert.equal(A.hkOf({ty:'m',g:'knife',r:.3,d:8}),'k');assert.equal(A.hkOf({ty:'m',g:'shovel',r:.7,d:18}),'b');
+ assert.match(h,/bs:z\.type==='boss'\?1:0,dk:z\.dk\}/,'host sends pose, facing and place');assert.match(h,/z\.dk=Array\.isArray\(m\.dk\)&&m\.dk\.length===4/);assert.match(h,/HK=HKS\.includes\(m\.hk\)\?m\.hk:'m'/,'guest weapon counts');
 });
