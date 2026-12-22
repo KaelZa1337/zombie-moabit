@@ -697,7 +697,7 @@ test('tech 01: faster load, solo pause, battery saver, no unused code',()=>{
  assert.match(h,/if\(started\)\{if\(!soloPause\(\)\)update\(dt\)\}/,'S20 the world stops');
  assert.match(h,/if\(d>0&&base&&base\.nightAt\)base\.nightAt\+=d/,'S20 night is postponed by the pause');
  assert.match(h,/BATLOW=!b\.charging&&b\.level<\.2\?1:0/,'R18 low battery detected');
- assert.match(h,/const OPT=k=>\{if\(k==='eco'&&BATLOW\)return 1;if\(\(k==='film'\|\|k==='sh'\)&&BATLOW\)return 0;return OPT0\(k\)\};/,'R18 battery saver also drops film grain and shadows');
+ assert.match(h,/const OPT=k=>\{if\(k==='hand'\)return H2\(\)\?1:0;if\(k==='eco'&&BATLOW\)return 1;if\(\(k==='film'\|\|k==='sh'\)&&BATLOW\)return 0;return OPT0\(k\)\};/,'R18 battery saver also drops film grain and shadows');
  for(const f of ['drawBox','drawBoat','faceTex','drawBShadow','cLeaf'])assert.doesNotMatch(h,new RegExp('function '+f+'\\('),'R26 unused '+f+' removed');
  assert.equal(fs.existsSync('docs/ERGEBNISBERICHT-2026-12-05.md'),false,'R24 old report merged');
 });
@@ -998,7 +998,7 @@ test('schwierigkeit 01: per save, host decides, changes zombie strength and aim 
 test('bewegung & kampf 07: sprint with stamina and noise, knife combo, Zähigkeit',()=>{
  assert.match(h,/vit:\{n:'Zähigkeit',d:'\+12 Max-HP'/,'renamed, same values and key');assert.doesNotMatch(h,/n:'Ausdauer',d:'\+12/);
  assert.match(h,/const sp=st\.spd\*\(P\.spr\?1\.45:\.85\)\*/,'walk 15 % slower, sprint faster');assert.match(h,/P\.sta=Math\.max\(0,P\.sta-dt\*18\)/);assert.match(h,/makeNoise\(P\.x,P\.y,240,1\)/,'sprinting is loud');
- assert.match(h,/K\[KB\('sprint'\)\]\|\|\(COARSE&&joy>=\.96\)/,'shift on PC, joystick edge on phones');assert.match(h,/sprint:'shift'[,}]/);
+ assert.match(h,/K\[KB\('sprint'\)\]\|\|\(H2\(\)\?inp\.spr:COARSE&&joy>=\.96\)/,'shift on PC, joystick edge on phones, button in two-handed mode');assert.match(h,/sprint:'shift'[,}]/);
  assert.ok(128*.85>102,'walking still outpaces an average runner');assert.ok(128*1.45>122*1.1,'sprint escapes even the fastest biker');
  assert.match(h,/P\.cmb=kn&&gt-\(P\.cmbT\?\?-9\)<st\.rate\+\.55\?\(P\.cmb%3\)\+1:1;/,'pause resets the combo');assert.match(h,/meleeSwing\(\{\.\.\.st,dmg:st\.dmg\*1\.8\},wd,1\.5\)/,'third hit stronger');
  assert.match(h,/spr:P\.spr\?1:0,k3:P\.cmb===3&&P\.swing>0\?1:0,/,'sent to others');assert.equal((h.match(/spr:s\.spr===1,k3:s\.k3===1,/g)||[]).length,2,'both receivers read it');assert.match(h,/const WU=o\.k3\?K\.wu3:K\.wup,TH=o\.k3\?K\.th3:K\.thr;/,'own animation')});
@@ -1095,17 +1095,25 @@ test('hochformat 01 / ein-daumen 01: touch only, phones upright, guest messages 
  assert.match(h,/Handy hochkant halten/);assert.doesNotMatch(h,/Handy quer halten/);
  assert.equal(JSON.parse(fs.readFileSync('manifest.webmanifest','utf8')).orientation,'any','tablets may choose, phones are locked in code');
  assert.match(h,/;\{thumbUpd\(dt,m\);const g=thGo\(dt,m\)/,'automation runs on every device since Desktop 01');assert.match(h,/if\(inp\.mA\)\{TH\.hand=gt\+\.6;/,'mouse and attack key go first');
- assert.match(h,/stickFix:COARSE\?0:1/);assert.match(h,/aatk:1,aloot:1,aeat:1/,'automation and auto food are on by default');
+ assert.match(h,/stickFix:COARSE\?0:1/);assert.match(h,/aatk:1,aloot:1,hand:0,aatk2:0,aloot2:0,aeat:1/,'automation and auto food are on by default, one-handed is the default, off in two-handed mode');
  assert.match(h,/m\.t==='npt'\)\{[^}]*dist\(n\.x,n\.y,q\.x,q\.y\)<110/,'host checks the distance before a guest tap talks to a figure');
 });
 
-test('kamera 04 / hud 05: fixed camera, screen directions, view hole, noise-safe ground shader, one goal chip', () => {
+test('kamera 04/05 / hud 05: camera turns only by hand, screen directions, view hole, noise-safe ground shader, one goal chip', () => {
  {const F=vm.runInNewContext('('+h.match(/const FC=(\{[^\n]*?\});/)[1]+')');assert.ok(F.pit>=.55&&F.pit<=.65&&F.min<F.dist&&F.dist<F.max);}
- for(const old of [/TPC\b/,/camFixed/,/requestPointerLock/,/camAuto/,/mlock/,/mmRot/,/camReset/,/function (tpSteer|camFollow|camMove|yawTo|camSnap|camHit)\b/,/OPT\('sens'\).{0,40}yaw/])assert.doesNotMatch(h,old,'old turning camera is gone: '+old);
- assert.match(h,/cfx=started\?0:Math\.cos\(camS\.yaw\),cfy=started\?-1:/,'north is always up in the game');assert.match(h,/vOcW\.z>uOcP\.z\+1\./,'only houses south of the figure are cut open');
+ for(const old of [/TPC\b/,/camFixed/,/requestPointerLock/,/camAuto/,/mlock/,/mmRot/,/camReset/,/function (tpSteer|camFollow|yawTo|camSnap|camHit)\b/])assert.doesNotMatch(h,old,'old turning camera is gone: '+old);
+ {/* gedreht wird nur durch Wischen, Tasten, Auslaufen und das Zurückdrehen: ohne Eingabe bleibt der Winkel exakt stehen, auch beim Laufen */
+  const a=h.indexOf('function camTurn('),src=h.slice(a,h.indexOf('\n}',h.indexOf('function camMove(',a))>0?h.indexOf('\n',h.indexOf('function camMove(',a)):a);
+  const c=vm.runInNewContext('const CNO=-Math.PI/2,camS={yaw:CNO,v:0,to:null,drag:0},camR=()=>camS.yaw-CNO,started=true,P={dead:0},inp={keys:{}},KB=k=>k,sfx=()=>{};'+src+';({camS,P,inp,camUpd,camMove,camNorth,camTurn})',{Math});
+  c.inp.mx=1;for(let i=0;i<200;i++){c.P.dir=i;c.camUpd(.05)}assert.equal(c.camS.yaw,-Math.PI/2,'no automatic turning');
+  let m=c.camMove(0,-1);assert.ok(m[0]===0&&m[1]===-1,'north: up is north');c.camTurn(Math.PI/2);m=c.camMove(0,-1);assert.ok(Math.abs(m[0]-1)<1e-9&&Math.abs(m[1])<1e-9,'turned right: up is east');m=c.camMove(1,0);assert.ok(Math.abs(m[1]-1)<1e-9,'right is south');
+  c.camS.v=2;const y0=c.camS.yaw;for(let i=0;i<60;i++)c.camUpd(1/30);const run=c.camS.yaw-y0;assert.ok(run>.05&&run<.4,'short run-out: '+run);assert.equal(c.camS.v,0);const y1=c.camS.yaw;for(let i=0;i<60;i++)c.camUpd(1/30);assert.equal(c.camS.yaw,y1,'then it stays');
+  c.camNorth();for(let i=0;i<60;i++)c.camUpd(1/30);assert.equal(c.camS.yaw,-Math.PI/2,'back to north')}
+ assert.equal((h.match(/camS\.yaw=/g)||[]).length,3,'only camTurn, camUpd (north) and the game start set the angle');
+ assert.match(h,/dot\(vOcW\.xz-uOcP\.xz,normalize\(uOcC\.xz-uOcP\.xz\)\)>1\./,'only houses between figure and camera are cut open');
  assert.match(h,/const ob=m\.onBeforeCompile,ck=m\.customProgramCacheKey\(\);/,'every material keeps its own shader program');
  assert.match(h,/new T3\.MeshLambertMaterial\(\{map:gt0\}\)/,'no pow(0,0) on the ground');assert.match(h,/rebuildBase\(\);occScan\(st\.baseG\)/,'base buildings get the view hole too');
- assert.match(h,/function jumpStart\(\)\{if\(COARSE\|\|/);assert.match(h,/function goal5\(\)/);assert.match(h,/function toastMs\(m,cls\)\{return Math\.min\(3000/,'short toasts');
+ assert.match(h,/function jumpStart\(ok\)\{if\(COARSE&&!ok\|\|/);assert.match(h,/function goal5\(\)/);assert.match(h,/function toastMs\(m,cls\)\{return Math\.min\(3000/,'short toasts');
 });
 
 test('base alarm: host decides stage and side, guests take it from the net, one layer without CSS animation', () => {
