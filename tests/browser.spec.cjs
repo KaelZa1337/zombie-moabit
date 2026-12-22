@@ -338,25 +338,43 @@ test('phones play upright: HUD keeps the joystick half free on three sizes, menu
  await expect(tp.locator('body')).toHaveClass(/\bpt\b/,{timeout:60000});await expect(tp.locator('#rot')).toBeHidden();
  await tp.setViewportSize({width:1180,height:820});await expect(tp.locator('body')).not.toHaveClass(/\bpt\b/);await expect(tp.locator('#rot')).toBeHidden();await t.close();
 });
-test('fixed phone camera: north up, stick equals screen direction, figure stays inside, no drag or jump, walls in front fade',async({browser})=>{
+test('shoulder camera: behind the figure, stick up = forward, sideways swings softly, down turns around, no wall in the way, map turns along',async({browser})=>{
  test.setTimeout(300000);
  const g=await phoneGame(browser,{width:390,height:844}),{page,touch}=g,X=195,Y=640;
- const o=await page.evaluate(()=>{const d=__zdbg();setInterval(()=>{for(const z of d.zs)z.dead=1;d.P.hp=1e6},40);for(let r=d.BH+220;r<1500;r+=30)for(let q=0;q<48;q++){const x=d.BX+Math.cos(q*.1309)*r,y=d.BY+Math.sin(q*.1309)*r;let ok=true;for(let k=-110;k<=110&&ok;k+=10)if(!d.freeC(x+k,y,14)||!d.freeC(x,y+k,14))ok=false;if(ok)return[x,y]}return null});expect(o).not.toBe(null);
- await page.evaluate(()=>{window.__f=[];const q=()=>{const d=__zdbg(),a=d.proj3(d.P.x,14,d.P.y);__f.push([a[0]/innerWidth,a[1]/innerHeight,d.camS.yaw,d.camS.pitch,d.camS.dist]);requestAnimationFrame(q)};q()});
- for(const [n,dx,dy] of [['up',0,-45],['right',45,0],['down',0,45],['left',-45,0]]){
-  await page.evaluate(o=>{const d=__zdbg();d.P.x=o[0];d.P.y=o[1];d.P.vx=d.P.vy=0;d.P.dir=1},o);await page.waitForTimeout(900);await page.evaluate(()=>{__f.length=0});
-  const s0=await page.evaluate(o=>__zdbg().proj3(o[0],0,o[1]).slice(0,2),o);
-  await touch('touchStart',X,Y);await touch('touchMove',X+dx,Y+dy);await expect.poll(()=>page.evaluate(o=>Math.hypot(__zdbg().P.x-o[0],__zdbg().P.y-o[1]),o),{intervals:[40]}).toBeGreaterThan(70);
-  const r=await page.evaluate(o=>{const d=__zdbg(),mm=k=>[Math.min(...__f.map(f=>f[k])),Math.max(...__f.map(f=>f[k]))];return{x:mm(0),y:mm(1),yaw:mm(2),pit:mm(3),dist:mm(4),dx:d.P.x-o[0],dy:d.P.y-o[1]}},o);await touch('touchEnd');
-  expect(Math.sign(Math.round((dx?r.dx:r.dy)/20)),n).toBe(Math.sign(dx||dy));expect(Math.abs(dx?r.dy:r.dx),n).toBeLessThan(35);
-  for(const k of ['yaw','pit','dist'])expect(r[k][1]-r[k][0],n+' '+k).toBeLessThan(1e-6);expect(r.yaw[0]).toBeCloseTo(-Math.PI/2,5);expect(r.pit[0]*180/Math.PI).toBeGreaterThanOrEqual(55);expect(r.pit[0]*180/Math.PI).toBeLessThanOrEqual(60);
-  expect(r.x[0],n).toBeGreaterThan(.33);expect(r.x[1],n).toBeLessThan(.67);expect(r.y[0],n).toBeGreaterThan(.4);expect(r.y[1],n).toBeLessThan(.7);expect(s0[0]).toBeGreaterThan(0)}
+ const o=await page.evaluate(()=>{const d=__zdbg();d.me.opt={...(d.me.opt||{}),aloot:0};setInterval(()=>{for(const z of d.zs)if(!z.keep)z.dead=1;d.P.hp=1e6},40);for(let r=d.BH+220;r<1500;r+=30)for(let q=0;q<48;q++){const x=d.BX+Math.cos(q*.1309)*r,y=d.BY+Math.sin(q*.1309)*r;let ok=true;for(let a=0;a<12&&ok;a++)for(let k=20;k<=140&&ok;k+=20)if(!d.freeC(x+Math.cos(a*.5236)*k,y+Math.sin(a*.5236)*k,14))ok=false;if(ok)return[x,y]}return null});expect(o).not.toBe(null);
+ await page.evaluate(()=>{window.__f=[];const q=()=>{const d=__zdbg(),a=d.proj3(d.P.x,18,d.P.y);__f.push([a[0]/innerWidth,a[1]/innerHeight,d.camS.yaw,Math.hypot(d.cam3.position.x-d.P.x,d.cam3.position.z-d.P.y)]);requestAnimationFrame(q)};q()});
+ const put=a=>page.evaluate(([o,a])=>{const d=__zdbg();d.P.x=o[0];d.P.y=o[1];d.P.vx=d.P.vy=0;d.P.dir=a;d.camS.yaw=d.camS.h=a;d.camS.v=0},[o,a]),yaw=()=>page.evaluate(()=>__zdbg().camS.yaw),dif=(a,b)=>Math.atan2(Math.sin(a-b),Math.cos(a-b));
+ const walk=async(dx,dy,n)=>{await touch('touchStart',X,Y);await touch('touchMove',X+dx,Y+dy);await expect.poll(()=>page.evaluate(o=>Math.hypot(__zdbg().P.x-o[0],__zdbg().P.y-o[1]),o),{intervals:[40]}).toBeGreaterThan(n);return page.evaluate(o=>{const d=__zdbg();return[d.P.x-o[0],d.P.y-o[1],d.camS.yaw]},o)};
+ // hoch = vorwärts in Blickrichtung, Kamera bleibt ruhig hinter der Figur; Figur im unteren Drittel, leicht links (Kamera über der rechten Schulter)
+ for(const a of [-1.2,.9]){await put(a);await page.waitForTimeout(900);await page.evaluate(()=>{__f.length=0});const r=await walk(0,-45,60);await touch('touchEnd');expect(Math.abs(dif(Math.atan2(r[1],r[0]),a))).toBeLessThan(.12);expect(Math.abs(dif(r[2],a))).toBeLessThan(.05);
+  const f=await page.evaluate(()=>[0,1,3].map(k=>[Math.min(...__f.map(f=>f[k])),Math.max(...__f.map(f=>f[k]))]));expect(f[0][0]).toBeGreaterThan(.2);expect(f[0][1]).toBeLessThan(.5);expect(f[1][0]).toBeGreaterThan(.6);expect(f[1][1]).toBeLessThan(.86);expect(f[2][1]).toBeLessThan(110)}
+ // seitlich = Figur dreht sich, Kamera schwenkt nach – stetig in eine Richtung, nach dem Loslassen ohne Überschwingen
+ for(const s of [1,-1]){await put(.4);await page.waitForTimeout(500);await page.evaluate(()=>{__f.length=0});await walk(45*s,0,25);await touch('touchEnd');await expect.poll(async()=>{const a=await yaw();await page.waitForTimeout(200);return Math.abs(await yaw()-a)<.002}).toBe(true);
+  const y=await page.evaluate(()=>__f.map(f=>f[2])),end=y[y.length-1];expect((end-.4)*s).toBeGreaterThan(.5);for(let i=1;i<y.length;i++){expect((y[i]-y[i-1])*s,'steady').toBeGreaterThan(-.004);expect((y[i]-end)*s,'no overshoot').toBeLessThan(.01)}}
+ // runter = zur Kamera laufen (Kamera wartet), Loslassen = Kamera schwenkt hinter die umgedrehte Figur
+ await put(.4);await page.waitForTimeout(500);const b=await walk(0,45,30);expect(Math.abs(dif(b[2],.4))).toBeLessThan(.08);expect(Math.abs(dif(Math.atan2(b[1],b[0]),.4+Math.PI))).toBeLessThan(.2);await touch('touchEnd');await expect.poll(async()=>Math.abs(dif(await yaw(),.4+Math.PI)),{timeout:15000}).toBeLessThan(.08);
  // Wischen oben dreht nichts, Springen gibt es am Handy nicht, Q dreht nicht
- await touch('touchStart',120,330);await touch('touchMove',260,300);await touch('touchEnd');await page.keyboard.down('q');await page.waitForTimeout(300);await page.keyboard.up('q');await page.keyboard.press(' ');await page.waitForTimeout(200);
- const c=await page.evaluate(()=>{const d=__zdbg();return[d.camS.yaw,d.P.jT>=0]});expect(c[0]).toBeCloseTo(-Math.PI/2,5);expect(c[1]).toBe(false);
- // Haus direkt südlich der Figur steht zwischen Kamera und Figur: Sichtloch aktiv, Wände mit Lochschalter
- const oc=await page.evaluate(()=>{const d=__zdbg();return{r:d.OCU.r.value,h:d.OCU.c.value.y,mats:d.occN()}});expect(oc.r).toBeGreaterThan(20);expect(oc.h).toBeGreaterThan(190);expect(oc.mats).toBeGreaterThan(8);
+ const y0=await yaw();await touch('touchStart',120,330);await touch('touchMove',260,300);await touch('touchEnd');await page.keyboard.down('q');await page.waitForTimeout(300);await page.keyboard.up('q');await page.keyboard.press(' ');await page.waitForTimeout(200);
+ const c=await page.evaluate(()=>{const d=__zdbg();return[d.camS.yaw,d.P.jT>=0,d.mmA,document.querySelector('#mm').style.transform]});expect(Math.abs(dif(c[0],y0))).toBeLessThan(.05);expect(c[1]).toBe(false);expect(Math.abs(dif(c[2],-c[0]-Math.PI/2))).toBeLessThan(.02);expect(c[3]).toContain('rotate(');
+ // Zombie hinter der Figur: großer Pfeil unten; Zombie davor im Bild: keiner
+ const zom=k=>page.evaluate(k=>{const d=__zdbg();for(const z of d.zs)z.dead=1;const z=d.mkZ('walker',d.P.x+Math.cos(d.camS.yaw)*k,d.P.y+Math.sin(d.camS.yaw)*k,1,false);z.rise=1;z.sp=0;z.keep=1;d.zs.push(z)},k);
+ await zom(-160);await expect.poll(()=>page.evaluate(()=>__zdbg().dangerB)).toBe(1);await zom(170);await expect.poll(()=>page.evaluate(()=>__zdbg().dangerN)).toBe(0);await page.evaluate(()=>{for(const z of __zdbg().zs){z.keep=0;z.dead=1}});
+ // Haus im Rücken: Kamera rückt heran, bleibt hinter der Figur; Sichtloch aktiv, Wände mit Lochschalter
+ const w=await page.evaluate(()=>{const d=__zdbg();for(const b of d.blds){if(b.ent||Math.max(Math.abs(b.cx-d.BX),Math.abs(b.cy-d.BY))<d.BHM+200)continue;const p=b.p;for(let i=0;i<p.length;i+=2){const j=(i+2)%p.length,L=Math.hypot(p[j]-p[i],p[j+1]-p[i+1]);if(L<90)continue;const mx=(p[i]+p[j])/2,my=(p[i+1]+p[j+1])/2;for(const s of [1,-1]){const nx=-(p[j+1]-p[i+1])/L*s,ny=(p[j]-p[i])/L*s;if([26,50,80].every(k=>d.freeC(mx+nx*k,my+ny*k,14))&&d.blk(mx-nx*14,my-ny*14)&&d.blk(mx-nx*40,my-ny*40)){const a=Math.atan2(ny,nx);d.P.x=mx+nx*26;d.P.y=my+ny*26;d.P.vx=d.P.vy=0;d.P.dir=a;d.camS.yaw=d.camS.h=a;d.camS.v=0;return a}}}}return null});expect(w).not.toBe(null);
+ await expect.poll(()=>page.evaluate(()=>{const d=__zdbg();return Math.hypot(d.cam3.position.x-d.P.x,d.cam3.position.z-d.P.y)}),{timeout:15000}).toBeLessThan(45);
+ const oc=await page.evaluate(()=>{const d=__zdbg();return{r:d.OCU.r.value,mats:d.occN()}});expect(oc.r).toBeGreaterThan(20);expect(oc.mats).toBeGreaterThan(8);
  expect(g.errors).toEqual([]);await g.context.close();
+});
+test('PC third person: mouse look turns the camera, WASD follows the view, click attacks forward',async({browser})=>{
+ test.setTimeout(240000);const context=await browser.newContext({viewport:{width:1000,height:620}});await context.route(STATRX,r=>r.abort());const page=await context.newPage(),errors=[];page.on('pageerror',e=>errors.push(e.message));
+ await page.addInitScript(()=>{for(const k of ['za_help','za_setup','za_dbg'])localStorage.setItem(k,'1')});await page.goto('http://127.0.0.1:8765/',{waitUntil:'domcontentloaded'});await page.locator('#goSolo').click({timeout:120000});await page.locator('#slotP [data-s="new"]').click({timeout:30000});await page.waitForFunction(()=>document.body.classList.contains('ingame'),null,{timeout:60000});await page.waitForTimeout(2000);if(await page.locator('#stOk').isVisible())await page.locator('#stOk').click();
+ await page.evaluate(()=>{const d=__zdbg();setInterval(()=>{for(const z of d.zs)z.dead=1;d.P.hp=1e6},40);d.inp.lock=true});/* gefangene Maus nachstellen: headless liefert Pointer Lock nicht verlässlich */
+ const y0=await page.evaluate(()=>__zdbg().camS.yaw);await page.evaluate(()=>{for(let i=0;i<5;i++)document.dispatchEvent(new MouseEvent('mousemove',{movementX:100,movementY:-10}))});
+ const c=await page.evaluate(()=>{const d=__zdbg();return[d.camS.yaw,d.camS.pitch,d.camS.dist]});expect(c[0]-y0).toBeCloseTo(1.4,1);expect(c[1]).toBeLessThan(.36);expect(c[2]).toBeLessThan(110);
+ const p0=await page.evaluate(()=>[__zdbg().P.x,__zdbg().P.y]);await page.keyboard.down('w');await expect.poll(()=>page.evaluate(p=>Math.hypot(__zdbg().P.x-p[0],__zdbg().P.y-p[1]),p0)).toBeGreaterThan(20);await page.keyboard.up('w');
+ const m=await page.evaluate(p=>{const d=__zdbg();return Math.cos(Math.atan2(d.P.y-p[1],d.P.x-p[0])-d.camS.yaw)},p0);expect(m).toBeGreaterThan(.8);
+ await page.evaluate(()=>{const d=__zdbg();d.P.dir=d.camS.yaw+2;d.inp.atk=true});await expect.poll(()=>page.evaluate(()=>{const d=__zdbg();return Math.cos(d.P.dir-d.camS.yaw)})).toBeGreaterThan(.9);await page.evaluate(()=>{__zdbg().inp.atk=false});
+ expect(errors).toEqual([]);await context.close();
 });
 test('base alarm: three stages with one edge layer, chip with side, banner, reduced flashing, end message',async({browser})=>{
  test.setTimeout(240000);const g=await phoneGame(browser,{width:360,height:640}),{page}=g;
@@ -406,7 +424,7 @@ test('one thumb: floating stick, sprint, auto attack while running, weapon choic
  await page.evaluate(()=>{const d=__zdbg();for(const z of d.zs)z.dead=1;const z=d.mkZ('walker',d.P.x-Math.cos(d.camS.yaw)*330,d.P.y-Math.sin(d.camS.yaw)*330,1,false);z.rise=1;z.sp=0;d.zs.push(z)});
  await expect.poll(()=>page.evaluate(()=>__zdbg().dangerN)).toBeGreaterThan(0);
  // Antippen in der Base: Gebäude öffnet sein Fenster
- await page.evaluate(()=>{const d=__zdbg();for(const z of d.zs)z.dead=1;const o=d.baseObs.find(o=>o.k==='workshop');let b=null;for(let r=o.fd/2+30;r<140&&!b;r+=10)for(const a of [1.57,1.2,1.94,.8,2.34]){const x=o.cx+Math.cos(a)*r,y=o.cy+Math.sin(a)*r;if(d.freeC(x,y,14)){b=[x,y];break}}[d.P.x,d.P.y]=b;d.P.vx=d.P.vy=0});
+ await page.evaluate(()=>{const d=__zdbg();for(const z of d.zs)z.dead=1;const o=d.baseObs.find(o=>o.k==='workshop');let b=null;for(let r=o.fd/2+30;r<140&&!b;r+=10)for(const a of [1.57,1.2,1.94,.8,2.34]){const x=o.cx+Math.cos(a)*r,y=o.cy+Math.sin(a)*r;if(d.freeC(x,y,14)){b=[x,y];break}}[d.P.x,d.P.y]=b;d.P.vx=d.P.vy=0;d.camS.yaw=d.camS.h=Math.atan2(o.cy-d.P.y,o.cx-d.P.x);d.camS.v=0});
  await expect.poll(async()=>{const f=()=>page.evaluate(()=>{const d=__zdbg(),o=d.baseObs.find(o=>o.k==='workshop');return d.proj3(o.cx,14,o.cy)}),a=await f();await page.waitForTimeout(250);const b=await f();return b[0]>20&&b[0]<370&&b[1]>200&&b[1]<740&&Math.hypot(a[0]-b[0],a[1]-b[1])<1.5}).toBe(true);
  const at=await page.evaluate(()=>{const d=__zdbg(),o=d.baseObs.find(o=>o.k==='workshop'),q=d.proj3(o.cx,14,o.cy);return[q[0],q[1]]});/* Hauptthread beim Tippen 600 ms blockiert (Ruckler): der kurze Tipp muss trotzdem zählen */const lag=page.evaluate(()=>new Promise(r=>addEventListener('pointerdown',()=>{const t=performance.now();while(performance.now()-t<600);r()},{once:true,capture:true})));await page.waitForTimeout(100);await Promise.all([touch('touchStart',at[0],at[1]),touch('touchEnd')]);await lag;
  await expect(page.locator('#pop')).toHaveClass(/on/,{timeout:20000});await expect(page.locator('#pop')).toContainText('Werkstatt');await page.evaluate(()=>document.querySelector('#scrim').dispatchEvent(new PointerEvent('pointerdown',{bubbles:true,cancelable:true})));

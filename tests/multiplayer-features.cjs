@@ -911,13 +911,14 @@ const poll = (fn,timeout=20000) => expect.poll(fn,{timeout,intervals:[50]});
    await poll(()=>both(async()=>{await host.evaluate(()=>{for(const z of __zdbg().zs)z.dead=1});return host.evaluate(i=>__zdbg().world().dumps[i].cd>0,spot.i)}),40000).toBe(true);
    assert.ok(await guest.evaluate(i=>__zdbg().TH.done>0&&__zdbg().world().dumps[i].cd>0,spot.i),'guest looted without a button');
    await guest.evaluate(()=>{const d=__zdbg();d.me.opt.aatk=0;d.me.opt.aloot=0});
-   // Kamera & Steuerung 02 / HUD 05: Gast zieht den Stick nach oben und läuft nach Norden, die Kamera dreht nicht; der Host sieht dieselbe Bewegung.
+   // Kamera 03: Gast steht mit der Schulterkamera in eine freie Richtung, zieht den Stick nach oben und läuft vorwärts; der Host sieht dieselbe Bewegung und Blickrichtung (Angriff und Looten in Third-Person prüfen die Schritte davor).
    {await guest.evaluate(s=>{const d=__zdbg();d.P.x=s.x2;d.P.y=s.y2;d.P.vx=d.P.vy=0},spot);const dir=await guest.evaluate(()=>{const d=__zdbg();return[[0,-1],[0,1],[1,0],[-1,0]].find(([a,b])=>[20,40,60].every(k=>d.freeC(d.P.x+a*k,d.P.y+b*k,14)))||null});assert.ok(dir,'free way');
     await poll(()=>both(()=>host.evaluate(s=>[...__zdbg().peers.values()].some(p=>!p.lob&&Math.hypot(p.x-s.x2,p.y-s.y2)<12),spot)),20000).toBe(true);await guest.bringToFront();
-    await touch('touchStart',195,600);await touch('touchMove',195+dir[0]*40,600+dir[1]*40);await poll(()=>guest.evaluate(a=>{const d=__zdbg();return(d.P.x-a[0])*a[2]+(d.P.y-a[1])*a[3]},[spot.x2,spot.y2,...dir]),15000).toBeGreaterThan(30);await touch('touchEnd');
-    assert.ok(await guest.evaluate(()=>Math.abs(__zdbg().camS.yaw+Math.PI/2)<1e-6&&getComputedStyle(document.querySelector('#bBag')).display!=='none'),'fixed camera and new HUD for the guest');
+    await guest.evaluate(a=>{const c=__zdbg().camS;c.yaw=c.h=Math.atan2(a[1],a[0]);c.v=0},dir);await touch('touchStart',195,600);await touch('touchMove',195,560);await poll(()=>guest.evaluate(a=>{const d=__zdbg();return(d.P.x-a[0])*a[2]+(d.P.y-a[1])*a[3]},[spot.x2,spot.y2,...dir]),15000).toBeGreaterThan(30);await touch('touchEnd');
+    assert.ok(await guest.evaluate(a=>{const d=__zdbg(),c=d.cam3.position;return Math.cos(d.camS.yaw-Math.atan2(a[1],a[0]))>.98&&(c.x-d.P.x)*a[0]+(c.z-d.P.y)*a[1]<-20&&getComputedStyle(document.querySelector('#bBag')).display!=='none'},dir),'camera stays behind the guest, HUD visible');
     await poll(()=>both(()=>host.evaluate(a=>[...__zdbg().peers.values()].some(p=>!p.lob&&(p.x-a[0])*a[2]+(p.y-a[1])*a[3]>22),[spot.x2,spot.y2,...dir])),20000).toBe(true);
-    console.log('Kamera & Steuerung 02 / HUD 05: stick direction equals screen direction for the guest, camera fixed; the host sees the same walk.')}}
+    await poll(()=>both(()=>host.evaluate(a=>[...__zdbg().peers.values()].some(p=>!p.lob&&Math.cos((p.d||0)-Math.atan2(a[1],a[0]))>.9),dir)),20000).toBe(true);
+    console.log('Kamera 03: the guest walks forward with the shoulder camera; the host sees the same walk and facing.')}}
   console.log('Ein-Daumen 01: a guest on an upright phone attacks while walking and loots a crate by standing still; the host sees both.');
   // 5. Host-Wechsel (S40): Ein zweiter Gast kommt ins laufende Spiel. Verlässt der Host das Spiel, wird ein Gast neuer Host;
   // der andere Gast spielt weiter (verbindet sich mit dem neuen Host), Welle und Lager bleiben erhalten.

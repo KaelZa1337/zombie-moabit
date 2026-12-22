@@ -804,7 +804,7 @@ test('packen 01: walkers can grab a player, hits or distance free them, everyone
 
 test('handy 01 / partikel 02: lighter plants on low quality, round soft particles and splat decals', () => {
  assert.match(h,/LV=OPT\('q'\)>=2\?GB\.ico:OPT\('q'\)===1\?GB\.dod:GB\.ico0/,'coarser bush leaves on Mittel/Niedrig');
- assert.match(h,/OPT\('q'\)===0\?\.82:1\)/,'shorter view range on Niedrig');
+ assert.match(h,/vd=\(COARSE\?\[\.66,\.8,\.95\]:\[\.8,1,1\]\)\[OPT\('q'\)\|0\]\*\(BATLOW\?\.8:1\)/,'shorter view range on Niedrig and in battery mode');
  assert.match(h,/st\.pts=new T3\.Points\([^;]*new T3\.ShaderMaterial/,'particles use the round shader');
  assert.match(h,/gl_PointCoord-\.5;float d=length\(c\)\*2\.;if\(d>1\.\)discard/,'particles are round, not squares');
  assert.match(h,/st\.splTex/,'puddles use soft splat textures');
@@ -868,7 +868,7 @@ test('ui 03: compass, waypoints for everyone, loading tips, rotating minimap, bu
  assert.match(h,/if\(Array\.isArray\(me\.wp\)\)s\.wp=me\.wp;/,'waypoint sent to others');
  assert.equal((h.match(/wp:Array\.isArray\(s\.wp\)&&s\.wp\.length===2/g)||[]).length,2,'waypoint read from both peer paths');
  assert.match(h,/<div id="ldTip"><\/div>/,'loading tips');
- assert.match(h,/kmp:1,mmRot:0,/,'compass on, rotating minimap off by default');
+ assert.match(h,/kmp:1,mmRot:1,/,'compass on, minimap turns with the view by default (Kamera 03)');
  assert.match(h,/\/\* U13: gleiche Meldungen bündeln \*\/c\._n=\(c\._n\|\|1\)\+1;c\.textContent=m\+' ×'\+c\._n;/,'bundled toasts');
  assert.match(h,/HELP\.push\(\['🧟','Zombies kennen'/,'help pages');
 });
@@ -945,7 +945,7 @@ test('welt 05: roof paths, secret stashes, survivor tasks, fast travel', () => {
  assert.match(h,/b\.h3&&b\.h3<=150&&b\.w>30/,'roof path candidates');
  assert.match(h,/function w5Ride\(dt\)\{/,'roof ride');
  assert.match(h,/else if\(P\.rw\)w5Ride\(dt\);/,'roof ride replaces walking');
- assert.match(h,/cam3\.lookAt\(X,12\+RHc,Z\)/,'camera follows onto the roof');
+ assert.match(h,/cam3\.position\.set\(px[^;]*,ch\+RHc\+/,'camera follows onto the roof');
  assert.equal((h.match(/rh:clamp\(\+s\.rh\|\|0,0,200\),ab:clamp/g)||[]).length,2,'both transports read the roof height');
  assert.match(h,/me\.stash\[q\.id\]=Date\.now\(\)/,'stash cooldown per player');
  assert.match(h,/if\(T2==='goal'\)h\+=goalsH\(\)\+achH\(\);/,'survivor tasks in Ziele');assert.match(h,/h\+=sqH\(\)\+missH\(\)\+d\.q\.map\(/,'one list');
@@ -1102,8 +1102,14 @@ test('hochformat 01 / ein-daumen 01: touch only, phones upright, guest messages 
  assert.match(h,/m\.t==='npt'\)\{[^}]*dist\(n\.x,n\.y,q\.x,q\.y\)<110/,'host checks the distance before a guest tap talks to a figure');
 });
 
-test('kamera & steuerung 02 / hud 05: fixed touch camera, view hole, noise-safe ground shader, one goal chip', () => {
- assert.match(h,/function camFollow\(dt,my\)\{if\(COARSE\)\{camFixed\(\);return\}/);assert.match(h,/function camMove\(mx,my\)\{if\(COARSE\)return\[mx,my\]/,'stick = screen direction');
+test('kamera 03 / hud 05: shoulder camera, damped yaw, view hole, noise-safe ground shader, one goal chip', () => {
+ {const src=h.slice(h.indexOf('const TPC={'),h.indexOf('/* Kamera an Hindernissen')),c={camS:{yaw:0,pitch:0,dist:92},TH:{}};const [T,steer,yawTo]=vm.runInNewContext(src+';[TPC,tpSteer,yawTo]',c),q=c.camS;q.yaw=q.h=0;
+  assert.ok(T.pit>.25&&T.pit<.4&&T.dist>60&&T.dist<100,'close behind the shoulder');
+  for(const dt of [.016,.05]){q.yaw=q.h=q.v=0;let top=0;for(let i=0;i<3/dt;i++){yawTo(1.5,T.tau,dt);top=Math.max(top,q.yaw);if(Math.abs(i*dt-T.tau)<dt/2)assert.ok(q.yaw>.5&&q.yaw<1.3,'about 0.3 s behind')}assert.ok(top<=1.5+1e-9&&Math.abs(q.yaw-1.5)<.01,'no overshoot')}
+  q.yaw=q.h=0;let v=steer(.016,0,-1,1);assert.ok(v[0]>.99&&Math.abs(v[1])<1e-6,'stick up = forward');steer(.1,1,0,1);assert.ok(q.h>.2,'stick right turns right');q.yaw=q.h=0;steer(.1,-1,0,1);assert.ok(q.h<-.2);
+  q.yaw=q.h=0;v=steer(.016,0,1,1);assert.ok(v[0]<-.99&&q.bk===1&&q.yaw===0,'stick down = towards the camera, camera waits')}
+ assert.match(h,/camS\.h=camS\.yaw\}else if\(TH\.l\|\|TH\.want\)/,'slow follow while the figure attacks by itself');assert.match(h,/requestPointerLock/);assert.doesNotMatch(h,/camFixed/);
+ assert.match(h,/const ob=m\.onBeforeCompile,ck=m\.customProgramCacheKey\(\);/,'every material keeps its own shader program');
  assert.match(h,/new T3\.MeshLambertMaterial\(\{map:gt0\}\)/,'no pow(0,0) on the ground');assert.match(h,/rebuildBase\(\);occScan\(st\.baseG\)/,'base buildings get the view hole too');
  assert.match(h,/function jumpStart\(\)\{if\(COARSE\|\|/);assert.match(h,/function goal5\(\)/);assert.match(h,/if\(PT\)return Math\.min\(3000/,'short toasts');
 });
