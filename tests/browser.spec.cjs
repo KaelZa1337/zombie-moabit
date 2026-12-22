@@ -299,7 +299,7 @@ test('Herr S. only names houses whose main crate is still full; a full shelf doe
 async function phoneGame(browser,viewport,pc){
  const context=await browser.newContext(pc?{viewport}:{viewport,isMobile:true,hasTouch:true,deviceScaleFactor:1});await context.route(STATRX,r=>r.abort());
  const page=await context.newPage(),errors=[];page.on('pageerror',e=>errors.push(e.message));
- await page.addInitScript(()=>{localStorage.setItem('za_help','1');localStorage.setItem('za_setup','1');localStorage.setItem('za_dbg','1')});
+ await page.addInitScript(()=>{localStorage.setItem('za_help','1');localStorage.setItem('za_setup','1');localStorage.setItem('za_dbg','1')});if(pc)/* HUD und Bedienung, nicht Grafik: niedrige Stufe, damit die Spielzeit ohne Grafikkarte vorankommt */await page.addInitScript(()=>{if(!localStorage.getItem('za_devopt'))localStorage.setItem('za_devopt','{"q":0}')});
  await page.goto('http://127.0.0.1:8765/',{waitUntil:'domcontentloaded'});
  await page.locator('#goSolo').click({timeout:120000});await page.locator('#slotP [data-s="new"]').click({timeout:30000});
  await page.waitForFunction(()=>document.body.classList.contains('ingame'),null,{timeout:60000});await page.waitForTimeout(2500);
@@ -380,7 +380,7 @@ test('hud 06: no overlap on three phones, an upright tablet and three desktop si
  test.setTimeout(700000);const {boxes6}=require('./hud6-check.cjs');
  for(const sizes of [[[360,640],[390,844],[430,932]],[[820,1180]],[[1280,720],[1366,768],[1920,1080]]]){const pc=sizes[0][0]===1280,g=await phoneGame(browser,{width:sizes[0][0],height:sizes[0][1]},pc),{page}=g;
   // Tag und Ruhe: Zonen stimmen, nach 5 s ohne Gefahr blendet das HUD ab
-  if(sizes.length>1){await page.evaluate(()=>{window.__c=setInterval(()=>{const d=__zdbg();for(const z of d.zs)z.dead=1;d.P.hp=d.S().maxHp;d.dbgSet('hrdT',1e9)},60)});await expect.poll(()=>page.evaluate(()=>document.body.classList.contains('calm6')&&+getComputedStyle(document.querySelector('#vit')).opacity<.65),{timeout:60000}).toBe(true);
+  if(sizes.length>1){await page.evaluate(()=>{window.__c=setInterval(()=>{const d=__zdbg();for(const z of d.zs)z.dead=1;d.P.hp=d.S().maxHp;d.dbgSet('hrdT',1e9)},60)});await expect.poll(()=>page.evaluate(()=>document.body.classList.contains('calm6')&&+getComputedStyle(document.querySelector('#vit')).opacity<.65),{timeout:180000}).toBe(true);
    const r=await page.evaluate(boxes6);expect(r.bad).toEqual([]);await page.evaluate(()=>clearInterval(__c))}
   // Alles gleichzeitig: Nacht, Mauer gefallen, drei Mitspieler, Meldung, zwei Treffer, Sprint, Plündern
   await page.evaluate(()=>{const d=__zdbg();document.querySelector('[data-br="ok"]')?.click();d.me.inv.push({id:'h6v',k:'v',b:'vest3',r:0,u:0});d.me.eq.v='h6v';d.dbgSet('mode','multi');d.dbgSet('coreHp',1e6);d.dbgSet('toSpawn',30);d.dbgSet('phase','night');for(const z of d.zs)z.dead=1;const c=d.cars.filter(c=>!(c.cd>0)&&Math.hypot(c.x-d.BX,c.y-d.BY)>700).sort((a,b)=>Math.hypot(a.x-d.BX,a.y-d.BY)-Math.hypot(b.x-d.BX,b.y-d.BY))[0];window.__car=c;const z=d.mkZ('walker',d.BX,d.BY-d.BH+60,1,true);z.rise=1;z.hp=z.max=1e7;d.zs.push(z);window.__w=z;window.__ti=0;
