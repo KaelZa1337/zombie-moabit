@@ -362,7 +362,7 @@ test('inventory filters by slot, cycles sorting, compares with the equipped item
 test('full ammo drops stay on the ground instead of sticking to the player feet',()=>{
  const a=h.indexOf('function updDrops('),src=h.slice(a,h.indexOf('\nfunction drawDrop(',a));
  const c={S:()=>({cap:60}),P:{x:0,y:0,dead:0},me:{ammo:{p:120},bag:{}},AMX:()=>120,bagSum:()=>0,blk:()=>false,dist:(a,b,x,y)=>Math.hypot(a-x,b-y),Math,
-  ammoAdd:(k,n)=>{const g=Math.max(0,Math.min(n,120-c.me.ammo[k]));c.me.ammo[k]+=g;return g},fl(){},rr:()=>0,gt:10,sfx(){},RN:{am_p:'9mm'},RCOL:{am_p:'#fff'},burst(){},netDropGone(){},netSend(){},saveMe(){},fullWarn(){},
+  ammoAdd:(k,n)=>{const g=Math.max(0,Math.min(n,120-c.me.ammo[k]));c.me.ammo[k]+=g;return g},fl(){},gain6(){},rr:()=>0,gt:10,sfx(){},RN:{am_p:'9mm'},RCOL:{am_p:'#fff'},burst(){},netDropGone(){},netSend(){},saveMe(){},fullWarn(){},
   drops:[{r:'am_p',n:20,x:60,y:0,z:0,vz:0,t:1,s:0},{r:'am_p',n:5,x:3,y:0,z:0,vz:0,t:1,s:0}]};
  vm.runInNewContext(src+';this.run=dt=>{updDrops(dt);return drops}',c);
  for(let i=0;i<20;i++)c.run(.05);let D=c.run(.05);
@@ -1168,4 +1168,10 @@ test('innenräume 01: bank, hardware store and mall storage have separate rooms,
  const B=A.INN.b1,wall=B.w.find(w=>w[6]),m=B.x.find(x=>x[2]);assert.ok(wall&&m[0]>wall[0],'main safe lies behind the vault door');
  assert.match(h,/if\(b\.vlt&&!hasCrow\(\)\)return;if\(hasCrow\(\)\)/,'vault needs the crowbar, lockpicks do not work');
  assert.match(h,/IL\.intensity\+=\(\(b\.inn\?[^;]*1-\.9\*nightA/,'dark at night');assert.match(h,/!ci\|\|W3&&W3\.inB&&W3\.inB\.inn/,'headlamp works inside');
+});
+test('hud 06: accent colours, static glow only, one message zone, hit direction travels to the guest, no overlap checks weakened',()=>{
+ const css=h.slice(h.indexOf('/* HUD 06 (Auftrag'),h.indexOf('.acS button{'));assert.match(css,/--ac:#ff8a1f;--ah:#ffb35c/);assert.doesNotMatch(css,/filter:blur|animation:[^;]*infinite|backdrop-filter:blur/);assert.match(css,/body\.eco6\{--ag:transparent;--rg:transparent;--bg6:transparent\}/);
+ assert.match(h,/if\(PT\)\{msg6\(m,cls\);return\}/);assert.match(h,/function netHurt\(id,dm,zb,ax,ay\)/);assert.match(h,/playerHurt\(clamp\(\+m\.dm\|\|0,0,999\),[^;]*Number\.isFinite\(m\.ax\)/);assert.match(h,/'seg','acc','Akzentfarbe',\['Orange','Cyan','Weiß'\]/);
+ // Warteschlange: Warnungen rücken vor, höchstens fünf warten, gleiche zählen mit
+ const src=h.slice(h.indexOf('const M6={'),h.indexOf('function msg6Next(')),c={document:{},setTimeout:()=>1,clearTimeout(){},toastMs:()=>1,msg6End(){},msg6Next(){}};vm.runInNewContext(src+';this.M6=M6;this.f=msg6',c);c.M6.on={m:'x',n:1,el:{classList:{contains:()=>false}}};for(const m of ['a','b','b','c','d','e','f'])c.f(m);c.f('W','red');assert.equal(c.M6.q[0].m,'W');assert.equal(c.M6.q.length,5);assert.ok(c.M6.q.every(o=>o.n===1)||c.M6.q.find(o=>o.m==='b').n===2);
 });

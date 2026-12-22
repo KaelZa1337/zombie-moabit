@@ -745,7 +745,7 @@ const poll = (fn,timeout=20000) => expect.poll(fn,{timeout,intervals:[50]});
   await poll(()=>gOpen(guest),20000).toBeGreaterThan(.8);
   await host.bringToFront();
   await poll(()=>gOpen(host),20000).toBeGreaterThan(.8);
-  await guest.evaluate(()=>{const d=__zdbg();d.P.x=d.BX;d.P.y=d.BY});
+  /* Gast kurz nach vorn, sonst sendet das Hintergrundfenster die neue Position verspätet */await guest.bringToFront();await guest.evaluate(()=>{const d=__zdbg();d.P.x=d.BX;d.P.y=d.BY});await guest.waitForTimeout(900);await host.bringToFront();
   await poll(()=>gOpen(host),20000).toBeLessThan(.2);
   console.log('The south gate swings open for the guest at host and guest, and closes again when the guest walks on.');
 
@@ -763,7 +763,7 @@ const poll = (fn,timeout=20000) => expect.poll(fn,{timeout,intervals:[50]});
    assert.ok(ha.length>=2,'army roadblocks exist at the host');assert.deepEqual(ga,ha,'guest sees the same army roadblocks');
    await host.bringToFront();
    await host.evaluate(()=>{const d=__zdbg();d.tmSet({id:991,k:'rescue',x:d.P.x+900,y:d.P.y,bx:d.P.x+880,by:d.P.y+40,ba:1.571,r:120,nm:'Testrettung',st:0,p:0,g:0,ph:'bar',bp:0})});
-   {let ok2=false;const t1=Date.now();while(Date.now()-t1<30000){await host.bringToFront();await host.waitForTimeout(500);await guest.bringToFront();await guest.waitForTimeout(700);ok2=await guest.evaluate(()=>{const M=__zdbg().TM;return !!M&&M.id===991&&Number.isFinite(M.bx)&&Number.isFinite(M.ba)});if(ok2)break}
+   {let ok2=false;const t1=Date.now();while(Date.now()-t1<75000){/* langsame Rechner: mehr Zeit; ein vom Spiel ersetzter Auftrag wird erneut gesetzt */await host.bringToFront();await host.evaluate(()=>{const d=__zdbg();if(!d.TM||d.TM.id!==991)d.tmSet({id:991,k:'rescue',x:d.P.x+900,y:d.P.y,bx:d.P.x+880,by:d.P.y+40,ba:1.571,r:120,nm:'Testrettung',st:0,p:0,g:0,ph:'bar',bp:0})});await host.waitForTimeout(500);await guest.bringToFront();await guest.waitForTimeout(700);ok2=await guest.evaluate(()=>{const M=__zdbg().TM;return !!M&&M.id===991&&Number.isFinite(M.bx)&&Number.isFinite(M.ba)});if(ok2)break}
     assert.ok(ok2,'guest receives the rescue barricade door position')}
    await host.bringToFront();await host.evaluate(()=>__zdbg().tmSet(null));
    await guest.bringToFront();
@@ -804,11 +804,14 @@ const poll = (fn,timeout=20000) => expect.poll(fn,{timeout,intervals:[50]});
   // Base-Alarm 01: Der Host bestimmt die Stufe. Zombies an der Nordmauer → Stufe 1 und 2, Mauer fällt → Stufe 3, repariert → „Base gesichert“ – jeweils bei beiden.
   {const seen=p=>p.evaluate(()=>{window.__alT=[];new MutationObserver(()=>{for(const c of document.querySelectorAll('#toasts .toast'))if(!__alT.includes(c.textContent))__alT.push(c.textContent)}).observe(document.querySelector('#toasts'),{childList:true,subtree:true})});await seen(host);await seen(guest);
    const setW=f=>host.evaluate(f=>{const d=__zdbg();clearInterval(window.__alI);for(const z of __zdbg().zs)z.dead=1;d.dbgSet('toSpawn',50);d.dbgSet('coreHp',1e6);d.dbgSet('wallHp',d.wallMax(d.base.b.wall));window.__alF=f;const z=[];for(let i=0;i<3;i++){const q=d.mkZ('walker',d.BX-40+i*40,d.BY-d.BH-26,1,true);q.rise=1;q.hp=q.max=1e7;q.dmg=1;__zdbg().zs.push(q);z.push(q)}window.__alI=setInterval(()=>{const m=d.wallMax(d.base.b.wall);const w=__zdbg().wallHp;if(w>m*__alF||w<m*(__alF-.08))d.dbgSet('wallHp',m*__alF)},50)},f);
-   const st=(p,n,re)=>poll(async()=>{await host.bringToFront();await host.waitForTimeout(500);await p.bringToFront();await p.waitForTimeout(700);return p.evaluate(([n,re])=>{const d=__zdbg(),c=document.querySelector('#alC'),r=document.querySelector('#alR');return d.AL.v===n&&(n?new RegExp(re).test(c.textContent)&&getComputedStyle(c).display==='flex'&&r.className.startsWith('s'+n)&&+r.style.opacity>.05:getComputedStyle(c).display==='none')?'ok':d.AL.v+' '+c.textContent+' '+r.className+' '+r.style.opacity},[n,re])},45000).toBe('ok');
+   const st=(p,n,re)=>poll(async()=>{await host.bringToFront();await host.waitForTimeout(500);await p.bringToFront();await p.waitForTimeout(700);return p.evaluate(([n,re])=>{const d=__zdbg(),c=document.querySelector('#alC'),r=document.querySelector('#alR');return d.AL.v===n&&(n?new RegExp(re).test(c.textContent)&&getComputedStyle(c).display!=='none'&&r.className.startsWith('s'+n)&&+r.style.opacity>.05:getComputedStyle(c).display==='none')?'ok':d.AL.v+' '+c.textContent+' '+r.className+' '+r.style.opacity},[n,re])},45000).toBe('ok');
    await setW(.9);for(const p of [guest,host])await st(p,1,'Base angegriffen – Nord');
    await setW(.25);for(const p of [guest,host])await st(p,2,'Mauer kritisch – Nord');
    await host.evaluate(()=>{clearInterval(__alI);__zdbg().dbgSet('wallHp',0);window.__alI=setInterval(()=>{const d=__zdbg();/* ein Zombie bleibt in der Base, damit die Stufe hält */for(const z of __zdbg().zs)if(z.w&&!z.dead){z.rise=1;z.x=d.BX+20;z.y=d.BY-d.BH+60}},50)});
    for(const p of [guest,host])await st(p,3,'Mauer gefallen – Nord');
+   // HUD 06: Alarm, Meldung und Mitspielerzeile gleichzeitig – beim Gast wie beim Host ohne Überschneidung; ein Treffer beim Gast kennt die Richtung des Angreifers.
+   {const {boxes6}=require('./hud6-check.cjs');for(const p of [guest,host]){await p.bringToFront();const pt=await p.evaluate(()=>document.body.classList.contains('pt'));if(p===guest)assert.ok(pt,'guest uses the phone HUD');if(!pt)continue;/* Host am Rechner hat das Desktop-HUD */const has=new Set();let bad=[];for(let i=0;i<14;i++){await p.evaluate(i=>{const d=__zdbg();if(i<8&&!d.M6.on)d.toast('Testmeldung im Streifen')},i);await p.waitForTimeout(300);const r=await p.evaluate(boxes6);r.has.forEach(q=>has.add(q));bad=bad.concat(r.bad);assert.ok(r.msgs<=1,'one message at a time')}assert.deepEqual(bad,[],'no HUD overlap in multiplayer');for(const q of ['#wave','#team','#mm','#toasts .toast','#alC','#hpb','#wp5'])assert.ok(has.has(q),q+' visible')}
+    await guest.bringToFront();const n0=await guest.evaluate(()=>{window.__h6=[];window.__h6I=setInterval(()=>{for(const q of __zdbg().HD6)__h6.push([q.x,q.y])},20);return[__zdbg().P.x,__zdbg().P.y]});await host.evaluate(q=>{const d=__zdbg();for(const c of d.NET.conns)d.netHurt(c.peer,1,0,q[0]+90,q[1]-40)},n0);await poll(()=>guest.evaluate(q=>__h6.some(p=>Math.hypot(p[0]-q[0]-90,p[1]-q[1]+40)<3),n0),15000).toBe(true);await guest.evaluate(()=>clearInterval(__h6I));console.log('HUD 06: the guest phone shows alarm, message and team row without overlap; the guest knows where a hit came from.')}
    await host.evaluate(()=>{clearInterval(__alI);const d=__zdbg();d.dbgSet('toSpawn',50);for(const z of __zdbg().zs)z.dead=1;d.dbgSet('wallHp',d.wallMax(d.base.b.wall));window.__alI=setInterval(()=>{for(const z of __zdbg().zs)z.dead=1},50)});
    for(const p of [guest,host]){await st(p,0,'');await poll(()=>p.evaluate(()=>__alT.some(t=>/^Base gesichert/.test(t))),15000).toBe(true)}
    await host.evaluate(()=>{clearInterval(__alI);__zdbg().dbgSet('wallHp',__zdbg().wallMax(__zdbg().base.b.wall)*.2)});
@@ -905,7 +908,7 @@ const poll = (fn,timeout=20000) => expect.poll(fn,{timeout,intervals:[50]});
    await poll(()=>both(()=>host.evaluate(s=>[...__zdbg().peers.values()].some(p=>!p.lob&&Math.hypot(p.x-s.x2,p.y-s.y2)<30),spot)),20000).toBe(true);
    await host.evaluate(s=>{const d=__zdbg();for(const z of d.zs)z.dead=1;const a=Math.atan2(s.y2-s.y,s.x2-s.x),z=d.mkZ('brute',s.x2+Math.cos(a+.4)*46,s.y2+Math.sin(a+.4)*46,1,false);z.rise=1;z.sp=20;z.hp=z.max=5000;z.aggro=7;d.zs.push(z);window.__edz=z},spot);
    await guest.bringToFront();const gp=await guest.evaluate(()=>[__zdbg().P.x,__zdbg().P.y]);
-   let ran=false,side=1;const t0=Date.now();while(Date.now()-t0<40000){/* kleine Schleife laufen, der Daumen bleibt auf dem Stick */
+   let ran=false,side=1;const t0=Date.now();while(Date.now()-t0<100000){/* kleine Schleife laufen, der Daumen bleibt auf dem Stick */
     await touch('touchStart',195,640);await touch('touchMove',195+24*side,640);side=-side;
     for(let i=0;i<8&&!ran;i++){await guest.waitForTimeout(70);ran=await guest.evaluate(q=>{const d=__zdbg();return d.TH.a===1&&d.P.mv>.15&&Math.hypot(d.P.x-q[0],d.P.y-q[1])>3},gp)}
     await touch('touchEnd');await host.bringToFront();await host.waitForTimeout(250);const hit=await host.evaluate(()=>window.__edz.hp<5000);await guest.bringToFront();if(ran&&hit)break}

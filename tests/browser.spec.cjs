@@ -316,10 +316,10 @@ test('phones play upright: HUD keeps the joystick half free on three sizes, menu
   const r=await page.evaluate(()=>{const H=innerHeight,W=innerWidth,R=id=>{const e=document.querySelector(id);if(!e||getComputedStyle(e).display==='none')return null;const b=e.getBoundingClientRect();return b.width?[b.left,b.top,b.right,b.bottom]:null};
    const vit=R('#vit'),out=[],top={},stick=R('#stick');for(const id of ['#res','#wave','#mm','#goalT','#lcol','#vit','#bMen','#bBag']){const b=R(id);if(!b)continue;if(b[0]<-1||b[2]>W+1||b[1]<-1||b[3]>H+1)out.push(id);if(!['#vit','#bMen','#bBag'].includes(id))top[id]=b[3]}
    const ov=(a,b)=>a&&b&&a[0]<b[2]-1&&b[0]<a[2]-1&&a[1]<b[3]-1&&b[1]<a[3]-1;
-   return{out,low:Object.entries(top).filter(q=>q[1]>H/2).map(q=>q[0]),btns:R('#btns'),clash:[['#res','#wave'],['#res','#goalT'],['#mm','#res'],['#mm','#wave'],['#mm','#goalT'],['#wave','#goalT'],['#vit','#bMen'],['#vit','#bBag'],['#mm','#lcol']].filter(([a,b])=>ov(R(a),R(b))).map(q=>q.join()),gone:['#bSet','#qW','#qE','#qM','#bJump','#bBetter','#tmc','#quest','#shb','#stab'].filter(R),chips:document.querySelectorAll('#res .chip').length,wave:document.querySelector('#wave').textContent,round:getComputedStyle(document.querySelector('#mm')).borderRadius,stick:[stick[0],stick[2]-W,Math.round(stick[1]-H/2)],free:vit[1]-H/2,hit:document.elementFromPoint(W/2,H*.7).id}});
+   return{out,low:Object.entries(top).filter(q=>q[1]>H/2).map(q=>q[0]),btns:R('#btns'),clash:[['#res','#wave'],['#res','#goalT'],['#mm','#res'],['#mm','#wave'],['#mm','#goalT'],['#wave','#goalT'],['#vit','#bMen'],['#vit','#bBag'],['#mm','#lcol']].filter(([a,b])=>ov(R(a),R(b))).map(q=>q.join()),gone:['#bSet','#qW','#qE','#qM','#bJump','#bBetter','#tmc','#quest','#shb','#res','#alB'].filter(R),chips:document.querySelectorAll('#res .chip').length,wave:document.querySelector('#wave').textContent,round:getComputedStyle(document.querySelector('#mm')).borderRadius,stick:[stick[0],stick[2]-W,Math.round(stick[1]-H/2)],free:vit[1]-H/2,hit:document.elementFromPoint(W/2,H*.7).id}});
   expect(r.out).toEqual([]);expect(r.low).toEqual([]);expect(r.clash).toEqual([]);expect(r.btns).toBe(null);
-  // HUD 05: alte Knöpfe weg, Geld + 3 Rohstoffe, Welle mit Zeit, runde Minikarte
-  expect(r.gone).toEqual([]);expect(r.chips).toBe(4);expect(r.wave).toMatch(/^Welle \d+\/25(\d+:\d\d|Ruhe)$/);expect(r.round).toBe('50%');
+  // HUD 06: alte Knöpfe und feste Rohstoffleiste weg, Welle mit Zeit, runde Minikarte
+  expect(r.gone).toEqual([]);expect(r.wave).toMatch(/^WELLE \d+\/25· (\d+:\d\d|Ruhe)$/);expect(r.round).toBe('50%');
   expect(r.stick).toEqual([0,0,0]);expect(r.hit).toBe('stick');expect(r.free).toBeGreaterThan(180);
   // Fenster: volle Breite, nichts ragt seitlich heraus, Reiter und Knöpfe groß genug
   await page.evaluate(()=>document.querySelector('#bMen').click());await page.waitForTimeout(500);
@@ -376,21 +376,57 @@ test('PC third person: mouse look turns the camera, WASD follows the view, click
  await page.evaluate(()=>{const d=__zdbg();d.P.dir=d.camS.yaw+2;d.inp.atk=true});await expect.poll(()=>page.evaluate(()=>{const d=__zdbg();return Math.cos(d.P.dir-d.camS.yaw)})).toBeGreaterThan(.9);await page.evaluate(()=>{__zdbg().inp.atk=false});
  expect(errors).toEqual([]);await context.close();
 });
+test('hud 06: no overlap on three phones and an upright tablet with goal, team, message, alarm stage 3, hit arc, sprint, looting and night',async({browser},info)=>{
+ test.setTimeout(420000);const {boxes6}=require('./hud6-check.cjs');
+ for(const sizes of [[[360,640],[390,844],[430,932]],[[820,1180]]]){const g=await phoneGame(browser,{width:sizes[0][0],height:sizes[0][1]}),{page}=g;
+  // Tag und Ruhe: Zonen stimmen, nach 5 s ohne Gefahr blendet das HUD ab
+  if(sizes.length>1){await page.evaluate(()=>{window.__c=setInterval(()=>{const d=__zdbg();for(const z of d.zs)z.dead=1;d.P.hp=d.S().maxHp;d.dbgSet('hrdT',1e9)},60)});await expect.poll(()=>page.evaluate(()=>document.body.classList.contains('calm6')&&+getComputedStyle(document.querySelector('#vit')).opacity<.65),{timeout:60000}).toBe(true);
+   const r=await page.evaluate(boxes6);expect(r.bad).toEqual([]);await page.evaluate(()=>clearInterval(__c))}
+  // Alles gleichzeitig: Nacht, Mauer gefallen, drei Mitspieler, Meldung, zwei Treffer, Sprint, Plündern
+  await page.evaluate(()=>{const d=__zdbg();document.querySelector('[data-br="ok"]')?.click();d.me.inv.push({id:'h6v',k:'v',b:'vest3',r:0,u:0});d.me.eq.v='h6v';d.dbgSet('mode','multi');d.dbgSet('coreHp',1e6);d.dbgSet('toSpawn',30);d.dbgSet('phase','night');for(const z of d.zs)z.dead=1;const c=d.cars.filter(c=>!(c.cd>0)&&Math.hypot(c.x-d.BX,c.y-d.BY)>700).sort((a,b)=>Math.hypot(a.x-d.BX,a.y-d.BY)-Math.hypot(b.x-d.BX,b.y-d.BY))[0];window.__car=c;const z=d.mkZ('walker',d.BX,d.BY-d.BH+60,1,true);z.rise=1;z.hp=z.max=1e7;d.zs.push(z);window.__w=z;window.__ti=0;
+   window.__J=setInterval(()=>{const d=__zdbg(),P=d.P,c=__car;document.querySelector('[data-br="ok"]')?.click();P.x=c.x+30;P.y=c.y;P.hp=d.S().maxHp*.3;P.sh=d.S().shMax*.6;P.spr=1;P.sta=4;P.staX=1;__w.rise=1;__w.x=d.BX;__w.y=d.BY-d.BH+60;d.dbgSet('wallHp',0);d.dbgSet('coreHp',1e6);
+    [['Maximilian-Alexander',.9,0],['Lena',.2,0],['Özgür',0,1]].forEach(([n,h,dn],i)=>{d.names['u'+i]=n;d.peers.set('f'+i,{u:'u'+i,x:P.x+400+i*90,y:P.y+(i-1)*400,hp:h,dn,seen:Date.now(),c:'#4ad8ff',lob:false,w:'fists'})});
+    d.HD6.length=0;const a=(__ti+=.02);d.HD6.push({x:P.x+Math.cos(a)*100,y:P.y+Math.sin(a)*100,t:d.gt},{x:P.x+Math.cos(a*1.7+2)*100,y:P.y+Math.sin(a*1.7+2)*100,t:d.gt});P.act=.5;
+    if(!window.__noT&&!d.M6.on&&!d.M6.q.length)d.toast(__ti%2>1?'Kiste geöffnet: 3 Holz, 2 Metall':'Ein sehr langer Hinweistext, der auf kleinen Handys zwei Zeilen braucht und trotzdem nichts verdecken darf')},30)});
+  for(const [w,h] of sizes){await page.setViewportSize({width:w,height:h});await page.evaluate(()=>{window.__noT=false});await expect.poll(async()=>{const r=await page.evaluate(boxes6);return r.al+'/'+r.mates},{timeout:60000}).toBe('3/3');await page.waitForTimeout(1500);const has=new Set();
+   for(let i=0;i<24;i++){if(i===14)await page.evaluate(()=>{window.__noT=true;__zdbg().M6.q.length=0});const r=await page.evaluate(boxes6);if(i===6)await page.screenshot({path:info.outputPath(`hud06-${w}.png`)});r.has.forEach(q=>has.add(q));
+    expect(r.bad,`${w}×${h} #${i}`).toEqual([]);expect(r.msgs).toBeLessThanOrEqual(1);expect(r.top).toBeLessThan(.125);expect(r.bot).toBeLessThan(.125);expect(r.mm).toBeLessThanOrEqual(64.5);expect(+r.edge).toBeLessThan(r.hudZ);await page.waitForTimeout(i>14?450:260)}
+   for(const q of ['#wave','#goalT','#team','#defense','#mm','#toasts .toast','#alC','#lv6','#sh6','#hpb','#stab','#wp5','#bMen','#bBag','#hint','~hit'])expect([...has],`${q} at ${w}`).toContain(q);for(const q of ['#res','#alB','#emk'])expect([...has]).not.toContain(q)}
+  expect(g.errors).toEqual([]);await g.context.close()}
+});
+test('hud 06: message queue shows one at a time, damage trail, combo dots or ammo, area notice, accent colour, battery mode without glow',async({browser})=>{
+ test.setTimeout(240000);const g=await phoneGame(browser,{width:390,height:844}),{page}=g;
+ await page.evaluate(()=>{window.__c=setInterval(()=>{const d=__zdbg();for(const z of d.zs)z.dead=1;d.dbgSet('hrdT',1e9)},60);const d=__zdbg();d.M6.q.length=0;window.__m=[];window.__max=0;setInterval(()=>{const t=[...document.querySelectorAll('#toasts .toast')];__max=Math.max(__max,t.length);for(const e of t)if(__m.at(-1)!==e.textContent)__m.push(e.textContent)},30);for(const t of ['Erste','Zweite','Zweite','Dritte'])d.toast(t);d.toast('Warnung','red')});
+ await expect.poll(()=>page.evaluate(()=>__m.filter(t=>/Erste|Zweite|Dritte|Warnung/.test(t)).join('|')),{timeout:40000}).toMatch(/Warnung.*\|Zweite ×2\|Dritte$/);expect(await page.evaluate(()=>__max)).toBe(1);
+ // Schaden: die Leiste springt, der helle Streifen gleitet nach
+ const v=await page.evaluate(async()=>{const d=__zdbg();d.P.hp=d.S().maxHp;d.P.sh=0;await new Promise(r=>setTimeout(r,1200));d.P.hp=d.S().maxHp*.5;for(let i=0;i<60;i++){await new Promise(r=>setTimeout(r,16));const a=document.querySelector('#hpb>i').getBoundingClientRect().width,b=document.querySelector('#hpD').getBoundingClientRect().width;if(b-a>20)return true}return false});expect(v).toBe(true);
+ await expect.poll(()=>page.evaluate(()=>Math.abs(document.querySelector('#hpb>i').getBoundingClientRect().width-document.querySelector('#hpD').getBoundingClientRect().width))).toBeLessThan(3);
+ // Nahkampf: drei Kombo-Punkte; Schusswaffe: Magazin | Reserve
+ await page.evaluate(()=>{const d=__zdbg();d.P.cmb=2;d.P.cmbT=d.gt});expect(await page.locator('#wp5 u').count()).toBe(3);await expect.poll(()=>page.evaluate(()=>{const d=__zdbg();d.P.cmb=2;d.P.cmbT=d.gt;return document.querySelectorAll('#wp5 u.on').length})).toBe(2);
+ // Gebäude betreten: Name und Zustand der Hauptkiste, einmal
+ await page.evaluate(()=>{const d=__zdbg(),b=d.blds.find(b=>b.id==='b1');b.crate&&(b.crate.cd=0);const o=(b.cr2||[]).find(o=>o.vault);if(o)o.cd=0;const c=o||b.crate;d.P.x=c.x;d.P.y=c.y+22;window.__m.length=0});
+ await expect.poll(()=>page.evaluate(()=>__m.join('|')),{timeout:30000}).toMatch(/HAUPTKISTE VOLL/);
+ // Trefferrichtung kommt aus der Position des Angreifers und verschwindet nach 0,6 s
+ await page.evaluate(()=>{const d=__zdbg();d.P.hp=1e5;d.playerHurt(5,0,d.P.x+80,d.P.y)});expect(await page.evaluate(()=>__zdbg().HD6.length)).toBeLessThanOrEqual(1);await expect.poll(()=>page.evaluate(()=>__zdbg().HD6.length)).toBe(0);
+ // Akzentfarbe
+ const ac=()=>page.evaluate(()=>getComputedStyle(document.body).getPropertyValue('--ac').trim());expect(await ac()).toBe('#ff8a1f');await page.evaluate(()=>openSheet('opt'));for(const [i,c] of [[1,'#22d3ee'],[2,'#f4f4f0'],[0,'#ff8a1f']]){await page.evaluate(i=>{document.querySelector('[data-a="optv:0"]').click();document.querySelector(`[data-a="acc:${i}"]`).click()},i);await page.evaluate(()=>closeAll());await expect.poll(ac).toBe(c);await page.evaluate(()=>openSheet('opt'))}
+ expect(g.errors).toEqual([]);await g.context.close();
+});
 test('base alarm: three stages with one edge layer, chip with side, banner, reduced flashing, end message',async({browser})=>{
  test.setTimeout(240000);const g=await phoneGame(browser,{width:360,height:640}),{page}=g;
  await page.evaluate(()=>{const d=__zdbg();window.__T=[];new MutationObserver(()=>{for(const c of document.querySelectorAll('#toasts .toast'))__T.push(c.textContent)}).observe(document.querySelector('#toasts'),{childList:true,subtree:true});d.P.hp=1e6;d.dbgSet('coreHp',1e6);d.dbgSet('toSpawn',30);d.dbgSet('phase','night');d.P.x=d.BX+300;d.P.y=d.BY+d.BH+260;
   window.__W=(f,y)=>{clearInterval(window.__I);for(const z of __zdbg().zs)z.dead=1;const m=d.wallMax(d.base.b.wall);d.dbgSet('wallHp',m*f+(f>0?1:0));if(y!=null)for(let i=0;i<3;i++){const z=d.mkZ('walker',d.BX+(f>0?-40+i*40:0),d.BY-d.BH+y,1,true);z.rise=1;z.hp=z.max=1e7;z.dmg=1;__zdbg().zs.push(z)}window.__I=setInterval(()=>{d.P.hp=1e6;d.P.x=d.BX+300;d.P.y=d.BY+d.BH+260;if(f>0&&__zdbg().wallHp<m*f-6)d.dbgSet('wallHp',m*f);for(const z of __zdbg().zs)if(y==null||!z.w)z.dead=1;else if(!f){z.rise=1;z.x=d.BX;z.y=d.BY-d.BH+y}},50)}});
- const v=()=>page.evaluate(()=>{const c=document.querySelector('#alC'),r=document.querySelector('#alR'),b=document.querySelector('#alB'),q=c.getBoundingClientRect(),s=getComputedStyle(r);return{s:__zdbg().AL.v,t:c.textContent,c:getComputedStyle(c).display,b:getComputedStyle(b).display,o:+r.style.opacity,cls:r.className,an:s.animationName,pe:s.pointerEvents,fit:q.left>=0&&q.right<=innerWidth-100&&q.bottom<innerHeight*.25,arrow:!!c.querySelector('svg')}});
+ const v=()=>page.evaluate(()=>{const c=document.querySelector('#alC'),r=document.querySelector('#alR'),b=document.querySelector('#alB'),q=c.getBoundingClientRect(),s=getComputedStyle(r);return{s:__zdbg().AL.v,t:c.textContent,c:getComputedStyle(c).display,b:getComputedStyle(b).display,o:+r.style.opacity,cls:r.className,an:s.animationName,pe:s.pointerEvents,fit:c.offsetParent===null&&getComputedStyle(c).display==='none'||q.left>=0&&q.right<=innerWidth&&q.bottom<innerHeight*.2,arrow:!!c.querySelector('svg')}});
  const span=async ms=>page.evaluate(ms=>new Promise(res=>{const a=[],t=setInterval(()=>a.push(+document.querySelector('#alR').style.opacity),20);setTimeout(()=>{clearInterval(t);res([Math.min(...a),Math.max(...a)])},ms)}),ms);
  for(const [n,f,y,txt] of [[1,.9,-26,'Base angegriffen – Nord'],[2,.25,-26,'Mauer kritisch – Nord'],[3,0,60,'Mauer gefallen – Nord']]){
   await page.evaluate(([f,y])=>__W(f,y),[f,y]);await expect.poll(async()=>(await v()).s,{timeout:20000}).toBe(n);
-  if(n===3){const b=await v();expect(b.b).toBe('block');expect(b.c).toBe('none');await expect(page.locator('#alB')).toHaveText('MAUER GEFALLEN!');await expect(page.locator('#alB')).toBeHidden({timeout:15000})}
-  await expect.poll(async()=>(await v()).t).toContain(txt);const r=await v();expect(r).toMatchObject({s:n,c:'flex',b:'none',cls:'s'+n,an:'none',pe:'none',fit:true,arrow:true});
+  /* HUD 06: kein Großbanner mehr, der Chip im Meldungsstreifen sagt es sofort */
+  await expect.poll(async()=>{const r=await v();return r.t+' '+r.b},{timeout:15000}).toContain(txt+' none');await expect.poll(async()=>(await v()).c,{timeout:15000}).toBe('flex');const r=await v();expect(r).toMatchObject({s:n,b:'none',cls:'s'+n,an:'none',pe:'none',fit:true,arrow:true});
   await page.waitForTimeout(900);const p=await span(3000);expect(p[1]).toBeGreaterThan([0,.4,.7,.9][n]);expect(p[1]-p[0],'pulse '+n).toBeGreaterThan([0,.1,.12,.12][n])}
  // Barrierefreiheit: gleiche Farbe, kein Blinken
  await page.evaluate(()=>{const d=__zdbg();d.me.opt={...(d.me.opt||{}),alq:1}});await page.waitForTimeout(1500);const q=await span(2500);expect(q[1]-q[0]).toBeLessThan(.03);expect(q[0]).toBeGreaterThan(.7);
  // In der Base schwächer; nach der Reparatur blendet der Rand aus und es kommt eine Meldung
- await page.evaluate(()=>{const d=__zdbg();clearInterval(__I);__I=setInterval(()=>{d.P.hp=1e6;d.P.x=d.BX+40;d.P.y=d.BY+120;for(const z of __zdbg().zs)if(z.w){z.rise=1;z.x=d.BX;z.y=d.BY-d.BH+60}else z.dead=1},50)});await expect.poll(async()=>(await v()).o).toBeLessThan(.6);expect((await v()).c).toBe('flex');
+ await page.evaluate(()=>{const d=__zdbg();clearInterval(__I);__I=setInterval(()=>{d.P.hp=1e6;d.P.x=d.BX+40;d.P.y=d.BY+120;for(const z of __zdbg().zs)if(z.w){z.rise=1;z.x=d.BX;z.y=d.BY-d.BH+60}else z.dead=1},50)});await expect.poll(async()=>(await v()).o).toBeLessThan(.6);await expect.poll(async()=>(await v()).c,{timeout:15000}).toBe('flex');
  await page.evaluate(()=>__W(1,null));await expect.poll(async()=>{const r=await v();return[r.s,r.c,r.o].join()},{timeout:20000}).toBe('0,none,0');expect(await page.evaluate(()=>__T.some(t=>/^Base gesichert/.test(t)))).toBe(true);
  expect(g.errors).toEqual([]);await g.context.close();
 });
