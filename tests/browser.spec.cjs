@@ -407,6 +407,26 @@ test('deaths: the zombie itself falls over by direction and weapon and stays as 
  await page.evaluate(()=>{window.__c.rz=window.__c.t+.3});await expect.poll(()=>page.evaluate(()=>window.__c.t>=90&&__zdbg().zs.some(z=>!z.dead&&z.again&&Math.hypot(z.x-window.__c.x,z.y-window.__c.y)<60)),{timeout:15000}).toBe(true);
  expect(g.errors).toEqual([]);await g.context.close();
 });
+test('interiors: bank, hardware store and mall storage can be entered; the vault needs a crowbar',async({browser})=>{
+ test.setTimeout(240000);const g=await phoneGame(browser,{width:390,height:844}),{page}=g;await clean(page);
+ /* Alle drei Häuser: Möbel vollständig, jede Kiste und jedes Regal von der Tür aus zu Fuß erreichbar (Tresorraum erst nach dem Aufbrechen) */
+ const reach=()=>page.evaluate(()=>{const d=__zdbg(),out={};for(const b of d.blds.filter(b=>b.inn)){const D=[...b.furn.map(f=>[f.x,f.y,f.a,f.hw,f.hd])],ok=(x,y)=>d.freeC(x,y,9.6)&&!D.some(([X,Y,a,hw,hd])=>{const c=Math.cos(a),s=Math.sin(a),u=(x-X)*c+(y-Y)*s,v=-(x-X)*s+(y-Y)*c;return Math.hypot(Math.max(0,Math.abs(u)-hw),Math.max(0,Math.abs(v)-hd))<9.6})&&![b.crate,...b.cr2].some(o=>Math.hypot(o.x-x,o.y-y)<18.6);
+  const key=(i,j)=>i+','+j,sx=b.door[0]+b.dn[0]*24,sy=b.door[1]+b.dn[1]*24,S=new Set([key(0,0)]),Q=[[0,0]],P=[];while(Q.length&&S.size<40000){const [i,j]=Q.pop(),x=sx+i*3,y=sy+j*3;P.push([x,y]);for(const [a,e] of [[1,0],[-1,0],[0,1],[0,-1]]){const X=x+a*3,Y=y+e*3,k=key(i+a,j+e);if(S.has(k)||X<b.x-30||Y<b.y-30||X>b.x+b.w+30||Y>b.y+b.h+30||!ok(X,Y))continue;S.add(k);Q.push([i+a,j+e])}}
+  const L=[b.crate,...b.cr2,...b.furn.filter(f=>f.loot).map(f=>f.loot)];out[b.kind]={furn:b.furn.length===b.inn.f.length,start:ok(sx,sy),miss:L.filter(o=>!P.some(q=>Math.hypot(q[0]-o.x,q[1]-o.y)<24)).map(o=>o.vault?'vault':o.fk||'crate')}}return out});
+ const r=await reach();expect(Object.keys(r).sort()).toEqual(['bank','baumarkt','mall']);for(const k of ['baumarkt','mall'])expect(r[k]).toEqual({furn:true,start:true,miss:[]});
+ expect(r.bank.furn&&r.bank.start).toBe(true);expect(r.bank.miss.sort()).toEqual(['safe','safe','safe','vault']);
+ /* hinein: Dach weg, Innenwände da, Straße ausgeblendet, Kamera näher */
+ const go=(k,u,v)=>page.evaluate(([k,u,v])=>{const d=__zdbg(),b=d.blds.find(b=>b.inn&&b.kind===k),[x,y]=d.innP(b.inn,u,v);d.P.x=x;d.P.y=y;d.P.vx=d.P.vy=0;d.P.hp=1e6;d.me.opt={...(d.me.opt||{}),aatk:0};for(const z of d.zs)z.dead=1;return d.freeC(x,y,9.6)},[k,u,v]);
+ for(const [k,u,v] of [['baumarkt',0,28],['mall',-20,-30],['bank',22,3]]){expect(await go(k,u,v)).toBe(true);await expect.poll(()=>page.evaluate(k=>{const s=__zdbg().st(),b=s.inB;return !!b&&b.kind===k&&!b.r3.roof.visible&&b.r3.innerW.visible&&b.r3.walls.scale.y<.5&&s.ci>.9&&!s.city.visible&&__zdbg().OCU.r.value===30&&__zdbg().OCU.y.value.x<3},k),{timeout:30000}).toBe(true)}
+ /* Tresor: ohne Brecheisen nur ein Hinweis (auch Dietriche helfen nicht), mit Brecheisen auf, Schließfächer und Haupttresor erreichbar */
+ const v=await page.evaluate(()=>{const d=__zdbg(),V=d.VLTS[0];d.me.tools={crow:0,pick:5};const a=d.nearest(),r={hint:a&&a.lab,shut:d.isLocked(V)};d.doAct({t:'lock',b:V},1);r.pick=d.isLocked(V);d.me.tools.crow=1;const n=d.nearest();r.lab=n.lab;d.doAct(n.o,1);r.open=!d.isLocked(V);r.free=d.freeC(V.door[0],V.door[1],9.6);return r});
+ expect(v.hint).toContain('nur mit Brecheisen');expect([v.shut,v.pick,v.open,v.free]).toEqual([true,true,true,true]);expect(v.lab).toContain('Tresorraum');expect((await reach()).bank.miss).toEqual([]);
+ const cash=await page.evaluate(()=>{const d=__zdbg(),b=d.VLTS[0]&&d.blds.find(b=>b.vlt),o=b.cr2.find(o=>o.vault),n=d.drops.length;d.doAct(o,1);return{cd:o.cd,cash:d.drops.slice(n).some(q=>JSON.stringify(q).includes('cash'))}});expect(cash.cd).toBeGreaterThan(600);expect(cash.cash).toBe(true);
+ /* Möbel geben Deckung; drinnen warten Zombies, einige dösen */
+ expect(await page.evaluate(()=>{const d=__zdbg(),b=d.blds.find(b=>b.inn&&b.kind==='bank'),[x,y]=d.innP(b.inn,-15,-22);return d.covAt(x,y)!=null})).toBe(true);
+ const zz=await page.evaluate(()=>{const d=__zdbg(),b=d.blds.find(b=>b.inn&&b.kind==='mall');d.P.x=b.door[0]+b.dn[0]*330;d.P.y=b.door[1]+b.dn[1]*330;for(const z of d.zs)z.dead=1;b.zT=0;d.indoorZ();const Z=d.zs.filter(z=>!z.dead&&z.home===b.id);return{n:Z.length,free:Z.every(z=>d.freeC(z.x,z.y,9)),types:Z.every(z=>z.type==='kriech'||z.dz>0)}});expect(zz.n).toBeGreaterThanOrEqual(5);expect(zz.free&&zz.types).toBe(true);
+ expect(g.errors||[]).toEqual([]);await (g.context||page.context()).close();
+});
 test('report a problem: form from menu and settings, kept offline and sent later, own errors grouped and capped, admin tabs',async({browser})=>{
  test.setTimeout(240000);const got=[];let up=false;const hd={'access-control-allow-origin':'*','access-control-allow-headers':'*','access-control-allow-methods':'*'};
  const context=await browser.newContext({viewport:{width:360,height:640},isMobile:true,hasTouch:true});

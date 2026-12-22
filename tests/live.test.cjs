@@ -1159,3 +1159,13 @@ test('treffer 03: death depends on hit direction and weapon, stops at walls, gue
  assert.equal(A.hkOf({ty:'r',g:'shotgun'}),'s');assert.equal(A.hkOf({ty:'m',g:'knife',r:.3,d:8}),'k');assert.equal(A.hkOf({ty:'m',g:'shovel',r:.7,d:18}),'b');
  assert.match(h,/bs:z\.type==='boss'\?1:0,dk:z\.dk\}/,'host sends pose, facing and place');assert.match(h,/z\.dk=Array\.isArray\(m\.dk\)&&m\.dk\.length===4/);assert.match(h,/HK=HKS\.includes\(m\.hk\)\?m\.hk:'m'/,'guest weapon counts');
 });
+test('innenräume 01: bank, hardware store and mall storage have separate rooms, furniture stays inside and doors stay free',()=>{
+ const src=h.slice(h.indexOf('const INN={'),h.indexOf('function innWalls()')),A=vm.runInNewContext(src+';({INN,innP,innSeg})',{Math});
+ assert.deepEqual(Object.values(A.INN).map(i=>i.k),['bank','baumarkt','mall']);
+ for(const I of Object.values(A.INN)){assert.ok(I.w.length>=1&&I.z>=4&&I.x.length>=1,'rooms, zombies and crates');assert.ok(I.f.filter(f=>f[7]).length>=6,'loot places');
+  for(const w of I.w){if(w[4]<0)continue;const [a,b]=A.innSeg(I,w),gap=Math.hypot(a[2]-b[0],a[3]-b[1]);assert.ok(Math.abs(gap-w[5])<1e-6&&gap>=26,'passage is wide enough: '+gap);
+   /* kein Möbel im Durchgang */const L=Math.hypot(w[2]-w[0],w[3]-w[1]),u=w[0]+(w[2]-w[0])*w[4]/L,v=w[1]+(w[3]-w[1])*w[4]/L;for(const [k,fu,fv,q,hw,hd] of I.f){const ex=Math.max(0,Math.abs(fu-u)-(q?hd:hw)),ey=Math.max(0,Math.abs(fv-v)-(q?hw:hd));assert.ok(Math.hypot(ex,ey)>11,k+' blocks a passage')}}}
+ const B=A.INN.b1,wall=B.w.find(w=>w[6]),m=B.x.find(x=>x[2]);assert.ok(wall&&m[0]>wall[0],'main safe lies behind the vault door');
+ assert.match(h,/if\(b\.vlt&&!hasCrow\(\)\)return;if\(hasCrow\(\)\)/,'vault needs the crowbar, lockpicks do not work');
+ assert.match(h,/IL\.intensity\+=\(\(b\.inn\?[^;]*1-\.9\*nightA/,'dark at night');assert.match(h,/!ci\|\|W3&&W3\.inB&&W3\.inB\.inn/,'headlamp works inside');
+});

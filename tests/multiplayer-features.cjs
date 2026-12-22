@@ -937,7 +937,22 @@ const poll = (fn,timeout=20000) => expect.poll(fn,{timeout,intervals:[50]});
     const same=async(id,fd)=>{const a=await host.evaluate(id=>{const c=__zdbg().corpses.find(c=>c.zid===id);return c&&[c.fd,+c.d.toFixed(2),c.x,c.y,Math.hypot(c.x-c.sx,c.y-c.sy)]},id);assert.ok(a&&fd.includes(a[0]),'host pose '+JSON.stringify(a));await poll(()=>both(()=>guest.evaluate(([id,a])=>{const c=__zdbg().corpses.find(c=>c.zid===id);return !!c&&c.fd===a[0]&&Math.abs(c.d-a[1])<.02&&c.x===a[2]&&c.y===a[3]},[id,a])),20000).toBe(true);return a};
     const z1=await mk(0,Math.PI);await poll(()=>both(()=>guest.evaluate(id=>__zdbg().zs.some(z=>z.id===id),z1)),20000).toBe(true);await host.bringToFront();await host.evaluate(()=>{const d=__zdbg();d.setHK('s');d.hurtZ(window.__dz,1e6,true,1,0)});const a1=await same(z1,[5]);assert.ok(a1[4]>25,'thrown back');
     const z2=await mk(1,0);await poll(()=>both(()=>guest.evaluate(id=>__zdbg().zs.some(z=>z.id===id),z2)),20000).toBe(true);await guest.evaluate(id=>{const d=__zdbg();d.setHK('b');d.hurtZ(d.zs.find(z=>z.id===id),900,true,1,0)},z2);await poll(()=>both(()=>host.evaluate(id=>__zdbg().corpses.some(c=>c.zid===id),z2)),20000).toBe(true);await same(z2,[0]);
-    console.log('Treffer 03: zombies shot by host and guest fall in the same pose at the same place for both.')}}
+    console.log('Treffer 03: zombies shot by host and guest fall in the same pose at the same place for both.')}
+   // Innenräume 01: Host und Gast stehen gemeinsam in der Bank; gleiche Räume und Möbel, Zombie drinnen bei beiden, der Host bricht den Tresor auf, der Gast leert ihn.
+   {const lay=p=>p.evaluate(()=>JSON.stringify(__zdbg().blds.filter(b=>b.inn).map(b=>[b.id,b.kind,b.door.map(Math.round),b.furn.map(f=>[f.k,Math.round(f.x),Math.round(f.y),f.loot?f.loot.id:0]),[b.crate,...b.cr2].map(o=>[o.id,Math.round(o.x),Math.round(o.y)])])));
+    assert.equal(await lay(guest),await lay(host),'same rooms, furniture and loot places');const old=await host.evaluate(()=>[__zdbg().P.x,__zdbg().P.y]);
+    const go=(p,u,v)=>p.evaluate(([u,v])=>{const d=__zdbg(),b=d.blds.find(b=>b.inn&&b.kind==='bank'),[x,y]=d.innP(b.inn,u,v);d.P.x=x;d.P.y=y;d.P.vx=d.P.vy=0;d.P.hp=1e9},[u,v]);
+    await go(host,22,3);await go(guest,-20,14);const id=await host.evaluate(()=>{const d=__zdbg(),b=d.blds.find(b=>b.inn&&b.kind==='bank'),[x,y]=d.innP(b.inn,-60,24);for(const z of d.zs)z.dead=1;const z=d.mkZ('kriech',x,y,1,false);z.rise=1;z.sp=0;z.dmg=0;z.keep=1;z.home=b.id;z.hp=z.max=1e6;d.zs.push(z);return z.id});
+    const inBank=p=>p.evaluate(()=>{const d=__zdbg(),s=d.st();return !!(s.inB&&s.inB.kind==='bank'&&!s.inB.r3.roof.visible)&&[...d.peers.values()].some(q=>!q.lob&&d.houseOf(q.x,q.y)===s.inB)});
+    await poll(async()=>{await host.bringToFront();const a=await inBank(host);await guest.bringToFront();return a&&await inBank(guest)},40000).toBe(true);
+    await poll(()=>both(()=>guest.evaluate(id=>{const d=__zdbg(),z=d.zs.find(z=>z.id===id),b=d.houseOf(d.P.x,d.P.y);return !!z&&d.houseOf(z.x,z.y)===b},id)),20000).toBe(true);
+    const shut=await guest.evaluate(()=>__zdbg().isLocked(__zdbg().VLTS[0]));assert.ok(shut,'vault is closed for the guest');await host.bringToFront();
+    await host.evaluate(()=>{const d=__zdbg();d.me.tools={...(d.me.tools||{}),crow:1};const n=d.nearest();if(!n||!n.o||n.o.t!=='lock')throw new Error('no vault door: '+JSON.stringify(n&&n.lab));d.doAct(n.o,1)});
+    await poll(()=>both(()=>guest.evaluate(()=>{const d=__zdbg(),V=d.VLTS[0];return !d.isLocked(V)&&d.freeC(V.door[0],V.door[1],9.6)})),20000).toBe(true);
+    await go(guest,68,8);await guest.bringToFront();await guest.evaluate(()=>{const d=__zdbg(),b=d.blds.find(b=>b.vlt);d.doAct(b.cr2.find(o=>o.vault),1)});
+    await poll(()=>both(()=>host.evaluate(()=>{const d=__zdbg();return d.blds.find(b=>b.vlt).cr2.find(o=>o.vault).cd>600})),20000).toBe(true);
+    await host.evaluate(([x,y])=>{const d=__zdbg();for(const z of d.zs)z.dead=1;d.P.x=x;d.P.y=y},old);
+    console.log('Innenräume 01: host and guest stand in the bank together, see the same rooms and zombie; the host opens the vault, the guest empties it for both.')}}
   console.log('Ein-Daumen 01: a guest on an upright phone attacks while walking and loots a crate by standing still; the host sees both.');
   // 5. Host-Wechsel (S40): Ein zweiter Gast kommt ins laufende Spiel. Verlässt der Host das Spiel, wird ein Gast neuer Host;
   // der andere Gast spielt weiter (verbindet sich mit dem neuen Host), Welle und Lager bleiben erhalten.
