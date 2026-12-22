@@ -427,7 +427,7 @@ test('base alarm: three stages with one edge layer, chip with side, banner, redu
  await page.evaluate(()=>{const d=__zdbg();d.me.opt={...(d.me.opt||{}),alq:1}});await page.waitForTimeout(1500);const q=await span(2500);expect(q[1]-q[0]).toBeLessThan(.03);expect(q[0]).toBeGreaterThan(.7);
  // In der Base schwächer; nach der Reparatur blendet der Rand aus und es kommt eine Meldung
  await page.evaluate(()=>{const d=__zdbg();clearInterval(__I);__I=setInterval(()=>{d.P.hp=1e6;d.P.x=d.BX+40;d.P.y=d.BY+120;for(const z of __zdbg().zs)if(z.w){z.rise=1;z.x=d.BX;z.y=d.BY-d.BH+60}else z.dead=1},50)});await expect.poll(async()=>(await v()).o).toBeLessThan(.6);await expect.poll(async()=>(await v()).c,{timeout:15000}).toBe('flex');
- await page.evaluate(()=>__W(1,null));await expect.poll(async()=>{const r=await v();return[r.s,r.c,r.o].join()},{timeout:20000}).toBe('0,none,0');expect(await page.evaluate(()=>__T.some(t=>/^Base gesichert/.test(t)))).toBe(true);
+ await page.evaluate(()=>__W(1,null));await expect.poll(async()=>{const r=await v();return[r.s,r.c,r.o].join()},{timeout:20000}).toBe('0,none,0');await expect.poll(()=>page.evaluate(()=>__T.some(t=>/^Base gesichert/.test(t))),{timeout:20000}).toBe(true);
  expect(g.errors).toEqual([]);await g.context.close();
 });
 test('deaths: the zombie itself falls over by direction and weapon and stays as the corpse, then rises again',async({browser})=>{

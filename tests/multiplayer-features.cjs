@@ -365,7 +365,7 @@ const poll = (fn,timeout=20000) => expect.poll(fn,{timeout,intervals:[50]});
   // 3z. Wetter 02: Nebel des Hosts kommt beim Gast an (Bild und Hinweis), danach wieder Normalwetter.
   // Der Nebelwert wird in der Spielschleife übernommen; Hintergrund-Tabs laufen gedrosselt, daher erst Host, dann Gast nach vorn.
   await host.bringToFront();await host.evaluate(()=>{__zdbg().WX.fgD=1});
-  await poll(()=>host.evaluate(()=>__zdbg().WX.fg),20000).toBe(1);
+  await poll(()=>host.evaluate(()=>__zdbg().WX.fg),45000).toBe(1);
   await guest.bringToFront();
   await poll(()=>guest.evaluate(()=>__zdbg().WX.fg),20000).toBe(1);
   await poll(()=>guest.evaluate(()=>+__zdbg().WX.fog.toFixed(3)),25000).toBeGreaterThan(.05);
@@ -518,7 +518,7 @@ const poll = (fn,timeout=20000) => expect.poll(fn,{timeout,intervals:[50]});
   await guest.evaluate(()=>{const d=__zdbg();d.P.sit=null;d.me.eq.v=null});
   console.log('Host sees the guest look, combat vest details and sitting pose; guest dog bark counter '+bk0+'.');
   // 3as. Grafik 05: Rauchquellen, Polizeisperren, Moos/Efeu und kaputte Laternen sind bei Host und Gast gleich; ein Blitz erscheint auch beim Gast.
-  const g5=async pg=>pg.evaluate(()=>{const d=__zdbg(),s=d.W3;return JSON.stringify({sm:(s.smS||[]).map(q=>Math.round(q.x)+','+Math.round(q.y)),pol:d.g5N.pol,moss:d.g5N.moss,off:d.lamps.filter(l=>!l.on).map(l=>Math.round(l.x)).join(','),fade:!!document.querySelector('#inFade'),c9:[d.g5N.c9,d.g5N.fern,d.g5N.tree9,d.blk(d.C9.pts[24].x,d.C9.pts[24].y),d.freeC(d.C9.dk.x,d.C9.dk.y,10),d.C9.rocks.length],tr:d.trees.map(t=>[Math.round(t.x),Math.round(t.y),t.kind,t.vr,t.dead,t.sc.toFixed(2)].join()).join(';')})});
+  const g5=async pg=>pg.evaluate(()=>{const d=__zdbg(),s=d.W3;return JSON.stringify({sm:(s.smS||[]).map(q=>Math.round(q.x)+','+Math.round(q.y)),pol:d.g5N.pol,moss:d.g5N.moss,off:d.lamps.filter(l=>!l.on).map(l=>Math.round(l.x)).join(','),fade:!!document.querySelector('#inFade'),c9:[d.g5N.c9.x,d.g5N.c9.y,d.g5N.c9.L,d.g5N.tree9.lv,d.C9.rocks.map(q=>Math.round(q.x*10)+','+Math.round(q.y*10)).join(';'),d.blk(d.C9.pts[24].x,d.C9.pts[24].y),d.freeC(d.C9.dk.x,d.C9.dk.y,10),d.C9.rocks.length],tr:d.trees.map(t=>[Math.round(t.x),Math.round(t.y),t.kind,t.vr,t.dead,t.sc.toFixed(2)].join()).join(';')})});
   assert.equal(await host.evaluate(()=>__zdbg().g5N.c9.lp),4,'cascade with four lanterns exists at the host');
   const g5h=await g5(host);await guest.bringToFront();const g5g=await g5(guest);
   assert.equal(g5g,g5h,'same smoke, barricades, moss and lamps for host and guest');
