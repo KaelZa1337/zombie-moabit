@@ -475,7 +475,7 @@ test('base alarm: three stages with one edge layer, chip with side, banner, redu
  expect(g.errors).toEqual([]);await g.context.close();
 });
 test('deaths: the zombie itself falls over by direction and weapon and stays as the corpse, then rises again',async({browser})=>{
- test.setTimeout(180000);const g=await phoneGame(browser,{width:390,height:844}),{page}=g;await clean(page);
+ test.setTimeout(180000);const g=await phoneGame(browser,{width:390,height:844}),{page}=g;await clean(page);/* feste Posen: Niedrig-Modus, Rückfallebene der Ragdoll */await page.evaluate(()=>{const d=__zdbg();d.me.opt={...(d.me.opt||{}),q:0}});
  /* freie Straße außerhalb der Base (drinnen schiebt das Spiel Zombies vor die Mauer) */expect(await page.evaluate(()=>{const d=__zdbg();for(let y=200;y<d.BY*2;y+=40)for(let x=200;x<d.BX*2;x+=40){if(Math.max(Math.abs(x-d.BX),Math.abs(y-d.BY))<d.BHM+250)continue;let ok=1;for(let i=-3;i<=3&&ok;i++)for(let j=-3;j<=3;j++)if(!d.freeC(x+i*45,y+j*45,16)){ok=0;break}if(ok){d.P.x=x;d.P.y=y;d.P.vx=d.P.vy=0;return true}}return false})).toBe(true);
  const kill=(hk,s)=>page.evaluate(([hk,s])=>{const d=__zdbg();for(const z of d.zs)z.dead=1;d.P.hp=1e6;d.me.opt={...(d.me.opt||{}),aatk:0};let a=(-Math.PI/2);for(let i=0;i<24&&![40,70,100,130].every(k=>d.freeC(d.P.x+Math.cos(a)*k,d.P.y+Math.sin(a)*k,14));i++)a+=.26;window._y=a;const z=d.mkZ('walker',d.P.x+Math.cos(a)*70,d.P.y+Math.sin(a)*70,1,false);z.rise=1;z.sp=0;z.hp=z.max=10;{const w=s>0?a+Math.PI:a;Object.defineProperty(z,'dir',{get:()=>w,set(){}})}d.zs.push(z);window.__k=[z,a,hk]},[hk,s]);
  const go=()=>page.evaluate(()=>{const d=__zdbg(),[z,a,hk]=window.__k;window.__f=d.st().figs.get('z'+z.id);d.setHK(hk);d.hurtZ(z,1e6,true,Math.cos(a),Math.sin(a));const c=d.corpses[d.corpses.length-1];window.__c=c;return{fig:!!window.__f,fd:c.fd,go:Math.hypot(c.x-c.sx,c.y-c.sy)}});
@@ -485,6 +485,29 @@ test('deaths: the zombie itself falls over by direction and weapon and stays as 
  await kill('k',1);await seen();const k=await go();expect([4,6]).toContain(k.fd);expect(k.go).toBeLessThan(2);
  await kill('p',-1);await seen();expect([0,4]).toContain((await go()).fd);
  await page.evaluate(()=>{window.__c.rz=window.__c.t+.3});await expect.poll(()=>page.evaluate(()=>window.__c.t>=90&&__zdbg().zs.some(z=>!z.dead&&z.again&&Math.hypot(z.x-window.__c.x,z.y-window.__c.y)<60)),{timeout:15000}).toBe(true);
+ expect(g.errors).toEqual([]);await g.context.close();
+});
+for(const [dev,vp,pc] of [['phone',{width:390,height:844}],['PC',{width:1366,height:768},true]])test('ragdoll 01 '+dev+': body falls by hit and weapon, stops at the car, freezes as the corpse, rises smoothly; players fall limp and get up; at most six; low quality keeps fixed poses',async({browser})=>{
+ test.setTimeout(300000);const g=await phoneGame(browser,vp,pc),{page}=g;await clean(page);
+ expect(await page.evaluate(()=>{const d=__zdbg();d.me.opt={...(d.me.opt||{}),aatk:0,q:1};for(const c of d.world().cars){if(Math.max(Math.abs(c.x-d.BX),Math.abs(c.y-d.BY))<d.BHM+250)continue;for(const s of [1,-1]){const n=[-Math.sin(c.a)*s,Math.cos(c.a)*s];if([30,60,90,120].every(k=>[-45,0,45].every(e=>d.freeC(c.x+n[0]*k+n[1]*e,c.y+n[1]*k-n[0]*e,12)))){window.B={c,n};d.P.x=c.x+n[0]*100;d.P.y=c.y+n[1]*100;d.P.vx=d.P.vy=0;setInterval(()=>{d.P.hp=1e6},30);return true}}}return false})).toBe(true);
+ /* Richtung a: 1 = Blick zum Schützen, -1 = Rücken zu ihm; at = Abstand zum Auto */
+ const kill=async(hk,a,at,ty='walker')=>{await page.evaluate(([a,at,ty])=>{const d=__zdbg(),n=B.n;for(const z of d.zs)z.dead=1;const z=d.mkZ(ty,B.c.x+n[0]*at,B.c.y+n[1]*at,1,false);z.rise=1;z.sp=0;z.hp=z.max=10;const w=Math.atan2(n[1]*a,n[0]*a);Object.defineProperty(z,'dir',{get:()=>w,set(){}});d.zs.push(z);window.Z=z},[a,at,ty]);
+  await expect.poll(()=>page.evaluate(()=>{const f=__zdbg().st().figs.get('z'+Z.id);return !!f&&f.visible}),{timeout:15000}).toBe(true);await page.evaluate(hk=>{const d=__zdbg();window.F=d.st().figs.get('z'+Z.id);d.setHK(hk);d.hurtZ(Z,1e6,true,-B.n[0],-B.n[1]);window.C=d.corpses[d.corpses.length-1]},hk)};
+ const lie=async()=>{await expect.poll(()=>page.evaluate(()=>!!C.rg&&!C.rg.on),{timeout:30000}).toBe(true);return page.evaluate(()=>{const r=C.rg,p=r.p,k=(i,j)=>p[i*3+j],up=[0,1,2].map(j=>k(2,j)+k(3,j)-k(0,j)-k(1,j)),z=[0,1,2].map(j=>k(3,j)-k(2,j)+k(1,j)-k(0,j)),fy=up[2]*z[0]-up[0]*z[2];return{own:__zdbg().st().figs.get(C.ck)===F,off:Math.hypot((k(0,0)+k(1,0)+k(2,0)+k(3,0))/4-C.x,(k(0,2)+k(1,2)+k(2,2)+k(3,2))/4-C.y),low:Math.min(...Array.from({length:13},(_,i)=>k(i,1))),top:Math.max(k(0,1),k(2,1)),belly:Math.sign(fy),go:Math.hypot(C.x-C.sx,C.y-C.sy),
+   car:Array.from({length:13},(_,i)=>{const x=k(i,0)-B.c.x,y=k(i,2)-B.c.y,c=Math.cos(B.c.a),s=Math.sin(B.c.a);return Math.abs(x*c+y*s)<21&&Math.abs(-x*s+y*c)<9&&k(i,1)<9.5}).filter(Boolean).length}})};
+ await kill('p',1,80);const a=await lie();expect(a.own).toBe(true);expect(a.off).toBeLessThan(6);expect(a.low).toBeGreaterThan(.5);expect(a.top).toBeLessThan(12);expect(a.belly).toBe(1);
+ await kill('p',-1,80);const b=await lie();expect(b.off).toBeLessThan(6);expect(b.belly).toBe(-1);
+ await kill('s',1,80);const s=await lie();expect(s.go).toBeGreaterThan(25);expect(s.off).toBeLessThan(6);
+ await kill('s',1,34);const c=await lie();expect(c.car).toBe(0);expect(c.low).toBeGreaterThan(.5);
+ /* Fressen und Aufstehen: dieselbe Figur erhebt sich aus ihrer Lage */
+ await page.evaluate(()=>{C.rz=C.t+.2});await expect.poll(()=>page.evaluate(()=>{const z=__zdbg().zs.find(z=>!z.dead&&z.again),f=z&&__zdbg().st().figs.get('z'+z.id);return !!f&&f===F&&__zdbg().RAG.rise>0&&!f.userData.rgB&&Math.abs(f.quaternion.x)+Math.abs(f.quaternion.z)<.02}),{timeout:20000}).toBe(true);
+ /* acht auf einmal: höchstens sechs rechnen */
+ expect(await page.evaluate(async()=>{const d=__zdbg(),n=B.n;for(const z of d.zs)z.dead=1;const L=[];for(let i=0;i<8;i++){const z=d.mkZ('walker',B.c.x+n[0]*(50+(i%4)*14)+n[1]*(i<4?-20:20),B.c.y+n[1]*(50+(i%4)*14)-n[0]*(i<4?-20:20),1,false);z.rise=1;z.sp=0;z.hp=10;d.zs.push(z);L.push(z)}for(let k=0;k<300&&!L.every(z=>d.st().figs.get('z'+z.id));k++)await new Promise(r=>setTimeout(r,50));for(const z of L){d.setHK('e');d.hurtZ(z,1e6,true,1,0)}let m=0;const ids=new Set(L.map(z=>z.id)),cs=()=>d.corpses.filter(c=>ids.has(c.zid));for(let k=0;k<200;k++){await new Promise(r=>setTimeout(r,25));m=Math.max(m,d.RAG.on.length);if(cs().every(c=>c.rg))break}return[m,cs().filter(c=>c.rg).length]})).toEqual([6,8]);
+ /* Spieler am Boden und wieder auf */
+ const me=()=>page.evaluate(()=>{const f=__zdbg().st().figs.get('me'),u=f.userData;return[!!u.rg,u.rg?!u.rg.on:null,Math.abs(f.quaternion.x)+Math.abs(f.quaternion.z)>.4]});
+ await page.evaluate(()=>{const d=__zdbg();for(const z of d.zs)z.dead=1;d.P.rgI=[0,26,0];d.P.dead=30;d.P.dnS=1});await expect.poll(me,{timeout:30000}).toEqual([true,true,true]);await page.evaluate(()=>{const d=__zdbg();d.P.dead=0;d.P.dnS=0});await expect.poll(me,{timeout:15000}).toEqual([false,null,false]);
+ /* Niedrig: feste Pose aus Treffer 03 */
+ await page.evaluate(()=>{const d=__zdbg();d.me.opt={...d.me.opt,q:0}});await kill('s',1,80);await expect.poll(()=>page.evaluate(()=>C.t>1&&!C.rg&&Math.abs(F.rotation.z)>1.4),{timeout:20000}).toBe(true);
  expect(g.errors).toEqual([]);await g.context.close();
 });
 test('interiors: bank, hardware store and mall storage can be entered; the vault needs a crowbar',async({browser})=>{
