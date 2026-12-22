@@ -296,8 +296,8 @@ test('Herr S. only names houses whose main crate is still full; a full shelf doe
 });
 
 // Hochformat 01 / Ein-Daumen 01: Handy hochkant, ein echter Finger (CDP-Touch).
-async function phoneGame(browser,viewport){
- const context=await browser.newContext({viewport,isMobile:true,hasTouch:true,deviceScaleFactor:1});await context.route(STATRX,r=>r.abort());
+async function phoneGame(browser,viewport,pc){
+ const context=await browser.newContext(pc?{viewport}:{viewport,isMobile:true,hasTouch:true,deviceScaleFactor:1});await context.route(STATRX,r=>r.abort());
  const page=await context.newPage(),errors=[];page.on('pageerror',e=>errors.push(e.message));
  await page.addInitScript(()=>{localStorage.setItem('za_help','1');localStorage.setItem('za_setup','1');localStorage.setItem('za_dbg','1')});
  await page.goto('http://127.0.0.1:8765/',{waitUntil:'domcontentloaded'});
@@ -353,8 +353,8 @@ test('shoulder camera: behind the figure, stick up = forward, sideways swings so
   const y=await page.evaluate(()=>__f.map(f=>f[2])),end=y[y.length-1];expect((end-.4)*s).toBeGreaterThan(.5);for(let i=1;i<y.length;i++){expect((y[i]-y[i-1])*s,'steady').toBeGreaterThan(-.004);expect((y[i]-end)*s,'no overshoot').toBeLessThan(.01)}}
  // runter = zur Kamera laufen (Kamera wartet), Loslassen = Kamera schwenkt hinter die umgedrehte Figur
  await put(.4);await page.waitForTimeout(500);const b=await walk(0,45,30);expect(Math.abs(dif(b[2],.4))).toBeLessThan(.08);expect(Math.abs(dif(Math.atan2(b[1],b[0]),.4+Math.PI))).toBeLessThan(.2);await touch('touchEnd');await expect.poll(async()=>Math.abs(dif(await yaw(),.4+Math.PI)),{timeout:15000}).toBeLessThan(.08);
- // Wischen oben dreht nichts, Springen gibt es am Handy nicht, Q dreht nicht
- const y0=await yaw();await touch('touchStart',120,330);await touch('touchMove',260,300);await touch('touchEnd');await page.keyboard.down('q');await page.waitForTimeout(300);await page.keyboard.up('q');await page.keyboard.press(' ');await page.waitForTimeout(200);
+ // Wischen oben dreht nichts, Springen gibt es am Handy nicht, Y dreht nicht
+ const y0=await yaw();await touch('touchStart',120,330);await touch('touchMove',260,300);await touch('touchEnd');await page.keyboard.down('y');await page.waitForTimeout(300);await page.keyboard.up('y');await page.keyboard.press(' ');await page.waitForTimeout(200);
  const c=await page.evaluate(()=>{const d=__zdbg();return[d.camS.yaw,d.P.jT>=0,d.mmA,document.querySelector('#mm').style.transform]});expect(Math.abs(dif(c[0],y0))).toBeLessThan(.05);expect(c[1]).toBe(false);expect(Math.abs(dif(c[2],-c[0]-Math.PI/2))).toBeLessThan(.02);expect(c[3]).toContain('rotate(');
  // Zombie hinter der Figur: großer Pfeil unten; Zombie davor im Bild: keiner
  const zom=k=>page.evaluate(k=>{const d=__zdbg();for(const z of d.zs)z.dead=1;const z=d.mkZ('walker',d.P.x+Math.cos(d.camS.yaw)*k,d.P.y+Math.sin(d.camS.yaw)*k,1,false);z.rise=1;z.sp=0;z.keep=1;d.zs.push(z)},k);
@@ -373,12 +373,12 @@ test('PC third person: mouse look turns the camera, WASD follows the view, click
  const c=await page.evaluate(()=>{const d=__zdbg();return[d.camS.yaw,d.camS.pitch,d.camS.dist]});expect(c[0]-y0).toBeCloseTo(1.4,1);expect(c[1]).toBeLessThan(.36);expect(c[2]).toBeLessThan(110);
  const p0=await page.evaluate(()=>[__zdbg().P.x,__zdbg().P.y]);await page.keyboard.down('w');await expect.poll(()=>page.evaluate(p=>Math.hypot(__zdbg().P.x-p[0],__zdbg().P.y-p[1]),p0)).toBeGreaterThan(20);await page.keyboard.up('w');
  const m=await page.evaluate(p=>{const d=__zdbg();return Math.cos(Math.atan2(d.P.y-p[1],d.P.x-p[0])-d.camS.yaw)},p0);expect(m).toBeGreaterThan(.8);
- await page.evaluate(()=>{const d=__zdbg();d.P.dir=d.camS.yaw+2;d.inp.atk=true});await expect.poll(()=>page.evaluate(()=>{const d=__zdbg();return Math.cos(d.P.dir-d.camS.yaw)})).toBeGreaterThan(.9);await page.evaluate(()=>{__zdbg().inp.atk=false});
+ await page.evaluate(()=>{const d=__zdbg();d.P.dir=d.camS.yaw+2;d.inp.atk=d.inp.mA=true});await expect.poll(()=>page.evaluate(()=>{const d=__zdbg();return Math.cos(d.P.dir-d.camS.yaw)})).toBeGreaterThan(.9);await page.evaluate(()=>{const d=__zdbg();d.inp.atk=d.inp.mA=false});
  expect(errors).toEqual([]);await context.close();
 });
-test('hud 06: no overlap on three phones and an upright tablet with goal, team, message, alarm stage 3, hit arc, sprint, looting and night',async({browser},info)=>{
- test.setTimeout(420000);const {boxes6}=require('./hud6-check.cjs');
- for(const sizes of [[[360,640],[390,844],[430,932]],[[820,1180]]]){const g=await phoneGame(browser,{width:sizes[0][0],height:sizes[0][1]}),{page}=g;
+test('hud 06: no overlap on three phones, an upright tablet and three desktop sizes with goal, team, message, alarm stage 3, hit arc, sprint, looting and night',async({browser},info)=>{
+ test.setTimeout(700000);const {boxes6}=require('./hud6-check.cjs');
+ for(const sizes of [[[360,640],[390,844],[430,932]],[[820,1180]],[[1280,720],[1366,768],[1920,1080]]]){const pc=sizes[0][0]===1280,g=await phoneGame(browser,{width:sizes[0][0],height:sizes[0][1]},pc),{page}=g;
   // Tag und Ruhe: Zonen stimmen, nach 5 s ohne Gefahr blendet das HUD ab
   if(sizes.length>1){await page.evaluate(()=>{window.__c=setInterval(()=>{const d=__zdbg();for(const z of d.zs)z.dead=1;d.P.hp=d.S().maxHp;d.dbgSet('hrdT',1e9)},60)});await expect.poll(()=>page.evaluate(()=>document.body.classList.contains('calm6')&&+getComputedStyle(document.querySelector('#vit')).opacity<.65),{timeout:60000}).toBe(true);
    const r=await page.evaluate(boxes6);expect(r.bad).toEqual([]);await page.evaluate(()=>clearInterval(__c))}
@@ -390,7 +390,7 @@ test('hud 06: no overlap on three phones and an upright tablet with goal, team, 
     if(!window.__noT&&!d.M6.on&&!d.M6.q.length)d.toast(__ti%2>1?'Kiste geöffnet: 3 Holz, 2 Metall':'Ein sehr langer Hinweistext, der auf kleinen Handys zwei Zeilen braucht und trotzdem nichts verdecken darf')},30)});
   for(const [w,h] of sizes){await page.setViewportSize({width:w,height:h});await page.evaluate(()=>{window.__noT=false});await expect.poll(async()=>{const r=await page.evaluate(boxes6);return r.al+'/'+r.mates},{timeout:60000}).toBe('3/3');await page.waitForTimeout(1500);const has=new Set();
    for(let i=0;i<24;i++){if(i===14)await page.evaluate(()=>{window.__noT=true;__zdbg().M6.q.length=0});const r=await page.evaluate(boxes6);if(i===6)await page.screenshot({path:info.outputPath(`hud06-${w}.png`)});r.has.forEach(q=>has.add(q));
-    expect(r.bad,`${w}×${h} #${i}`).toEqual([]);expect(r.msgs).toBeLessThanOrEqual(1);expect(r.top).toBeLessThan(.125);expect(r.bot).toBeLessThan(.125);expect(r.mm).toBeLessThanOrEqual(64.5);expect(+r.edge).toBeLessThan(r.hudZ);await page.waitForTimeout(i>14?450:260)}
+    expect(r.bad,`${w}×${h} #${i}`).toEqual([]);expect(r.msgs).toBeLessThanOrEqual(1);expect(r.top).toBeLessThan(pc?.2:.125);expect(r.bot).toBeLessThan(pc?.1:.125);expect(r.mm).toBeLessThanOrEqual(pc?150.5:64.5);expect(+r.edge).toBeLessThan(r.hudZ);await page.waitForTimeout(i>14?450:260)}
    /* in Deckung steht das Schildsymbol auf dem Platz von „LV“ */if(has.has('#covI'))has.add('#lv6');for(const q of ['#wave','#goalT','#team','#defense','#mm','#toasts .toast','#alC','#lv6','#sh6','#hpb','#stab','#wp5','#bMen','#bBag','#hint','~hit'])expect([...has],`${q} at ${w}`).toContain(q);for(const q of ['#res','#alB','#emk'])expect([...has]).not.toContain(q)}
   expect(g.errors).toEqual([]);await g.context.close()}
 });
@@ -568,4 +568,41 @@ test('grafik 09: cascade and footbridge, fractal trees with cut-out leaves, crac
   await page.evaluate(()=>{const d=__zdbg();d.dbgSet('coreHp',1e6);d.dbgSet('toSpawn',50);d.dbgSet('phase','night')});
   await expect.poll(()=>page.evaluate(f=>{const s=__zdbg().W3;return f?s.lnM.color.r>1.5:s.halo.visible&&s.haloM.opacity>.1},full),{timeout:60000}).toBe(true);
   expect(errors).toEqual([]);await context.close()}
+});
+test('desktop 01: tactical HUD, auto loot and auto attack, mouse click goes first, clicking works like tapping, E is instant, cover and rooms',async({browser})=>{
+ test.setTimeout(300000);const {boxes6}=require('./hud6-check.cjs'),g=await phoneGame(browser,{width:1366,height:768},true),{page}=g,shot=n=>page.screenshot({path:test.info().outputPath(n+'.png')});
+ const ok=async()=>expect((await page.evaluate(boxes6)).bad).toEqual([]);
+ // Altes PC-HUD ist weg, Hinweis auf die Tasten an Menü und Rucksack
+ expect(await page.evaluate(()=>[document.body.className.includes('ls'),...['#btns','#knobBase','#res','#bSet','#rcol','#hunb','#lcolT'].map(s=>{const e=document.querySelector(s);return !!e&&getComputedStyle(e).display!=='none'&&e.offsetParent!==null}),document.querySelector('#bMen').dataset.k,document.querySelector('#bBag').dataset.k])).toEqual([true,false,false,false,false,false,false,false,'M','I']);await ok();await shot('tag');
+ await page.evaluate(()=>{const d=__zdbg();d.me.opt={...(d.me.opt||{}),mlock:0};window.__K=setInterval(()=>{const d=__zdbg();for(const z of d.zs)if(!z.keep)z.dead=1;d.P.hp=1e6;d.P.sh=0;d.dbgSet('hrdT',1e9)},40)});
+ // Stehen bleiben plündert, Weglaufen bricht ab, E macht es bei abgeschalteter Automatik sofort
+ await page.evaluate(()=>{const d=__zdbg(),T=d.cars.filter(c=>!(c.cd>0)&&!c.cont&&Math.max(Math.abs(c.x-d.BX),Math.abs(c.y-d.BY))>d.BHM+150);for(const c of T){const n=[-Math.sin(c.a),Math.cos(c.a)],x=c.x+n[0]*30,y=c.y+n[1]*30;if(![0,40,80,120].every(k=>d.freeC(x+n[0]*k,y+n[1]*k,14)))continue;d.P.x=x;d.P.y=y;d.P.vx=d.P.vy=0;const q=d.nearest();if(q&&q.o===c){window.__c=c;window.__n=n;d.camS.yaw=d.camS.h=Math.atan2(n[1],n[0]);break}}});
+ await expect.poll(()=>page.evaluate(()=>{const d=__zdbg();return d.TH.l===1&&d.P.actKey===__c&&d.P.act>.2}),{timeout:15000,intervals:[40]}).toBe(true);await expect(page.locator('#hint')).toHaveAttribute('data-k','E');await ok();await shot('loot');
+ await page.keyboard.down('w');await expect.poll(()=>page.evaluate(()=>{const d=__zdbg();return !d.TH.l&&!d.inp.act}),{intervals:[40]}).toBe(true);await page.keyboard.up('w');
+ await page.evaluate(()=>{const d=__zdbg();d.me.opt.aloot=0;d.P.x=__c.x+__n[0]*30;d.P.y=__c.y+__n[1]*30;d.P.vx=d.P.vy=0});await page.waitForTimeout(700);expect(await page.evaluate(()=>__zdbg().inp.act)).toBe(false);
+ await page.keyboard.down('e');await expect.poll(()=>page.evaluate(()=>{const d=__zdbg();return d.inp.act&&d.P.actKey===__c&&d.P.act>.1}),{intervals:[40]}).toBe(true);await page.keyboard.up('e');await expect.poll(()=>page.evaluate(()=>__zdbg().inp.act)).toBe(false);
+ // Auto-Angriff auf den Zombie links; ein Klick nach rechts geht vor und überschreibt das Auto-Ziel, danach übernimmt die Automatik wieder
+ await page.evaluate(()=>{const d=__zdbg();d.P.x=__c.x+__n[0]*95;d.P.y=__c.y+__n[1]*95;d.P.vx=d.P.vy=0;const a=d.camS.yaw-1.2,z=d.mkZ('brute',d.P.x+Math.cos(a)*30,d.P.y+Math.sin(a)*30,1,false);z.rise=1;z.sp=0;z.hp=z.max=1e6;z.keep=1;z.aggro=7;d.zs.push(z);window.__z=z;window.__zp=[z.x,z.y];setInterval(()=>{if(__z.keep){__z.x=__zp[0];__z.y=__zp[1]}},30)});
+ await expect.poll(()=>page.evaluate(()=>{const d=__zdbg();return d.TH.a===1&&d.TH.foe===__z&&__z.hp<1e6}),{timeout:15000}).toBe(true);await ok();await shot('kampf');
+ const to=await page.evaluate(()=>{const d=__zdbg(),a=d.camS.yaw+.9;const q=d.proj3(d.P.x+Math.cos(a)*90,0,d.P.y+Math.sin(a)*90);return[q[0],q[1]]});await page.mouse.move(to[0],to[1]);await page.mouse.down();
+ await expect.poll(()=>page.evaluate(()=>{const d=__zdbg();return !d.TH.foe&&d.TH.a===0&&d.inp.atk&&Math.cos(d.P.dir-d.camS.yaw-.9)}),{timeout:10000}).toBeGreaterThan(.9);
+ await page.mouse.up();await expect.poll(()=>page.evaluate(()=>__zdbg().TH.foe===__z),{timeout:10000}).toBe(true);
+ // Deckung hinter dem Auto, auch mit der Tastatur
+ await page.evaluate(()=>{const d=__zdbg();__z.keep=0;__z.dead=1;d.P.x=__c.x+__n[0]*24;d.P.y=__c.y+__n[1]*24;d.P.vx=d.P.vy=0;d.me.opt.aatk=0;const z=d.mkZ('spitter',__c.x-__n[0]*150,__c.y-__n[1]*150,1,false);z.rise=1;z.sp=0;z.keep=1;z.aggro=9;z.hp=1e6;d.zs.push(z);window.__s=z});
+ await expect.poll(()=>page.evaluate(()=>!!__zdbg().P.cov),{timeout:20000}).toBe(true);await expect(page.locator('#covI')).toBeVisible();await ok();await page.keyboard.down('w');await expect.poll(()=>page.evaluate(()=>!__zdbg().P.cov),{timeout:10000}).toBe(true);await page.keyboard.up('w');await page.evaluate(()=>{const d=__zdbg();__s.keep=0;__s.dead=1;d.me.opt.aatk=1;d.me.opt.aloot=1});
+ // Klick auf Gebäude öffnet sein Fenster – mit freier und mit gefangener Maus (Punkt in der Bildmitte)
+ const ws=()=>page.evaluate(()=>{const d=__zdbg(),o=d.baseObs.find(o=>o.k==='workshop'),q=d.proj3(o.cx,14,o.cy);return[q[0],q[1]]});
+ await page.evaluate(()=>{const d=__zdbg(),o=d.baseObs.find(o=>o.k==='workshop');let b=null;for(let r=o.fd/2+30;r<140&&!b;r+=10)for(const a of [1.57,1.2,1.94,.8,2.34]){const x=o.cx+Math.cos(a)*r,y=o.cy+Math.sin(a)*r;if(d.freeC(x,y,14)){b=[x,y];break}}[d.P.x,d.P.y]=b;d.P.vx=d.P.vy=0;d.camS.yaw=d.camS.h=Math.atan2(o.cy-d.P.y,o.cx-d.P.x)});
+ await expect.poll(async()=>{const a=await ws();await page.waitForTimeout(250);const b=await ws();return Math.hypot(a[0]-b[0],a[1]-b[1])<1.5}).toBe(true);
+ const at=await ws();await page.mouse.click(at[0],at[1]);await expect(page.locator('#pop')).toHaveClass(/on/,{timeout:20000});await expect(page.locator('#pop')).toContainText('Werkstatt');expect(await page.evaluate(()=>__zdbg().inp.atk)).toBe(false);await page.keyboard.press('Escape');await expect(page.locator('#pop')).not.toHaveClass(/on/);
+ // Klick auf Rex
+ await page.evaluate(()=>{const d=__zdbg();window.__D=setInterval(()=>{const D=__zdbg().DOG,d=__zdbg();if(D){D.away=0;D.x=d.P.x+Math.cos(d.camS.yaw+.9)*45;D.y=d.P.y+Math.sin(d.camS.yaw+.9)*45}},20)});
+ await page.waitForTimeout(400);const dg=await page.evaluate(()=>{const d=__zdbg(),q=d.proj3(d.DOG.x,8,d.DOG.y);return[q[0],q[1]]});await page.mouse.click(dg[0],dg[1]);await expect(page.locator('#dogOk')).toBeVisible({timeout:10000});await page.locator('#dogOk').click();await page.evaluate(()=>clearInterval(__D));
+ // Menü und Rucksack per Taste, Einstellungen im Menü, Hilfe nennt die PC-Tasten
+ await page.keyboard.press('i');await expect(page.locator('#sheet')).toHaveClass(/open/);await expect(page.locator('#body .res5')).toBeVisible();await page.locator('#tabs [data-t="opt"]').click();await expect(page.locator('#body .acS')).toBeVisible();await page.keyboard.press('Escape');
+ await page.keyboard.press('Tab');await expect(page.locator('#bigmap')).toBeVisible();await page.keyboard.press('Tab');await expect(page.locator('#bigmap')).toBeHidden();
+ // Innenräume: Bank betreten, Gebiets-Einblendung in der Meldungszone, nichts überdeckt sich
+ expect(await page.evaluate(()=>{const d=__zdbg(),b=d.blds.find(b=>b.ent&&(b.cr2||[]).some(o=>o.vault));if(!b)return false;d.P.x=b.crate.x+14;d.P.y=b.crate.y+14;d.P.vx=d.P.vy=0;return true})).toBe(true);
+ await expect.poll(()=>page.evaluate(()=>[...document.querySelectorAll('#toasts .toast')].some(t=>/HAUPTKISTE/.test(t.textContent))),{timeout:15000,intervals:[60]}).toBe(true);await ok();await shot('innen');
+ expect(g.errors).toEqual([]);await g.context.close();
 });

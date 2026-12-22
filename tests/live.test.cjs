@@ -834,7 +834,7 @@ test('kampf 04: critical hits shown, casings, aim assist can miss, manual reload
  assert.match(h,/function peerShot\(x,y,d,w,cv\)\{[^}]*\}?[^]*?shellEj\(x,y,d,wd\.g\)/,'casings for other players too');
  assert.match(h,/if\(az&&n===1&&!wd\.ex\)\{const ad=dist\(P\.x,P\.y,az\.x,az\.y\),hc=gunHitP\(wd,ad\);/,'aim assist deviates with distance and movement');
  assert.match(h,/autoRl:1/,'auto reload on by default');
- assert.match(h,/Magazin leer – nachladen: R oder ⟳-Knopf/,'empty click when auto reload is off');
+ assert.match(h,/Magazin leer – nachladen mit R/,'empty click when auto reload is off');
 });
 
 test('u17: health bars above teammates, dog shows name and level', () => {
@@ -869,7 +869,7 @@ test('ui 03: compass, waypoints for everyone, loading tips, rotating minimap, bu
  assert.equal((h.match(/wp:Array\.isArray\(s\.wp\)&&s\.wp\.length===2/g)||[]).length,2,'waypoint read from both peer paths');
  assert.match(h,/<div id="ldTip"><\/div>/,'loading tips');
  assert.match(h,/kmp:1,mmRot:1,/,'compass on, minimap turns with the view by default (Kamera 03)');
- assert.match(h,/\/\* U13: gleiche Meldungen bündeln \*\/c\._n=\(c\._n\|\|1\)\+1;c\.textContent=m\+' ×'\+c\._n;/,'bundled toasts');
+ assert.match(h,/M6\.on\.n\+\+;M6\.on\.el\.textContent=m\+' ×'\+M6\.on\.n/,'bundled toasts');assert.match(h,/function toast\(m,cls=''\)\{m=String\(m\);[^\n]*msg6\(m,cls\)\}/,'every device uses the one-message queue');
  assert.match(h,/HELP\.push\(\['🧟','Zombies kennen'/,'help pages');
 });
 
@@ -1021,7 +1021,7 @@ test('ausrüstung 02: Oberteil und Jacke sind ein Platz, alte Stände behalten S
 });
 
 test('oberfläche 05: compass in minimap, collapsible goal, near labels, one goal list, simple/advanced settings, horde warning, supply smoke',()=>{
- assert.match(h,/localStorage\.setItem\('za_goalC',goalCol\(\)\?'0':'1'\)/,'E7 remembered');assert.match(h,/#goalT\{position:fixed;left:50%;top:calc\(max\(8px,env\(safe-area-inset-top\)\) \+ 54px\);transform:translateX\(-50%\);z-index:5;pointer-events:auto;/);
+ assert.match(h,/sfx\('click'\);openSheet\('goal'\)/,'goal chip opens the goal list on every device');assert.match(h,/#goalT\{position:fixed;left:50%;top:calc\(max\(8px,env\(safe-area-inset-top\)\) \+ 54px\);transform:translateX\(-50%\);z-index:5;pointer-events:auto;/);
  assert.match(h,/if\(dist\(P\.x,P\.y,o\.cx,o\.cy\)>130\)continue;/,'E8');assert.match(h,/u\.lb\.scale\.set\(15\/FS,3\.75\/FS,1\)/,'E9 smaller');assert.match(h,/lb\.visible=!!nm&&dist\(P\.x,P\.y,x,y\)<150;/,'E9 near only');
  assert.match(h,/data-a="optv:0">Einfach<\/button><button class="\$\{adv\?'on':''\}" data-a="optv:1">Erweitert/,'E15');assert.match(h,/if\(a==='optv'\)\{/);
  assert.match(h,/hw:hrdW&&!hrdC\?\[Math\.round\(hrdW\.x\),Math\.round\(hrdW\.y\)\]:0,/,'V3 sent to guests');assert.match(h,/if\(hrdT<=45&&!hrdPre&&!evBusy\(\)\)\{hrdPre=hordeRoute\(plPos\(\)\);/,'V3 warned ahead');assert.match(h,/const pts=hrdPre\|\|hordeRoute\(plPos\(\)\);/,'same route as announced');
@@ -1097,7 +1097,7 @@ test('herr s. 02: tips only houses whose main crate is still full',()=>{
 test('hochformat 01 / ein-daumen 01: touch only, phones upright, guest messages checked, no new save fields required', () => {
  assert.match(h,/Handy hochkant halten/);assert.doesNotMatch(h,/Handy quer halten/);
  assert.equal(JSON.parse(fs.readFileSync('manifest.webmanifest','utf8')).orientation,'any','tablets may choose, phones are locked in code');
- assert.match(h,/if\(COARSE\)\{thumbUpd\(dt,m\)/,'automation runs on touch devices only');
+ assert.match(h,/;\{thumbUpd\(dt,m\);const g=thGo\(dt,m\)/,'automation runs on every device since Desktop 01');assert.match(h,/if\(inp\.mA\)\{TH\.hand=gt\+\.6;/,'mouse and attack key go first');
  assert.match(h,/stickFix:COARSE\?0:1/);assert.match(h,/aatk:1,aloot:1,aeat:1/,'automation and auto food are on by default');
  assert.match(h,/m\.t==='npt'\)\{[^}]*dist\(n\.x,n\.y,q\.x,q\.y\)<110/,'host checks the distance before a guest tap talks to a figure');
 });
@@ -1111,7 +1111,7 @@ test('kamera 03 / hud 05: shoulder camera, damped yaw, view hole, noise-safe gro
  assert.match(h,/camS\.h=camS\.yaw\}else if\(TH\.l\|\|TH\.want\)/,'slow follow while the figure attacks by itself');assert.match(h,/requestPointerLock/);assert.doesNotMatch(h,/camFixed/);
  assert.match(h,/const ob=m\.onBeforeCompile,ck=m\.customProgramCacheKey\(\);/,'every material keeps its own shader program');
  assert.match(h,/new T3\.MeshLambertMaterial\(\{map:gt0\}\)/,'no pow(0,0) on the ground');assert.match(h,/rebuildBase\(\);occScan\(st\.baseG\)/,'base buildings get the view hole too');
- assert.match(h,/function jumpStart\(\)\{if\(COARSE\|\|/);assert.match(h,/function goal5\(\)/);assert.match(h,/if\(PT\)return Math\.min\(3000/,'short toasts');
+ assert.match(h,/function jumpStart\(\)\{if\(COARSE\|\|/);assert.match(h,/function goal5\(\)/);assert.match(h,/function toastMs\(m,cls\)\{return Math\.min\(3000/,'short toasts');
 });
 
 test('base alarm: host decides stage and side, guests take it from the net, one layer without CSS animation', () => {
@@ -1171,7 +1171,7 @@ test('innenräume 01: bank, hardware store and mall storage have separate rooms,
 });
 test('hud 06: accent colours, static glow only, one message zone, hit direction travels to the guest, no overlap checks weakened',()=>{
  const css=h.slice(h.indexOf('/* HUD 06 (Auftrag'),h.indexOf('.acS button{'));assert.match(css,/--ac:#ff8a1f;--ah:#ffb35c/);assert.doesNotMatch(css,/filter:blur|animation:[^;]*infinite|backdrop-filter:blur/);assert.match(css,/body\.eco6\{--ag:transparent;--rg:transparent;--bg6:transparent\}/);
- assert.match(h,/if\(PT\)\{msg6\(m,cls\);return\}/);assert.match(h,/function netHurt\(id,dm,zb,ax,ay\)/);assert.match(h,/playerHurt\(clamp\(\+m\.dm\|\|0,0,999\),[^;]*Number\.isFinite\(m\.ax\)/);assert.match(h,/'seg','acc','Akzentfarbe',\['Orange','Cyan','Weiß'\]/);
+ assert.doesNotMatch(css,/body:not\(\.pt\) #bBag/,'no separate desktop HUD left');assert.match(css,/body\.ls #toasts\{top:var\(--st\)/);assert.match(h,/<body class=\"h6 ls\">/);assert.match(h,/function netHurt\(id,dm,zb,ax,ay\)/);assert.match(h,/playerHurt\(clamp\(\+m\.dm\|\|0,0,999\),[^;]*Number\.isFinite\(m\.ax\)/);assert.match(h,/'seg','acc','Akzentfarbe',\['Orange','Cyan','Weiß'\]/);
  // Warteschlange: Warnungen rücken vor, höchstens fünf warten, gleiche zählen mit
  const src=h.slice(h.indexOf('const M6={'),h.indexOf('function msg6Next(')),c={document:{},setTimeout:()=>1,clearTimeout(){},toastMs:()=>1,msg6End(){},msg6Next(){}};vm.runInNewContext(src+';this.M6=M6;this.f=msg6',c);c.M6.on={m:'x',n:1,el:{classList:{contains:()=>false}}};for(const m of ['a','b','b','c','d','e','f'])c.f(m);c.f('W','red');assert.equal(c.M6.q[0].m,'W');assert.equal(c.M6.q.length,5);assert.ok(c.M6.q.every(o=>o.n===1)||c.M6.q.find(o=>o.m==='b').n===2);
 });
