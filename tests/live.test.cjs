@@ -867,7 +867,7 @@ test('ui 03: compass, waypoints for everyone, loading tips, rotating minimap, bu
  assert.match(h,/<div id="ldTip"><\/div>/,'loading tips');
  assert.match(h,/kmp:1,names:1/,'compass on');assert.doesNotMatch(h,/mmE\.style\.transform/,'minimap keeps north up (Kamera 04)');
  assert.match(h,/M6\.on\.n\+\+;M6\.on\.el\.textContent=m\+' ×'\+M6\.on\.n/,'bundled toasts');assert.match(h,/function toast\(m,cls=''\)\{m=String\(m\);[^\n]*msg6\(m,cls\)\}/,'every device uses the one-message queue');
- assert.match(h,/HELP\.push\(\['🧟','Zombies kennen'/,'help pages');
+ for(const C of [true,false]){const H=vm.runInNewContext(h.slice(h.indexOf('const HELP=['),h.indexOf('let helpI=0;function helpShow'))+';HELP',{COARSE:C});assert.equal(H.length,4,'four short help pages');const t=H.map(q=>q.join(' ')).join(' ');for(const w of [/Läufer/,/Wegpunkt/,/Deckung/,/Schwierigkeit/,/Welle 25/,/3 Leben/,/Heilkräuter/,/infizieren/])assert.match(t,w);if(C){assert.match(t,/Einhändig/);assert.match(t,/Zweihändig/);assert.match(t,/wischen dreht/);assert.doesNotMatch(t,/<kbd>/)}else{assert.match(t,/<kbd>F<\/kbd>/);assert.match(t,/Q \/ E/)}}
 });
 
 test('figuren 03: look editor, armour details, breath, sitting, barking, dog gear, head look', () => {
@@ -988,6 +988,13 @@ test('sound 03 and HUD 02: notice growl per type with shared voice cap, slim bar
  assert.match(h,/#vit\{position:fixed;left:50%;transform:translateX\(-50%\)/);assert.match(h,/#vit #me \.row\{display:none!important\}/,'level/cash row gone, cash only in the resource bar');
  assert.match(h,/\$\('#xpT'\)\.innerHTML=`<span>Lv \$\{me\.lvl\}<\/span>/,'XP bar carries the level');assert.match(h,/const b=Math\.round\(innerHeight-r\.top\+6\)/,'sits above the menu bar')});
 
+test('balance 01: normal is easier on wall and patient, first boss scales with players, brutes come in slowly',()=>{
+ const D=vm.runInNewContext(h.slice(h.indexOf('const DIFF={'),h.indexOf('\n',h.indexOf('const DIFF={')))+';DIFF',{base:{}});
+ assert.ok(D.leicht.hp<D.normal.hp&&D.normal.hp<D.schwer.hp);assert.ok(D.leicht.cnt<D.normal.cnt&&D.normal.cnt<D.schwer.cnt);assert.ok(D.leicht.dmg*D.leicht.bau<D.normal.dmg*D.normal.bau&&D.normal.dmg*D.normal.bau<D.schwer.dmg*D.schwer.bau,'damage to wall and patient rises with the level');
+ const k=n=>vm.runInNewContext(h.match(/const bossK=[^\n]*/)[0]+';bossK()',{Math,plPos:()=>Array(n).fill(0)});assert.deepEqual([1,2,3,4].map(k),[.5,.75,1,1]);assert.match(h,/giant=1;[^\n]*else\{[^\n]*z\.hp\*=bossK\(\);z\.max=z\.hp\}/,'the final giant keeps full strength');
+ assert.match(h,/localWave\*localWave\*\.25\)\*difOf\(\)\.cnt\*\(1\+/);assert.equal((h.match(/difOf\(\)\.bau/g)||[]).length,4,'wall and patient, bites and acid');
+ const b=w=>Math.min(.1+w*.012,.06+(w-4)*.035);assert.match(h,/r<Math\.min\(\.1\+w\*\.012,\.06\+\(w-4\)\*\.035\)/);assert.ok(b(4)<.07&&b(8)>=.19);
+});
 test('schwierigkeit 01: per save, host decides, changes zombie strength and aim help, reported to the statistics',()=>{
  const P={mv:0,heat:0},base={dif:'normal'},src=h.slice(h.indexOf('const DIFF={'),h.indexOf('\n',h.indexOf('const DIFF={')))+';'+h.slice(h.indexOf('function gunHitP('),h.indexOf('\n',h.indexOf('function gunHitP(')))+';[gunHitP,difOf]';
  const [hp,difOf]=vm.runInNewContext(src,{P,base,Math});const wd={ra:500},n=hp(wd,400);base.dif='leicht';assert.ok(hp(wd,400)>n,'easy: aim help hits more often');assert.equal(difOf().dmg,.7);base.dif='schwer';assert.ok(hp(wd,400)<n);assert.equal(difOf().hp,1.2);base.dif='kaputt';assert.equal(difOf().n,'Normal');

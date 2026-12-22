@@ -1,0 +1,6 @@
+# Balance 01 (22.12.2026)
+1. Methode: je Schwierigkeit 5–7 Nächte im Schnelldurchlauf, allein, einfacher Bot an der Mauer; Welle 1/3 mit Messer bzw. Brecheisen, Pistole und Mauer 1/2, Welle 5 mit Schaufel, MP5, Schrotflinte, Mauer 4 und drei Geschützen. Kein Ersatz für echte Spieler.
+2. Vorher (Normal): Welle 1 und 3 geschafft (Mauerschaden 60 %/78 %, 29/34 Schuss), Welle 4 und 5 nie; fünf Brocken auf einmal und ein Boss mit 4.100 Leben waren allein nicht zu halten.
+3. Geändert: Normal −10 % Zombie-Leben, −15 % Anzahl, halber Schaden an Mauer und Patient 0; Leicht und Schwer passend abgestuft; Boss allein 50 %, zu zweit 75 %, ab drei Spielern 100 %; Brocken ab Welle 4 langsam mehr (ab Welle 8 wie bisher).
+4. Nachher Normal: Welle 1/3/4/5 geschafft 100/100/90/60 %, Tode 0/0/0,3/2,1, Schuss 21/33/24/43, Mauerschaden 12/44/96/98 %. Leicht: 100/100/100/90 %, Tode 0/0/0/1,3, Schuss 31/23/51/6, Mauerschaden 23/26/63/100 %. Schwer: 100/100/30/0 %, Tode 0/0/1,0/2,0, Schuss 34/29/21/9, Mauerschaden 38/100/100/100 %.
+5. Erste 15 Minuten (einhändig, zweihändig, PC) ohne Fehler und ohne Tod; erste Nacht nach 4 Min. immer geschafft. Der Bot baute nichts und verlor dann in Welle 2 oder 3 ein Leben von Patient 0: Bauen vor Welle 3 ist nötig.
