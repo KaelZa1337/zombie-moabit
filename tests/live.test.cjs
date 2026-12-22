@@ -1137,3 +1137,14 @@ test('deckung 01: cover direction, reduced ranged damage only from beyond the co
  assert.match(h,/cr:P\.cr\?1:0,cv:P\.cov\?1:0,ca:/);assert.equal((h.match(/cv:s\.cv===1,covA:/g)||[]).length,2,'both receivers read the pose');
  assert.match(h,/const danger=TH\.a\|\|P\.cov\|\|/,'no auto loot in cover');
 });
+test('rückmeldung 01: table is insert-only for players, admin reads, deletes and marks; reports carry no addresses, mails or ids',()=>{
+ const q=fs.readFileSync('docs/supabase.sql','utf8'),i=q.indexOf('create table if not exists public.meldungen'),s=q.slice(i);assert.ok(i>0);
+ assert.match(s,/alter table public\.meldungen enable row level security/);assert.match(s,/revoke all on public\.meldungen from anon, authenticated/);
+ const an=[...s.matchAll(/^grant ([^;]*?) on public\.meldungen to anon;/gm)].map(m=>m[1]);assert.equal(an.length,1);assert.match(an[0],/^insert \(/);assert.doesNotMatch(an[0],/erledigt|erstellt/);
+ assert.deepEqual([...s.matchAll(/^grant ([^;]*?) on public\.meldungen to authenticated;/gm)].map(m=>m[1]),['select, delete','update (erledigt)']);
+ assert.equal((s.match(/ to anon\b/g)||[]).length,2,'one grant and one insert policy');assert.match(s,/for insert to anon with check \(erledigt = false\)/);
+ const src=h.slice(h.indexOf('function rmClean('),h.indexOf('\n',h.indexOf('function rmClean(')));const f=vm.runInNewContext(src+';rmClean',{NET:{code:'ABC12'}});
+ const r=f('Fehler bei max@example.org in https://example.org/zm/index.html?raum=ABC12:12:34 Raum ABC12 Geraet 0f8fad5b-d9cb-469f-a165-70867728950e',500);
+ for(const x of ['max@','example.org','ABC12','0f8fad5b'])assert.ok(!r.includes(x),x+' in '+r);assert.equal(f('x'.repeat(20),10).length,10);
+ assert.match(h,/za_dbg'\)\|\|navigator\.webdriver\)&&!window\.__STAT\)return false\}catch\(e\)\{return false\}return typeof fetch==='function'\}\nfunction rmPut/,'tests never reach the real address');
+});

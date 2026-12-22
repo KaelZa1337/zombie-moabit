@@ -20,6 +20,9 @@ th.s::after{content:' ▲'}th.s.d::after{content:' ▼'}
 .bar{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap}
 .bar button{background:#333;color:#eee}
 .wrap{overflow-x:auto}
+.tabs{display:flex;gap:4px;margin:14px 0 4px;border-bottom:1px solid #333}.tabs button{background:none;color:#bbb;border-radius:6px 6px 0 0;font-weight:500;min-height:44px}.tabs button[aria-selected=true]{background:#2a2a2a;color:#fff;font-weight:700}
+.flt{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:12px 0}select{font:inherit;padding:8px;border-radius:6px;border:1px solid #444;background:#222;color:#eee}
+.m{border-bottom:1px solid #2c2c2c;padding:12px 0}.m.ok{opacity:.55}.m p{margin:4px 0;white-space:pre-wrap;overflow-wrap:anywhere}.m .k{color:#ffb27f;font-weight:600}.m pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:12px;color:#bbb;background:#1b1b1b;padding:8px;border-radius:6px;margin:6px 0}.m button{background:#333;color:#eee;font-weight:500;margin-right:6px}.m button.del{color:#ff9a9a}summary{cursor:pointer;color:#999;font-size:13px;padding:4px 0}
 </style>
 </head>
 <body>
@@ -35,18 +38,26 @@ th.s::after{content:' ▲'}th.s.d::after{content:' ▼'}
 </section>
 <section id="panel" hidden>
  <div class="bar"><span class="muted" id="stand"></span><button id="out" type="button">Abmelden</button></div>
+ <div class="tabs" role="tablist"><button type="button" role="tab" data-t="sp" aria-selected="true">Spieler</button><button type="button" role="tab" data-t="me" aria-selected="false">Meldungen <span id="meN"></span></button><button type="button" role="tab" data-t="fe" aria-selected="false">Fehler <span id="feN"></span></button></div>
+ <div id="t-sp">
  <h2>Jetzt online (<span id="onN">0</span>)</h2>
  <div class="wrap"><table id="onT"></table></div>
  <h2>Alle Spieler (<span id="allN">0</span>)</h2>
  <div class="wrap"><table id="allT"></table></div>
+ </div>
+ <div id="t-me" hidden>
+  <div class="flt"><label>Anzeigen: <select id="fK"><option value="">Alle</option><option>Fehler</option><option>Grafik</option><option>Steuerung</option><option>Idee</option><option value="auto">Automatisch</option></select></label><label><input type="checkbox" id="fD"> auch erledigte</label></div>
+  <div id="meL"></div>
+ </div>
+ <div id="t-fe" hidden><div id="feL"></div></div>
  <div id="perr" class="err"></div>
 </section>
 </main>
 <script>
-// Liest die Statistik aus Supabase (nur für den angemeldeten Admin, Row Level Security). Nicht im Spiel verlinkt.
+// Liest Statistik, Meldungen und Fehler aus Supabase (nur für den angemeldeten Admin, Row Level Security). Nicht im Spiel verlinkt.
 const SB=window.__STAT_ADMIN||{url:'https://xmotgcrhqeucsalxhadd.supabase.co',key:'sb_publishable_vEbM-TF4pR1Huy_IuZIYrw_t_KRYhW6'};
 const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
-let ses=null,rows=[],timer=0;const sort={on:{k:'dauer',d:1},all:{k:'zuletzt_gesehen',d:1}};
+let ses=null,rows=[],msgs=[],timer=0;const sort={on:{k:'dauer',d:1},all:{k:'zuletzt_gesehen',d:1}};
 try{ses=JSON.parse(sessionStorage.getItem('zm_admin')||'null')}catch(e){}
 async function auth(body,grant){const r=await fetch(SB.url+'/auth/v1/token?grant_type='+grant,{method:'POST',headers:{apikey:SB.key,'Content-Type':'application/json'},body:JSON.stringify(body)});const j=await r.json().catch(()=>({}));if(!r.ok)throw Error(j.error_description||j.msg||j.message||('Fehler '+r.status));ses={at:j.access_token,rt:j.refresh_token,exp:Date.now()+(j.expires_in||3600)*1000};sessionStorage.setItem('zm_admin',JSON.stringify(ses))}
 async function token(){if(ses&&Date.now()>ses.exp-60000)await auth({refresh_token:ses.rt},'refresh_token');return ses.at}
@@ -66,7 +77,25 @@ function render(){const now=Date.now(),on=rows.filter(r=>now-Date.parse(r.zuletz
  $('#onN').textContent=on.length;$('#allN').textContent=rows.length;table('on',on);table('all',rows)}
 async function load(){try{const at=await token();const r=await fetch(SB.url+'/rest/v1/spieler?select=geraet_id,name,zuerst_gesehen,zuletzt_gesehen,sitzungen,spielzeit_s,sitzung_seit,modus,raum,schwierigkeit',{headers:{apikey:SB.key,Authorization:'Bearer '+at},cache:'no-store'});
   if(r.status===401){logout();$('#lerr').textContent='Sitzung abgelaufen, bitte neu anmelden.';return}if(!r.ok)throw Error('Laden fehlgeschlagen ('+r.status+')');
-  rows=await r.json();$('#perr').textContent='';$('#stand').textContent='Stand '+new Date().toLocaleTimeString('de-DE')+' · aktualisiert alle 30 s';render()}catch(e){$('#perr').textContent=e.message}}
+  rows=await r.json();await loadM(at);$('#perr').textContent='';$('#stand').textContent='Stand '+new Date().toLocaleTimeString('de-DE')+' · aktualisiert alle 30 s';render()}catch(e){$('#perr').textContent=e.message}}
+// Rückmeldung 01: Meldungen und Fehler (Lesen, Löschen, „erledigt“ – mehr erlaubt die Tabelle auch dem Admin nicht)
+async function loadM(at){const r=await fetch(SB.url+'/rest/v1/meldungen?select=*&order=erstellt.desc&limit=500',{headers:{apikey:SB.key,Authorization:'Bearer '+at},cache:'no-store'});
+ if(r.status===404){msgs=[];$('#meL').innerHTML=$('#feL').innerHTML='<p class="muted">Die Tabelle „meldungen“ fehlt noch: docs/supabase.sql im Supabase SQL Editor ausführen.</p>';$('#meN').textContent=$('#feN').textContent='';return}
+ if(!r.ok)throw Error('Meldungen laden fehlgeschlagen ('+r.status+')');const j=await r.json();msgs=Array.isArray(j)?j:[];renderM()}
+async function act(ids,del,done){try{const at=await token(),r=await fetch(SB.url+'/rest/v1/meldungen?id=in.('+ids.map(encodeURIComponent).join(',')+')',{method:del?'DELETE':'PATCH',headers:{apikey:SB.key,Authorization:'Bearer '+at,'Content-Type':'application/json',Prefer:'return=minimal'},body:del?undefined:JSON.stringify({erledigt:done})});
+ if(!r.ok)throw Error((del?'Löschen':'Speichern')+' fehlgeschlagen ('+r.status+')');$('#perr').textContent='';msgs=del?msgs.filter(m=>!ids.includes(m.id)):msgs.map(m=>ids.includes(m.id)?{...m,erledigt:done}:m);renderM()}catch(e){$('#perr').textContent=e.message}}
+const wo=m=>[m.version,m.geraet,m.bildschirm,m.fps!=null?m.fps+' FPS':'',m.modus==='mp'?'Mehrspieler'+(m.rolle==='host'?' (Host)':m.rolle==='gast'?' (Gast)':''):'Solo',m.position].filter(Boolean).map(esc).join(' · ');
+const knopf=(ids,ok)=>`<button type="button" data-ok="${ok?0:1}" data-ids="${esc(ids.join(','))}">${ok?'Wieder öffnen':'Erledigt'}</button><button type="button" class="del" data-del="1" data-ids="${esc(ids.join(','))}">Löschen</button>`;
+const warn=m=>{const w=Array.isArray(m.warnungen)?m.warnungen:[];return w.length?`<details data-d="${esc(m.id)}"><summary>${w.length} Warnungen aus dem Spiel</summary><pre>${w.map(esc).join('\n')}</pre></details>`:''};
+function groups(){const G=new Map();for(const m of msgs){if(m.art!=='auto')continue;const k=m.schluessel||m.text,g=G.get(k);if(g){g.n+=+m.anzahl||1;g.b++;g.ids.push(m.id);g.namen.add(m.name);g.ver.add(m.version);g.ok=g.ok&&m.erledigt}else G.set(k,{m,n:+m.anzahl||1,b:1,ids:[m.id],namen:new Set([m.name]),ver:new Set([m.version]),ok:!!m.erledigt})}return[...G.values()].sort((a,b)=>a.ok-b.ok||b.n-a.n)}
+function renderM(){const open=new Set([...document.querySelectorAll('details[open]')].map(d=>d.dataset.d)),k=$('#fK').value,L=msgs.filter(m=>(k==='auto'?m.art==='auto':k?m.art!=='auto'&&m.kategorie===k:true)&&($('#fD').checked||!m.erledigt)),g=groups();
+ $('#meN').textContent='('+msgs.filter(m=>m.art!=='auto'&&!m.erledigt).length+')';$('#feN').textContent='('+g.filter(x=>!x.ok).length+')';
+ $('#meL').innerHTML=L.map(m=>`<div class="m${m.erledigt?' ok':''}"><span class="k">${m.art==='auto'?'Automatisch':esc(m.kategorie)}</span> · ${esc(m.name)} <span class="muted">· ${when(m.erstellt)}${m.anzahl>1?' · '+(+m.anzahl)+'×':''}</span><p>${esc(m.text)}</p><div class="muted">${wo(m)}</div>${warn(m)}${knopf([m.id],m.erledigt)}</div>`).join('')||'<p class="muted">Keine Meldungen.</p>';
+ $('#feL').innerHTML=g.map(x=>`<div class="m${x.ok?' ok':''}"><span class="k">${x.n}×</span> <span class="muted">in ${x.b} ${x.b===1?'Bericht':'Berichten'} · ${x.namen.size} Spieler · zuletzt ${when(x.m.erstellt)} · ${[...x.ver].filter(Boolean).map(esc).join(', ')}</span><p>${esc(x.m.text)}</p>${x.m.stelle?`<details data-d="s${esc(x.m.id)}"><summary>Stelle im Code</summary><pre>${esc(x.m.stelle)}</pre></details>`:''}<div class="muted">${wo(x.m)}</div>${warn(x.m)}${knopf(x.ids,x.ok)}</div>`).join('')||'<p class="muted">Keine Fehler gemeldet.</p>';
+ for(const d of document.querySelectorAll('details'))if(open.has(d.dataset.d))d.open=true}
+$('#fK').onchange=$('#fD').onchange=renderM;
+$('#panel').addEventListener('click',e=>{const t=e.target.closest('[data-t]'),b=e.target.closest('[data-ids]');if(t){for(const x of document.querySelectorAll('[data-t]')){const on=x===t;x.setAttribute('aria-selected',on);$('#t-'+x.dataset.t).hidden=!on}}if(!b)return;const ids=b.dataset.ids.split(',');
+ if(b.dataset.del){if(b.dataset.sure||ids.length===0)act(ids,true);else{b.dataset.sure=1;b.textContent=ids.length>1?`Alle ${ids.length} wirklich löschen?`:'Wirklich löschen?';setTimeout(()=>{if(b.isConnected){delete b.dataset.sure;b.textContent='Löschen'}},4000)}}else act(ids,false,b.dataset.ok==='1')});
 function show(){$('#login').hidden=!!ses;$('#panel').hidden=!ses;clearInterval(timer);if(ses){load();timer=setInterval(load,30000)}}
 function logout(){ses=null;sessionStorage.removeItem('zm_admin');show()}
 $('#lf').onsubmit=async e=>{e.preventDefault();$('#lerr').textContent='';try{await auth({email:$('#em').value.trim(),password:$('#pw').value},'password');$('#pw').value='';show()}catch(x){$('#lerr').textContent=x.message}};

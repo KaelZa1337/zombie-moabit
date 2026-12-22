@@ -394,6 +394,35 @@ test('base alarm: three stages with one edge layer, chip with side, banner, redu
  await page.evaluate(()=>__W(1,null));await expect.poll(async()=>{const r=await v();return[r.s,r.c,r.o].join()},{timeout:20000}).toBe('0,none,0');expect(await page.evaluate(()=>__T.some(t=>/^Base gesichert/.test(t)))).toBe(true);
  expect(g.errors).toEqual([]);await g.context.close();
 });
+test('report a problem: form from menu and settings, kept offline and sent later, own errors grouped and capped, admin tabs',async({browser})=>{
+ test.setTimeout(240000);const got=[];let up=false;const hd={'access-control-allow-origin':'*','access-control-allow-headers':'*','access-control-allow-methods':'*'};
+ const context=await browser.newContext({viewport:{width:360,height:640},isMobile:true,hasTouch:true});
+ await context.route(STATRX,r=>{const q=r.request();if(!q.url().endsWith('/rest/v1/meldungen')||!up)return r.abort();if(q.method()==='POST')got.push(q.postDataJSON());return r.fulfill({status:201,headers:hd,body:''})});
+ const page=await context.newPage();await page.addInitScript(()=>{for(const k of ['za_help','za_setup','za_dbg'])localStorage.setItem(k,'1');localStorage.setItem('za_name','Kalle');window.__STAT={url:'https://stat.fake.invalid'}});
+ await page.goto('http://127.0.0.1:8765/',{waitUntil:'domcontentloaded'});await expect(page.locator('#goSolo')).toBeEnabled({timeout:120000});
+ // Hauptmenü, ohne Netz: Meldung bleibt im Gerät
+ await page.locator('#goRm').click();await page.locator('#rmS').click();await expect(page.locator('#rmE')).toContainText('beschreibe');
+ await page.locator('#rm [data-k="Grafik"]').click();await page.locator('#rmT').fill('Der Himmel flackert');await page.evaluate(()=>console.warn('Shader langsam bei a.b@example.org'));await page.locator('#rmS').click();
+ await expect(page.locator('#rm')).toBeHidden();expect(await page.evaluate(()=>__zdbg().rmQ().length)).toBe(1);expect(got.length).toBe(0);
+ // Netz wieder da: genau einmal gesendet
+ up=true;await page.evaluate(()=>dispatchEvent(new Event('online')));await expect.poll(()=>got.length).toBe(1);await expect.poll(()=>page.evaluate(()=>__zdbg().rmQ().length)).toBe(0);
+ const m=got[0];expect(m).toMatchObject({art:'meldung',kategorie:'Grafik',text:'Der Himmel flackert',name:'Kalle',modus:'solo',rolle:null,position:'Menü'});expect(m.bildschirm).toContain('360×640');expect(m.warnungen.some(w=>w.includes('Shader langsam bei [E-Mail]'))).toBe(true);expect(m.warnungen.length).toBeLessThanOrEqual(20);
+ // im Spiel über die Einstellungen
+ await page.locator('#goSolo').click();await page.locator('#slotP [data-s="new"]').click();await page.waitForFunction(()=>document.body.classList.contains('ingame'),null,{timeout:60000});await page.waitForTimeout(2500);if(await page.locator('#stOk').isVisible())await page.locator('#stOk').click();
+ await page.evaluate(()=>openSheet('opt'));await page.locator('#body [data-a="rm"]').click();await expect(page.locator('#rm')).toBeVisible();const bx=await page.locator('#rmS').boundingBox();expect(bx.y+bx.height).toBeLessThanOrEqual(640);
+ await page.locator('#rmT').fill('wasd steckt fest');await page.locator('#rmS').click();await expect.poll(()=>got.length).toBe(2);expect(got[1].fps).toBeGreaterThan(0);expect(got[1].position).toMatch(/^\d+, \d+/);
+ // Fehler: gleiche zusammengefasst, höchstens fünf Berichte
+ await page.evaluate(()=>{for(let i=0;i<12;i++)setTimeout(()=>{throw Error('Kaputt '+i)},0);for(const w of ['A','B','C','D','E','F'])Promise.reject(Error('Weg '+w))});
+ await expect.poll(()=>got.filter(g=>g.art==='auto').length,{timeout:20000}).toBe(5);await page.waitForTimeout(1500);const au=got.filter(g=>g.art==='auto');expect(au.length).toBe(5);expect(au.find(g=>g.text.includes('Kaputt')).anzahl).toBe(12);expect(new Set(got.map(g=>g.id)).size).toBe(got.length);await context.close();
+ // Panel: neueste zuerst, Filter, erledigt, löschen, Fehler gruppiert
+ const db=got.map((g,i)=>({...g,erledigt:false,erstellt:new Date(Date.now()-i*6e4).toISOString()}));db.push({...db.find(g=>g.art==='auto'&&g.anzahl===12),id:'11111111-1111-4111-8111-111111111111',anzahl:3,name:'<img src=x>'});const calls=[];
+ const c2=await browser.newContext({viewport:{width:1000,height:800}});await c2.route(/supabase\.co|adm\.fake\.invalid/,r=>{const q=r.request(),u=q.url();if(!u.startsWith('https://adm.fake.invalid'))return r.abort();calls.push([q.method(),u]);return r.fulfill({status:q.method()==='GET'?200:204,headers:{...hd,'content-type':'application/json'},body:q.method()!=='GET'?'':JSON.stringify(u.includes('/meldungen')?db:[])})});
+ const a=await c2.newPage(),er=[];a.on('pageerror',e=>er.push(e.message));await a.addInitScript(()=>{window.__STAT_ADMIN={url:'https://adm.fake.invalid',key:'k'};sessionStorage.setItem('zm_admin',JSON.stringify({at:'a',rt:'r',exp:Date.now()+36e5}))});await a.goto('http://127.0.0.1:8765/admin.html');
+ await a.getByRole('tab',{name:/Meldungen/}).click();await expect(a.locator('#meL .m')).toHaveCount(8);await expect(a.locator('#meL .m').first()).toContainText('Der Himmel flackert');await a.locator('#fK').selectOption('Grafik');await expect(a.locator('#meL .m')).toHaveCount(1);
+ await a.locator('#meL .m').first().getByRole('button',{name:'Erledigt'}).click();await expect(a.locator('#meL .m')).toHaveCount(0);expect(calls.some(([m,u])=>m==='PATCH'&&u.includes(db[0].id))).toBe(true);
+ await a.locator('#fK').selectOption('auto');await expect(a.locator('#meL .m')).toHaveCount(6);await a.getByRole('tab',{name:/Fehler/}).click();await expect(a.locator('#feL .m')).toHaveCount(5);await expect(a.locator('#feL .m').first()).toContainText('15×');
+ const del=a.locator('#feL .m').first().locator('.del');await del.click();expect(calls.some(([m])=>m==='DELETE')).toBe(false);await del.click();await expect(a.locator('#feL .m')).toHaveCount(4);expect(calls.some(([m])=>m==='DELETE')).toBe(true);expect(er).toEqual([]);await c2.close();
+});
 test('cover: standing behind a car near a threat ducks, acid hurts less, shots go over it, sliding stays, walking leaves',async({browser})=>{
  test.setTimeout(240000);
  const g=await phoneGame(browser,{width:390,height:844}),{page,touch}=g;await clean(page);

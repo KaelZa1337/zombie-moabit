@@ -67,3 +67,56 @@ revoke all on function public.stat_forget(uuid, text) from public;
 grant execute on function public.stat_ping(uuid, text, text, text, text, boolean, integer, text) to anon, authenticated;
 grant execute on function public.stat_forget(uuid, text) to anon, authenticated;
 
+-- Rückmeldung 01 · „Problem melden“ und automatische Fehlerberichte.
+-- Spieler (anon) dürfen nur einfügen, nichts lesen oder ändern. Der angemeldete Admin darf lesen, löschen
+-- und ausschließlich die Spalte "erledigt" umschalten.
+create table if not exists public.meldungen (
+  id          uuid primary key default gen_random_uuid(),   -- vom Spiel vergeben: nach einem Funkloch kommt nichts doppelt an
+  erstellt    timestamptz not null default now(),
+  zeit        timestamptz,                                  -- Uhrzeit auf dem Gerät (bei später gesendeten Meldungen früher)
+  art         text not null check (art in ('meldung', 'auto')),
+  kategorie   text not null check (kategorie in ('Fehler', 'Grafik', 'Steuerung', 'Idee')),
+  text        text not null check (char_length(text) between 1 and 600),
+  stelle      text check (char_length(stelle) <= 1000),
+  schluessel  text check (char_length(schluessel) <= 400),  -- gleiche Fehler haben den gleichen Schlüssel
+  anzahl      integer not null default 1 check (anzahl between 1 and 9999),
+  name        text not null default 'Spieler' check (char_length(name) <= 16),
+  version     text check (char_length(version) <= 60),
+  geraet      text check (char_length(geraet) <= 80),
+  bildschirm  text check (char_length(bildschirm) <= 60),
+  fps         numeric(6,1),
+  modus       text not null default 'solo' check (modus in ('solo', 'mp')),
+  rolle       text check (rolle in ('host', 'gast')),
+  position    text check (char_length(position) <= 80),
+  warnungen   jsonb not null default '[]'::jsonb check (jsonb_typeof(warnungen) = 'array' and jsonb_array_length(warnungen) <= 20 and octet_length(warnungen::text) <= 16000),
+  erledigt    boolean not null default false
+);
+create index if not exists meldungen_erstellt on public.meldungen (erstellt desc);
+
+alter table public.meldungen enable row level security;
+alter table public.meldungen force row level security;
+revoke all on public.meldungen from anon, authenticated;
+grant insert (id, zeit, art, kategorie, text, stelle, schluessel, anzahl, name, version, geraet, bildschirm, fps, modus, rolle, position, warnungen) on public.meldungen to anon;
+grant select, delete on public.meldungen to authenticated;
+grant update (erledigt) on public.meldungen to authenticated;
+
+drop policy if exists "spieler meldet" on public.meldungen;
+create policy "spieler meldet" on public.meldungen for insert to anon with check (erledigt = false);
+drop policy if exists "admin liest meldungen" on public.meldungen;
+create policy "admin liest meldungen" on public.meldungen for select to authenticated using (true);
+drop policy if exists "admin löscht meldungen" on public.meldungen;
+create policy "admin löscht meldungen" on public.meldungen for delete to authenticated using (true);
+drop policy if exists "admin erledigt meldungen" on public.meldungen;
+create policy "admin erledigt meldungen" on public.meldungen for update to authenticated using (true) with check (true);
+
+-- Schutz vor Überflutung: höchstens 300 Meldungen pro Stunde insgesamt (das Spiel puffert und versucht es später erneut).
+create or replace function public.meldung_bremse() returns trigger language plpgsql security definer set search_path = public as $$
+begin
+  if (select count(*) from meldungen where erstellt > now() - interval '1 hour') >= 300 then
+    raise sqlstate 'PT429' using message = 'Zu viele Meldungen';
+  end if;
+  return new;
+end $$;
+revoke all on function public.meldung_bremse() from public, anon, authenticated;
+drop trigger if exists meldung_bremse on public.meldungen;
+create trigger meldung_bremse before insert on public.meldungen for each row execute function public.meldung_bremse();

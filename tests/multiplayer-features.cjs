@@ -8,9 +8,10 @@ const { WebSocketServer, createWebSocketStream } = require('ws');
 const server = new WebSocketServer({host:'127.0.0.1', port:0});
 server.on('connection', socket => broker.handle(createWebSocketStream(socket)));
 // Statistik 01: Fake statt Supabase; echte Aufrufe erreichen nie das Netz.
-const STAT=new Map();
+const STAT=new Map(),MELD=[];
 async function fakeStat(route){const req=route.request(),u=req.url();let b={};try{b=JSON.parse(req.postData()||'{}')}catch(e){}
  if(u.endsWith('/rest/v1/rpc/stat_ping')&&b.p_geraet){const o=STAT.get(b.p_geraet)||{sitzungen:0,zeit:0};Object.assign(o,{name:b.p_name,modus:b.p_modus,raum:b.p_raum,last:Date.now()});if(b.p_neu)o.sitzungen++;o.zeit+=b.p_sekunden|0;STAT.set(b.p_geraet,o)}
+ if(u.endsWith('/rest/v1/meldungen')){if(req.method()==='POST')MELD.push(b);return route.fulfill({status:201,headers:{'access-control-allow-origin':'*','access-control-allow-headers':'*'},body:''})}
  if(u.endsWith('/rest/v1/rpc/stat_forget'))STAT.delete(b.p_geraet);return route.fulfill({status:204,body:''})}
 const poll = (fn,timeout=20000) => expect.poll(fn,{timeout,intervals:[50]});
 (async () => {
@@ -606,7 +607,10 @@ const poll = (fn,timeout=20000) => expect.poll(fn,{timeout,intervals:[50]});
    await pg.evaluate(()=>{const d=__zdbg();d.me.hun=95});
    const wb=await pg.evaluate(()=>{const d=__zdbg();return [d.wallBusN,(d.base.b.wall|0)<=4?1:0]});
    assert.equal(wb[0],wb[1],'exactly one school bus in the scrap wall');
-   await pg.evaluate(()=>openSheet('opt'));{const g0=await pg.evaluate(()=>__zdbg().gt);await pg.waitForTimeout(900);assert.ok(await pg.evaluate(g=>__zdbg().gt>g,g0),'no pause in multiplayer while the menu is open')}await pg.waitForTimeout(300);assert.equal(await pg.evaluate(()=>!!document.querySelector('#body #optMore')),true,'help and reset in a submenu');assert.equal(await pg.evaluate(()=>{const b=document.querySelector('#body [data-a="opt:aim"]');return b&&b.textContent}),'Aus','auto-aim option visible and off by default for host and guest');await pg.evaluate(()=>closeAll());
+   await pg.evaluate(()=>openSheet('opt'));{const g0=await pg.evaluate(()=>__zdbg().gt);await pg.waitForTimeout(900);assert.ok(await pg.evaluate(g=>__zdbg().gt>g,g0),'no pause in multiplayer while the menu is open')}await pg.waitForTimeout(300);assert.equal(await pg.evaluate(()=>!!document.querySelector('#body #optMore')),true,'help and reset in a submenu');assert.equal(await pg.evaluate(()=>{const b=document.querySelector('#body [data-a="opt:aim"]');return b&&b.textContent}),'Aus','auto-aim option visible and off by default for host and guest');
+    // Rückmeldung 01: Host und Gast melden ein Problem aus den Einstellungen; die Meldung nennt die Rolle.
+    {const n0=MELD.length,role=await pg.evaluate(()=>__zdbg().NET.host?'host':'gast');await pg.evaluate(()=>{document.querySelector('#body [data-a="rm"]').click();document.querySelector('#rmT').value='Test aus dem Mehrspieler';document.querySelector('#rmS').click()});await poll(()=>MELD.slice(n0).filter(m=>m.art==='meldung'&&m.modus==='mp'&&m.rolle===role&&m.text==='Test aus dem Mehrspieler').length,20000).toBe(1);assert.ok(!JSON.stringify(MELD).includes(code),'no room code in reports');console.log('Rückmeldung 01: report from the '+role+' arrived with its role, without the room code.')}
+    await pg.evaluate(()=>closeAll());
   }
   await guest.bringToFront();
   const gPos1=await guest.evaluate(()=>{const d=__zdbg(),o=[d.P.x,d.P.y];d.P.x=d.BX+d.BH+260;d.P.y=d.BY;d.P.hp=(d.S().maxHp||100)*.2;return o});
