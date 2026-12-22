@@ -338,9 +338,9 @@ test('phones play upright: HUD keeps the joystick half free on three sizes, menu
  await expect(tp.locator('body')).toHaveClass(/\bpt\b/,{timeout:60000});await expect(tp.locator('#rot')).toBeHidden();
  await tp.setViewportSize({width:1180,height:820});await expect(tp.locator('body')).not.toHaveClass(/\bpt\b/);await expect(tp.locator('#rot')).toBeHidden();await t.close();
 });
-test('camera phone: never turns by itself, eight directions and turning round at once, swiping in the upper half turns it, double tap is north, houses in front are cut open',async({browser})=>{
+for(const [W,H] of [[390,844],[360,640],[430,932]])test('camera phone '+W+': never turns by itself, eight directions and turning round at once, swiping in the upper half turns it, double tap is north, houses in front are cut open',async({browser})=>{
  test.setTimeout(300000);
- for(const [W,H] of [[390,844],[360,640],[430,932]]){const first=W===390,g=await phoneGame(browser,{width:W,height:H}),{page,touch}=g,X=W/2,Y=Math.round(H*.76);
+ {const first=W===390,g=await phoneGame(browser,{width:W,height:H}),{page,touch}=g,X=W/2,Y=Math.round(H*.76);
  const o=await page.evaluate(()=>{const d=__zdbg();d.me.opt={...(d.me.opt||{}),aloot:0};setInterval(()=>{for(const z of d.zs)if(!z.keep)z.dead=1;d.P.hp=1e6},40);for(let r=d.BH+220;r<1500;r+=30)for(let q=0;q<48;q++){const x=d.BX+Math.cos(q*.1309)*r,y=d.BY+Math.sin(q*.1309)*r;let ok=true;for(let a=0;a<12&&ok;a++)for(let k=20;k<=140&&ok;k+=20)if(!d.freeC(x+Math.cos(a*.5236)*k,y+Math.sin(a*.5236)*k,14))ok=false;if(ok)return[x,y]}return null});expect(o).not.toBe(null);
  /* je Bild: Lage der Figur im Bild und Blickrichtung der Kamera */
  await page.evaluate(()=>{window.__f=[];const q=()=>{const d=__zdbg(),a=d.proj3(d.P.x,18,d.P.y),e=d.cam3.matrixWorld.elements;__f.push([a[0]/innerWidth,a[1]/innerHeight,-e[8],-e[9],-e[10]]);requestAnimationFrame(q)};q()});
@@ -367,7 +367,7 @@ test('camera phone: never turns by itself, eight directions and turning round at
  const free=await page.evaluate(([W,H])=>{for(let y=H*.2;y<H*.45;y+=12)for(let x=W*.15;x<W*.85;x+=12)if(document.elementFromPoint(x,y).id==='look'&&!__zdbg().tapCands(x,y).length)return[x,y];return null},[W,H]);expect(free).not.toBe(null);
  /* ohne auf jedes Bild zu warten: bei Software-Darstellung lägen die Tipps sonst über eine halbe Sekunde auseinander */await Promise.all(['touchStart','touchEnd','touchStart','touchEnd'].map(t=>touch(t,free[0],free[1])));await expect.poll(async()=>Math.abs(await yaw()),{timeout:20000}).toBeLessThan(.0001);
  expect(await page.evaluate(()=>[__zdbg().cam3.matrixWorld.elements[8]<.001,document.querySelector('#mm').style.transform])).toEqual([true,'']);
- if(!first){await page.screenshot({path:test.info().outputPath(`kamera-${W}.png`)});expect(g.errors).toEqual([]);await g.context.close();continue}
+ if(!first){await page.screenshot({path:test.info().outputPath(`kamera-${W}.png`)});expect(g.errors).toEqual([]);await g.context.close();return}
  // Zombie südlich außerhalb des Bildes: Pfeil unten; im Bild: keiner
  const zom=k=>page.evaluate(k=>{const d=__zdbg();for(const z of d.zs)z.dead=1;const z=d.mkZ('walker',d.P.x,d.P.y+k,1,false);z.rise=1;z.sp=0;z.keep=1;d.zs.push(z)},k);
  await zom(200);await expect.poll(()=>page.evaluate(()=>__zdbg().dangerB)).toBe(1);await zom(-120);await expect.poll(()=>page.evaluate(()=>__zdbg().dangerN)).toBe(0);await page.evaluate(()=>{for(const z of __zdbg().zs){z.keep=0;z.dead=1}});
@@ -489,7 +489,7 @@ test('deaths: the zombie itself falls over by direction and weapon and stays as 
 });
 for(const [dev,vp,pc] of [['phone',{width:390,height:844}],['PC',{width:1366,height:768},true]])test('ragdoll 01 '+dev+': body falls by hit and weapon, stops at the car, freezes as the corpse, rises smoothly; players fall limp and get up; at most six; low quality keeps fixed poses',async({browser})=>{
  test.setTimeout(300000);const g=await phoneGame(browser,vp,pc),{page}=g;await clean(page);
- expect(await page.evaluate(()=>{const d=__zdbg();d.me.opt={...(d.me.opt||{}),aatk:0,q:1};for(const c of d.world().cars){if(Math.max(Math.abs(c.x-d.BX),Math.abs(c.y-d.BY))<d.BHM+250)continue;for(const s of [1,-1]){const n=[-Math.sin(c.a)*s,Math.cos(c.a)*s];if([30,60,90,120].every(k=>[-45,0,45].every(e=>d.freeC(c.x+n[0]*k+n[1]*e,c.y+n[1]*k-n[0]*e,12)))){window.B={c,n};d.P.x=c.x+n[0]*100;d.P.y=c.y+n[1]*100;d.P.vx=d.P.vy=0;setInterval(()=>{d.P.hp=1e6},30);return true}}}return false})).toBe(true);
+ expect(await page.evaluate(()=>{const d=__zdbg();d.me.opt={...(d.me.opt||{}),aatk:0,q:1};for(const c of d.world().cars){if(Math.max(Math.abs(c.x-d.BX),Math.abs(c.y-d.BY))<d.BHM+250)continue;for(const s of [1,-1]){const n=[-Math.sin(c.a)*s,Math.cos(c.a)*s];if([30,60,90,120].every(k=>[-45,0,45].every(e=>d.freeC(c.x+n[0]*k+n[1]*e,c.y+n[1]*k-n[0]*e,12)))){window.B={c,n};d.P.x=c.x+n[0]*100;d.P.y=c.y+n[1]*100;d.P.vx=d.P.vy=0;/* der Leistungswächter würde auf langsamen Prüfrechnern die Grafik senken und damit die Ragdoll abschalten */setInterval(()=>{d.P.hp=1e6;d.g9Reset()},30);return true}}}return false})).toBe(true);
  /* Richtung a: 1 = Blick zum Schützen, -1 = Rücken zu ihm; at = Abstand zum Auto */
  const kill=async(hk,a,at,ty='walker')=>{await page.evaluate(([a,at,ty])=>{const d=__zdbg(),n=B.n;for(const z of d.zs)z.dead=1;const z=d.mkZ(ty,B.c.x+n[0]*at,B.c.y+n[1]*at,1,false);z.rise=1;z.sp=0;z.hp=z.max=10;const w=Math.atan2(n[1]*a,n[0]*a);Object.defineProperty(z,'dir',{get:()=>w,set(){}});d.zs.push(z);window.Z=z},[a,at,ty]);
   await expect.poll(()=>page.evaluate(()=>{const f=__zdbg().st().figs.get('z'+Z.id);return !!f&&f.visible}),{timeout:15000}).toBe(true);await page.evaluate(hk=>{const d=__zdbg();window.F=d.st().figs.get('z'+Z.id);d.setHK(hk);d.hurtZ(Z,1e6,true,-B.n[0],-B.n[1]);window.C=d.corpses[d.corpses.length-1]},hk)};
@@ -508,6 +508,24 @@ for(const [dev,vp,pc] of [['phone',{width:390,height:844}],['PC',{width:1366,hei
  await page.evaluate(()=>{const d=__zdbg();for(const z of d.zs)z.dead=1;d.P.rgI=[0,26,0];d.P.dead=30;d.P.dnS=1});await expect.poll(me,{timeout:30000}).toEqual([true,true,true]);await page.evaluate(()=>{const d=__zdbg();d.P.dead=0;d.P.dnS=0});await expect.poll(me,{timeout:15000}).toEqual([false,null,false]);
  /* Niedrig: feste Pose aus Treffer 03 */
  await page.evaluate(()=>{const d=__zdbg();d.me.opt={...d.me.opt,q:0}});await kill('s',1,80);await expect.poll(()=>page.evaluate(()=>C.t>1&&!C.rg&&Math.abs(F.rotation.z)>1.4),{timeout:20000}).toBe(true);
+ expect(g.errors).toEqual([]);await g.context.close();
+});
+for(const [dev,vp,pc] of [['phone',{width:390,height:844}],['PC',{width:1366,height:768},true]])test('world and sound 02 '+dev+': weeds, trodden grass, blinking lights; steps by ground, breath, heartbeat, ringing ears, echo inside',async({browser})=>{
+ test.setTimeout(240000);const g=await phoneGame(browser,vp,pc),{page}=g;await clean(page);await page.mouse.click(5,Math.round(vp.height*.4));
+ const w=await page.evaluate(()=>{const d=__zdbg(),w=d.W02,s=d.st();d.dbgSet('hrdT',1e9);setInterval(()=>{for(const z of d.zs)z.dead=1},40);return{wild:w.wild,shr:w.shr,tl:w.tl,n:s.tufts.count,road:w.sp.filter(q=>d.blk(q[0],q[1])).length,base:w.tlP.filter(q=>d.inBase(q[0],q[1])).length}});
+ expect(w.wild).toBeGreaterThan(700);expect(w.shr).toBeGreaterThan(80);expect(w.tl).toBeGreaterThan(20);expect(w.road).toBe(0);expect(w.base).toBe(0);
+ /* Ampeln blinken */await page.evaluate(()=>{window.__bl=new Set();const f=()=>{__bl.add(__zdbg().st().tl[0].on);requestAnimationFrame(f)};f()});await expect.poll(()=>page.evaluate(()=>__bl.has(0)&&__bl.has(1))).toBe(true);
+ /* Gras: über ein Büschel laufen drückt es platt, es richtet sich wieder auf */
+ expect(await page.evaluate(async()=>{const d=__zdbg(),T=d.st().trm;let i=0;while(!d.freeC(T.P[i*2],T.P[i*2+1],20))i++;const x=T.P[i*2],y=T.P[i*2+1],w=c=>new Promise(r=>{const t=performance.now(),q=()=>c()||performance.now()-t>15000?r():setTimeout(q,20);q()});d.P.x=x-40;d.P.y=y;await new Promise(r=>setTimeout(r,900));for(let k=0;k<4;k++){d.P.x=x+(k%2?-40:0);d.P.y=y;const v=T.A.array[i];await w(()=>k%2?T.l.get('me')[0]<x-30:T.A.array[i]>v)}d.P.x=x-60;const m=T.A.array[i];await w(()=>T.A.array[i]<m-.02);return[m>.5,T.A.array[i]<m]})).toEqual([true,true]);
+ /* Boden je Ort */
+ const gr=await page.evaluate(()=>{const d=__zdbg(),R=d.MAP.props.find(q=>q[0]==='rail')[1],k=new Set();for(let y=100;y<d.MAP.H-100;y+=60)for(let x=100;x<d.MAP.W-100;x+=60)k.add(d.sndG(x,y));let rail=0;for(let i=1;i<10;i++)if(d.sndG(R[0]+(R[2]-R[0])*i/10,R[1]+(R[3]-R[1])*i/10)==='gravel')rail++;return{k:[...k],rail,ug:d.sndIn(d.UG.X,d.UG.x0)}});
+ for(const q of ['stone','grass','wood','gravel'])expect(gr.k).toContain(q);expect(gr.rail).toBeGreaterThan(6);
+ /* Klänge: laufen, sprinten, wenig Leben, Explosion, Hall */
+ await expect.poll(()=>page.evaluate(()=>!!__zdbg().AC)).toBe(true);
+ await page.evaluate(()=>{const d=__zdbg();for(const [k,v] of [['mv',1],['spr',true],['sprT',2]])Object.defineProperty(d.P,k,{configurable:true,get:()=>v,set(){}})});await expect.poll(()=>page.evaluate(()=>{const s=__zdbg().SND2;return s.steps>2&&s.br>1&&!!s.g})).toBe(true);await page.evaluate(()=>{for(const [k,v] of [['mv',0],['spr',false],['sprT',0]])Object.defineProperty(__zdbg().P,k,{configurable:true,writable:true,enumerable:true,value:v})});
+ await page.evaluate(()=>{const d=__zdbg();window.__hp=setInterval(()=>{d.P.hp=d.S().maxHp*.15},5)});await expect.poll(()=>page.evaluate(()=>__zdbg().SND2.hb>1)).toBe(true);await page.evaluate(()=>{const d=__zdbg();clearInterval(__hp);d.P.hp=d.S().maxHp});
+ expect(await page.evaluate(()=>{const d=__zdbg(),s=d.SND2,a=s.ear;d.boomEar(d.P.x+60,d.P.y);const b=s.ear;d.boomEar(d.P.x+600,d.P.y);return[b-a,s.ear-b]})).toEqual([1,0]);
+ expect(await page.evaluate(async()=>{const d=__zdbg(),b=d.world().blds.find(b=>b.ent&&d.sndIn(b.cx,b.cy));await new Promise(r=>setTimeout(r,300));d.shotSnd(b.cx,b.cy);const i=d.SND2.env;await new Promise(r=>setTimeout(r,300));d.shotSnd(d.P.x,d.P.y);return[!!i,d.SND2.env]})).toEqual([true,'']);
  expect(g.errors).toEqual([]);await g.context.close();
 });
 test('interiors: bank, hardware store and mall storage can be entered; the vault needs a crowbar',async({browser})=>{

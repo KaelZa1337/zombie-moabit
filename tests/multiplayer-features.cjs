@@ -85,6 +85,11 @@ const poll = (fn,timeout=20000) => expect.poll(fn,{timeout,intervals:[50]});
   await host.bringToFront();await host.evaluate(()=>{__zdbg().op(B=>{B.dif='normal'})});await guest.bringToFront();await poll(()=>guest.evaluate(()=>__zdbg().difOf().n),20000).toBe('Normal');
   console.log('Schwierigkeit 01: host sets Leicht, the guest plays with it and cannot change it.');
 
+  // Sound 02: Host und Gast hören die Schritte des anderen.
+  for(const [a,b,n] of [[guest,host,'host'],[host,guest,'guest']]){await b.bringToFront();const n0=await b.evaluate(()=>__zdbg().SND2.peer);
+   await a.evaluate(()=>{const P=__zdbg().P,x=P.x,y=P.y;let k=0;window.__wk=setInterval(()=>{k++;P.x=x+(k%20<10?k%10:10-k%10)*7;P.y=y},50)});
+   await poll(()=>b.evaluate(()=>__zdbg().SND2.peer),20000).toBeGreaterThan(n0+1);await a.evaluate(()=>clearInterval(window.__wk));console.log('Sound 02: '+n+' hears the steps of the other player.')}
+
   // 2. Nachladen des Gasts ist beim Host als Pose sichtbar.
   await guest.evaluate(()=>{const d=__zdbg(),me=d.me;me.inv.push({id:'mpPistol',k:'w',b:'pistol',r:0,u:0});me.eq.w='mpPistol';me.mags=me.mags||{};me.mags.mpPistol=1;for(const k of Object.keys(me.ammo||{}))me.ammo[k]=60;});
   await guest.waitForTimeout(300);
