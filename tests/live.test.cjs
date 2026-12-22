@@ -294,7 +294,7 @@ test('web fonts never block the page from starting',()=>{
 test('raiders keep distance, shoot visible shots and only hurt players in the line of fire',()=>{
  const src=h.slice(h.indexOf('/* Plünderer:'),h.indexOf('/* Besondere Orte'));
  const fx=[],hurt=[],net=[];let wall=false;
- const c={rr:(a,b)=>(a+b)/2,Math,tFx:m=>fx.push(m),makeNoise:()=>{},los:()=>true,plPos:()=>[{x:0,y:0,c:null},{x:0,y:-500,c:'g1'}],freeC:()=>!wall,clamp:(v,a,b)=>Math.min(b,Math.max(a,v)),netHurt:(id,d)=>net.push([id,d]),playerHurt:d=>hurt.push(d)};
+ const c={rr:(a,b)=>(a+b)/2,Math,tFx:m=>fx.push(m),makeNoise:()=>{},los:()=>true,plPos:()=>[{x:0,y:0,c:null},{x:0,y:-500,c:'g1'}],freeC:()=>!wall,covF:()=>1,clamp:(v,a,b)=>Math.min(b,Math.max(a,v)),netHurt:(id,d)=>net.push([id,d]),playerHurt:d=>hurt.push(d)};
  vm.runInNewContext(src+';this.api={raidAI,rbulUpd,get rbul(){return rbul}}',c);const A=c.api;
  const z={type:'raider',id:3,x:200,y:0,dmg:9,atk:0};const T={x:0,y:0};
  assert.equal(A.raidAI(z,T,200,true,60,.1),0,'holds position at medium range');assert.equal(fx.length,0);assert.ok(z.atk>0,'never bites');
@@ -551,7 +551,7 @@ test('graphics 02: sun shadows around the player, shadow catcher over ground dec
 test('animations 04: injured players limp, on every client',()=>{
  assert.match(h,/const limpOf=f=>clamp\(\(\.35-f\)\/\.25,0,1\);/,'limp starts below 35 % health');
  assert.match(h,/if\(o\.lp>0&&mv>\.05&&!o\.cr&&!o\.zombie\)\{[^\n]*u\.knR\.rotation\.z\*=1-\.75\*l/,'stiff right leg');
- assert.match(h,/cr:P\.cr,lp:P\.dead>0\?0:limpOf\(P\.hp\/S\(\)\.maxHp\)[,}]/,'own player');
+ assert.match(h,/cr:P\.cr\|\|P\.cov,lp:P\.dead>0\?0:limpOf\(P\.hp\/S\(\)\.maxHp\)[,}]/,'own player');
  assert.match(h,/rl:p\.rl\|\|0,lp:limpOf\(p\.hp==null\?1:p\.hp\)\}/,'other players from their synced health');
 });
 test('weather 02: fog shortens view and zombie sight, the host decides it for every client',()=>{
@@ -559,7 +559,7 @@ test('weather 02: fog shortens view and zombie sight, the host decides it for ev
  assert.match(h,/WX\.fg=NET\.on&&!NET\.host&&typeof NET\.wf==='number'\?NET\.wf:wxFogT\(\)/,'guests follow the host');
  assert.match(h,/wx:WX\.tg,wf:WX\.fg\}\)/);assert.match(h,/c\.send\(\{\.\.\.s,id:'host',wx:WX\.tg,wf:WX\.fg\}\)/);
  assert.match(h,/scn\.fog\.near\*=1-\.75\*fk;scn\.fog\.far\*=1-\.58\*fk/,'fog comes closer');
- assert.match(h,/\*\(1-\.35\*WX\.fog\)\*\(z\.eat>0\|\|z\.dz>0\?\.45:1\)\*\(T\.hpF<\.35\?1\.5:1\)\*\(z\.sr>0\?1\.3:1\);const see=dp<seeR/,'zombies see less in fog');
+ assert.match(h,/\*\(1-\.35\*WX\.fog\)\*\(z\.eat>0\|\|z\.dz>0\?\.45:1\)\*\(T\.hpF<\.35\?1\.5:1\)\*\(z\.sr>0\?1\.3:1\);[^\n]{0,60}const see=dp<seeR/,'zombies see less in fog');
  assert.match(h,/toast\('Nebel zieht auf: Zombies sehen dich später – du sie aber auch\.'\)/);
 });
 test('dog 01: every player has a dog that follows, bites once, finds loot and unloads it at the base',()=>{
@@ -831,7 +831,7 @@ test('base-mauer 04 / base-tor 02: scrap wall instead of wood, gates swing open 
 test('kampf 04: critical hits shown, casings, aim assist can miss, manual reload option', () => {
  assert.match(h,/if\(c\)\{\/\* Kampf 04 · K9[^}]*KRITISCH!/,'critical hit display');
  assert.match(h,/function shellEj\(x,y,d,g\)/,'casings');
- assert.match(h,/function peerShot\(x,y,d,w\)\{[^}]*\}?[^]*?shellEj\(x,y,d,wd\.g\)/,'casings for other players too');
+ assert.match(h,/function peerShot\(x,y,d,w,cv\)\{[^}]*\}?[^]*?shellEj\(x,y,d,wd\.g\)/,'casings for other players too');
  assert.match(h,/if\(az&&n===1&&!wd\.ex\)\{const ad=dist\(P\.x,P\.y,az\.x,az\.y\),hc=gunHitP\(wd,ad\);/,'aim assist deviates with distance and movement');
  assert.match(h,/autoRl:1/,'auto reload on by default');
  assert.match(h,/Magazin leer – nachladen: R oder ⟳-Knopf/,'empty click when auto reload is off');
@@ -1121,4 +1121,19 @@ test('base alarm: host decides stage and side, guests take it from the net, one 
  c.wallHp=90;assert.equal(tick(),1);assert.equal(AL.d,3,'east');c.wallHp=29;assert.equal(tick(),2);c.wallHp=0;assert.equal(tick(),3);c.zs=[z(10,10)];assert.equal(tick(20),3,'stays while zombies are inside');c.zs=[];assert.equal(tick(4),0);
  c.zs=[z(10,10)];assert.equal(tick(),3);c.zs=[];c.wallHp=35;assert.equal(tick(),0,'repaired');c.wallHp=20;c.phase='day';assert.equal(tick(),0);
  assert.match(h,/function alarmUpd\(dt\)\{if\(!isCl\(\)\)alarmSim\(dt\)/);assert.match(h,/al:\[AL\.s,AL\.d\]/);assert.match(h,/Array\.isArray\(m\.al\)/);assert.doesNotMatch(h,/#alR[^}]*animation/);assert.match(h,/'alq','Warnblinken reduzieren'/);
+});
+test('deckung 01: cover direction, reduced ranged damage only from beyond the cover, sliding stops at the edge',()=>{
+ const src=h.slice(h.indexOf('let uiCov=false;const COV='),h.indexOf('/* Haltung: mit der Schulter'));
+ const MW=100,MH=100,MC=4,c={Math,MW,MH,MC,COVM:new Uint8Array(MW*MH),BX:9e3,BY:9e3,BH:263,base:{traps:[]},baseDecor:[],wallSolid:()=>false,isUG:()=>false,isCl:()=>false,RAIDT:{},zs:[],me:{covH:1},toast:()=>{},inp:{},TH:{},camS:{yaw:-Math.PI/2},dist:(a,b,x,y)=>Math.hypot(a-x,b-y),clamp:(v,a,b)=>Math.min(b,Math.max(a,v)),angD:(a,b)=>Math.abs(Math.atan2(Math.sin(a-b),Math.cos(a-b))),P:{x:200,y:220,mv:0,dead:0}};
+ vm.runInNewContext(src+';this.api={COV,covBox,covAt,covF,covUpd,covSlide}',c);const A=c.api,P=c.P;A.covBox(200,196,0,42,18);
+ const a=A.covAt(200,220);assert.ok(Math.abs(a+Math.PI/2)<.2,'cover lies north');assert.equal(A.covAt(200,280),null,'too far away');
+ const q={x:200,y:220,cv:true};assert.equal(A.covF(q,200,50),.35);assert.equal(A.covF(q,200,380),1,'from behind: full damage');assert.equal(A.covF({...q,cv:false},200,50),1);assert.equal(A.covF({x:200,y:280,cv:true},200,50),1,'the host checks the place itself');
+ const run=(s,x=0,y=0)=>{for(let i=0;i<s*50;i++)A.covUpd(.02,x,y,Math.hypot(x,y))};
+ run(2);assert.ok(!P.cov,'no threat, no cover');
+ c.zs.push({x:200,y:80,type:'spitter',rise:1});run(.1,0,-1);run(.2);assert.ok(!P.cov);run(.4);assert.ok(P.cov,'ducks after a short stop');
+ assert.ok(A.covSlide(1,0)[0]>.9,'slides to the right along the car');for(let i=0;i<200;i++){A.covUpd(.02,1,0,1);const v=P.cov&&A.covSlide(1,0);if(v){P.x+=v[0]*2;P.y+=v[1]*2}}assert.ok(P.cov&&P.x>210&&P.x<245,'glides to the edge and stays there: '+P.x);assert.equal(A.covF({x:P.x,y:P.y,cv:true},200,80),.35,'still protected at the edge');
+ run(.04,0,-1);assert.ok(!P.cov,'forward leaves the cover');P.x=200;P.y=220;run(.6);assert.ok(P.cov);c.zs[0].dead=1;run(2.5);assert.ok(!P.cov,'stands up when the threat is gone');
+ c.zs[0]={x:200,y:300,type:'walker',aggro:5,rise:1};run(1);assert.ok(!P.cov,'a zombie on the open side: no cover');
+ assert.match(h,/cr:P\.cr\?1:0,cv:P\.cov\?1:0,ca:/);assert.equal((h.match(/cv:s\.cv===1,covA:/g)||[]).length,2,'both receivers read the pose');
+ assert.match(h,/const danger=TH\.a\|\|P\.cov\|\|/,'no auto loot in cover');
 });

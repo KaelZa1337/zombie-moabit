@@ -394,6 +394,27 @@ test('base alarm: three stages with one edge layer, chip with side, banner, redu
  await page.evaluate(()=>__W(1,null));await expect.poll(async()=>{const r=await v();return[r.s,r.c,r.o].join()},{timeout:20000}).toBe('0,none,0');expect(await page.evaluate(()=>__T.some(t=>/^Base gesichert/.test(t)))).toBe(true);
  expect(g.errors).toEqual([]);await g.context.close();
 });
+test('cover: standing behind a car near a threat ducks, acid hurts less, shots go over it, sliding stays, walking leaves',async({browser})=>{
+ test.setTimeout(240000);
+ const g=await phoneGame(browser,{width:390,height:844}),{page,touch}=g;await clean(page);
+ const at=(th,opt)=>page.evaluate(([th,opt])=>{const d=__zdbg(),W=d.world();for(const z of d.zs)z.dead=1;let b=null;for(const c of W.cars){if(Math.max(Math.abs(c.x-d.BX),Math.abs(c.y-d.BY))<d.BHM+150)continue;const nx=-Math.sin(c.a),ny=Math.cos(c.a);for(const s of [1,-1]){if([26,60,100,150,190].every(k=>d.freeC(c.x+nx*s*k,c.y+ny*s*k,14))&&[24,50,80,110].every(k=>d.freeC(c.x-nx*s*k,c.y-ny*s*k,14))){b={x:c.x-nx*s*24,y:c.y-ny*s*24,a:Math.atan2(ny*s,nx*s)};break}}if(b)break}window.__c=b;d.me.opt={...(d.me.opt||{}),aatk:opt,aloot:0};d.P.hp=1e6;d.covEnd();d.P.x=b.x;d.P.y=b.y;d.P.vx=d.P.vy=0;d.P.dir=d.camS.yaw=d.camS.h=b.a;d.camS.v=0;window.__zz=null;if(th){const z=d.mkZ(th,b.x+Math.cos(b.a)*150,b.y+Math.sin(b.a)*150,1,false);z.rise=1;z.sp=0;z.dmg=0;z.keep=1;z.aggro=7;z.hp=z.max=1e6;d.zs.push(z);window.__zz=z}return !!b},[th,opt]);
+ // Ohne Bedrohung bleibt die Figur stehen
+ expect(await at(null,0)).toBe(true);await page.evaluate(()=>{window.__cv=0;window.__I=setInterval(()=>{const d=__zdbg();for(const z of d.zs)if(z!==window.__zz)z.dead=1;if(d.P.cov)window.__cv++},50)});await page.waitForTimeout(2500);expect(await page.evaluate(()=>window.__cv)).toBe(0);
+ // Spucker auf der anderen Seite: hocken, Schild-Symbol
+ await at('spitter',0);await expect.poll(()=>page.evaluate(()=>!!__zdbg().P.cov),{timeout:20000}).toBe(true);await expect(page.locator('#covI')).toBeVisible();
+ // Säure von drüben trifft viel schwächer als von der offenen Seite
+ const q=await page.evaluate(()=>{const d=__zdbg(),c=window.__c,p={x:d.P.x,y:d.P.y,cv:true},X=Math.cos(c.a),Y=Math.sin(c.a),hit=s=>{d.P.hp=d.S().maxHp;d.P.sh=0;d.P.shT=0;const h=d.P.hp;d.dbgSet('acid',[{x:d.P.x,y:d.P.y,vx:0,vy:0,life:0,dmg:20,tw:'p',ox:d.P.x+X*150*s,oy:d.P.y+Y*150*s}]);d.updAcid(.01,false);return h-d.P.hp};return{over:hit(1),open:hit(-1),none:d.covF({...p,cv:false},p.x+X*150,p.y+Y*150)}});
+ expect(q.none).toBe(1);expect(q.open).toBeGreaterThan(5);expect(q.over).toBeLessThan(q.open*.5);expect(q.over).toBeGreaterThan(0);
+ // seitlich: gleiten und in Deckung bleiben
+ await page.evaluate(()=>{window.__p=[__zdbg().P.x,__zdbg().P.y]});await touch('touchStart',195,600);await touch('touchMove',215,600);
+ await expect.poll(()=>page.evaluate(()=>{const d=__zdbg(),c=window.__c;return !!d.P.cov&&(d.P.x-window.__p[0])*-Math.sin(c.a)+(d.P.y-window.__p[1])*Math.cos(c.a)>5}),{timeout:15000,intervals:[40]}).toBe(true);
+ // zurück: Deckung verlassen
+ await touch('touchMove',195,650);await expect.poll(()=>page.evaluate(()=>!__zdbg().P.cov&&!document.body.classList.contains('cov')),{timeout:15000,intervals:[40]}).toBe(true);await touch('touchEnd');
+ // Auto-Angriff schießt über das Auto hinweg
+ await page.evaluate(()=>{const d=__zdbg();d.me.inv.push({id:'tp1',k:'w',b:'pistol',r:0,u:0});d.me.ammo.p=200;d.me.mags={...(d.me.mags||{}),tp1:12}});await at('spitter',1);
+ await expect.poll(()=>page.evaluate(()=>{const d=__zdbg();return !!d.P.cov&&d.item(d.me.eq.w)?.id==='tp1'&&window.__zz.hp<1e6}),{timeout:25000}).toBe(true);
+ await page.evaluate(()=>clearInterval(window.__I));expect(g.errors).toEqual([]);await g.context.close();
+});
 test('one thumb: floating stick, sprint, auto attack while running, weapon choice, loot on release with kept progress, tapping, auto food',async({browser})=>{
  test.setTimeout(300000);
  const g=await phoneGame(browser,{width:390,height:844}),{page,touch}=g,X=230,Y=620;

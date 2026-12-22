@@ -918,7 +918,16 @@ const poll = (fn,timeout=20000) => expect.poll(fn,{timeout,intervals:[50]});
     assert.ok(await guest.evaluate(a=>{const d=__zdbg(),c=d.cam3.position;return Math.cos(d.camS.yaw-Math.atan2(a[1],a[0]))>.98&&(c.x-d.P.x)*a[0]+(c.z-d.P.y)*a[1]<-20&&getComputedStyle(document.querySelector('#bBag')).display!=='none'},dir),'camera stays behind the guest, HUD visible');
     await poll(()=>both(()=>host.evaluate(a=>[...__zdbg().peers.values()].some(p=>!p.lob&&(p.x-a[0])*a[2]+(p.y-a[1])*a[3]>22),[spot.x2,spot.y2,...dir])),20000).toBe(true);
     await poll(()=>both(()=>host.evaluate(a=>[...__zdbg().peers.values()].some(p=>!p.lob&&Math.cos((p.d||0)-Math.atan2(a[1],a[0]))>.9),dir)),20000).toBe(true);
-    console.log('Kamera 03: the guest walks forward with the shoulder camera; the host sees the same walk and facing.')}}
+    console.log('Kamera 03: the guest walks forward with the shoulder camera; the host sees the same walk and facing.')}
+   // Deckung 01: Gast bleibt hinter einem Auto stehen, drüben steht ein Spucker: er hockt sich hin, der Host sieht es und rechnet den Säureschaden kleiner als ohne Deckung.
+   {await guest.bringToFront();const cv=await host.evaluate(()=>{const d=__zdbg(),W=d.world();for(const z of d.zs)z.dead=1;let b=null;for(const c of W.cars){if(Math.max(Math.abs(c.x-d.BX),Math.abs(c.y-d.BY))<d.BHM+150)continue;const nx=-Math.sin(c.a),ny=Math.cos(c.a);for(const s of [1,-1]){if([26,60,100,150,190].every(k=>d.freeC(c.x+nx*s*k,c.y+ny*s*k,14))&&[24,50,80,110].every(k=>d.freeC(c.x-nx*s*k,c.y-ny*s*k,14))){b={x:c.x-nx*s*24,y:c.y-ny*s*24,a:Math.atan2(ny*s,nx*s)};break}}if(b)break}if(!b)return null;const z=d.mkZ('spitter',b.x+Math.cos(b.a)*150,b.y+Math.sin(b.a)*150,1,false);z.rise=1;z.sp=0;z.dmg=0;z.keep=1;z.aggro=7;z.hp=z.max=1e6;d.zs.push(z);window.__sp=z;const o=d.NET.conns.map(c=>[c,c.send.bind(c)]);window.__hu=[];for(const [c,s] of o)c.send=m=>{if(m&&m.t==='hurt')window.__hu.push(m.dm);return s(m)};return b});
+    assert.ok(cv,'free car for cover');await guest.evaluate(b=>{const d=__zdbg();d.P.x=b.x;d.P.y=b.y;d.P.vx=d.P.vy=0;d.P.dir=d.camS.yaw=d.camS.h=b.a;d.camS.v=0},cv);
+    await poll(()=>both(()=>host.evaluate(b=>[...__zdbg().peers.values()].some(p=>!p.lob&&p.cv&&Math.hypot(p.x-b.x,p.y-b.y)<14&&p.covV!=null),cv)),30000).toBe(true);
+    const acid=()=>host.evaluate(b=>{const d=__zdbg(),p=[...d.peers.values()].find(p=>!p.lob);window.__hu=[];d.dbgSet('acid',[{x:p.x,y:p.y,vx:0,vy:0,life:0,dmg:20,tw:'p',ox:p.x+Math.cos(b.a)*150,oy:p.y+Math.sin(b.a)*150}]);d.updAcid(.01,false);return window.__hu[0]},cv);
+    const c1=await acid();await guest.evaluate(b=>{const d=__zdbg();d.P.x=b.x-Math.cos(b.a)*80;d.P.y=b.y-Math.sin(b.a)*80},cv);
+    await poll(()=>both(()=>host.evaluate(b=>[...__zdbg().peers.values()].some(p=>!p.lob&&!p.cv&&Math.hypot(p.x-b.x,p.y-b.y)>60),cv)),20000).toBe(true);const c2=await acid();
+    assert.ok(c1>0&&c1<c2*.5,'cover lowers the acid damage: '+c1+' / '+c2);await host.evaluate(()=>{for(const z of __zdbg().zs)z.dead=1});
+    console.log('Deckung 01: the guest ducks behind a car, the host sees it and lets spitter acid hurt less ('+c1+' instead of '+c2+').')}}
   console.log('Ein-Daumen 01: a guest on an upright phone attacks while walking and loots a crate by standing still; the host sees both.');
   // 5. Host-Wechsel (S40): Ein zweiter Gast kommt ins laufende Spiel. Verlässt der Host das Spiel, wird ein Gast neuer Host;
   // der andere Gast spielt weiter (verbindet sich mit dem neuen Host), Welle und Lager bleiben erhalten.
