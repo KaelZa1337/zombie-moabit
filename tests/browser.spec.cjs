@@ -391,7 +391,7 @@ test('hud 06: no overlap on three phones and an upright tablet with goal, team, 
   for(const [w,h] of sizes){await page.setViewportSize({width:w,height:h});await page.evaluate(()=>{window.__noT=false});await expect.poll(async()=>{const r=await page.evaluate(boxes6);return r.al+'/'+r.mates},{timeout:60000}).toBe('3/3');await page.waitForTimeout(1500);const has=new Set();
    for(let i=0;i<24;i++){if(i===14)await page.evaluate(()=>{window.__noT=true;__zdbg().M6.q.length=0});const r=await page.evaluate(boxes6);if(i===6)await page.screenshot({path:info.outputPath(`hud06-${w}.png`)});r.has.forEach(q=>has.add(q));
     expect(r.bad,`${w}×${h} #${i}`).toEqual([]);expect(r.msgs).toBeLessThanOrEqual(1);expect(r.top).toBeLessThan(.125);expect(r.bot).toBeLessThan(.125);expect(r.mm).toBeLessThanOrEqual(64.5);expect(+r.edge).toBeLessThan(r.hudZ);await page.waitForTimeout(i>14?450:260)}
-   for(const q of ['#wave','#goalT','#team','#defense','#mm','#toasts .toast','#alC','#lv6','#sh6','#hpb','#stab','#wp5','#bMen','#bBag','#hint','~hit'])expect([...has],`${q} at ${w}`).toContain(q);for(const q of ['#res','#alB','#emk'])expect([...has]).not.toContain(q)}
+   /* in Deckung steht das Schildsymbol auf dem Platz von „LV“ */if(has.has('#covI'))has.add('#lv6');for(const q of ['#wave','#goalT','#team','#defense','#mm','#toasts .toast','#alC','#lv6','#sh6','#hpb','#stab','#wp5','#bMen','#bBag','#hint','~hit'])expect([...has],`${q} at ${w}`).toContain(q);for(const q of ['#res','#alB','#emk'])expect([...has]).not.toContain(q)}
   expect(g.errors).toEqual([]);await g.context.close()}
 });
 test('hud 06: message queue shows one at a time, damage trail, combo dots or ammo, area notice, accent colour, battery mode without glow',async({browser})=>{
@@ -499,7 +499,7 @@ test('cover: standing behind a car near a threat ducks, acid hurts less, shots g
  // Ohne Bedrohung bleibt die Figur stehen
  expect(await at(null,0)).toBe(true);await page.evaluate(()=>{window.__cv=0;window.__I=setInterval(()=>{const d=__zdbg();for(const z of d.zs)if(z!==window.__zz)z.dead=1;if(d.P.cov)window.__cv++},50)});await page.waitForTimeout(2500);expect(await page.evaluate(()=>window.__cv)).toBe(0);
  // Spucker auf der anderen Seite: hocken, Schild-Symbol
- await at('spitter',0);await expect.poll(()=>page.evaluate(()=>!!__zdbg().P.cov),{timeout:20000}).toBe(true);await expect(page.locator('#covI')).toBeVisible();
+ await at('spitter',0);await expect.poll(()=>page.evaluate(()=>!!__zdbg().P.cov),{timeout:20000}).toBe(true);await expect(page.locator('#covI')).toBeVisible();expect((await page.evaluate(require('./hud6-check.cjs').boxes6)).bad).toEqual([]);await page.screenshot({path:test.info().outputPath('cov.png')});
  // Säure von drüben trifft viel schwächer als von der offenen Seite
  const q=await page.evaluate(()=>{const d=__zdbg(),c=window.__c,p={x:d.P.x,y:d.P.y,cv:true},X=Math.cos(c.a),Y=Math.sin(c.a),hit=s=>{d.P.hp=d.S().maxHp;d.P.sh=0;d.P.shT=0;const h=d.P.hp;d.dbgSet('acid',[{x:d.P.x,y:d.P.y,vx:0,vy:0,life:0,dmg:20,tw:'p',ox:d.P.x+X*150*s,oy:d.P.y+Y*150*s}]);d.updAcid(.01,false);return h-d.P.hp};return{over:hit(1),open:hit(-1),none:d.covF({...p,cv:false},p.x+X*150,p.y+Y*150)}});
  expect(q.none).toBe(1);expect(q.open).toBeGreaterThan(5);expect(q.over).toBeLessThan(q.open*.5);expect(q.over).toBeGreaterThan(0);

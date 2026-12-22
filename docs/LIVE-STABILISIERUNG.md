@@ -730,3 +730,6 @@ Speicherwachstum erfordert weitere Messungen.
 #### Offen für P0
 
 Die drei im Spiel konfigurierten MQTT-Relays antworteten beim Verbindungsaufbau über den Cloud-Proxy mit HTTP 403. Für eine reale Host/Client-Partie muss mindestens ein Relay von beiden Spielern erreichbar sein. Eine Messung auf echter Mobilhardware und ein längerer Test auf Speicherwachstum stehen aus. Die Mehrtab-Prüfung deckt das veraltete Slotmenü ab. Gleichzeitige Schreibzugriffe auf denselben aktiven Spielstand sind damit ungeprüft.
+
+## 22.12.2026 · Mehrspieler-Test und Rechenlast
+Zwei CI-Läufe (05489cc, c95ffbf) und die volle Prüfung von Innenräume 01 scheiterten an zeitkritischen Schritten („guest attacks by itself while walking“, „rescue barricade door position“). Derselbe Stand lief ohne Nebenlast vollständig grün. Beide Schritte haben jetzt mehr Zeit, der Tor-Schritt holt den Gast nach vorn, bevor er ihn verschiebt; die Bedingungen selbst sind unverändert. Außerdem korrigiert: Der Ersatzwert für unbekannte Waffen (`WPN.pipe`) existierte nicht und hätte die Bildschleife angehalten, jetzt `WPN.fists`.

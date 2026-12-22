@@ -113,6 +113,9 @@ Zuerst erledigt: Westhafen 01 (Container, Einfahrt, Großmarkthalle mit freier S
 ## P11 Auftrag Projektinhaber 19.12.2026
 - [x] Schwierigkeit 01 · [x] Bewegung & Kampf 07 (N2/N3/E1) · [x] Ausrüstung 02 (E3) · [x] Oberfläche 05 (E6/E7/E8/E9/E13/E15/V3/V4) · [x] Base 07 (V5/E12/E11/E4)
 
+## P12 Aufträge Projektinhaber 22.12.2026
+[x] Kamera 03 (Third-Person) · [x] Deckung 01 · [x] Rückmeldung 01 · [x] Treffer 03 · [x] Innenräume 01 (3 Gebäude) · [x] HUD 06. Offen: Messung und Rückmeldung vom echten Handy.
+
 ## Abschluss (zuletzt): Performance und Integration
 Performance auf echten Geräten, Regression, reale Multiplayer-Prüfung. Live-Stellen läuft laufend nach jeder geprüften Änderung (siehe AGENTS.md).
 ## Arbeitsweise
