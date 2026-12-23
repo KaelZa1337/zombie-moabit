@@ -942,7 +942,7 @@ const poll = (fn,timeout=20000) => expect.poll(fn,{timeout,intervals:[50]});
    await guest.bringToFront();await expect.poll(()=>guest.evaluate(()=>{const v=__zdbg().base.vt.v2;return v?v.b+'|'+v.r:''}),{timeout:60000}).toBe('1|0');
    const m0=await guest.evaluate(()=>{const d=__zdbg(),m=d.me.cash;d.vtDo({t:'vt',id:'v2',st:0});return m});
    await host.bringToFront();await expect.poll(()=>host.evaluate(()=>__zdbg().vtFree(__zdbg().VT[1])),{timeout:60000}).toBe(true);await guest.bringToFront();await expect.poll(()=>guest.evaluate(()=>__zdbg().vtFree(__zdbg().VT[1])),{timeout:60000}).toBe(true);
-   await expect.poll(()=>guest.evaluate(m=>__zdbg().me.cash-m,m0),{timeout:30000}).toBeGreaterThanOrEqual(200);for(const p of [host,guest])await p.evaluate(()=>clearInterval(window.__vt));
+   await expect.poll(()=>guest.evaluate(m=>__zdbg().me.cash-m,m0),{timeout:30000}).toBeGreaterThanOrEqual(200);/* Gruppenbonus: beide sehen ihn und bekommen die Extra-Beute genau einmal */for(const p of [host,guest]){await p.bringToFront();await expect.poll(()=>p.evaluate(()=>[__zdbg().me.grpV|0,__zdbg().grp3(),document.querySelector('#team').dataset.gb]),{timeout:30000}).toEqual([1,.25,'Zusammen: +25 % Beute'])}for(const p of [host,guest])await p.evaluate(()=>clearInterval(window.__vt));
    console.log('ok Viertel 01: Boss, Generator durch den Gast, Viertel bei Host und Gast befreit, beide belohnt');}
   // Dorf 01:
   {/* Offline-Ertrag: der Host sammelt ein, das gemeinsame Lager wächst bei beiden, nur einmal */

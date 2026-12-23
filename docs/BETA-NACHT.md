@@ -55,3 +55,10 @@ Beta: https://kaelza1337.github.io/zombie-moabit/beta/ · Das Live-Spiel bleibt 
 - Intro beim ersten Start: 10 Sekunden Kameraflug, überspringbar. Bei „Bewegung reduzieren“ entfällt es.
 - Tutorial führt weiter in den Kreislauf: Fund aufheben, Tour abschließen, erstes Viertel befreien. Nach dem ersten Kampf liegt sicher ein blaues Teil da.
 - Bilder: `beta/shots/p6-*.jpg`. Tests: Browser „spielgefuehl 01“, Host/Gast „Spielgefühl 01“ grün.
+
+### 7. Mehrspieler – fertig
+- Raumcode direkt im Startmenü eingeben, dazu „Link teilen“ im Raum. Der Link öffnet die Beta mit eingetragenem Code.
+- Gruppenbonus: in der Nähe von 1, 2 oder 3 Mitspielern +25, +40 oder +50 % Chance auf Ausrüstung und entsprechend mehr Vorräte. Er steht unter der Teamanzeige.
+- Viertel gemeinsam befreien: jeder, der dabei ist, bekommt zusätzlich Geld und ein sicheres Teil.
+- Schon aus dem Live-Spiel vorhanden und in der Beta übernommen: Handelsfenster mit beidseitiger Bestätigung, Beitritt laufender Räume, Wiederverbindung ohne Beuteverlust.
+- Bilder: `beta/shots/p7-menue.jpg`. Tests: Browser „mehrspieler 03“, Host/Gast „Viertel 01“ mit Bonusprüfung grün.

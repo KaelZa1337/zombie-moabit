@@ -799,3 +799,15 @@ test('spielgefuehl 01: intro plays and can be skipped, kill streak, slow motion 
  const u=await page.evaluate(()=>{const d=__zdbg();d.closeAll();d.P.x=d.BX;d.P.y=d.BY+120;const n=d.me.inv.length;d.me.tut=5;d.me.tutS=0;d.me.st.kill=3;d.tutCheck();const s=d.me.tut;d.tick(3,()=>{d.P.hp=1e6});return[s,d.me.inv.length-n]});expect(u).toEqual([6,1]);
  expect(g.errors).toEqual([]);await g.context.close();
 });
+
+test('mehrspieler 03: room code in the start menu and invite link lead into the lobby with the code filled in, nothing overlaps',async({browser})=>{
+ test.setTimeout(180000);
+ for(const [vp,hash] of [[{width:360,height:640},''],[{width:1366,height:768},'#raum=abcd12']]){
+  const c=await browser.newContext({viewport:vp}),page=await c.newPage();await page.route(/supabase\.co|stat\.fake|hivemq|emqx|mosquitto/,r=>r.abort());
+  await page.goto('http://127.0.0.1:8765/beta/'+hash);await page.waitForFunction(()=>document.querySelector('#join3'));
+  if(!hash){await page.evaluate(()=>{for(const b of document.querySelectorAll('button'))if(b.textContent.trim()==='✕'&&b.offsetParent)b.click()});
+   const r=await page.evaluate(()=>{const q=s=>document.querySelector(s).getBoundingClientRect(),a=q('#join3'),L=['#goSolo','#goMulti','#goHelp','#goRm'].map(q);return{in:a.left>=0&&a.right<=innerWidth&&a.height<70,over:L.some(b=>a.left<b.right&&b.left<a.right&&a.top<b.bottom&&b.top<a.bottom)}});expect(r).toEqual({in:true,over:false});
+   await page.evaluate(()=>{document.querySelector('#jc3').value='abcd12';document.querySelector('#join3').requestSubmit()})}
+  await expect.poll(()=>page.evaluate(()=>[(document.querySelector('#netCode')||{}).value,getComputedStyle(document.querySelector('#lobby')).display!=='none',location.hash].join('|')),{timeout:60000}).toBe('ABCD12|true|');
+  await c.close()}
+});
