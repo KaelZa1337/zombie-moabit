@@ -1,7 +1,7 @@
 name: Live Stability Checks
 on:
   push:
-    branches: [develop/live-stabilisierung]
+    branches: [develop/live-stabilisierung, main]
   pull_request:
     branches: [main]
 concurrency:
@@ -21,7 +21,11 @@ jobs:
       - run: node --test tests/live.test.cjs
   browser:
     runs-on: ubuntu-24.04
-    timeout-minutes: 45
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3, 4]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -31,7 +35,7 @@ jobs:
       - run: npx playwright install --with-deps chromium
       - run: |
           python3 -m http.server 8765 --bind 127.0.0.1 > /tmp/zombie-http.log 2>&1 &
-          npx playwright test tests/browser.spec.cjs --workers=1 --timeout=180000
+          npx playwright test tests/browser.spec.cjs --workers=1 --timeout=180000 --shard=${{ matrix.shard }}/4 --trace off --fully-parallel
   multiplayer:
     runs-on: ubuntu-24.04
     timeout-minutes: 45
