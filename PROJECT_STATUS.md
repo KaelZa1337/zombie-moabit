@@ -3,6 +3,19 @@ Stand 23.12.2026. Repository KaelZa1337/zombie-moabit, Entwicklungsbranch develo
 ## Moabit 3.0 ist das Hauptspiel (23.12.2026)
 Die Beta der Nacht (docs/archiv/BETA-NACHT.md) hat das alte Spiel ersetzt. Je Spielstand gewinnt beim ersten Start der neuere aus altem Spiel und Beta, der andere liegt in den automatischen Sicherungen; die alten Schlüssel verschwinden erst nach dem ersten geglückten Laden. Alte und neue Versionen spielen nicht zusammen (Netzversion 80, Hinweis „Bitte neu laden“). Statistik und Meldungen senden wieder solo/mp, der SQL-Befehl für `modus=beta` entfällt.
 Rückweg: Commit `66a964d`. Der Tag `v2-final` ließ sich aus der Cloud-Sitzung nicht pushen (403) und muss vom Projektinhaber gesetzt werden.
+| Paket | Stand | Bilder (docs/bilder/) | Bildzeit Handy-Simulation vorher → nachher |
+|---|---|---|---|
+| Neue Stadt | fertig | stadt/ | 145–148 → 145–150 ms |
+| Kamera 05 | fertig | kamera/ | – |
+| Dorf 02 und Base 08 (Layout) | fertig | base/ (Draufsicht: base/draufsicht.jpg) | 121–132 → 128–142 ms (Base voll ausgebaut) |
+| Animationen 05 | fertig | animationen/ | – |
+| HUD 07 | fertig | hud/ | – |
+| Fehler & Klarheit | fertig | generator/, u-bahn/ | – |
+| Park 04 | fertig | park/ | 142–154 → 153–169 ms |
+
+Die Bildzeiten sind Mediane mit Software-Rendering ohne Grafikkarte; sie taugen nur zum Vergleich, nicht als FPS eines echten Handys. Dateigröße index.html: altes Spiel 1,91 MB, Beta 2,02 MB, jetzt 2,09 MB; Modelle 0,28 MB.
+Base 08, um höchstens 10 verschoben: Hauptquartier (220,-215), Waffenmarkt wie geplant, Unterkünfte Wachen (-222,-226), Werkstatt (225,-55), Lagerhaus (225,55), Unterkünfte (-60,215), Gemüsebeete (230,225), Spielerzimmer (-134,225).
+Fehler & Klarheit: Die Figur verschwand am Generator, weil ihre Blickrichtung ungültig wurde. Im Menüvergleich mit dem alten Spiel fehlte in Hauptquartier und Waffenmarkt nichts. Die Zielhilfe zielt auch nicht über die heile Base-Mauer. Im HUD sind Geld, Wasser und Munition der eigene Bestand, Holz, Metall, Nahrung und Medizin das Base-Lager.
 Offen: Test auf echten Handys (FPS, Wärme).
 ## Sitzung 22.12.2026
 Zweiter Teil: Kamera 04/05 (feste Schrägkamera, nur von Hand drehbar; ersetzt Kamera 03), Haltung 01, Leistung 01, Aufräumen 01, Steuerung 03 (Einhändig/Zweihändig), Einstieg & Balance 01 (docs/BALANCE.md), Ragdoll 01 (Bewohner, Wachen und Rex können im Spiel nicht sterben oder umfallen, dort gibt es daher keinen Auslöser).

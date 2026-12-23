@@ -1,6 +1,12 @@
 # Entwicklungschronik
 Geprüfte Änderungen gehen seit 07.12.2026 automatisch live (main). Auswahl aus bisherigen Projektarbeiten; Git-Historie ist maßgeblich.
 ## Moabit 3.0
+- **Park 04:** Stadtpark mit geschwungenen Kieswegen und Kanten, größerem Teich mit Steinufer, Brücke und Seerosen unter dem Wasserfall, Alleen, Hecken, Blumenbeeten, Rondell, Pavillon, Brunnen, zwei Spielplätzen und vier Eingangstoren; Verwilderung nur noch dezent.
+- **Fehler & Klarheit:** Spieler, Wachen und Geschütze zielen nur mit freier Sicht; Generator sichtbar anwerfen (knien, Seil ziehen, Funken, Lichter gehen im Viertel an) statt unsichtbar zu werden; große U-Bahn-Treppenabgänge und Station mit Zug; „Waffenmarkt“ überall; Zombies klemmen auf dem Heimweg nicht mehr an Engstellen.
+- **Base 08:** Anordnung nach Plan des Projektinhabers, Mauer ab Spielstart in voller Größe aus Betonsegmenten mit Wehrgang und Flutlicht-Ecktürmen; der Ausbau macht sie stärker und schaltet Gebäude frei, alte Spielstände ziehen um.
+- **HUD 07:** Vorräte dauerhaft oben links mit kurzem +/−, Welle und Zeit direkt neben der Minikarte, Ziel darunter.
+- **Animationen 05:** Rex läuft in Schritt, Trab und Galopp, sitzt, liegt, bellt und wedelt; Zombies schwingen die Beine kräftiger.
+- **Dorf 02:** Dorfplatz mit Brunnen, Feuerstelle und Fahnenmast, Container-Häuser mit drei klar verschiedenen Ausbaustufen, Kieswege, Laternen an Leinen, Bewohner bei der Arbeit, gedämpftes Licht.
 - **Neue Stadt:** Vier Haustypen (Gründerzeit, Altbau, Backstein, Plattenbau) mit Erkern, Balkonen und Ladenzeilen, neuer Boden (Mosaikpflaster, Gehwegplatten, Bordsteine, Kopfstein, Markierungen, Gullys, Baumscheiben), Berliner Laternen, Litfaßsäulen, Poller, Haltestellen, Fahrradbügel.
 - **Kamera 05:** Beim längeren Laufen dreht die Kamera langsam in Laufrichtung mit (Aus/Leicht/Stark, am Handy Leicht), nie beim Umdrehen, im Stehen, im Kampf oder kurz nach dem Wischen.
 - **Hauptspiel 3.0:** Die Beta ist das Hauptspiel; Spielstände aus altem Spiel und Beta ziehen automatisch um (der neuere gewinnt, der andere liegt in den Sicherungen), alte Versionen bekommen „Bitte neu laden“, beta/ leitet weiter.
