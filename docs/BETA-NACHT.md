@@ -47,3 +47,11 @@ Beta: https://kaelza1337.github.io/zombie-moabit/beta/ · Das Live-Spiel bleibt 
 - Talentbaum mit den Zweigen Kampf, Überleben, Base. Neu: Baumeister, Organisation, Ausbilder. Bisherige Punkte bleiben erhalten; ein Punkt je Level, jedes fünfte Level zwei.
 - Sammelbuch (8 Waffen, 13 Zombiearten, 12 Fundstücke) mit Belohnung und zwölf Titeln, die Mitspieler über dem Namen sehen.
 - Bilder: `beta/shots/p5-*.jpg`. Tests: Browser „langfristig 01“, Host/Gast „Langfristig 01“ grün.
+
+### 6. Spielgefühl – fertig
+- Kurzer Trefferstopp und Kamerastoß bei Kills, stärker bei großen Gegnern; Zeitlupe beim Boss-Kill. Beides bremst nur im Solo-Spiel, im Mehrspieler läuft die Welt für alle gleich weiter.
+- Kill-Serien ab 3 mit großer Anzeige und ablaufendem Balken.
+- Musik in vier Schichten (Ruhe, Gefahr, Kampf, Boss), im Browser erzeugt, ohne Dateien. Klang nur technisch geprüft, nicht angehört.
+- Intro beim ersten Start: 10 Sekunden Kameraflug, überspringbar. Bei „Bewegung reduzieren“ entfällt es.
+- Tutorial führt weiter in den Kreislauf: Fund aufheben, Tour abschließen, erstes Viertel befreien. Nach dem ersten Kampf liegt sicher ein blaues Teil da.
+- Bilder: `beta/shots/p6-*.jpg`. Tests: Browser „spielgefuehl 01“, Host/Gast „Spielgefühl 01“ grün.

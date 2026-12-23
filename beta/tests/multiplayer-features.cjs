@@ -956,6 +956,10 @@ const poll = (fn,timeout=20000) => expect.poll(fn,{timeout,intervals:[50]});
    await guest.bringToFront();await expect.poll(()=>guest.evaluate(()=>{const d=__zdbg(),q=d.wbSite();return Math.hypot(d.P.x-q.x,d.P.y-q.y)<140&&d.zs.some(z=>z.type==='boss')}),{timeout:60000}).toBe(true);
    await host.bringToFront();await host.evaluate(()=>{const d=__zdbg();d.hurtZ(d.zs.find(z=>z.wbk),1e9,true,1,0)});for(const p of [host,guest]){await p.bringToFront();await expect.poll(()=>p.evaluate(()=>__zdbg().me.d5.wn),{timeout:60000}).toBe(1);await p.evaluate(()=>{clearInterval(window.__w);__zdbg().me.ttl=0})}
    console.log('ok Langfristig 01: Wochenboss-Beute bei Host und Gast, Titel beim anderen sichtbar');}
+  // Spielgefühl 01:
+  {/* Zeitlupe und Trefferstopp dürfen im Mehrspieler nie die Welt bremsen; Kill-Serie zählt bei Host und Gast */
+   for(const p of [host,guest]){await p.bringToFront();const r=await p.evaluate(()=>{const d=__zdbg();d.bossSlow();d.punch3('boss',d.P.x,d.P.y);d.P.ksN=3;d.ks3();return document.querySelector('#ks3 i').textContent});expect(r).toBe('3er-Serie!');await expect.poll(()=>p.evaluate(()=>__zdbg().SLOW3.t+Math.max(0,__zdbg().SLOW3.s)),{timeout:20000}).toBe(0)}
+   console.log('ok Spielgefühl 01: Serien bei Host und Gast, keine Zeitlupe im Mehrspieler');}
   // Ein-Daumen 01: Gast (Handy hochkant) läuft, greift dabei automatisch einen Zombie an, bleibt stehen und plündert eine Kiste; der Host sieht beides.
   {await guest.bringToFront();const cdp=await guest.context().newCDPSession(guest),touch=(type,x,y)=>cdp.send('Input.dispatchTouchEvent',{type,touchPoints:type==='touchEnd'?[]:[{x,y,id:1}]});
    assert.equal(await guest.evaluate(()=>document.body.classList.contains('pt')&&getComputedStyle(document.querySelector('#rot')).display==='none'),true,'guest plays upright');

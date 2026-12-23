@@ -790,3 +790,12 @@ test('langfristig 01: daily streak pays once per day and restarts after a gap, w
  const w=await page.evaluate(()=>{const d=__zdbg();d.closeAll();d.op(B=>{B.wave=4});const q=d.wbSite(),h=()=>{d.P.hp=1e6;d.P.x=q.x+10;d.P.y=q.y+110;for(const z of __zdbg().zs)if(!z.wbk)z.dead=1};h();d.tick(1.2,h);const z=__zdbg().zs.find(z=>z.wbk);if(!z)return'kein Boss';const c=d.me.cash;d.hurtZ(z,1e9,true,1,0);const a=[d.base.wb.b,d.me.cash-c>=400,d.me.d5.wn];d.tick(1.2,h);return[...a,__zdbg().zs.some(z=>z.wbk&&!z.dead)]});expect(w).toEqual([1,true,1,false]);
  expect(g.errors).toEqual([]);await g.context.close();
 });
+test('spielgefuehl 01: intro plays and can be skipped, kill streak, slow motion only in solo, music follows the danger, tutorial leads into the loop',async({browser})=>{
+ test.setTimeout(240000);const g=await phoneGame(browser,{width:390,height:844}),{page}=g;await clean(page);
+ await page.evaluate(()=>{const d=__zdbg();d.me.tut=99;d.dbgSet('hrdT',1e9);d.intro3()});await expect(page.locator('#intro3')).toBeVisible();await page.locator('#intro3 button').click();await expect(page.locator('#intro3')).toBeHidden();
+ await page.evaluate(()=>{const d=__zdbg();d.intro3();d.INTRO3.t=9.8});await expect(page.locator('#intro3')).toBeHidden({timeout:15000});
+ const r=await page.evaluate(()=>{const d=__zdbg(),o={};d.closeAll();const q=d.vtSite(d.VT[0]);d.P.x=q.x+300;d.P.y=q.y;d.P.hp=1e6;for(const z of d.zs)z.dead=1;o.calm=d.mus3L();d.P.ksN=0;for(let i=0;i<4;i++){const z=d.mkZ('walker',d.P.x+60+i*4,d.P.y,1,false);z.rise=1;d.zs.push(z)}o.fight=d.mus3L();for(const z of [...__zdbg().zs])if(!z.dead)d.hurtZ(z,999,true,1,0);o.ks=d.P.ksN;o.txt=document.querySelector('#ks3 i').textContent;const b=d.mkZ('boss',d.P.x+80,d.P.y,3,false);b.rise=1;d.zs.push(b);o.boss=d.mus3L();d.hurtZ(b,1e9,true,1,0);o.slow=d.SLOW3.t>1;return o});
+ expect(r).toEqual({calm:0,fight:2,ks:4,txt:'4er-Serie!',boss:3,slow:true});
+ const u=await page.evaluate(()=>{const d=__zdbg();d.closeAll();d.P.x=d.BX;d.P.y=d.BY+120;const n=d.me.inv.length;d.me.tut=5;d.me.tutS=0;d.me.st.kill=3;d.tutCheck();const s=d.me.tut;d.tick(3,()=>{d.P.hp=1e6});return[s,d.me.inv.length-n]});expect(u).toEqual([6,1]);
+ expect(g.errors).toEqual([]);await g.context.close();
+});

@@ -695,7 +695,7 @@ test('tech 01: faster load, solo pause, battery saver, no unused code',()=>{
  assert.match(h,/g\.drawImage\(A,0,0,G\.width,G\.height\)/,'scaled back up');
  assert.match(h,/const B2=BBc\.get\(r\);if\(bC\[2\]<B2\[0\]/,'S1 cached house bounding boxes');
  assert.match(h,/function soloPause\(\)\{const on=mode!=='multi'&&/,'S20 pause only in solo');
- assert.match(h,/if\(started\)\{if\(!soloPause\(\)\)update\(dt\)\}/,'S20 the world stops');
+ assert.match(h,/if\(started\)\{if\(!soloPause\(\)&&!\(INTRO3\.on&&mode!=='multi'\)\)update\(slow3\(dt\)\)/,'S20 the world stops');
  assert.match(h,/if\(d>0&&base&&base\.nightAt\)base\.nightAt\+=d/,'S20 night is postponed by the pause');
  assert.match(h,/BATLOW=!b\.charging&&b\.level<\.2\?1:0/,'R18 low battery detected');
  assert.match(h,/const OPT=k=>\{if\(k==='hand'\)return H2\(\)\?1:0;if\(k==='eco'&&BATLOW\)return 1;if\(\(k==='film'\|\|k==='sh'\)&&BATLOW\)return 0;return OPT0\(k\)\};/,'R18 battery saver also drops film grain and shadows');

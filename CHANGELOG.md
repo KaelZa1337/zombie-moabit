@@ -1,6 +1,7 @@
 # Entwicklungschronik
 Geprüfte Änderungen gehen seit 07.12.2026 automatisch live (main). Auswahl aus bisherigen Projektarbeiten; Git-Historie ist maßgeblich.
 ## Moabit 3.0 (Beta)
+- **Beta Paket 6:** Trefferstopp, Boss-Zeitlupe, Kill-Serien, Musik in Schichten, Intro und längeres Tutorial.
 - **Beta Paket 5:** Tagesbonus mit 7-Tage-Serie, drei Tagesaufträge, Wochenboss, Talentzweig Base, Sammelbuch und Titel.
 - **Beta Paket 4:** neue 3D-Figuren mit Skelett (CC0), Neon-Läden, Hinterhöfe, neue Lichtstimmung; 14 Fehler aus der Review-Runde zu Paket 1–3 behoben.
 - **Beta Pakete 1–3** unter `beta/` (Live unverändert): fünf Seltenheiten mit Zufallswerten und Lichtstrahl, Tour-Abschluss, acht Viertel zum Befreien mit Boss und Markt, neues Base-Dorf mit drei Ausbaustufen, Berufe und Ertrag während der Abwesenheit.
