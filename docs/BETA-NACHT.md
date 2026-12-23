@@ -40,3 +40,10 @@ Beta: https://kaelza1337.github.io/zombie-moabit/beta/ · Das Live-Spiel bleibt 
 - Offen: Die Stadthäuser außerhalb der Base sind weiterhin die bisherigen Altbau-Fassaden, keine neuen Modelle. Kleine Lücke an der linken Stützhand bei der Pistole, kein Blinzeln bei den neuen Gesichtern.
 - Leistung: Die Testmaschine hat keine Grafikkarte, echte FPS sind hier nicht messbar (Live und Beta je etwa 6 FPS in Software-Darstellung). Vergleich Beta zu Live, Pixel-7-Ansicht, Stufe Niedrig: Bildzeit −9 bis +14 % je nach Ort und Lauf, rund 17 % mehr Dreiecke. Die 40 FPS müssen auf einem echten Handy geprüft werden.
 - Bilder: `beta/shots/p4-*.jpg`. Test: Browser „modelle 01“ grün.
+
+### 5. Täglich & langfristig – fertig
+- Tagesbonus mit 7-Tage-Serie (Tag 7: goldenes Teil und $400), drei Tagesaufträge (vorher zwei) mit blauem Teil als Abschluss.
+- Wochenboss ab Welle 3: jede Woche anderer Ort und Name, mit Krone, auf der Karte markiert. Lila oder goldenes Teil für jeden in der Nähe, einmal pro Woche.
+- Talentbaum mit den Zweigen Kampf, Überleben, Base. Neu: Baumeister, Organisation, Ausbilder. Bisherige Punkte bleiben erhalten; ein Punkt je Level, jedes fünfte Level zwei.
+- Sammelbuch (8 Waffen, 13 Zombiearten, 12 Fundstücke) mit Belohnung und zwölf Titeln, die Mitspieler über dem Namen sehen.
+- Bilder: `beta/shots/p5-*.jpg`. Tests: Browser „langfristig 01“, Host/Gast „Langfristig 01“ grün.

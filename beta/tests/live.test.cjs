@@ -382,7 +382,7 @@ test('the subway connects Birkenstraße and Turmstraße with a tunnel wide enoug
 test('claimed daily tasks disappear from the goals list and the bonus card closes the day',()=>{
  assert.match(h,/\+d\.q\.map\(\(q,i\)=>\{if\(q\.c\)return '';/,'claimed tasks are not rendered');
  assert.match(h,/d\.b\?`<div class="card dqdone"><div><b>Alle Tagesaufgaben erledigt<\/b>/,'after the bonus only a short note remains');
- const a=h.indexOf('function dailyReady('),src=h.slice(a,h.indexOf('\n',a));const c={me:{day:{q:[{c:1,n:1,k:'kill',s:0},{c:0,n:1,k:'kill',s:0}],b:0},st:{kill:5}},dProg:q=>Math.min(q.n,5-q.s)};
+ const a=h.indexOf('function dailyReady('),src=h.slice(a,h.indexOf('\n',a));const c={day5Due:()=>0,bookDue:()=>0,me:{day:{q:[{c:1,n:1,k:'kill',s:0},{c:0,n:1,k:'kill',s:0}],b:0},st:{kill:5}},dProg:q=>Math.min(q.n,5-q.s)};
  vm.runInNewContext(src+';this.f=dailyReady',c);assert.equal(c.f(),1,'only unclaimed finished tasks count for the HUD hint');
 });
 test('loot hints mark nearby lootable buildings, containers and cars, nearest first, never empty ones',()=>{
@@ -444,10 +444,10 @@ test('aim preview 01: shows beforehand which zombie the aim assist would pick, w
  assert.match(h,/function meleePick\(wd\)\{[^\n]*if\(d>wd\.ra\+z\.r\+14\)continue;const sc=d\+angD\(Math\.atan2\(z\.y-P\.y,z\.x-P\.x\),P\.dir\)\*2\.5;/,'Kampf 06: nearest first, all around, direction only breaks ties');
  assert.match(h,/if\(!\(st\.frame%5\)\)P\.aimPv=aimPreview\(\);/);
 });
-test('balance 01: voice cap, auto-aim option (default off), no junk loot, 2 bigger dailies, shorter rescue walks, rarer events',()=>{
+test('balance 01: voice cap, auto-aim option (default off), no junk loot, 3 dailies, shorter rescue walks, rarer events',()=>{
  assert.match(h,/MV=MV\.filter\(e=>e>n0\);if\(MV\.length>=3\)return;/);
  assert.match(h,/goal:1,aim:0[,}]/);assert.match(h,/t\('aim','Auto-Zielen'/);assert.match(h,/if\(best\)\{const ad=Math\.atan2\(best\.y-P\.y,best\.x-P\.x\);/);assert.match(h,/function aimPreview\(\)\{if\(!OPT\('aim'\)/);
- assert.match(h,/d\.t>=1&&d\.t<=maxT\)/);assert.match(h,/for\(let i=1;i<3&&pool\.length;i\+\+\)/);assert.match(h,/BX,BY\)<800\);/);
+ assert.match(h,/d\.t>=1&&d\.t<=maxT\)/);assert.match(h,/for\(let i=0;i<3&&pool\.length;i\+\+\)/);assert.match(h,/BX,BY\)<800\);/);
  assert.match(h,/supT=rr\(450,630\)/);assert.match(h,/bfT=rr\(450,720\)/);assert.match(h,/DR=blds\.filter\(b=>b\.ent&&b\.door\)/);
 });
 test('world 06: broken shop windows, open wreck doors with luggage, optional pain blur, shared fame in the Kiez',()=>{
