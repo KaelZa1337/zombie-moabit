@@ -710,8 +710,8 @@ test('dog 02: roams a small radius around the player, sniffs, moves smoothly, ot
  assert.match(h,/freeC\(x,y,8\)&&isUG\(x\)===isUG\(P\.x\)&&los\(P\.x,P\.y,x,y,2\)/,'only reachable spots in sight of the player');
  assert.match(h,/D\.v=\(D\.v\|\|0\)\+clamp\(vT-\(D\.v\|\|0\),-420\*dt,/,'accelerates and brakes');
  assert.match(h,/D\.dir\+=clamp\(da,-7\*dt,7\*dt\)/,'limited turn rate');
- assert.match(h,/DOG\.bN%100,DOG\.away\?1:0,DOG\.sn>0\?1:0,dogPk\(\)\.c,dogPk\(\)\.lv\]/,'sniffing is sent');
- assert.equal((h.match(/s\.dg\[5\]===1\?1:0,s\.dg\[6\]===1\?1:0,clamp\(s\.dg\[7\]\|0,0,DOGC\.length-1\),clamp\(s\.dg\[8\]\|0\|\|1,1,DOGMAX\)\]/g)||[]).length,2,'both transports read it');
+ assert.match(h,/DOG\.bN%100,DOG\.away\?1:0,DOG\.sn>0\?1:DOG\.po\|0,dogPk\(\)\.c,dogPk\(\)\.lv\]/,'sniffing, sitting and lying are sent');
+ assert.equal((h.match(/s\.dg\[5\]===1\?1:0,clamp\(s\.dg\[6\]\|0,0,3\),clamp\(s\.dg\[7\]\|0,0,DOGC\.length-1\),clamp\(s\.dg\[8\]\|0\|\|1,1,DOGMAX\)\]/g)||[]).length,2,'both transports read it');
  assert.match(h,/v\.d\+=Math\.atan2\(Math\.sin\(g\[2\]-v\.d\),Math\.cos\(g\[2\]-v\.d\)\)\*Math\.min\(1,dt0\*9\)/,'other dogs turn smoothly');
 });
 
@@ -731,7 +731,8 @@ test('animationen 05, hund 03, mauer 02, auftrag unter minimap', () => {
   assert.match(h, /function gripTo\(u,hz\)/);
   assert.match(h, /function crouchP\(u,d,kneel,La=0\)/);
   assert.doesNotMatch(h, /crouchP\(u,inn,k==='bed'\);lean\(\.62\)/);
-  assert.match(h, /OW=\[\.25,\.75,0,\.5\],OT=\[0,\.5,\.5,0\],OG=/);
+  assert.match(h, /W=\[\.25,\.75,0,\.5\],T=\[0,\.5,\.5,1\],G=\[/);
+  {/* Hund 07: bei jedem Tempo schwingt jedes Bein deutlich, im Stand gar nicht */const a=h.indexOf('const DGAIT='),G=vm.runInNewContext(h.slice(a,h.indexOf('\n',h.indexOf('return{o,t,g,on,',a))).replace('const DGAIT=','')||'0',{Math});for(let m=.15;m<=1.2;m+=.05)assert.ok(G(m).A>.42,'swing at '+m.toFixed(2));assert.equal(G(0).A,0);}
   assert.match(h, /k=\(\[0,1\.85,[^;]*\*1\.3\*\(broken\?\.55:1\);/);assert.match(h, /const ds=broken\?3:wallDmgStage\(\),RF=broken\?\.6:ds\*\.19,/,'Base 06: fallen wall is a ruin with gaps and rubble');
   assert.match(h, /if\(broken\)\{const rc=/);
   assert.match(h, /function tmPct\(M\)/);
@@ -840,7 +841,7 @@ test('kampf 04: critical hits shown, casings, aim assist can miss, manual reload
 test('u17: health bars above teammates, dog shows name and level', () => {
  assert.match(h,/\/\* U17: Lebensbalken über Mitspielern \*\/const hf=clamp\(p\.hp==null\?1:\+p\.hp\|\|0,0,1\);p\.hpBar=hf;/,'teammate health bar');
  assert.match(h,/dogLbl\(f,nm\?nm\+' · Lv '\+\(lv\|0\|\|1\):''\)/,'dog label with level');
- assert.match(h,/DOG\.sn>0,dogPk\(\)\.c,dogPk\(\)\.n,dogPk\(\)\.lv\)/,'own dog labelled too');
+ assert.match(h,/DOG\.sn>0\?1:DOG\.po\|0,dogPk\(\)\.c,dogPk\(\)\.n,dogPk\(\)\.lv\)/,'own dog labelled too');
 });
 
 test('u18: backpack fill visible in collapsed HUD, colour warns when nearly full', () => {
@@ -886,7 +887,7 @@ test('figuren 03: look editor, armour details, breath, sitting, barking, dog gea
 });
 
 test('dog: sniffing never freezes a fetch or an attack', () => {
- assert.match(h,/vT=D\.sn>0&&D\.st==='f'\?0:/,'sniff only stops the dog while following');
+ assert.match(h,/vT=\(D\.sn>0\|\|D\.po>1\)&&D\.st==='f'\?0:/,'sniff only stops the dog while following');
  assert.match(h,/if\(bq\)\{D\.st='p';D\.tg=bq;D\.aT=0;D\.sn=0\}/,'fetch clears sniffing');
  assert.match(h,/D\.st='a';D\.sn=0;/,'attack clears sniffing');
 });

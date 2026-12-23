@@ -75,7 +75,7 @@ function driveHum(u){const M=u.M,r=this.mat.userData.r3,p=r.pal,f=this.fix;
   const e=M.skin.emissive,m=this.mat;m.emissive.copy(e);m.emissiveIntensity=M.skin.emissiveIntensity*(u.burn?1:.6);
   if(this.zom){const g=this.glow;r.glow.setRGB(p[7].r*g,p[7].g*g,p[7].b*g)}}
 /* Hunde: Vorderläufe knicken am Handwurzelgelenk nach hinten, Hinterläufe am Sprunggelenk nach vorn */
-function driveDog(u){const w=this.own;w.tl.rotation.set(u.tail.rotation.x,0,-1.1-u.tail.rotation.z);/* Rute hebt sich im Lauf nach hinten */for(let i=0;i<4;i++){const q=u.knees[i],k=q.rotation.z-(q.userData.b||0);(i===0?w.k0:i===1?w.k1:i===2?w.k2:w.k3).rotation.z=i<2?k:-k*.7}const p=this.mat.userData.r3.pal,f=this.fix;if(u.dm){p[0].copy(u.dm[0].color);p[1].copy(u.dm[1].color);p[2].copy(u.dm[2].color);p[4].copy(u.dm[1].color)}}
+function driveDog(u){const w=this.own;w.tl.rotation.set(u.tail.rotation.x,u.tail.rotation.y,-1.1-u.tail.rotation.z);/* Rute hebt sich im Lauf nach hinten */for(let i=0;i<4;i++){const q=u.knees[i],k=q.rotation.z-(q.userData.b||0);(i===0?w.k0:i===1?w.k1:i===2?w.k2:w.k3).rotation.z=i<2?k:-k*.7}const p=this.mat.userData.r3.pal,f=this.fix;if(u.dm){p[0].copy(u.dm[0].color);p[1].copy(u.dm[1].color);p[2].copy(u.dm[2].color);p[4].copy(u.dm[1].color)}}
 function dispose(){const m=this.mesh;if(m.parent)m.parent.remove(m);m.skeleton.dispose();this.mat.dispose();if(this.own)for(const k of ['paL','paR','tl','k0','k1','k2','k3'])if(this.own[k]&&this.own[k].parent)this.own[k].parent.remove(this.own[k])}
 /* Bequem: Modell an eine Figur aus mkFig/mkDog hängen und deren alte Körperteile unsichtbar machen (Ebene 31, visible bleibt für das Spiel lesbar).
    Zubehör (Helm, Weste, Mütze, Rucksack, Waffen, Bart, Leuchtaugen …) bleibt sichtbar. */
