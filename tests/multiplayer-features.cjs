@@ -126,11 +126,11 @@ const poll = (fn,timeout=20000) => expect.poll(fn,{timeout,intervals:[50]});
 
   // 3b. Kreischer: Schrei des Hosts erreicht den Gast (Typ, Schrei-Zeitpunkt) und alarmiert Zombies.
   const sid=await host.evaluate(()=>{const d=__zdbg();d.WX.fgD=0;d.WX.fog=0;const g=[...d.peers.values()].find(p=>!p.lob);const at=(()=>{/* freie Stelle mit Sicht auf den Gast, sonst steht womöglich eine Hauswand dazwischen */for(const r of [90,70,120,150])for(let a=0;a<16;a++){const q=a*.3927+.46,x=g.x+Math.cos(q)*r,y=g.y+Math.sin(q)*r;if(d.freeC(x,y,14)&&d.losF(x,y,g.x,g.y,4))return[x,y]}return[g.x+80,g.y+40]})();const s=d.mkZ('screamer',at[0],at[1],1,false);s.rise=1;s.hp=s.max=1e7;d.zs.push(s);
-   const w=d.mkZ('walker',g.x+120,g.y+60,1,false);w.rise=1;w.hp=w.max=1e7;w.sp=0;d.zs.push(w);window.__sw=w;window.__ss=s;return s.id});
+   const w=d.mkZ('walker',g.x+120,g.y+60,1,false);w.rise=1;w.hp=w.max=1e7;w.sp=0;d.zs.push(w);window.__sw=w;window.__ss=s;window.__sAt=at;return s.id});const scAt=await host.evaluate(()=>window.__sAt);
   await poll(()=>guest.evaluate(id=>{const z=__zdbg().zs.find(q=>q.id===id);return z?z.type:''},sid)).toBe('screamer');
   await host.evaluate(()=>{window.__alarmed=0;const t=setInterval(()=>{if(__sw.alF!=null)window.__alarmed=1},16);setTimeout(()=>clearInterval(t),20000);__ss.scr=0;__ss.scT=undefined});
-  /* geht ein Schrei unter Last am Gast vorbei, schreit er beim nächsten Versuch noch einmal */await poll(async()=>{const ok=await guest.evaluate(id=>{const z=__zdbg().zs.find(q=>q.id===id);return !!z&&z.scT!=null},sid);if(!ok)await host.evaluate(()=>{if(__ss.scT==null)__ss.scr=0});return ok},40000).toBe(true);
-  await poll(()=>host.evaluate(()=>window.__alarmed)).toBe(1);
+  /* geht ein Schrei unter Last am Gast vorbei, schreit er beim nächsten Versuch noch einmal */await poll(async()=>{const ok=await guest.evaluate(id=>{const z=__zdbg().zs.find(q=>q.id===id);return !!z&&z.scT!=null},sid);if(!ok)await host.evaluate(at=>{const d=__zdbg();if(__ss.scT==null||d.gt-__ss.scT>1.2){__ss.x=at[0];__ss.y=at[1];__ss.scr=0}},scAt);return ok},40000).toBe(true);
+  await poll(()=>host.evaluate(()=>window.__alarmed||(__sw.alF!=null?1:0))).toBe(1);
   await host.evaluate(()=>{__ss.dead=1;__sw.dead=1;__zdbg().WX.fgD=null});
   console.log('Guest saw the screamer scream and nearby zombies were alarmed.');
 
@@ -902,6 +902,7 @@ const poll = (fn,timeout=20000) => expect.poll(fn,{timeout,intervals:[50]});
   console.log('Wachen 02: a zombie inside the base is chased and fought by a guard; the guest sees the guard at the same spot and its call.');
   // Ein-Daumen 01: Gast (Handy hochkant) läuft, greift dabei automatisch einen Zombie an, bleibt stehen und plündert eine Kiste; der Host sieht beides.
   {await guest.bringToFront();const cdp=await guest.context().newCDPSession(guest),touch=(type,x,y)=>cdp.send('Input.dispatchTouchEvent',{type,touchPoints:type==='touchEnd'?[]:[{x,y,id:1}]});
+   /* kommt Shemmo oder ein anderer Besucher mit einer Nachfrage, liegt sie über dem Stick: mit „Nein“ beantworten */await guest.evaluate(()=>{window.__noAsk=setInterval(()=>{const q=document.querySelector('#ask.on [data-b="no"]');if(q)q.click()},200)});
    assert.equal(await guest.evaluate(()=>document.body.classList.contains('pt')&&getComputedStyle(document.querySelector('#rot')).display==='none'),true,'guest plays upright');
    for(const p of [guest,host]){for(let i=0;i<5&&await p.locator('#stOk').isVisible();i++){await p.locator('#stOk').click();await p.waitForTimeout(300)}}
    const spot=await host.evaluate(()=>{const d=__zdbg(),W=d.world();d.dbgSet('phase','day');for(const z of d.zs)z.dead=1;const far=o=>Math.max(Math.abs(o.x-d.BX),Math.abs(o.y-d.BY));
@@ -954,7 +955,7 @@ const poll = (fn,timeout=20000) => expect.poll(fn,{timeout,intervals:[50]});
     await touch('touchStart',195,600);await touch('touchMove',195+st.x*40,600+st.y*40);await poll(()=>guest.evaluate(a=>{const d=__zdbg();return(d.P.x-a[0])*a[2]+(d.P.y-a[1])*a[3]},[spot.x2,spot.y2,...st.w]),15000).toBeGreaterThan(30);await touch('touchEnd');
     await poll(()=>both(()=>host.evaluate(a=>[...__zdbg().peers.values()].some(p=>!p.lob&&(p.x-a[0])*a[2]+(p.y-a[1])*a[3]>22),[spot.x2,spot.y2,...st.w])),20000).toBe(true);
     assert.equal(await guest.evaluate(()=>__zdbg().camS.yaw),gy,'running does not turn the camera');assert.equal(await host.evaluate(()=>__zdbg().camS.yaw),hy,'the host keeps their own view');await guest.evaluate(()=>{__zdbg().camS.yaw=-Math.PI/2});
-    console.log('Kamera 05: the guest turns the camera by swiping and runs where the stick points on screen; the host sees the true direction and keeps their own view.')}
+    await guest.evaluate(()=>clearInterval(window.__noAsk));console.log('Kamera 05: the guest turns the camera by swiping and runs where the stick points on screen; the host sees the true direction and keeps their own view.')}
    // Deckung 01: Gast bleibt hinter einem Auto stehen, drüben steht ein Spucker: er hockt sich hin, der Host sieht es und rechnet den Säureschaden kleiner als ohne Deckung.
    {await guest.bringToFront();const cv=await host.evaluate(()=>{const d=__zdbg(),W=d.world();for(const z of d.zs)z.dead=1;let b=null;for(const c of W.cars){if(Math.max(Math.abs(c.x-d.BX),Math.abs(c.y-d.BY))<d.BHM+150)continue;const nx=-Math.sin(c.a),ny=Math.cos(c.a);for(const s of [1,-1]){if([26,60,100,150,190].every(k=>d.freeC(c.x+nx*s*k,c.y+ny*s*k,14))&&[24,50,80,110].every(k=>d.freeC(c.x-nx*s*k,c.y-ny*s*k,14))){b={x:c.x-nx*s*24,y:c.y-ny*s*24,a:Math.atan2(ny*s,nx*s)};break}}if(b)break}if(!b)return null;const z=d.mkZ('spitter',b.x+Math.cos(b.a)*150,b.y+Math.sin(b.a)*150,1,false);z.rise=1;z.sp=0;z.dmg=0;z.keep=1;z.aggro=7;z.hp=z.max=1e6;d.zs.push(z);window.__sp=z;const o=d.NET.conns.map(c=>[c,c.send.bind(c)]);window.__hu=[];for(const [c,s] of o)c.send=m=>{if(m&&m.t==='hurt')window.__hu.push(m.dm);return s(m)};return b});
     assert.ok(cv,'free car for cover');await guest.evaluate(b=>{const d=__zdbg();d.P.x=b.x;d.P.y=b.y;d.P.vx=d.P.vy=0;d.P.dir=window._y=b.a},cv);
