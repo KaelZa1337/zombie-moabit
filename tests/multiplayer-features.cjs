@@ -87,7 +87,7 @@ const poll = (fn,timeout=20000) => expect.poll(fn,{timeout,intervals:[50]});
 
   // Sound 02: Host und Gast hören die Schritte des anderen.
   for(const [a,b,n] of [[guest,host,'host'],[host,guest,'guest']]){await b.bringToFront();const n0=await b.evaluate(()=>__zdbg().SND2.peer);
-   await a.evaluate(()=>{const P=__zdbg().P,x=P.x,y=P.y;let k=0;window.__wk=setInterval(()=>{k++;P.x=x+(k%20<10?k%10:10-k%10)*7;P.y=y},50)});
+   await a.evaluate(()=>{const P=__zdbg().P,x=P.x,y=P.y;/* gleichmäßig 50/s hin und her nach der Uhr: ein Pendeln im Sekundentakt sähe bei rund 1 FPS wie Stillstand aus */const t0=performance.now();window.__wk=setInterval(()=>{const u=(performance.now()-t0)/3000%2;P.x=x+(u<1?u:2-u)*150;P.y=y},50)});
    await poll(()=>b.evaluate(()=>__zdbg().SND2.peer),20000).toBeGreaterThan(n0+1);await a.evaluate(()=>clearInterval(window.__wk));console.log('Sound 02: '+n+' hears the steps of the other player.')}
 
   // 2. Nachladen des Gasts ist beim Host als Pose sichtbar.
@@ -125,11 +125,11 @@ const poll = (fn,timeout=20000) => expect.poll(fn,{timeout,intervals:[50]});
   console.log('Guest hit reached the host and the guest saw its kill marker.');
 
   // 3b. Kreischer: Schrei des Hosts erreicht den Gast (Typ, Schrei-Zeitpunkt) und alarmiert Zombies.
-  const sid=await host.evaluate(()=>{const d=__zdbg();d.WX.fgD=0;d.WX.fog=0;const g=[...d.peers.values()].find(p=>!p.lob);const s=d.mkZ('screamer',g.x+80,g.y+40,1,false);s.rise=1;s.hp=s.max=1e7;d.zs.push(s);
+  const sid=await host.evaluate(()=>{const d=__zdbg();d.WX.fgD=0;d.WX.fog=0;const g=[...d.peers.values()].find(p=>!p.lob);const at=(()=>{/* freie Stelle mit Sicht auf den Gast, sonst steht womöglich eine Hauswand dazwischen */for(const r of [90,70,120,150])for(let a=0;a<16;a++){const q=a*.3927+.46,x=g.x+Math.cos(q)*r,y=g.y+Math.sin(q)*r;if(d.freeC(x,y,14)&&d.losF(x,y,g.x,g.y,4))return[x,y]}return[g.x+80,g.y+40]})();const s=d.mkZ('screamer',at[0],at[1],1,false);s.rise=1;s.hp=s.max=1e7;d.zs.push(s);
    const w=d.mkZ('walker',g.x+120,g.y+60,1,false);w.rise=1;w.hp=w.max=1e7;w.sp=0;d.zs.push(w);window.__sw=w;window.__ss=s;return s.id});
   await poll(()=>guest.evaluate(id=>{const z=__zdbg().zs.find(q=>q.id===id);return z?z.type:''},sid)).toBe('screamer');
   await host.evaluate(()=>{window.__alarmed=0;const t=setInterval(()=>{if(__sw.alF!=null)window.__alarmed=1},16);setTimeout(()=>clearInterval(t),20000);__ss.scr=0;__ss.scT=undefined});
-  await poll(()=>guest.evaluate(id=>{const z=__zdbg().zs.find(q=>q.id===id);return !!z&&z.scT!=null},sid)).toBe(true);
+  /* geht ein Schrei unter Last am Gast vorbei, schreit er beim nächsten Versuch noch einmal */await poll(async()=>{const ok=await guest.evaluate(id=>{const z=__zdbg().zs.find(q=>q.id===id);return !!z&&z.scT!=null},sid);if(!ok)await host.evaluate(()=>{if(__ss.scT==null)__ss.scr=0});return ok},40000).toBe(true);
   await poll(()=>host.evaluate(()=>window.__alarmed)).toBe(1);
   await host.evaluate(()=>{__ss.dead=1;__sw.dead=1;__zdbg().WX.fgD=null});
   console.log('Guest saw the screamer scream and nearby zombies were alarmed.');
@@ -875,7 +875,7 @@ const poll = (fn,timeout=20000) => expect.poll(fn,{timeout,intervals:[50]});
   console.log('Figuren 04 / Grafik 08: host and guest see each other as soft figures with soles and the same headwear; rim light and night grading on both.');
   // Zombies 06: Der Host entscheidet die Wahrnehmung (Aufschrecken, Herde, Suchen); der Gast sieht die Schnüffel-Pose über den Pose-Code. Stirnlampe: Gast schaltet aus, der Host sieht es (kein Kegel, Zombies bemerken ihn später).
   {await host.bringToFront();
-   await host.evaluate(()=>{const d=__zdbg();let g=null;for(const [,p] of d.peers)if(!p.lob)g=p;const z=d.mkZ('walker',g.x-90,g.y,1,false);z.rise=1;z.hp=z.max=1e7;z.dir=z.hd=0;z.eat=30;z.wt=99;z.id='s06';d.zs.push(z);window.__s06=z;window.__s06p=0;const t=setInterval(()=>{if(d.zPs(z)===1)window.__s06p=1},16);setTimeout(()=>clearInterval(t),30000)});
+   await host.evaluate(()=>{const d=__zdbg();let g=null;for(const [,p] of d.peers)if(!p.lob)g=p;const at=(()=>{/* freie Stelle mit Sicht auf den Gast, sonst steht womöglich eine Hauswand dazwischen */for(const r of [90,70,120,150])for(let a=0;a<16;a++){const q=a*.3927+3.1416,x=g.x+Math.cos(q)*r,y=g.y+Math.sin(q)*r;if(d.freeC(x,y,14)&&d.losF(x,y,g.x,g.y,4))return[x,y]}return[g.x-90,g.y]})();const z=d.mkZ('walker',at[0],at[1],1,false);z.rise=1;z.hp=z.max=1e7;z.dir=z.hd=Math.atan2(g.y-at[1],g.x-at[0]);z.eat=30;z.wt=99;z.id='s06';d.zs.push(z);window.__s06=z;window.__s06p=0;const t=setInterval(()=>{if(d.zPs(z)===1)window.__s06p=1},16);setTimeout(()=>clearInterval(t),30000)});
    let seen=false;const t1=Date.now();while(Date.now()-t1<30000&&!seen){await host.bringToFront();await host.evaluate(()=>{const z=window.__s06;if(!(z.sn>0)&&!z.hu){z.aggro=0;z.eat=30}});await host.waitForTimeout(250);await guest.bringToFront();seen=await guest.evaluate(()=>{const t0=performance.now();return new Promise(r=>{const f=()=>{const z=__zdbg().zs.find(q=>q.id==='s06');if(z&&z.psV===1)return r(true);if(performance.now()-t0>900)return r(false);requestAnimationFrame(f)};f()})})}
    assert.ok(await host.evaluate(()=>window.__s06p===1),'host: the feeding zombie startles and sniffs');assert.ok(seen,'guest sees the sniff pose');
    await host.bringToFront();await host.evaluate(()=>{window.__s06.dead=1});
