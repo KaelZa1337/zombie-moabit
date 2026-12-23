@@ -661,7 +661,7 @@ test('houses 03 + sidewalk 03: houses keep their shape when streets widen, pavem
  assert.match(h,/if\(!best\|\|best\[0\]<=0\|\|best\[0\]>110\)continue;/,'only for facades near a street');
 });
 test('usability 01: calm HUD, one place label at a time, goal arrow, setup wizard once',()=>{
- assert.match(h,/eco:1,sh:1,goal:1(,aim:0(,pblur:1(,zeyes:1(,jask:0)?)?)?)?\};/,'goal arrow on by default');
+ assert.match(h,/eco:0,sh:1,goal:1(,aim:0(,pblur:1(,zeyes:1(,jask:0)?)?)?)?\};/,'goal arrow on by default');
  for(const id of ['bSet','rcol','quest','bBetter','tmc','tmq','alB','emk','emkBar','bFunk','hunb','thib','bagb','shb','dogb','bJump','bJoint','bLamp'])assert.doesNotMatch(h,new RegExp('[#"\']'+id+'["\' ,.{]'),id+' of the old HUD is gone');
  assert.match(h,/function plabFlush\(\)\{if\(PLB\.length&&!\(near&&P\.dead<=0\)\)/,'only the nearest place label, none while an action hint is shown');
  assert.match(h,/\(st\.o\?txt:plab\(/,'occupied places stay visible as a warning');
@@ -682,7 +682,7 @@ test('wall 05: no vehicles under the scrap wall, exactly one school bus replaces
 test('cleanup 01: bundled hints, submenu, goal chip bundles tutorial/rewards, short intro and story, calm warnings',()=>{
  assert.match(h,/if\(h&&h\.style\.display==='block'&&h\.textContent===m\)return\}/,'R1 no toast that repeats the action hint');
  assert.match(h,/<details class="card more" id="optMore"><summary><b>Hilfe & Zurücksetzen<\/b><\/summary>/,'R3 rare settings in a submenu');
- assert.match(h,/if\(TUT\[me\.tut\]\)return null;/,'R4 tutorial box is the goal while it runs');
+ assert.match(h,/if\(TUT\[me\.tut\]\)return TUT\[me\.tut\]\[0\]==='vt'&&phase!=='night'\?vtGoal\(\):null;/,'R4 tutorial box is the goal while it runs');
  assert.match(h,/return\{n:'🎁 '\+r\+' Belohnung'/,'R4 rewards shown in the goal chip');
  assert.match(h,/Math\.max\(300,1800-\(performance\.now\(\)-t0\)\)/,'R5 shorter intro');
  assert.match(h,/if\(a==='quit'\)\{if\(mode==='multi'&&!confirm\(/,'R22 no question when leaving solo (saved)');
@@ -698,7 +698,7 @@ test('tech 01: faster load, solo pause, battery saver, no unused code',()=>{
  assert.match(h,/if\(started\)\{if\(!soloPause\(\)&&!\(INTRO3\.on&&mode!=='multi'\)\)update\(slow3\(dt\)\)/,'S20 the world stops');
  assert.match(h,/if\(d>0&&base&&base\.nightAt\)base\.nightAt\+=d/,'S20 night is postponed by the pause');
  assert.match(h,/BATLOW=!b\.charging&&b\.level<\.2\?1:0/,'R18 low battery detected');
- assert.match(h,/const OPT=k=>\{if\(k==='hand'\)return H2\(\)\?1:0;if\(k==='eco'&&BATLOW\)return 1;if\(\(k==='film'\|\|k==='sh'\)&&BATLOW\)return 0;return OPT0\(k\)\};/,'R18 battery saver also drops film grain and shadows');
+ assert.match(h,/OPT=k=>\{if\(k==='q'\)return Math\.min\(OPT0\(k\)\|0,COARSE\?1:2\);if\(k==='hand'\)return H2\(\)\?1:0;if\(k==='eco'&&BATLOW\)return 1;if\(\(k==='film'\|\|k==='sh'\)&&BATLOW\)return 0;return OPT0\(k\)\};/,'R18 battery saver also drops film grain and shadows');
  for(const f of ['drawBox','drawBoat','faceTex','drawBShadow','cLeaf'])assert.doesNotMatch(h,new RegExp('function '+f+'\\('),'R26 unused '+f+' removed');
  assert.equal(fs.existsSync('docs/ERGEBNISBERICHT-2026-12-05.md'),false,'R24 old report merged');
 });
@@ -850,7 +850,7 @@ test('u18: backpack fill visible in collapsed HUD, colour warns when nearly full
 test('zombies 05: feeding, windows, cars, alarms, variants, stumbling, blood scent, day/night, scary moans, rising corpses', () => {
  assert.match(h,/function carNoise\(x,y,r\)\{\/\* Z5/,'shots trigger car alarms');
  assert.match(h,/function zVar\(x,y\)/,'zombie variants by district');
- assert.match(h,/\|\(q\.eat>0\?1024:0\)\|\(q\.fall>0\?2048:0\)\|\(q\.win\?4096:0\)\|\(\(q\.vr\|0\)<<16\)/,'zombie states reach guests');
+ assert.match(h,/\|\(q\.eat>0\?1024:0\)\|\(q\.fall>0\?2048:0\)\|\(q\.win\?4096:0\)\|\(\(q\.vr&3\)<<16\)\|\(q\.wbk\?1<<20:0\)/,'zombie states reach guests');
  assert.match(h,/z\.vr=\(f>>16\)&3;z\.eatV=!!\(f&1024\);z\.winV=!!\(f&4096\);/,'guest reads zombie states');
  assert.match(h,/sp\*=\.8\+\.35\*nightA;/,'roaming zombies sluggish by day, faster at night');
  assert.match(h,/if\(!hunt&&T\.hpF<\.35&&dp<300&&!T\.dead\)/,'zombies smell blood');
@@ -1220,7 +1220,7 @@ test('leistung 01: costly effects are off on touch devices without Kino-Look, th
  assert.deepEqual([...mk(true,{q:1,film:0},1).lv()],[0,0],'phone default');assert.deepEqual([...mk(true,{q:1,film:1},1).lv()],[1,1],'phone with Kino-Look');assert.deepEqual([...mk(false,{q:1,film:1},0).lv()],[1,1],'PC default');
  const p=mk(false,{q:2,film:1},0);p.run(20,30);assert.equal(p.X(),0,'50 fps stays');p.run(30,12);assert.deepEqual([...p.lv()],[2,0],'below 40 fps: post chain first');p.run(30,12);assert.deepEqual([...p.lv()],[1,0]);p.run(30,30);assert.equal(p.X(),3,'then fine shadows, never further');
  const e=mk(true,{q:1,film:0},1);e.run(33.4,60);assert.equal(e.X(),0,'30 fps saver is not a stutter');e.run(45,14);assert.equal(e.X(),3,'nothing else to drop: straight to small shadows');
- assert.match(h,/zeyes:1,jask:0\}/);assert.match(h,/,q:1,eco:1/,'Mittel is the default everywhere');assert.match(h,/SHML=\{m:1024,R:320,all:1,n:3\}/,'smaller shadow map on phones');
+ assert.match(h,/zeyes:1,jask:0\}/);assert.match(h,/,q:matchMedia\('\(pointer:coarse\)'\)\.matches\?0:1,eco:0/,'Beta: Niedrig on phones, Hoch on PCs');assert.match(h,/SHML=\{m:1024,R:320,all:1,n:3\}/,'smaller shadow map on phones');
 });
 test('aufräumen 01: every element addressed by id exists in the page or is created by the game',()=>{
  const st=[...h.matchAll(/<style[^>]*>([\s\S]*?)<\/style>/g)].map(m=>m[1]).join('').replace(/\/\*[\s\S]*?\*\//g,'').replace(/\{[^{}]*\}/g,'{}'),rest=h.replace(/<style[^>]*>[\s\S]*?<\/style>/g,'');

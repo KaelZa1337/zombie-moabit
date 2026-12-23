@@ -30,7 +30,7 @@ const poll = (fn,timeout=20000) => expect.poll(fn,{timeout,intervals:[50]});
     window.__MQB=[endpoint];window.__STAT={url:'https://stat.fake.invalid'};
     localStorage.setItem('beta:'+'za_help','1');
     localStorage.setItem('beta:'+'za_setup','1');
-    localStorage.setItem('beta:'+'za_dbg','1');
+    window.__vtOff=1;/* Viertel- und Wochenbosse erst in ihren eigenen Schritten */localStorage.setItem('beta:'+'za_dbg','1');
     /* Automatik aus, solange einzelne Aktionen gezielt geprüft werden; der Ein-Daumen-Schritt schaltet sie beim Gast ein */
     localStorage.setItem('beta:'+'za_devopt',JSON.stringify({q:0,aatk:0,aloot:0,aeat:0}));
    },url);
@@ -936,7 +936,7 @@ const poll = (fn,timeout=20000) => expect.poll(fn,{timeout,intervals:[50]});
   console.log('ok Kreislauf 01: Beute gehört dem Finder, Gold-Fund erscheint bei Host und Gast');
   // Viertel 01:
   {/* Boss am Funkmast ist für beide derselbe, der Gast schaltet den Strom an, das Viertel ist danach bei beiden frei */
-   await host.bringToFront();const c0=await Promise.all([host,guest].map(p=>p.evaluate(()=>{const d=__zdbg(),q=d.vtSite(d.VT[1]);d.me.tut=99;d.dbgSet('hrdT',1e9);window.__vt=setInterval(()=>{d.P.hp=1e6;d.P.grabT=0;d.P.x=q.x+(d.NET.host?-24:20);d.P.y=q.y+34;for(const z of __zdbg().zs)if(d.NET.host&&!z.vt)z.dead=1},50);return[q.x,q.y]})));assert.deepEqual(c0[0],c0[1],'same mast position on every device');
+   await host.bringToFront();await host.evaluate(()=>{window.__vtOff=0});const c0=await Promise.all([host,guest].map(p=>p.evaluate(()=>{const d=__zdbg(),q=d.vtSite(d.VT[1]);d.me.tut=99;d.dbgSet('hrdT',1e9);window.__vt=setInterval(()=>{d.P.hp=1e6;d.P.grabT=0;d.P.x=q.x+(d.NET.host?-24:20);d.P.y=q.y+34;for(const z of __zdbg().zs)if(d.NET.host&&!z.vt)z.dead=1},50);return[q.x,q.y]})));assert.deepEqual(c0[0],c0[1],'same mast position on every device');
    await expect.poll(()=>host.evaluate(()=>__zdbg().zs.some(z=>z.vt==='v2'&&!z.dead)),{timeout:90000}).toBe(true);await guest.bringToFront();await expect.poll(()=>guest.evaluate(()=>__zdbg().zs.some(z=>z.type==='boss')),{timeout:60000}).toBe(true);
    await host.bringToFront();await host.evaluate(()=>{const d=__zdbg();d.hurtZ(d.zs.find(z=>z.vt==='v2'),1e9,true,1,0)});
    await guest.bringToFront();await expect.poll(()=>guest.evaluate(()=>{const v=__zdbg().base.vt.v2;return v?v.b+'|'+v.r:''}),{timeout:60000}).toBe('1|0');
@@ -951,7 +951,7 @@ const poll = (fn,timeout=20000) => expect.poll(fn,{timeout,intervals:[50]});
    console.log('ok Dorf 01: Offline-Ertrag landet im gemeinsamen Lager bei Host und Gast');}
   // Langfristig 01:
   {/* Wochenboss: Host und Gast kämpfen zusammen, beide bekommen ihre Beute genau einmal; der Titel steht beim anderen */
-   await host.bringToFront();for(const p of [host,guest])await p.evaluate(()=>{const d=__zdbg();d.me.tut=99;d.me.lvl=Math.max(5,d.me.lvl);d.me.ttl=1;delete d.me.d5.w;d.me.d5.wn=0;d.dbgSet('hrdT',1e9);if(d.NET.host)d.op(B=>{B.wave=Math.max(4,B.wave);B.wb=null});const q=d.wbSite();window.__w=setInterval(()=>{d.P.hp=1e6;d.P.grabT=0;d.P.x=q.x+(d.NET.host?-20:20);d.P.y=q.y+110;if(d.NET.host)for(const z of __zdbg().zs)if(!z.wbk)z.dead=1},50)});
+   await host.bringToFront();await host.evaluate(()=>{window.__vtOff=0});for(const p of [host,guest])await p.evaluate(()=>{const d=__zdbg();d.me.tut=99;d.me.lvl=Math.max(5,d.me.lvl);d.me.ttl=1;delete d.me.d5.w;d.me.d5.wn=0;d.dbgSet('hrdT',1e9);if(d.NET.host)d.op(B=>{B.wave=Math.max(4,B.wave);B.wb=null});const q=d.wbSite();window.__w=setInterval(()=>{d.P.hp=1e6;d.P.grabT=0;d.P.x=q.x+(d.NET.host?-20:20);d.P.y=q.y+110;if(d.NET.host)for(const z of __zdbg().zs)if(!z.wbk)z.dead=1},50)});
    await expect.poll(()=>host.evaluate(()=>__zdbg().zs.some(z=>z.wbk&&!z.dead)),{timeout:90000}).toBe(true);await expect.poll(()=>host.evaluate(()=>[...__zdbg().peers.values()].some(p=>p.tt===1)),{timeout:30000}).toBe(true);
    await guest.bringToFront();await expect.poll(()=>guest.evaluate(()=>{const d=__zdbg(),q=d.wbSite();return Math.hypot(d.P.x-q.x,d.P.y-q.y)<140&&d.zs.some(z=>z.type==='boss')}),{timeout:60000}).toBe(true);
    await host.bringToFront();await host.evaluate(()=>{const d=__zdbg();d.hurtZ(d.zs.find(z=>z.wbk),1e9,true,1,0)});for(const p of [host,guest]){await p.bringToFront();await expect.poll(()=>p.evaluate(()=>__zdbg().me.d5.wn),{timeout:60000}).toBe(1);await p.evaluate(()=>{clearInterval(window.__w);__zdbg().me.ttl=0})}

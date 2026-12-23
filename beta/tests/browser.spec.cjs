@@ -249,7 +249,7 @@ test('houses keep their shape after the streets were widened, stand on paved gro
 });
 test('a night wave reaches the base: no zombie stays stuck behind dumpsters or obstacles',async({page})=>{
  test.setTimeout(330000);const errors=[];page.on('pageerror',e=>errors.push(e.message));
- await page.addInitScript(()=>{localStorage.setItem('beta:'+'za_help','1');localStorage.setItem('beta:'+'za_setup','1');localStorage.setItem('beta:'+'za_dbg','1')});
+ await page.addInitScript(()=>{window.__vtOff=1;localStorage.setItem('beta:'+'za_help','1');localStorage.setItem('beta:'+'za_setup','1');localStorage.setItem('beta:'+'za_dbg','1')});
  await page.goto('http://127.0.0.1:8765/beta/',{waitUntil:'domcontentloaded'});
  await page.locator('#goSolo').click({timeout:120000});await page.locator('#slotP [data-s="new"]').click({timeout:30000});
  await page.waitForFunction(()=>document.body.classList.contains('ingame'),null,{timeout:60000});await page.waitForTimeout(1500);
@@ -276,7 +276,7 @@ test('a night wave reaches the base: no zombie stays stuck behind dumpsters or o
 });
 test('Herr S. only names houses whose main crate is still full; a full shelf does not count',async({page})=>{
  const errors=[];page.on('pageerror',e=>errors.push(e.message));
- await page.addInitScript(()=>{localStorage.setItem('beta:'+'za_help','1');localStorage.setItem('beta:'+'za_setup','1');localStorage.setItem('beta:'+'za_dbg','1')});
+ await page.addInitScript(()=>{window.__vtOff=1;localStorage.setItem('beta:'+'za_help','1');localStorage.setItem('beta:'+'za_setup','1');localStorage.setItem('beta:'+'za_dbg','1')});
  await page.goto('http://127.0.0.1:8765/beta/',{waitUntil:'domcontentloaded'});
  await page.locator('#goSolo').click({timeout:120000});await page.locator('#slotP [data-s="new"]').click({timeout:30000});
  await page.waitForFunction(()=>document.body.classList.contains('ingame'),null,{timeout:60000});await page.waitForTimeout(1000);
@@ -299,7 +299,7 @@ test('Herr S. only names houses whose main crate is still full; a full shelf doe
 async function phoneGame(browser,viewport,pc){
  const context=await browser.newContext(pc?{viewport}:{viewport,isMobile:true,hasTouch:true,deviceScaleFactor:1});await context.route(STATRX,r=>r.abort());
  const page=await context.newPage(),errors=[];page.on('pageerror',e=>errors.push(e.message));
- await page.addInitScript(()=>{localStorage.setItem('beta:'+'za_help','1');localStorage.setItem('beta:'+'za_setup','1');localStorage.setItem('beta:'+'za_dbg','1')});if(pc)/* HUD und Bedienung, nicht Grafik: niedrige Stufe, damit die Spielzeit ohne Grafikkarte vorankommt */await page.addInitScript(()=>{if(!localStorage.getItem('beta:'+'za_devopt'))localStorage.setItem('beta:'+'za_devopt','{"q":0}')});
+ await page.addInitScript(()=>{window.__vtOff=1;localStorage.setItem('beta:'+'za_help','1');localStorage.setItem('beta:'+'za_setup','1');localStorage.setItem('beta:'+'za_dbg','1')});if(pc)/* HUD und Bedienung, nicht Grafik: niedrige Stufe, damit die Spielzeit ohne Grafikkarte vorankommt */await page.addInitScript(()=>{if(!localStorage.getItem('beta:'+'za_devopt'))localStorage.setItem('beta:'+'za_devopt','{"q":0}')});
  await page.goto('http://127.0.0.1:8765/beta/',{waitUntil:'domcontentloaded'});
  await page.locator('#goSolo').click({timeout:120000});await page.locator('#slotP [data-s="new"]').click({timeout:30000});
  await page.waitForFunction(()=>document.body.classList.contains('ingame'),null,{timeout:60000});await page.waitForTimeout(2500);
@@ -577,7 +577,7 @@ test('report a problem: form from menu and settings, kept offline and sent later
  await expect(page.locator('#rm')).toBeHidden();expect(await page.evaluate(()=>__zdbg().rmQ().length)).toBe(1);expect(got.length).toBe(0);
  // Netz wieder da: genau einmal gesendet
  up=true;await page.evaluate(()=>dispatchEvent(new Event('online')));await expect.poll(()=>got.length).toBe(1);await expect.poll(()=>page.evaluate(()=>__zdbg().rmQ().length)).toBe(0);
- const m=got[0];expect(m).toMatchObject({art:'meldung',kategorie:'Grafik',text:'Der Himmel flackert',name:'Kalle',modus:'solo',rolle:null,position:'Menü'});expect(m.bildschirm).toContain('360×640');expect(m.warnungen.some(w=>w.includes('Shader langsam bei [E-Mail]'))).toBe(true);expect(m.warnungen.length).toBeLessThanOrEqual(20);
+ const m=got[0];expect(m).toMatchObject({art:'meldung',kategorie:'Grafik',text:'Der Himmel flackert',name:'Kalle',modus:'beta',rolle:null,position:'Menü'});expect(m.bildschirm).toContain('360×640');expect(m.warnungen.some(w=>w.includes('Shader langsam bei [E-Mail]'))).toBe(true);expect(m.warnungen.length).toBeLessThanOrEqual(20);
  // im Spiel über die Einstellungen
  await page.locator('#goSolo').click();await page.locator('#slotP [data-s="new"]').click();await page.waitForFunction(()=>document.body.classList.contains('ingame'),null,{timeout:60000});await page.waitForTimeout(2500);if(await page.locator('#stOk').isVisible())await page.locator('#stOk').click();
  await page.evaluate(()=>openSheet('opt'));await page.locator('#body [data-a="rm"]').click();await expect(page.locator('#rm')).toBeVisible();const bx=await page.locator('#rmS').boundingBox();expect(bx.y+bx.height).toBeLessThanOrEqual(640);
@@ -758,7 +758,7 @@ test('kreislauf 01: loot lies on the ground with a beam, better gear lights the 
  expect(g.errors).toEqual([]);await g.context.close()}
 });
 test('viertel 01: boss guards the mast, generator frees the district, lamps go on, fewer zombies, market opens, portrait map lists all eight',async({browser})=>{
- test.setTimeout(240000);const g=await phoneGame(browser,{width:390,height:844}),{page}=g;await clean(page);
+ test.setTimeout(240000);const g=await phoneGame(browser,{width:390,height:844}),{page}=g;await clean(page);await page.evaluate(()=>{window.__vtOff=0});
  const r=await page.evaluate(()=>{const d=__zdbg(),out={};d.me.opt={...(d.me.opt||{}),aatk:0};d.dbgSet('hrdT',1e9);d.me.tut=99;out.sites=d.VT.map(v=>{const q=d.vtSite(v);return !!q&&!q.bad&&d.freeC(q.x,q.y,20)&&d.vtAt(q.x,q.y)===v&&(!!d.findPath(d.BX,d.BY+90,q.x,q.y+34)||d.VT.some(w=>{const o=d.vtSite(w);return w!==v&&Math.hypot(o.x-q.x,o.y-q.y)<2000&&!!d.findPath(o.x,o.y,q.x,q.y)}))});
   const v=d.VT[1],q=d.vtSite(v),hold=()=>{d.P.hp=1e6;d.P.grabCd=1e9;d.P.x=q.x+16;d.P.y=q.y+34};hold();d.tick(1.2,hold);const z=__zdbg().zs.find(z=>z.vt==='v2');out.boss=!!z&&z.type==='boss';out.lock=d.vtNear();d.hurtZ(z,1e9,true,1,0);d.tick(.7,()=>{hold();for(const z of __zdbg().zs)z.dead=1});out.b=d.base.vt.v2;const n=d.base.surv.length,c=d.me.cash;const a=d.vtNear();out.lab=a.lab;d.vtDo(a.o);out.f=d.vtFree(v);out.surv=d.base.surv.length-n;out.cash=d.me.cash-c;d.tick(.7,()=>{hold();for(const z of __zdbg().zs)z.dead=1});out.shop=d.vtNear().lab;d.vtDo(d.vtNear().o);return out});
  expect(r.sites).toEqual(Array(8).fill(true));expect(r).toMatchObject({boss:true,lock:{k:'info'},b:{b:1,r:0},f:true,cash:200});expect(r.lab).toContain('Birkenkiez befreien');expect(r.shop).toContain('Markt Birkenkiez');await expect(page.locator('#pop')).toContainText('Markt Birkenkiez');
@@ -783,7 +783,7 @@ test('modelle 01: skinned figures for player, zombies, residents and Rex, neon s
  await page.evaluate(()=>{const d=__zdbg();for(const z of d.zs)z.dead=1});await page.waitForTimeout(500);expect(g.errors).toEqual([]);await g.context.close();
 });
 test('langfristig 01: daily streak pays once per day and restarts after a gap, week boss, collection book, titles and base talents',async({browser})=>{
- test.setTimeout(240000);const g=await phoneGame(browser,{width:390,height:844}),{page}=g;await clean(page);
+ test.setTimeout(240000);const g=await phoneGame(browser,{width:390,height:844}),{page}=g;await clean(page);await page.evaluate(()=>{window.__vtOff=0});
  const r=await page.evaluate(()=>{const d=__zdbg(),o={};d.me.tut=99;d.me.lvl=5;d.dbgSet('hrdT',1e9);const day=d.dayNo(),gold=()=>d.me.inv.filter(i=>i.r===4).length,g0=gold();d.me.d5={l:day-1,n:6};d.day5Take();o.g=gold()-g0;o.n=d.me.d5.n;const c=d.me.cash;d.day5Take();o.once=d.me.cash===c;d.me.d5={l:day-3,n:4};d.day5Take();o.gap=d.me.d5.n;d.me.d5={l:day-1,n:7};d.day5Take();o.wrap=d.me.d5.n;
   const k0=d.cost?d.cost('store',2).wood:0;d.me.sk.bau=5;o.bau=d.cost?d.cost('store',2).wood<k0:true;for(const k in d.BKC[2][2]())d.bookPut('f',k);d.openSheet('goal');document.querySelector('#bk3').open=true;return o});
  expect(r).toEqual({g:1,n:7,once:true,gap:1,wrap:1,bau:true});await page.locator('[data-bk="f"]').click();await expect(page.locator('#bk3')).toContainText('Belohnung abgeholt');await page.locator('[data-ttl="10"]').click();expect(await page.evaluate(()=>[__zdbg().me.ttl,__zdbg().me.bk.c.f])).toEqual([10,1]);await page.waitForTimeout(1300);expect(await page.evaluate(()=>+getComputedStyle(document.querySelector('#goldV')).opacity)).toBeLessThan(.05);
@@ -791,7 +791,7 @@ test('langfristig 01: daily streak pays once per day and restarts after a gap, w
  expect(g.errors).toEqual([]);await g.context.close();
 });
 test('spielgefuehl 01: intro plays and can be skipped, kill streak, slow motion only in solo, music follows the danger, tutorial leads into the loop',async({browser})=>{
- test.setTimeout(240000);const g=await phoneGame(browser,{width:390,height:844}),{page}=g;await clean(page);
+ test.setTimeout(240000);const g=await phoneGame(browser,{width:390,height:844}),{page}=g;await clean(page);await page.evaluate(()=>{window.__vtOff=0});
  await page.evaluate(()=>{const d=__zdbg();d.me.tut=99;d.dbgSet('hrdT',1e9);d.intro3()});await expect(page.locator('#intro3')).toBeVisible();await page.locator('#intro3 button').click();await expect(page.locator('#intro3')).toBeHidden();
  await page.evaluate(()=>{const d=__zdbg();d.intro3();d.INTRO3.t=9.8});await expect(page.locator('#intro3')).toBeHidden({timeout:15000});
  const r=await page.evaluate(()=>{const d=__zdbg(),o={};d.closeAll();const q=d.vtSite(d.VT[0]);d.P.x=q.x+300;d.P.y=q.y;d.P.hp=1e6;for(const z of d.zs)z.dead=1;o.calm=d.mus3L();d.P.ksN=0;for(let i=0;i<4;i++){const z=d.mkZ('walker',d.P.x+60+i*4,d.P.y,1,false);z.rise=1;d.zs.push(z)}o.fight=d.mus3L();for(const z of [...__zdbg().zs])if(!z.dead)d.hurtZ(z,999,true,1,0);o.ks=d.P.ksN;o.txt=document.querySelector('#ks3 i').textContent;const b=d.mkZ('boss',d.P.x+80,d.P.y,3,false);b.rise=1;d.zs.push(b);o.boss=d.mus3L();d.hurtZ(b,1e9,true,1,0);o.slow=d.SLOW3.t>1;return o});

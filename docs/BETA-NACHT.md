@@ -32,7 +32,7 @@ Beta: https://kaelza1337.github.io/zombie-moabit/beta/ · Das Live-Spiel bleibt 
 - Berufe Sammler, Koch, Schmied, Wache, Arzt (dazu Händlerin und Waffenmeister). Der Arzt stellt Medizin her.
 - „Während du weg warst …“: Ertrag nach Beruf, höchstens 8 Stunden, befreite Viertel erhöhen ihn; ab 2 Stunden liegt ein Ausrüstungsteil dabei. Im Mehrspieler rechnet und sammelt der Host.
 - Bilder: `beta/shots/p3-dorf-*.jpg`. Tests: Browser „dorf 01“, Host/Gast „Dorf 01“ grün.
-- Review-Runde zu 1–3: 14 Funde, alle behoben (u. a. alte Ausrüstung verlor beim Übernehmen eine Farbstufe, Gast ohne Verbindung konnte Viertel allein befreien, Speicherleck beim Umbau der Base).
+- Review-Runde zu 1–3: 14 Funde, alle bis auf einen Textpunkt sofort behoben, dieser mit Paket 5 (u. a. alte Ausrüstung verlor beim Übernehmen eine Farbstufe, Gast ohne Verbindung konnte Viertel allein befreien, Speicherleck beim Umbau der Base).
 
 ### 4. Neue Modelle & Grafik – fertig (Gebäude teilweise)
 - Spieler, Bewohner (Männer und Frauen), Zombies (Schlurfer, Renner, Brute/Boss) und Rex sind 3D-Modelle mit Skelett (Quaternius, CC0, zusammen rund 280 KB). Sie hängen am bisherigen Gelenkgerüst, deshalb gelten alle Posen und das Ragdoll weiter. Lizenzen: `beta/models/LIZENZEN.md`. Ohne Netz erscheinen die alten Figuren.
@@ -62,3 +62,13 @@ Beta: https://kaelza1337.github.io/zombie-moabit/beta/ · Das Live-Spiel bleibt 
 - Viertel gemeinsam befreien: jeder, der dabei ist, bekommt zusätzlich Geld und ein sicheres Teil.
 - Schon aus dem Live-Spiel vorhanden und in der Beta übernommen: Handelsfenster mit beidseitiger Bestätigung, Beitritt laufender Räume, Wiederverbindung ohne Beuteverlust.
 - Bilder: `beta/shots/p7-menue.jpg`. Tests: Browser „mehrspieler 03“, Host/Gast „Viertel 01“ mit Bonusprüfung grün.
+
+### 8. Feinschliff
+- Durchlauf per Testskript: neues Spiel, 20 Spielminuten, Handy und PC. Der Bot läuft, plündert, kämpft, baut, rüstet sich aus und verteidigt nachts die Base. Kein Skriptfehler, kein ungültiger Wert. Die Spielzeit läuft dabei schneller als echt.
+- Stand nach 20 Minuten: Welle 3 bis 4, Level 6 bis 8, 6 bis 12 Teile, 1 bis 4 Tode. Der Bot weicht nicht aus, ein Mensch stirbt seltener.
+- Beute war zu großzügig (die Hälfte Lila oder Gold): Mindeststufen gesenkt. Dafür spätestens nach 30 Kills ein sicheres Teil.
+- Tutorial war im Live-Spiel fest abgeschaltet, dort bleibt das so. In der Beta läuft es für neue Spielstände, mit kurzen Sätzen; schon Erledigtes zählt. Die Ruhe vor der ersten Nacht ist auf 5 Minuten begrenzt.
+- Grafik nur noch Niedrig und Hoch, am Handy ist Niedrig Standard.
+- Viertel-Bosse laufen nicht mehr quer durch die Stadt hinterher; ihr Lebensbalken erscheint nur in ihrer Nähe.
+- Review der Pakete 5 bis 7: neun Funde behoben, darunter der Wochenboss beim Host-Wechsel.
+- Bilder: `beta/shots/p8-durchlauf-handy.jpg`.
