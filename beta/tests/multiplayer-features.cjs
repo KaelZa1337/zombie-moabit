@@ -974,6 +974,7 @@ const poll = (fn,timeout=20000) => expect.poll(fn,{timeout,intervals:[50]});
    await host.evaluate(s=>{const d=__zdbg();for(const z of d.zs)z.dead=1;const a=Math.atan2(s.y2-s.y,s.x2-s.x),z=d.mkZ('brute',s.x2+Math.cos(a+.4)*46,s.y2+Math.sin(a+.4)*46,1,false);z.rise=1;z.sp=20;z.hp=z.max=5000;z.aggro=7;d.zs.push(z);window.__edz=z},spot);
    await guest.bringToFront();const gp=await guest.evaluate(()=>[__zdbg().P.x,__zdbg().P.y]);
    let ran=false,side=1;const t0=Date.now();while(Date.now()-t0<100000){/* kleine Schleife laufen, der Daumen bleibt auf dem Stick */
+    /* offene Nachfrage (z. B. Shemmo) zuerst beantworten */await guest.evaluate(()=>{const q=document.querySelector('#ask.on [data-b="no"]');if(q)q.click()});
     await touch('touchStart',195,640);await touch('touchMove',195+24*side,640);side=-side;
     for(let i=0;i<8&&!ran;i++){await guest.waitForTimeout(70);ran=await guest.evaluate(q=>{const d=__zdbg();return d.TH.a===1&&d.P.mv>.15&&Math.hypot(d.P.x-q[0],d.P.y-q[1])>3},gp)}
     await touch('touchEnd');await host.bringToFront();await host.waitForTimeout(250);const hit=await host.evaluate(()=>window.__edz.hp<5000);await guest.bringToFront();if(ran&&hit)break}
