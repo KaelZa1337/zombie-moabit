@@ -13,7 +13,8 @@ async function fakeStat(route){const req=route.request(),u=req.url();let b={};tr
  if(u.endsWith('/rest/v1/rpc/stat_ping')&&b.p_geraet){const o=STAT.get(b.p_geraet)||{sitzungen:0,zeit:0};Object.assign(o,{name:b.p_name,modus:b.p_modus,raum:b.p_raum,last:Date.now()});if(b.p_neu)o.sitzungen++;o.zeit+=b.p_sekunden|0;STAT.set(b.p_geraet,o)}
  if(u.endsWith('/rest/v1/meldungen')){if(req.method()==='POST')MELD.push(b);return route.fulfill({status:201,headers:{'access-control-allow-origin':'*','access-control-allow-headers':'*'},body:''})}
  if(u.endsWith('/rest/v1/rpc/stat_forget'))STAT.delete(b.p_geraet);return route.fulfill({status:204,body:''})}
-const poll = (fn,timeout=20000) => expect.poll(fn,{timeout,intervals:[50]});
+/* Wartezeit ist nur eine Obergrenze: zwei Spiele ohne Grafikkarte laufen unter Last mit ~1 Bild je Sekunde. Die Bedingungen bleiben gleich. */
+const poll = (fn,timeout=20000) => expect.poll(fn,{timeout:Math.max(timeout,60000),intervals:[50]});
 (async () => {
  await new Promise((resolve,reject)=>{server.once('listening',resolve);server.once('error',reject)});
  const url = 'ws://127.0.0.1:'+server.address().port+'/mqtt';
@@ -156,7 +157,7 @@ const poll = (fn,timeout=20000) => expect.poll(fn,{timeout,intervals:[50]});
 
   // 3e. Zielwahl der Türme: Host und Gast zeigen dasselbe Vorrangziel (Kreischer vor näherem Läufer).
   await host.evaluate(()=>{const d=__zdbg(),t=d.turrets[0];for(const z of __tz3)z.dead=1;window.__tp=[];
-   const w=d.mkZ('walker',t.x-70,t.y-20,1,true),s=d.mkZ('screamer',t.x-150,t.y-60,1,true);for(const z of [w,s]){z.rise=1;z.hp=z.max=1e7;z.sp=0;d.zs.push(z);__tp.push(z)}s.scr=1e9;s.scT=-99});
+   /* Sicht 01: Geschütze schießen nicht durch Häuser – freie Richtung vor der Mauer suchen */const fr=(R,k0)=>{for(let k=k0;k<64;k++){const a=k*.0982,x=t.x+Math.cos(a)*R,y=t.y+Math.sin(a)*R;if(Math.max(Math.abs(x-d.BX),Math.abs(y-d.BY))>d.BH+24&&d.freeC(x,y,14)&&d.sicht(t.x,t.y,{x,y},1))return[x,y]}return[t.x-R,t.y]},A=fr(75,0),B=fr(160,0),w=d.mkZ('walker',A[0],A[1],1,true),s=d.mkZ('screamer',B[0],B[1],1,true);for(const z of [w,s]){z.rise=1;z.hp=z.max=1e7;z.sp=0;d.zs.push(z);__tp.push(z)}s.scr=1e9;s.scT=-99});
   await poll(()=>host.evaluate(()=>{const t=__zdbg().turrets[0];return t.tg?t.tg.type:''})).toBe('screamer');
   await poll(()=>guest.evaluate(()=>{const t=__zdbg().turrets[0];return t.tg&&!t.tg.dead?t.tg.type:''}),30000).toBe('screamer');
   await host.evaluate(()=>{for(const z of __tp)z.dead=1});
@@ -272,6 +273,8 @@ const poll = (fn,timeout=20000) => expect.poll(fn,{timeout,intervals:[50]});
   const up=await guest.evaluate(()=>{const d=__zdbg(),s=d.UG.st.find(q=>q.nm==='Turmstraße');d.P.x=s.ex[0];d.P.y=s.ex[1]-20;const n=d.nearest();if(!n||n.o.t!=='ubx')throw new Error('no subway exit: '+(n&&n.lab));d.doAct(n.o);return [s.up[0],s.up[1],d.freeC(d.P.x,d.P.y,d.P.r||12)]});
   assert.ok(up[2],'guest stands on free ground after leaving the subway');
   await poll(()=>host.evaluate(([x,y])=>[...__zdbg().peers.values()].some(p=>!p.lob&&Math.hypot(p.x-x,p.y-y)<80),up),30000).toBe(true);
+  /* U-Bahn 03: gleiche große Station und gleicher fester Treppenabgang auf beiden Geräten */
+  const ubk=await Promise.all([host,guest].map(p=>p.evaluate(()=>{const d=__zdbg(),U=d.UG;return JSON.stringify([U.rects,U.halt,U.tix,U.pil.length,U.st.map(s=>[s.up,d.freeC(s.up[0]-Math.cos(s.a)*30,s.up[1]-Math.sin(s.a)*30,4),d.freeC(s.up[0]+Math.cos(s.a)*40,s.up[1]+Math.sin(s.a)*40,12)])])})));assert.equal(ubk[0],ubk[1],'same station and entrances on host and guest');for(const q of JSON.parse(ubk[0])[4])assert.deepEqual(q.slice(1),[false,true],'stairwell is solid, the front stays free');
   console.log('Guest rode the subway from Birkenstraße to Turmstraße and the host saw it.');
 
   // 3n. Beute-Markierung: Gast sieht die Markierung, plündert, danach ist das Gebäude auch beim Host nicht mehr markiert.
@@ -296,8 +299,12 @@ const poll = (fn,timeout=20000) => expect.poll(fn,{timeout,intervals:[50]});
   const lay=p=>p.evaluate(()=>__zdbg().baseObs.map(o=>[o.k,Math.round(o.cx),Math.round(o.cy),+o.ry.toFixed(3),o.fw,o.fd]));
   assert.deepEqual(await lay(guest),await lay(host));
   for(const p of [host,guest]){const ok=await p.evaluate(()=>{const d=__zdbg();return d.baseObs.every(o=>{const dd=d.bDoor(o);return Math.hypot(d.BX-dd.x,d.BY-dd.y)<Math.hypot(d.BX-o.cx,d.BY-o.cy)&&d.bbHit(o,o.cx,o.cy,1)&&!d.bbHit(o,dd.x+dd.nx*14,dd.y+dd.ny*14,10)})});assert.equal(ok,true);
-   await poll(()=>p.evaluate(()=>{const W3=__zdbg().W3;return W3&&W3.baseG?W3.baseG.children.filter(m=>m.isMesh&&Math.abs(Math.sin(m.rotation.y*2))>.1).length:0}),20000).toBeGreaterThan(0)}
-  console.log('Host and guest share the turned base layout with doors facing the centre.');
+   /* Base 08: Häuser stehen gerade im Raster; jedes gebaute Haus ist genau auf seinem Bauplatz und mit der Drehung der Kollision gezeichnet */
+   await poll(()=>p.evaluate(()=>{const d=__zdbg(),W3=d.W3;return !!(W3&&W3.baseG)&&d.baseObs.filter(o=>d.base.b[o.k]>0&&!/^tower|bgarden|green|store/.test(o.k)).every(o=>W3.baseG.children.some(m=>Math.hypot(m.position.x-o.cx,m.position.z-o.cy)<1&&Math.abs(Math.sin((m.rotation.y-o.ry)/1))<.01))}),20000).toBe(true)}
+  console.log('Host and guest share the same base layout with doors towards the centre.');
+  // Sicht 01: Ein Zombie im Haus ist von draußen kein Ziel (Auto-Angriff, Zielhilfe), von drinnen schon – beim Host und beim Gast.
+  for(const p of [host,guest]){const r=await p.evaluate(()=>{const d=__zdbg(),P=d.P,o=[P.x,P.y],Z=[...d.zs];let out=null;for(const b of d.blds){if(!b.ent||!b.door||!b.p)continue;let q=null;for(let x=b.x+14;x<b.x+b.w-14&&!q;x+=6)for(let y=b.y+14;y<b.y+b.h-14&&!q;y+=6)if(d.hausOf(x,y)===b&&d.freeC(x,y,12))q=[x,y];if(!q)continue;let a=null;for(let k=0;k<32&&!a;k++)for(let R=60;R<230&&!a;R+=10){const x=q[0]+Math.cos(k*.196)*R,y=q[1]+Math.sin(k*.196)*R;if(!d.hausOf(x,y)&&d.freeC(x,y,12))a=[x,y]}let c=null;for(let k=0;k<32&&!c;k++)for(let R=30;R<90&&!c;R+=8){const x=q[0]+Math.cos(k*.196)*R,y=q[1]+Math.sin(k*.196)*R;if(d.hausOf(x,y)===b&&d.freeC(x,y,12)&&d.losF(x,y,q[0],q[1],4))c=[x,y]}if(!a||!c)continue;const z=d.mkZ('walker',q[0],q[1],1,false);z.rise=1;d.zs.length=0;d.zs.push(z);P.x=a[0];P.y=a[1];const wd={ty:'r',ra:400};out=[!!d.thFoe(300),!!d.gunPick(wd)];P.x=c[0];P.y=c[1];out.push(!!d.thFoe(300),!!d.gunPick(wd));break}d.zs.length=0;d.zs.push(...Z);P.x=o[0];P.y=o[1];return out});assert.deepEqual(r,[false,false,true,true],'zombie indoors is no target from outside, but it is from inside')}
+  console.log('Sicht 01: neither host nor guest aims at a zombie behind a house wall.');
   // 3p. Stadtgebäude 01: Host und Gast zeichnen dieselben großen Türen, jedes von außen plünderbare Gebäude hat eine.
   const doors=p=>p.evaluate(()=>{const d=__zdbg();return{n:d.cityDoors.length,s:d.cityDoors.filter(q=>q.shop).length,k:d.cityDoors.slice(0,40).map(q=>Math.round(q.x)+','+Math.round(q.y)).join(';'),miss:d.blds.filter(b=>b.loot&&!b.ent&&!b.room&&b.front&&!d.cityDoors.some(q=>Math.hypot(q.x-b.front[0],q.y-b.front[1])<8)).length}});
   const hd=await poll(()=>doors(host).then(r=>r.n),20000).toBeGreaterThan(100).then(()=>doors(host)),gd=await doors(guest);
@@ -362,7 +369,7 @@ const poll = (fn,timeout=20000) => expect.poll(fn,{timeout,intervals:[50]});
   // 3x. Grafik 02: Sonnenschatten bei Host und Gast; die Figur des jeweils anderen Spielers wirft einen Schatten.
   // Ohne Grafikkarte (CI: SwiftShader) sind Schatten automatisch aus; Stufe 2 erzwingt sie für diese Prüfung.
   for(const pg of [host,guest])await pg.evaluate(()=>{const m=__zdbg().me;m.opt=m.opt||{};m.opt.sh=2});
-  for(const pg of [host,guest])await poll(()=>pg.evaluate(()=>{const d=__zdbg(),i=d.shInfo(),c=d.W3.shC;let fc=0;for(const [k,f] of d.W3.figs)if(k!=='me')f.traverse(o=>{if(o.isMesh&&o.castShadow)fc++});return !!(i.en&&i.cs&&i.map&&c&&c.visible&&c.material.opacity>.02&&fc>10)}),20000).toBe(true);
+  for(const pg of [host,guest]){await pg.bringToFront();await poll(()=>pg.evaluate(()=>{const d=__zdbg(),i=d.shInfo(),c=d.W3.shC;let fc=0;for(const [k,f] of d.W3.figs)if(k!=='me')f.traverse(o=>{if(o.isMesh&&o.castShadow)fc++});return !!(i.en&&i.cs&&i.map&&c&&c.visible&&c.material.opacity>.02&&fc>10)}),20000).toBe(true)}
   console.log('Host and guest render sun shadows, other players cast them.');
   // 3y. Animationen 04: ein schwer verletzter Host humpelt auch beim Gast (Gesundheit wird übertragen, Gangbild lokal berechnet).
   await host.evaluate(()=>{const d=__zdbg();d.P.hp=d.S().maxHp*.12;window.__hpT=setInterval(()=>{/* verletzt, aber nicht umgeworfen: am Boden stünde auch das Wetter still */const d=__zdbg();d.P.dead=0;d.P.hp=d.S().maxHp*.12},50)});
@@ -605,11 +612,12 @@ const poll = (fn,timeout=20000) => expect.poll(fn,{timeout,intervals:[50]});
   await guest.bringToFront();await guest.evaluate(p=>{const d=__zdbg();d.P.x=p[0];d.P.y=p[1];d.P.ftT=null},gPos0);await guest.waitForTimeout(800);await host.bringToFront();
   console.log('Same stashes/roof paths/signs, host sees the guest on the roof, survivor task shared and rewarded for both, host sees guest fast travel.');
   // 3aw. Bedienung 01 + Mauer 05: Einstellungen halten das Spiel nicht an, der Zielpfeil schickt Verletzte heim.
-  // Der Zielpfeil schickt den verletzten Gast zur Base. Beide sehen genau einen Schulbus in der Schrottmauer, keine Autos darunter.
+  let wbA=null;
+  // Der Zielpfeil schickt den verletzten Gast zur Base. Beide sehen dieselbe Mauer-Baustufe in derselben Höhe.
   for(const pg of [host,guest]){
    await pg.bringToFront();
-   const wb=await pg.evaluate(()=>{const d=__zdbg();return [d.wallBusN,(d.base.b.wall|0)<=4?1:0]});
-   assert.equal(wb[0],wb[1],'exactly one school bus in the scrap wall');
+   const wb=await pg.evaluate(()=>{const d=__zdbg();const l=d.base.b.wall|0;return [d.wallStage(l),d.wallH(l),l]});if(!wbA)wbA=wb;
+   assert.ok(wb[0]>=1&&wb[0]<=5&&wb[1]>=42,'the wall has a building stage');assert.deepEqual(wb,wbA,'host and guest see the same wall');
    await pg.evaluate(()=>openSheet('opt'));{const g0=await pg.evaluate(()=>__zdbg().gt);await pg.waitForTimeout(900);assert.ok(await pg.evaluate(g=>__zdbg().gt>g,g0),'no pause in multiplayer while the menu is open')}await pg.waitForTimeout(300);assert.equal(await pg.evaluate(()=>!!document.querySelector('#body #optMore')),true,'help and reset in a submenu');assert.equal(await pg.evaluate(()=>{const b=document.querySelector('#body [data-a="opt:aim"]');return b&&b.textContent}),'Aus','auto-aim option visible and off by default for host and guest');
     // Rückmeldung 01: Host und Gast melden ein Problem aus den Einstellungen; die Meldung nennt die Rolle.
     {const n0=MELD.length,role=await pg.evaluate(()=>__zdbg().NET.host?'host':'gast');await pg.evaluate(()=>{document.querySelector('#body [data-a="rm"]').click();document.querySelector('#rmT').value='Test aus dem Mehrspieler';document.querySelector('#rmS').click()});await poll(()=>MELD.slice(n0).filter(m=>m.art==='meldung'&&m.modus==='mp'&&m.rolle===role&&m.text==='Test aus dem Mehrspieler').length,20000).toBe(1);assert.ok(!JSON.stringify(MELD).includes(code),'no room code in reports');console.log('Rückmeldung 01: report from the '+role+' arrived with its role, without the room code.')}
@@ -636,17 +644,15 @@ const poll = (fn,timeout=20000) => expect.poll(fn,{timeout,intervals:[50]});
    await guest.bringToFront();await poll(()=>guest.evaluate(m=>{const d=__zdbg();return (d.base.res.cloth|0)===0&&d.base.b.market===m&&d.base.b.armory===m},hv[1]),20000).toBe(true);
    await guest.evaluate(()=>openSheet('bld'));assert.equal(await guest.evaluate(()=>/Markt \(Waffen\)|Waffenlager|Kaserne/.test(document.querySelector('#body .bgrid')?.textContent||'')),false,'no separate armory or barracks in the guest build menu');await guest.evaluate(()=>closeAll());await host.bringToFront();
    console.log('Material merge and merged buildings show the same for host and guest.')}
-  // 3az. Base 06: Der Host baut das HQ aus; erst am Morgen versetzen die Bewohner die Mauer. Der Gast sieht dieselbe neue Mauer und dieselben neuen Bauplätze.
-  {await host.bringToFront();const o0=await host.evaluate(()=>{const d=__zdbg(),o=[d.base.b.hq,d.base.wl,d.base.b.store,d.BH];d.op(B=>{B.b.hq=Math.max(2,B.b.hq|0);B.b.store=Math.max(2,B.b.store|0)});return o});
-   await host.waitForTimeout(400);assert.equal(await host.evaluate(()=>__zdbg().BH),o0[3],'the wall waits for the morning');
-   await host.evaluate(()=>{const d=__zdbg();d.op(B=>{if((B.wl|0)<(B.b.hq|0))B.wl=B.b.hq|0})});const want=await host.evaluate(()=>{const d=__zdbg();return d.bhFor(d.base.wl)});
-   await poll(()=>host.evaluate(()=>__zdbg().BH),20000).toBe(want);assert.ok(want>o0[3]);
-   await guest.bringToFront();await poll(()=>guest.evaluate(()=>__zdbg().BH),20000).toBe(want);
-   const gk=await guest.evaluate(()=>__zdbg().baseObs.map(o=>o.k+':'+Math.round(o.cx)+','+Math.round(o.cy)).join('|'));await host.bringToFront();
-   const hk=await host.evaluate(()=>__zdbg().baseObs.map(o=>o.k+':'+Math.round(o.cx)+','+Math.round(o.cy)).join('|'));
-   assert.equal(gk,hk,'same building positions (moved outward) and new plots for host and guest');assert.match(hk,/kitchen/);assert.match(hk,/bgarden/);
-   await host.evaluate(o=>{const d=__zdbg();d.op(B=>{B.b.hq=o[0];B.b.store=o[2];B.wl=o[1]})},o0);await host.waitForTimeout(600);
-   console.log('Host HQ upgrade moves the wall next morning; the guest sees the same bigger wall and the same new plots.')}
+  // 3az. Base 08: Die Base hat ab Spielstart ihre volle Größe. Der HQ-Ausbau versetzt die Mauer nicht, er macht sie am Morgen stärker und öffnet Bauplätze. Host und Gast sehen dieselbe Anordnung und dieselbe Mauer.
+  {const view=pg=>pg.evaluate(()=>{const d=__zdbg(),r=v=>Math.round(v),w=d.base.b.wall;return JSON.stringify({BH:d.BH,obs:d.baseObs.map(o=>[o.k,r(o.cx-d.BX),r(o.cy-d.BY),o.fw,o.fd]),gate:d.lay.gate.map(p=>p.map(q=>[r(q[0]-d.BX),r(q[1]-d.BY)])),bung:d.lay.bung.map(q=>[r(q.x-d.BX),r(q.y-d.BY)]),wall:[w,d.wallStage(w),d.wallH(w),r(d.wallMax(w))]})});
+   await host.bringToFront();const o0=await host.evaluate(()=>{const d=__zdbg(),o=[d.base.b.hq,d.base.wl,d.base.b.store,d.wallMax(d.base.b.wall)];d.op(B=>{B.b.hq=Math.max(3,B.b.hq|0);B.b.store=Math.max(3,B.b.store|0)});return o});
+   await host.waitForTimeout(400);assert.equal(await host.evaluate(()=>__zdbg().BH),275,'full size from the start');assert.equal(await host.evaluate(()=>__zdbg().wallMax(__zdbg().base.b.wall)),o0[3],'the stronger wall waits for the morning');
+   await host.evaluate(()=>{const d=__zdbg();d.op(B=>{if((B.wl|0)<(B.b.hq|0))B.wl=B.b.hq|0})});await poll(()=>host.evaluate(()=>__zdbg().baseObs.map(o=>o.k).join()),20000).toMatch(/kitchen.*tower1/);
+   assert.ok(await host.evaluate(()=>__zdbg().wallMax(__zdbg().base.b.wall))>o0[3],'stronger wall');assert.equal(await host.evaluate(()=>__zdbg().BH),275,'the wall stays where it is');
+   const hv=await view(host);await guest.bringToFront();await poll(()=>view(guest),20000).toBe(hv);const v=JSON.parse(hv);assert.equal(v.obs.find(o=>o[0]==='armory')[1],-95);assert.equal(v.gate.length,4);
+   await host.bringToFront();await host.evaluate(o=>{const d=__zdbg();d.op(B=>{B.b.hq=o[0];B.b.store=o[2];B.wl=o[1]})},o0);await host.waitForTimeout(600);
+   console.log('Base 08: host and guest see the same base layout, paths, plots and wall; the HQ upgrade makes the wall stronger the next morning.')}
   const kz=await host.evaluate(()=>{const d=__zdbg(),g=[...d.peers.values()].find(p=>!p.lob);let sx=g.x+80,sy=g.y;for(let k=0;k<16;k++){const a=k/16*Math.PI*2,x=g.x+Math.cos(a)*80,y=g.y+Math.sin(a)*80;if(d.freeC(x,y,14)){sx=x;sy=y;break}}const z=d.mkZ('walker',sx,sy,1,true);z.rise=1;z.hp=z.max=1e7;z.sp=0;d.zs.push(z);window.__kz=z;return z.id});
   try{await poll(()=>guest.evaluate(id=>__zdbg().zs.some(q=>q.id===id&&!q.dead),kz),30000).toBe(true)}catch(e){console.log('DIAG',kz,await host.evaluate(()=>{const d=__zdbg(),z=window.__kz,g=[...d.peers.values()].find(p=>!p.lob);return JSON.stringify({z:[z.id,z.x,z.y,z.dead,z.rise],g:[g.x,g.y],me:[d.P.x,d.P.y],n:d.zs.length,ph:d.phase})}),await guest.evaluate(()=>{const d=__zdbg();return JSON.stringify({me:[d.P.x,d.P.y],ids:d.zs.slice(-5).map(q=>[q.id,q.x|0,q.y|0,q.dead]),n:d.zs.length})}));throw e}
   await guest.evaluate(id=>{const d=__zdbg(),z=d.zs.find(q=>q.id===id);d.mKB=20;d.hurtZ(z,1,true,1,0);d.mKB=0},kz);
@@ -941,8 +947,13 @@ await host.bringToFront();
    await expect.poll(()=>host.evaluate(()=>__zdbg().zs.some(z=>z.vt==='v2'&&!z.dead)),{timeout:90000}).toBe(true);await guest.bringToFront();await expect.poll(()=>guest.evaluate(()=>__zdbg().zs.some(z=>z.type==='boss')),{timeout:60000}).toBe(true);
    await host.bringToFront();await host.evaluate(()=>{const d=__zdbg();d.hurtZ(d.zs.find(z=>z.vt==='v2'),1e9,true,1,0)});
    await guest.bringToFront();await expect.poll(()=>guest.evaluate(()=>{const v=__zdbg().base.vt.v2;return v?v.b+'|'+v.r:''}),{timeout:60000}).toBe('1|0');
-   const m0=await guest.evaluate(()=>{const d=__zdbg(),m=d.me.cash;d.vtDo({t:'vt',id:'v2',st:0});return m});
-   await host.bringToFront();await expect.poll(()=>host.evaluate(()=>__zdbg().vtFree(__zdbg().VT[1])),{timeout:60000}).toBe(true);await guest.bringToFront();await expect.poll(()=>guest.evaluate(()=>__zdbg().vtFree(__zdbg().VT[1])),{timeout:60000}).toBe(true);
+   /* Generator 01: Der Gast kniet sichtbar am Generator und zieht am Seil; der Host sieht Haltung, Funken und Rauch */
+   await guest.bringToFront();const m0=await guest.evaluate(()=>{const d=__zdbg(),q=d.vtSite(d.VT[1]);d.P.x=q.x+14;d.P.y=q.y+30;d.P.dir=0;return d.me.cash});await poll(()=>guest.evaluate(()=>{const n=__zdbg().vtNear();return n&&n.k}),60000).toBe('obj');
+   await host.evaluate(()=>{const d=__zdbg();window.__gp=[0,0];window.__gi=setInterval(()=>{for(const p of d.peers.values())if(p.ak==='gen')__gp[0]=1;if(d.GEN.pulls>0)__gp[1]=1},50)});
+   await guest.evaluate(()=>{const d=__zdbg();d.TH.want=d.vtNear();window.__gf=1;window.__gi=setInterval(()=>{const P=d.P;if(!Number.isFinite(P.dir)||!Number.isFinite(P.x))__gf=0},30)});
+   await expect.poll(()=>guest.evaluate(()=>__zdbg().vtFree(__zdbg().VT[1])),{timeout:90000}).toBe(true);assert.equal(await guest.evaluate(()=>{clearInterval(__gi);return __gf}),1,'the figure stays visible at the generator');
+   await host.bringToFront();await expect.poll(()=>host.evaluate(()=>__gp.join()),{timeout:60000}).toBe('1,1');await host.evaluate(()=>clearInterval(__gi));for(const p of [host,guest])expect(await p.evaluate(()=>document.querySelector('#genB').getAttribute('aria-label'))).toContain('Strom im Viertel – Birkenkiez befreit');console.log('Generator 01: host saw the guest kneel and pull; both got the light-up message.');
+   await expect.poll(()=>host.evaluate(()=>__zdbg().vtFree(__zdbg().VT[1])),{timeout:60000}).toBe(true);await guest.bringToFront();await expect.poll(()=>guest.evaluate(()=>__zdbg().vtFree(__zdbg().VT[1])),{timeout:60000}).toBe(true);
    await expect.poll(()=>guest.evaluate(m=>__zdbg().me.cash-m,m0),{timeout:30000}).toBeGreaterThanOrEqual(200);/* Gruppenbonus: beide sehen ihn und bekommen die Extra-Beute genau einmal */for(const p of [host,guest]){await p.bringToFront();await expect.poll(()=>p.evaluate(()=>[__zdbg().me.grpV|0,__zdbg().grp3(),document.querySelector('#team').dataset.gb]),{timeout:30000}).toEqual([1,.25,'Zusammen: +25 % Beute'])}for(const p of [host,guest])await p.evaluate(()=>clearInterval(window.__vt));
    console.log('ok Viertel 01: Boss, Generator durch den Gast, Viertel bei Host und Gast befreit, beide belohnt');}
   // Dorf 01:
