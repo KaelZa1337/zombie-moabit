@@ -868,3 +868,32 @@ test('hund 07: Rex and the figure run for two seconds with visibly moving legs, 
  expect(z[0],'walker legs swing '+z[2]).toBeGreaterThan(.5);expect(z[1],'legs stay upright under a leaning body').toBeLessThan(.35);
  expect(g.errors).toEqual([]);await g.context.close();
 });
+
+for(const pc of [false,true])test('park 04 '+(pc?'PC':'phone')+': curved gravel ways with crossings, avenues, beds, hedges and gates; every way is walkable, the pond is not, the pavilion roof opens',async({browser},info)=>{
+ test.setTimeout(240000);const g=await phoneGame(browser,pc?{width:1366,height:768}:{width:390,height:844},pc),{page}=g;
+ const r=await page.evaluate(()=>{const d=__zdbg(),K=d.PK,W=d.world(),I=(x,y)=>d.inPoly(x,y,K.p),tr=W.trees.filter(t=>I(t.x,t.y)),near=tr.filter(t=>{const q=K.pd(t.x,t.y);return q>5&&q<20}).length,P=W.MAP.props.filter(q=>typeof q[1]==='number'&&I(q[1],q[2])),n=k=>P.filter(q=>q[0]===k).length;let bad=[],turn=0;
+  for(const q of K.paths){let h=null;for(let i=0;i+3<q.p.length;i+=2){const x=q.p[i],y=q.p[i+1],a=Math.atan2(q.p[i+3]-y,q.p[i+2]-x);if(h!=null)turn+=Math.abs(Math.atan2(Math.sin(a-h),Math.cos(a-h)));h=a;if(Math.hypot(x-K.RO[0],y-K.RO[1])<30||Math.hypot(x-K.FO[0],y-K.FO[1])<38||!I(x,y))continue;if(!d.freeC(x,y,7))bad.push([Math.round(x),Math.round(y)])}}
+  /* von jedem Tor führt ein Weg zum Teichring und zu jedem anderen Tor */const R=K.gates.map(q=>[q[0],q[1]]),way=[];for(const a of R){const p=d.findPath(a[0],a[1],K.PV[0],K.PV[1]);way.push(!!(p&&p.length))}
+  return{bad,turn,near,trees:tr.length,oldWays:W.MAP.roads.filter(q=>q.c===7&&!q.pk&&q.p.some((v,i)=>i%2===0&&I(v,q.p[i+1]))).length,bench:n('bench'),bin:n('bin'),lamp:W.lamps.filter(l=>I(l.x,l.y)).length,gate:n('pgate'),play:n('play'),pav:n('pav'),log:n('log'),beds:K.beds.length,hedges:K.hedges.length,way}});
+ expect(r.bad,'ways are free').toEqual([]);expect(r.way).toEqual([true,true,true,true]);expect(r.turn,'curved, not angular').toBeGreaterThan(12);expect(r.oldWays).toBe(0);expect(r.near/r.trees,'most trees line the ways').toBeGreaterThan(.55);expect(r.trees).toBeGreaterThan(30);expect(r.bench).toBeGreaterThan(12);expect(r.bin).toBeGreaterThan(5);expect(r.lamp).toBeGreaterThan(10);expect([r.gate,r.play,r.pav,r.log]).toEqual([4,2,1,1]);expect(r.beds).toBeGreaterThan(5);expect(r.hedges).toBeGreaterThan(40);
+ await page.evaluate(()=>{window.__iv=setInterval(()=>{const d=__zdbg();for(const z of d.zs)z.dead=1;d.P.hp=1e6},60);const d=__zdbg();d.P.x=1372;d.P.y=1214});await expect.poll(()=>page.evaluate(()=>!!(__zdbg().W3.pvR&&__zdbg().W3.pvR.visible)),{timeout:30000}).toBe(true);await page.screenshot({path:info.outputPath('park-teich.png')});
+ await page.evaluate(()=>{const d=__zdbg();d.P.x=d.PK.PV[0];d.P.y=d.PK.PV[1]});await expect.poll(()=>page.evaluate(()=>__zdbg().W3.pvR.visible),{timeout:30000}).toBe(false);
+ expect(g.errors).toEqual([]);await g.context.close();
+});
+for(const pc of [false,true])test('generator 01 '+(pc?'PC':'phone')+': the figure stays visible, kneels and pulls the cord, the ring fills once, then the quarter is free',async({browser},info)=>{
+ test.setTimeout(300000);const g=await phoneGame(browser,pc?{width:1366,height:768}:{width:390,height:844},pc),{page}=g;
+ await page.evaluate(()=>{const d=__zdbg();d.me.tut=99;d.dbgSet('phase','day');const v=d.VT[1],q=d.vtSite(v);d.op(B=>{B.vt={...(B.vt||{}),v2:{b:1,r:0}}});d.P.x=q.x+26;d.P.y=q.y+36;window.__iv=setInterval(()=>{const d=__zdbg();d.P.hp=1e9;d.me.hun=d.me.thi=100;for(const z of d.zs)z.dead=1},60);
+  window.__s={nan:0,hid:0,kn:0,max:0,back:0,l:0,cam:0};const f=()=>{const d=__zdbg(),P=d.P,m=d.W3.figs.get('me');if(!Number.isFinite(P.dir))__s.nan++;if(P.actA==='gen'){__s.kn++;if(!m||!m.visible||!Number.isFinite(m.rotation.y)||m.scale.x<.1)__s.hid++}if(P.act<__s.l-.05&&P.act>0)__s.back++;__s.l=P.act||0;__s.max=Math.max(__s.max,d.GEN.pulls||0);__s.cam=Math.max(__s.cam,d.GEN.cam||0);requestAnimationFrame(f)};f()});
+ await expect.poll(()=>page.evaluate(()=>getComputedStyle(document.querySelector('#hint')).display),{timeout:60000}).toBe('block');await page.waitForTimeout(1500);
+ if(pc)await page.keyboard.down('f');else{const b=await page.locator('#hint').boundingBox();await page.touchscreen.tap(b.x+b.width/2,b.y+b.height/2)}
+ await expect.poll(()=>page.evaluate(()=>__s.kn),{timeout:60000}).toBeGreaterThan(3);await page.screenshot({path:info.outputPath('generator.png')});
+ await expect.poll(()=>page.evaluate(()=>__zdbg().vtFree(__zdbg().VT[1])),{timeout:120000}).toBe(true);await expect(page.locator('#genB')).toContainText(/Birkenkiez befreit/i,{timeout:30000});await expect.poll(()=>page.evaluate(()=>__s.cam),{timeout:30000}).toBeGreaterThan(.5);
+ const s=await page.evaluate(()=>__s);expect([s.nan,s.hid,s.back],'never invisible, progress never jumps back '+JSON.stringify(s)).toEqual([0,0,0]);expect(s.max).toBeGreaterThan(0);expect(g.errors).toEqual([]);await g.context.close();
+});
+test('u-bahn 03: large entrance with stairwell, mast and lights, map symbol; the station holds a standing train, machines and wide platforms',async({browser},info)=>{
+ test.setTimeout(240000);const g=await phoneGame(browser,{width:390,height:844}),{page}=g;
+ await page.evaluate(()=>{const d=__zdbg(),s=d.UG.st.find(q=>q.nm==='Birkenstraße');window.__st=s;d.P.x=s.up[0]+Math.cos(s.a)*40;d.P.y=s.up[1]+Math.sin(s.a)*40;window.__iv=setInterval(()=>{const d=__zdbg();for(const z of d.zs)z.dead=1;d.P.hp=1e6},60)});await page.waitForTimeout(2500);
+ const e=await page.evaluate(()=>{const d=__zdbg(),W=d.W3,n=d.nearest();return{sh:W.ubR&&W.ubR.children.length,glow:W.ubG.length,lab:n&&n.o.t,dep:!d.freeC(__st.up[0]-Math.cos(__st.a)*30,__st.up[1]-Math.sin(__st.a)*30,4)}});expect(e.sh).toBeGreaterThan(5);expect(e.glow).toBeGreaterThan(5);expect(e.lab).toBe('ube');expect(e.dep,'stairwell is solid').toBe(true);await page.screenshot({path:info.outputPath('ubahn-eingang.png')});
+ await page.evaluate(()=>{const d=__zdbg();d.doAct(d.nearest().o)});await expect.poll(()=>page.evaluate(()=>__zdbg().P.x>__zdbg().UG.x0),{timeout:20000}).toBe(true);await page.waitForTimeout(2500);await page.screenshot({path:info.outputPath('ubahn-station.png')});
+ const u=await page.evaluate(()=>{const d=__zdbg(),U=d.UG;return{h:Math.max(...U.rects.map(r=>r[2]*r[3])),halt:U.halt.length,tix:U.tix.length,free:d.freeC(d.P.x,d.P.y,12)}});expect(u.h).toBeGreaterThan(130000);expect(u.halt).toBeGreaterThan(3);expect(u.tix).toBeGreaterThan(1);expect(u.free).toBe(true);expect(g.errors).toEqual([]);await g.context.close();
+});
