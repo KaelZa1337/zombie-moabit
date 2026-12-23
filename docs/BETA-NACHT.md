@@ -8,7 +8,7 @@
 - Wärme: „Akku sparen“ (30 FPS) ist in der Beta am Handy aus, sonst wären 40 FPS unmöglich. Das Handy kann wärmer werden als im Live-Spiel.
 - Bekannt: kleine Lücke an der Stützhand bei der Pistole, kein Blinzeln, Musik nicht angehört, Tutorial-Dauer nicht mit Menschen gemessen, „modus=beta“ braucht den SQL-Befehl unten.
 - Prüfung Beta: Kerntests 136/136, Browser 41/41 (zwei nach Testkorrektur einzeln wiederholt), Mehrspieler-Kurztest und alle Mehrspieler-Funktionen grün.
-- Prüfung Live am Ende: LIVEENDE
+- Prüfung Live am Ende: **nicht vollständig grün.** Schnellchecks, Browser-Tests 32/32 (einer erst in der Wiederholung) und Mehrspieler-Kurztest grün. Die Mehrspieler-Funktionen waren in allen 5 Läufen rot, davon 4 allein gelaufen. Details unter „Prüfung des Live-Spiels“.
 - Vorschlag: noch nicht live stellen. Erst auf einem echten Handy 20 Minuten spielen (FPS, Wärme, Bedienung), dann entscheiden.
 
 ## Technik
@@ -22,6 +22,8 @@
 
 ## Prüfung des Live-Spiels
 - Anfang der Nacht: Browser-Tests 32/32, Mehrspieler-Kurztest und Mehrspieler-Funktionen grün. Die Mehrspieler-Funktionen waren zuerst dreimal rot (Zeitlimit, während andere Tests liefen) und allein gelaufen grün.
+- Ende der Nacht: `tests/multiplayer-features.cjs` brach in 5 Läufen an vier Stellen ab: Zeile 132 (zweimal), 919, 880 und 944. Auch die CI (Lauf 51255922033) brach bei 919 ab („guest attacks by itself while walking“). `index.html`, `sw.js` und `tests/` sind seit Beginn der Nacht unverändert (Commit 387de5a), die Beta-Arbeit hat das Live-Spiel also nicht verändert. Die wechselnden Stellen sprechen für Zeitprobleme im Test. Die Ursache ist nicht geklärt, ein echter Fehler im Live-Spiel ist besonders bei 919 nicht ausgeschlossen. Nächster Schritt: zuerst 919 untersuchen.
+- `tests/full-check.sh` nimmt mit seinem Suchmuster auch die Beta-Browser-Tests mit. Dort war „hud 06“ einmal rot (Alarm-Anzeige bei 390 px nicht erfasst) und danach zweimal einzeln grün.
 
 ## Pakete
 ### 1. Kreislauf & Beute – fertig
