@@ -955,6 +955,7 @@ const poll = (fn,timeout=20000) => expect.poll(fn,{timeout,intervals:[50]});
    await expect.poll(()=>host.evaluate(()=>__zdbg().zs.some(z=>z.wbk&&!z.dead)),{timeout:90000}).toBe(true);await expect.poll(()=>host.evaluate(()=>[...__zdbg().peers.values()].some(p=>p.tt===1)),{timeout:30000}).toBe(true);
    await guest.bringToFront();await expect.poll(()=>guest.evaluate(()=>{const d=__zdbg(),q=d.wbSite();return Math.hypot(d.P.x-q.x,d.P.y-q.y)<140&&d.zs.some(z=>z.type==='boss')}),{timeout:60000}).toBe(true);
    await host.bringToFront();await host.evaluate(()=>{const d=__zdbg();d.hurtZ(d.zs.find(z=>z.wbk),1e9,true,1,0)});for(const p of [host,guest]){await p.bringToFront();await expect.poll(()=>p.evaluate(()=>__zdbg().me.d5.wn),{timeout:60000}).toBe(1);await p.evaluate(()=>{clearInterval(window.__w);__zdbg().me.ttl=0})}
+   await host.evaluate(()=>{window.__vtOff=1;for(const z of __zdbg().zs)z.dead=1});/* Bosse für die älteren Schritte wieder aus */
    console.log('ok Langfristig 01: Wochenboss-Beute bei Host und Gast, Titel beim anderen sichtbar');}
   // Spielgefühl 01:
   {/* Zeitlupe und Trefferstopp dürfen im Mehrspieler nie die Welt bremsen; Kill-Serie zählt bei Host und Gast */
@@ -976,7 +977,7 @@ const poll = (fn,timeout=20000) => expect.poll(fn,{timeout,intervals:[50]});
     await touch('touchStart',195,640);await touch('touchMove',195+24*side,640);side=-side;
     for(let i=0;i<8&&!ran;i++){await guest.waitForTimeout(70);ran=await guest.evaluate(q=>{const d=__zdbg();return d.TH.a===1&&d.P.mv>.15&&Math.hypot(d.P.x-q[0],d.P.y-q[1])>3},gp)}
     await touch('touchEnd');await host.bringToFront();await host.waitForTimeout(250);const hit=await host.evaluate(()=>window.__edz.hp<5000);await guest.bringToFront();if(ran&&hit)break}
-   assert.equal(ran,true,'guest attacks by itself while walking');assert.equal(await host.evaluate(()=>window.__edz.hp<5000),true,'host sees the damage of the automatic attack');
+   assert.equal(ran,true,'guest attacks by itself while walking · '+await guest.evaluate(()=>{const d=__zdbg(),e=document.elementFromPoint(195,640);return JSON.stringify([e&&(e.id||e.className),d.TH.a,d.P.mv,d.P.dead,d.P.gz,d.zs.filter(z=>!z.dead).length,d.S().wd.n])}));assert.equal(await host.evaluate(()=>window.__edz.hp<5000),true,'host sees the damage of the automatic attack');
    await host.evaluate(()=>{for(const z of __zdbg().zs)z.dead=1});
    await guest.evaluate(s=>{const d=__zdbg();d.P.x=s.x;d.P.y=s.y;d.P.vx=d.P.vy=0},spot);
    await poll(()=>both(async()=>{await host.evaluate(()=>{for(const z of __zdbg().zs)z.dead=1});return host.evaluate(i=>__zdbg().world().dumps[i].cd>0,spot.i)}),40000).toBe(true);
