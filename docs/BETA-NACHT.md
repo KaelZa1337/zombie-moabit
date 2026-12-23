@@ -72,3 +72,15 @@ Beta: https://kaelza1337.github.io/zombie-moabit/beta/ · Das Live-Spiel bleibt 
 - Viertel-Bosse laufen nicht mehr quer durch die Stadt hinterher; ihr Lebensbalken erscheint nur in ihrer Nähe.
 - Review der Pakete 5 bis 7: neun Funde behoben, darunter der Wochenboss beim Host-Wechsel.
 - Bilder: `beta/shots/p8-durchlauf-handy.jpg`.
+
+### 9. Vereinfachen (aus dem 4-Pakete-Auftrag)
+- Menü ist auf der Testmaschine nach rund 0,2 s sichtbar, vorher (und im Live-Spiel) nach 7 bis 9 s. Karte und 3D-Welt laden danach im Hintergrund; bis zum startbaren Spiel dauert es weiterhin 7 bis 9 s. Echte Geräte sind nicht gemessen.
+- Dateigröße: Live 1,91 MB (gepackt 0,63 MB), Beta 2,02 MB (gepackt 0,68 MB) plus 0,28 MB Figurenmodelle.
+- Zwei Kameras: Schräg (Standard) und Nah. Am PC schaltet das Mausrad um; alte Zoom-Werte werden zugeordnet.
+- Wachen-Befehle heißen Posten, Patrouille, Folgen (es waren schon drei, bestehende Wachen behalten ihren Befehl).
+- Mitspieler: Name nur noch über der Figur, im HUD Farbpunkt und Lebensbalken.
+- Erste Schritte: ein gemeinsamer Text für Tutorial und Hilfe.
+- „Akku sparen“ (30 Bilder pro Sekunde) ist in der Beta am Handy aus, weil sonst 40 FPS unmöglich sind. Das Handy kann dadurch wärmer werden als im Live-Spiel; im Menü lässt es sich einschalten.
+- Kleinere Funde aus der Durchsicht: Beute-Garantie, Speicherlecks bei Beute und Markt, Tutorial-Stand zwischen Solo und Mehrspieler.
+- Bilder: `beta/shots/p9-kamera.jpg`.
+- Schon vorher vorhanden: Welt & Sound 02 (live), Gedränge und Rückzug am Morgen, Raumcode, Handel, Wiederverbindung (Beta), Rucksack nach Wert.

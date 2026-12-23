@@ -698,7 +698,7 @@ test('tech 01: faster load, solo pause, battery saver, no unused code',()=>{
  assert.match(h,/if\(started\)\{if\(!soloPause\(\)&&!\(INTRO3\.on&&mode!=='multi'\)\)update\(slow3\(dt\)\)/,'S20 the world stops');
  assert.match(h,/if\(d>0&&base&&base\.nightAt\)base\.nightAt\+=d/,'S20 night is postponed by the pause');
  assert.match(h,/BATLOW=!b\.charging&&b\.level<\.2\?1:0/,'R18 low battery detected');
- assert.match(h,/OPT=k=>\{if\(k==='q'\)return Math\.min\(OPT0\(k\)\|0,COARSE\?1:2\);if\(k==='hand'\)return H2\(\)\?1:0;if\(k==='eco'&&BATLOW\)return 1;if\(\(k==='film'\|\|k==='sh'\)&&BATLOW\)return 0;return OPT0\(k\)\};/,'R18 battery saver also drops film grain and shadows');
+ assert.match(h,/OPT=k=>\{if\(k==='cam'\)return camN\(\);if\(k==='q'\)return Math\.min\(OPT0\(k\)\|0,COARSE\?1:2\);if\(k==='hand'\)return H2\(\)\?1:0;if\(k==='eco'&&BATLOW\)return 1;if\(\(k==='film'\|\|k==='sh'\)&&BATLOW\)return 0;return OPT0\(k\)\};/,'R18 battery saver also drops film grain and shadows');
  for(const f of ['drawBox','drawBoat','faceTex','drawBShadow','cLeaf'])assert.doesNotMatch(h,new RegExp('function '+f+'\\('),'R26 unused '+f+' removed');
  assert.equal(fs.existsSync('docs/ERGEBNISBERICHT-2026-12-05.md'),false,'R24 old report merged');
 });
@@ -868,7 +868,7 @@ test('ui 03: compass, waypoints for everyone, loading tips, rotating minimap, bu
  assert.match(h,/<div id="ldTip"><\/div>/,'loading tips');
  assert.match(h,/kmp:1,names:1/,'compass on');assert.doesNotMatch(h,/mmE\.style\.transform/,'minimap keeps north up (Kamera 04)');
  assert.match(h,/M6\.on\.n\+\+;M6\.on\.el\.textContent=m\+' ×'\+M6\.on\.n/,'bundled toasts');assert.match(h,/function toast\(m,cls=''\)\{m=String\(m\);[^\n]*msg6\(m,cls\)\}/,'every device uses the one-message queue');
- for(const C of [true,false]){const H=vm.runInNewContext(h.slice(h.indexOf('const HELP=['),h.indexOf('let helpI=0;function helpShow'))+';HELP',{COARSE:C});assert.equal(H.length,4,'four short help pages');const t=H.map(q=>q.join(' ')).join(' ');for(const w of [/Läufer/,/Wegpunkt/,/Deckung/,/Schwierigkeit/,/Welle 25/,/3 Leben/,/Heilkräuter/,/infizieren/])assert.match(t,w);if(C){assert.match(t,/Einhändig/);assert.match(t,/Zweihändig/);assert.match(t,/wischen dreht/);assert.doesNotMatch(t,/<kbd>/)}else{assert.match(t,/<kbd>F<\/kbd>/);assert.match(t,/Q \/ E/)}}
+ for(const C of [true,false]){const H=vm.runInNewContext(h.slice(h.indexOf('const TX9={'),h.indexOf('let helpI=0;function helpShow'))+';HELP',{COARSE:C});assert.equal(H.length,4,'four short help pages');const t=H.map(q=>q.join(' ')).join(' ');for(const w of [/Läufer/,/Wegpunkt/,/Deckung/,/Schwierigkeit/,/Welle 25/,/3 Leben/,/Heilkräuter/,/infizieren/])assert.match(t,w);if(C){assert.match(t,/Einhändig/);assert.match(t,/Zweihändig/);assert.match(t,/wischen dreht/);assert.doesNotMatch(t,/<kbd>/)}else{assert.match(t,/<kbd>F<\/kbd>/);assert.match(t,/Q \/ E/)}}
 });
 
 test('figuren 03: look editor, armour details, breath, sitting, barking, dog gear, head look', () => {
@@ -1299,4 +1299,14 @@ test('kreislauf 01: old saves are migrated through the default character, broken
  const m=run({rv3:0,sk:{},inv:[{id:'a',k:'w',b:'knife',r:3,u:0},{id:'b',k:'w',b:'knife',r:2,u:0,q:1,x:[['weg',5],['dmg',99]]}],pg:[null,{id:'z',k:'w',b:'gibtsnicht',r:1},{id:'y',k:'w',b:'knife',r:2,q:1}]});
  assert.deepEqual([...m.inv.map(i=>i.r)],[4,2],'old gold stays gold, rolled items keep their grade');assert.equal(JSON.stringify(m.inv[1].x),'[["dmg",9]]');assert.deepEqual([...m.pg.map(i=>i.id)],['y']);assert.equal(m.rv3,2);
  assert.match(h,/const M3G=new Set\(\[/);assert.match(h,/NET\.host&&m\.t==='m3'&&!M3G\.has\(m\.k\)\)return/,'guests cannot hand out district rewards');
+});
+
+test('Beta Paket 9: zwei Kameras mit alter Einstellung, drei Wachen-Befehle, ein Name, ein Text für Tutorial und Hilfe',()=>{
+ const h=fs.readFileSync(require('node:path').join(__dirname,'../index.html'),'utf8');
+ const src=h.slice(h.indexOf('const camN=()=>'),h.indexOf(',camDst=()=>'));
+ const N=(opt,dev={})=>vm.runInNewContext(src+';camN()',{me:{opt},DEVOPT:dev});
+ assert.equal(N({}),0);assert.equal(N({camDist:100}),1);assert.equal(N({camDist:200}),0);assert.equal(N({camDist:100,cam:0}),0);assert.equal(N({},{cam:1}),1);
+ assert.match(h,/GCMD=\{p:'Patrouille',h:'Posten',f:'Folgen'\}/);
+ assert.ok(!h.includes("${p.dn?'✚ ':''}${esc(names[p.u]||p.u)}</span>"),'kein zweiter Name im HUD');
+ assert.equal(h.split('Schlachte ein Auto aus, gibt Metall').length,2,'Text nur einmal vorhanden');
 });
