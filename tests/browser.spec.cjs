@@ -898,3 +898,59 @@ test('u-bahn 03: large entrance with stairwell, mast and lights, map symbol; the
  await page.evaluate(()=>{const d=__zdbg();d.doAct(d.nearest().o)});await expect.poll(()=>page.evaluate(()=>__zdbg().P.x>__zdbg().UG.x0),{timeout:20000}).toBe(true);await page.waitForTimeout(2500);await page.screenshot({path:info.outputPath('ubahn-station.png')});
  const u=await page.evaluate(()=>{const d=__zdbg(),U=d.UG;return{h:Math.max(...U.rects.map(r=>r[2]*r[3])),halt:U.halt.length,tix:U.tix.length,free:d.freeC(d.P.x,d.P.y,12)}});expect(u.h).toBeGreaterThan(130000);expect(u.halt).toBeGreaterThan(3);expect(u.tix).toBeGreaterThan(1);expect(u.free).toBe(true);expect(g.errors).toEqual([]);await g.context.close();
 });
+/* Animationen 06: Bildfolgen je Bewegung aus zwei Blickwinkeln (seitlich und schräg). Gemessen wird am sichtbaren Skelett: wie weit Kopf, Hände und Knie im Bild wandern,
+   dazu je Bewegung das, was sie ausmacht (Hand am Mund, Kopf tiefer, Magazin sichtbar …). */
+test('animationen 06: frame sequences from the side and at an angle – sway, start and stop, exhaustion, hit by body part, eat, drink, bandage, door, pull up, pet, talk, yawn, lean, recoil, magazine, kneel before the fall; zombies bite and climb out; residents talk and yawn',async({browser})=>{
+ test.setTimeout(900000);const g=await phoneGame(browser,{width:390,height:844}),{page}=g;
+ const R=await page.evaluate(async()=>{const d=__zdbg(),P=d.P,out={};document.querySelector('#story button')?.click();d.me.opt={...(d.me.opt||{}),aloot:0,aatk:0,aeat:0};d.me.tut=99;
+  d.op(B=>{B.surv=['Kalle','Lena','Mia','Ole'].map(n=>({n,j:'free'}))});
+  try{
+  window.__iv=setInterval(()=>{const d=__zdbg();document.querySelector('#story button')?.click();document.querySelector('[data-br="ok"]')?.click();for(const z of d.zs)if(!z.keep)z.dead=1;if(!window.__die)d.P.hp=d.S().maxHp;d.P.sta=100;d.P.dir=0;d.P.vx=d.P.vy=0;d.inp.mx=d.inp.my=0;d.base.nightAt=Date.now()+2e5;d.dbgSet('hrdT',1e9)},40);
+  const fr=()=>new Promise(r=>requestAnimationFrame(r)),me=()=>d.W3.figs.get('me'),V=me().position.clone(),wp=o=>{o.getWorldPosition(V);return[V.x,V.y,V.z]},dst=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1],a[2]-b[2]);
+  const seq=async(setup,dur,probe)=>{const res={amp:[],pr:[],n:0};for(const v of [0,1]){window.__actDbg=null;window.__exDbg=null;window.__aimDbg=null;window.__mvDbg=0;window.__swDbg=null;P.spr=0;P.rl=0;window.__camDbg=v?[P.x+31,30,P.y+31,P.x,18,P.y]:[P.x,21,P.y+44,P.x,18,P.y];for(let i=0;i<5;i++)await fr();window.__actT0=__zdbg().gt;setup();const t0=__zdbg().gt,mn={},mx={};
+    while(__zdbg().gt-t0<dur){await fr();const u=me().userData;res.n++;for(const k of ['head','hand','handL','knL','knR']){if(!u[k])continue;const w=wp(u[k]),s=d.proj3(w[0],w[1],w[2]);for(const a of [0,1]){const q=k+a;mn[q]=Math.min(mn[q]??1e9,s[a]);mx[q]=Math.max(mx[q]??-1e9,s[a])}}if(probe)res.pr.push(probe(u))}
+    res.amp.push(Math.max(...Object.keys(mn).map(q=>mx[q]-mn[q])))}window.__camDbg=null;return res};
+  const rng=a=>Math.max(...a)-Math.min(...a),hy=u=>wp(u.head)[1];
+  {const s=await seq(()=>{},.5,hy);out.idleY=s.pr.reduce((a,b)=>a+b,0)/s.pr.length}
+  {const s=await seq(()=>{window.__mvDbg=.55},1.3,u=>u.body.rotation.x);out.walk={amp:s.amp,roll:rng(s.pr),n:s.n}}
+  {const s=await seq(()=>{window.__mvDbg=1},.5,u=>u.r6.ac);out.start={amp:s.amp,ac:Math.max(...s.pr)}}
+  {const s=await seq(()=>{window.__mvDbg=1;setTimeout(()=>window.__mvDbg=0,350)},1,u=>u.r6.ac);out.stop={ac:Math.min(...s.pr)}}
+  {const s=await seq(()=>{window.__exDbg=1},.8,hy);out.ex={y:Math.min(...s.pr),amp:s.amp}}
+  out.hit=[];for(const z of [0,1,2]){const h0=d.R6N.hit,s=await seq(()=>{P.hz=[z,1,1];P.hitN=(P.hitN|0)+1},.7,u=>[u.head.rotation.z,u.body.rotation.y,u.body.position.y]);out.hit.push({n:d.R6N.hit-h0,amp:s.amp,head:rng(s.pr.map(q=>q[0])),twist:rng(s.pr.map(q=>q[1])),dip:rng(s.pr.map(q=>q[2]))})}
+  {const s=await seq(()=>{window.__actDbg='eat'},1.1,u=>[dst(wp(u.hand),wp(u.head)),u.p6&&u.p6.eat&&u.p6.eat.visible?1:0]);out.eat={near:Math.min(...s.pr.map(q=>q[0])),prop:Math.max(...s.pr.map(q=>q[1])),amp:s.amp}}
+  {const s=await seq(()=>{window.__actDbg='drink'},1.2,u=>[dst(wp(u.hand),wp(u.head)),u.head.rotation.z]);out.drink={near:Math.min(...s.pr.map(q=>q[0])),tilt:Math.max(...s.pr.map(q=>q[1])),amp:s.amp}}
+  {const s=await seq(()=>{window.__actDbg='heal'},.9,u=>[dst(wp(u.hand),wp(u.handL)),u.p6&&u.p6.heal&&u.p6.heal.visible?1:0]);out.heal={near:Math.min(...s.pr.map(q=>q[0])),prop:Math.max(...s.pr.map(q=>q[1]))}}
+  {const s=await seq(()=>{window.__actDbg='door';window.__mvDbg=.5},.55,u=>wp(u.hand)[0]-P.x);out.door={reach:Math.max(...s.pr),amp:s.amp}}
+  {const s=await seq(()=>{window.__actDbg='pull'},1,hy);out.pull={rise:rng(s.pr),amp:s.amp}}
+  {const s=await seq(()=>{window.__actDbg='pet'},1.1,hy);out.pet={y:Math.min(...s.pr),amp:s.amp}}
+  {const s=await seq(()=>{window.__actDbg='talk'},1.6);out.talk={amp:s.amp}}
+  {const s=await seq(()=>{window.__actDbg='yawn'},1.6,u=>[wp(u.hand)[1]-wp(u.head)[1],u.mouth?u.mouth.scale.y:9]);out.yawn={over:Math.max(...s.pr.map(q=>q[0])),mouth:Math.max(...s.pr.map(q=>q[1])),amp:s.amp}}
+  {const s=await seq(()=>{window.__actDbg='lean'},.8,u=>u.knR.rotation.z);out.lean={knee:Math.min(...s.pr)}}
+  d.me.inv.push({id:'a6g',k:'w',b:'ak47',r:0,u:0});d.me.eq.w='a6g';for(let i=0;i<8;i++)await fr();
+  {const r0=d.R6N.rec,s=await seq(()=>{window.__aimDbg=1;setTimeout(()=>{P.swCnt=(P.swCnt|0)+1;P.flash=.06},120)},.7,u=>u.r6.rc);out.rec={n:d.R6N.rec-r0,k:Math.max(...s.pr),amp:s.amp,wk:me().userData.wk}}
+  for(const k in d.me.ammo)d.me.ammo[k]=99;{const s=await seq(()=>{P.rlW='a6g';P.rlMax=1.6;P.rl=1.6},1.5,u=>u.mag&&u.mag.visible?1:0);out.rl={mag:Math.max(...s.pr),some:s.pr.filter(x=>x).length,all:s.pr.length,amp:s.amp}}
+  /* Zombies: aus der Erde steigen (Arme zuerst nach oben), beim Festhalten beißen */
+  {const z=d.mkZ('walker',P.x,P.y-60,1,true);z.keep=1;z.rise=0;z.hp=z.max=1e7;__zdbg().zs.push(z);const A=[];let t0=__zdbg().gt;while(__zdbg().gt-t0<1.6){await fr();const f=d.W3.figs.get('z'+z.id);if(f)A.push([z.rise,f.userData.shL.rotation.z,f.userData.knL.rotation.z])}if(!A.length)A.push([9,9,9]);out.rise={n:A.length,armUp:Math.max(...A.filter(q=>q[0]<.6).map(q=>q[1]),-9),kneeEarly:Math.min(...A.filter(q=>q[0]<.6).map(q=>q[2]),9),armEnd:A[A.length-1][1],kneeEnd:A[A.length-1][2]};
+   const B=[];t0=__zdbg().gt;window.__gb=setInterval(()=>{z.x=P.x;z.y=P.y-15;z.dir=Math.PI/2;z.grab=1;z.grabV=1},16);while(__zdbg().gt-t0<1){await fr();const f=d.W3.figs.get('z'+z.id);if(f)B.push([f.userData.head.rotation.z,f.userData.mouth?f.userData.mouth.scale.y:0])}clearInterval(window.__gb);z.grab=0;z.grabV=0;z.keep=0;z.dead=1;out.bite={head:rng(B.map(q=>q[0])),mouth:rng(B.map(q=>q[1]))}}
+  /* Bewohner im Leerlauf: reden mit den Händen, gähnen oder lehnen */
+  {const seen=new Set(),t0=performance.now();while(performance.now()-t0<60000&&seen.size<2){await fr();for(const [k,f] of d.W3.figs)if(k.startsWith('sv')&&f.userData.i6)seen.add(f.userData.i6)}out.idle=[...seen]}
+  /* Tod: erst auf die Knie, dann fällt die Figur */
+  {window.__camDbg=null;window.__die=1;const u=me().userData,A=[];d.playerHurt(1e6);const t0=__zdbg().gt;while(__zdbg().gt-t0<1.1){await fr();const u=me()&&me().userData;if(u)A.push([__zdbg().gt-t0,wp(u.head)[1],u.kfT!=null?1:0,u.rg?1:0,u.dnO?1:0])}out.die={dead:P.dead>0,kneel:A.filter(q=>q[0]<.45&&q[2]&&!q[3]&&!q[4]).length,lowKneel:Math.min(...A.filter(q=>q[0]<.45).map(q=>q[1]),99),down:A.filter(q=>q[0]>.5&&(q[3]||q[4])).length,lowEnd:A.length?A[A.length-1][1]:99}}
+  }catch(e){out.err=String(e&&e.stack||e).slice(0,400)}clearInterval(window.__iv);return out});
+ const J=JSON.stringify(R);expect(R.err,J).toBeUndefined();
+ expect(R.walk.n,J).toBeGreaterThan(6);for(const a of R.walk.amp)expect(a,'walk from both angles '+J).toBeGreaterThan(8);expect(R.walk.roll,'hips sway '+J).toBeGreaterThan(.05);
+ expect(R.start.ac,'leans in when starting '+J).toBeGreaterThan(.25);expect(R.stop.ac,'leans back when stopping '+J).toBeLessThan(-.25);
+ expect(R.idleY-R.ex.y,'exhausted: bent forward '+J).toBeGreaterThan(1.5);
+ R.hit.forEach((h,z)=>{expect(h.n,'hit counted once per sequence '+J).toBe(2);for(const a of h.amp)expect(a,'hit '+z+' visible from both angles '+J).toBeGreaterThan(2)});expect(R.hit[0].head,'head snaps '+J).toBeGreaterThan(.3);expect(R.hit[1].twist,'torso twists '+J).toBeGreaterThan(.2);expect(R.hit[2].dip,'leg buckles '+J).toBeGreaterThan(1.2);
+ expect(R.eat.near,'hand at the mouth '+J).toBeLessThan(10);expect(R.eat.prop).toBe(1);for(const a of R.eat.amp)expect(a,J).toBeGreaterThan(8);
+ expect(R.drink.near,J).toBeLessThan(10);expect(R.drink.tilt,'head back '+J).toBeGreaterThan(.25);
+ expect(R.heal.near,'hands meet at the forearm '+J).toBeLessThan(11);expect(R.heal.prop).toBe(1);
+ expect(R.door.reach,'hand reaches for the handle '+J).toBeGreaterThan(5);expect(R.pull.rise,'straightens while pulling '+J).toBeGreaterThan(2);expect(R.idleY-R.pet.y,'kneels to pet '+J).toBeGreaterThan(3);
+ for(const a of R.talk.amp)expect(a,'talking hands '+J).toBeGreaterThan(5);expect(R.yawn.over,'arms above the head '+J).toBeGreaterThan(0);expect(R.yawn.mouth,'mouth wide open '+J).toBeGreaterThan(2);expect(R.lean.knee,'one foot against the wall '+J).toBeLessThan(-.8);
+ expect(R.rec.wk,J).toBe('ak47');expect(R.rec.n,'one recoil per shot '+J).toBe(2);expect(R.rec.k,J).toBeGreaterThan(.4);expect(R.rl.mag,'magazine in the left hand '+J).toBe(1);expect(R.rl.some,'only during the change '+J).toBeLessThan(R.rl.all);
+ expect(R.rise.n,J).toBeGreaterThan(4);expect(R.rise.armUp,'arms reach up first '+J).toBeGreaterThan(2);expect(R.rise.kneeEarly,J).toBeLessThan(-.5);expect(R.rise.armEnd,'arms come down '+J).toBeLessThan(2.2);expect(R.rise.kneeEnd,'legs straighten '+J).toBeGreaterThan(-.5);
+ expect(R.bite.head,'head lunges '+J).toBeGreaterThan(.2);expect(R.bite.mouth,'jaw snaps '+J).toBeGreaterThan(.6);
+ expect(R.idle.length,'residents talk, yawn or lean '+J).toBeGreaterThan(0);
+ expect(R.die.dead,J).toBe(true);expect(R.die.kneel,'kneels first '+J).toBeGreaterThan(0);expect(R.idleY-R.die.lowKneel,'sinks to the knees '+J).toBeGreaterThan(3);
+ expect(g.errors).toEqual([]);await g.context.close();
+});

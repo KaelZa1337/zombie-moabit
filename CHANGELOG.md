@@ -1,6 +1,7 @@
 # Entwicklungschronik
 Geprüfte Änderungen gehen seit 07.12.2026 automatisch live (main). Auswahl aus bisherigen Projektarbeiten; Git-Historie ist maßgeblich.
 ## Moabit 3.0
+- **Animationen 06:** Menschen bewegen sich echter – Hüftschwung, Vorlage beim Anlaufen und Rücklage beim Abbremsen, tieferes Atmen, Erschöpfung nach dem Sprint, Rückstoß durch den Oberkörper, sichtbarer Magazinwechsel, Trefferreaktion je Körperteil, Essen/Trinken/Verband/Tür/Hochziehen/Rex streicheln als Gesten, Kniefall vor dem Sturz, Gesichter mit Anstrengung und Freude; Bewohner reden, gähnen und lehnen, Wachen suchen ab, Zombies beißen und steigen aus der Erde; alles auch bei Gästen (Bildfolgen: docs/bilder/animationen/06-*.jpg). Offen: Leiter und Fensterklettern (dafür fehlt die Spielmechanik).
 - **HUD 08:** Vorräte oben links blenden in der Ruhe nicht mehr ab (vorher am PC fast unsichtbar), leere Werte bleiben lesbar; Host/Gast-Prüfschritt für die Leiste (Bilder: docs/bilder/hud/vorraete-vorher-nachher-*.jpg).
 - **Live 3.0:** Moabit 3.0 geht als Hauptspiel auf main; Meldungen am Tablet überlappen die Mauerzeile beim Drehen nicht mehr, CI-Browser-Tests laufen in vier Teilen statt ins Zeitlimit.
 - **Park 04:** Stadtpark mit geschwungenen Kieswegen und Kanten, größerem Teich mit Steinufer, Brücke und Seerosen unter dem Wasserfall, Alleen, Hecken, Blumenbeeten, Rondell, Pavillon, Brunnen, zwei Spielplätzen und vier Eingangstoren; Verwilderung nur noch dezent.
