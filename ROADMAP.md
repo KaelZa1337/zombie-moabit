@@ -1,5 +1,9 @@
 # Zombie Moabit 2.0 – Roadmap
 Stand 16.12.2026. Reihenfolge als Richtschnur (Details in AGENTS.md: sichtbare Verbesserungen und Aufträge des Projektinhabers gehen vor); Detailvorschläge keine bereits implementierten Features. Siehe PROJECT_STATUS.md und TESTING.md.
+## Moabit 3.0 (Beta, 23.12.2026)
+- [x] Pakete 1–9 in `beta/` spielbar, siehe docs/BETA-NACHT.md.
+- [ ] Neue Fassaden für die Stadthäuser außerhalb der Base.
+- [ ] Test auf echten Handys, danach Entscheidung Beta → Live.
 ## P0 Stabilisierung – in Arbeit
 - [x] Importierten Spielstand nach Reload starten. Absturz aus #47571662107 lokal reproduziert und behoben.
 - [x] Nativen Spielstand nach Offline-Reload starten und migrierten Altstand im Slotmenü wiederfinden.

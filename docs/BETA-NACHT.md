@@ -1,6 +1,15 @@
 # Moabit 3.0 – Beta-Nacht (23.12.2026)
 
-Beta: https://kaelza1337.github.io/zombie-moabit/beta/ · Das Live-Spiel bleibt unverändert.
+## Zusammenfassung
+- Beta: https://kaelza1337.github.io/zombie-moabit/beta/ · Das Live-Spiel ist unverändert.
+- Fertig: Kreislauf & Beute, Viertel, Base, Täglich & langfristig, Spielgefühl, Mehrspieler, Feinschliff, dazu Vereinfachen (Paket 9).
+- Teilweise: Modelle & Grafik. Figuren, Zombies und Rex sind neu; die Stadthäuser außerhalb der Base haben noch die alten Fassaden.
+- FPS: 40 FPS sind nicht nachgewiesen. Die Testmaschine hat keine Grafikkarte: Live und Beta je rund 6 FPS (Handy-Ansicht), 1–2 FPS (PC). Die Bildzeit der Beta lag beim Vergleich (Stand Paket 4) zwischen 9 % kürzer und 14 % länger als live.
+- Wärme: „Akku sparen“ (30 FPS) ist in der Beta am Handy aus, sonst wären 40 FPS unmöglich. Das Handy kann wärmer werden als im Live-Spiel.
+- Bekannt: kleine Lücke an der Stützhand bei der Pistole, kein Blinzeln, Musik nicht angehört, Tutorial-Dauer nicht mit Menschen gemessen, „modus=beta“ braucht den SQL-Befehl unten.
+- Prüfung Beta: Kerntests 136/136, Browser 41/41 (zwei nach Testkorrektur einzeln wiederholt), Mehrspieler-Kurztest und alle Mehrspieler-Funktionen grün.
+- Prüfung Live am Ende: LIVEENDE
+- Vorschlag: noch nicht live stellen. Erst auf einem echten Handy 20 Minuten spielen (FPS, Wärme, Bedienung), dann entscheiden.
 
 ## Technik
 - `beta/index.html` ist eine Kopie des Spiels plus die noch nicht veröffentlichten Pakete „Zombies & Gameplay 02“ (Gedränge, Wege durch Türen, Rückzug am Morgen) und „Raumcode & Handel“.
