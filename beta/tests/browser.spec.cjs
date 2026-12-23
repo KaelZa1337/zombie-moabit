@@ -775,3 +775,10 @@ test('dorf 01: every building shows three clearly different stages, plots are ma
  await page.locator('#off3 [data-off]').click();await expect(page.locator('#off3.on')).toHaveCount(0);expect(await page.evaluate(w=>{const d=__zdbg(),a=d.base.res.wood;d.offTake();return[a===w,d.base.res.wood===a,d.base.off===null]},r.w)).toEqual([true,true,true]);
  expect(g.errors).toEqual([]);await g.context.close();
 });
+test('modelle 01: skinned figures for player, zombies, residents and Rex, neon shops and courtyards, everything is released again',async({browser})=>{
+ test.setTimeout(240000);const g=await phoneGame(browser,{width:390,height:844}),{page}=g;await clean(page);await page.waitForFunction(()=>window.RIG3&&RIG3.ready,null,{timeout:60000});
+ const r=await page.evaluate(()=>{const d=__zdbg(),out={};d.me.tut=99;d.dbgSet('hrdT',1e9);d.op(B=>{B.surv=['Kalle','Lena'].map(n=>({n,j:'free'}))});const T=['walker','runner','brute','screamer','cop'];T.forEach((t,i)=>{const z=d.mkZ(t,d.P.x-60+i*28,d.P.y-60,1,false);z.rise=1;z.sp=0;z.my=1;d.zs.push(z)});d.tick(.5,()=>{d.P.hp=1e6});return T.length});
+ expect(r).toBe(5);await expect.poll(()=>page.evaluate(()=>{const S=__zdbg().st(),k={};for(const [n,f] of S.figs)if(f.userData.r3)k[f.userData.r3.kind]=1;return Object.keys(k).sort().join()}),{timeout:40000}).toContain('zbrute');
+ const k=await page.evaluate(()=>{const S=__zdbg().st(),k=new Set();let nan=0;for(const [n,f] of S.figs){if(f.userData.r3)k.add(f.userData.r3.kind);f.traverse(o=>{if(o.matrixWorld.elements.some(v=>!isFinite(v)))nan++})}return{k:[...k],nan,neo:S.neo.length,yard:S.yard3.length}});for(const q of ['mann','zwalk','zrun','zbrute','rex'])expect(k.k).toContain(q);expect(k.nan).toBe(0);expect(k.neo).toBeGreaterThan(30);expect(k.yard).toBeGreaterThan(15);
+ await page.evaluate(()=>{const d=__zdbg();for(const z of d.zs)z.dead=1});await page.waitForTimeout(500);expect(g.errors).toEqual([]);await g.context.close();
+});

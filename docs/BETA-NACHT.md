@@ -11,6 +11,9 @@ Beta: https://kaelza1337.github.io/zombie-moabit/beta/ · Das Live-Spiel bleibt 
   (Die Spieler-Statistik kennt nur solo/mp und zählt die Beta als solo, siehe `docs/supabase.sql`.)
 - Bekannte Nebenwirkung: Wird das Live-Spiel aktualisiert, räumt sein Service Worker auch den Beta-Cache weg (gleicher Namensanfang). Die Beta lädt sich dann beim nächsten Start neu.
 
+## Prüfung des Live-Spiels
+- Anfang der Nacht: Browser-Tests 32/32, Mehrspieler-Kurztest und Mehrspieler-Funktionen grün. Die Mehrspieler-Funktionen waren zuerst dreimal rot (Zeitlimit, während andere Tests liefen) und allein gelaufen grün.
+
 ## Pakete
 ### 1. Kreislauf & Beute – fertig
 - Fünf Seltenheiten Grau/Grün/Blau/Lila/Gold mit 0–4 zufälligen Zusatzwerten (Schaden, Feuerrate, Kritisch, Nachladen, Leben je Kill, Geldfund, Finderglück, Leben, Schutz, Tempo, Rucksack, Heilung, XP), Gold mit eigenem Namen. Alte Teile behalten Farbe und Wert.
@@ -29,3 +32,11 @@ Beta: https://kaelza1337.github.io/zombie-moabit/beta/ · Das Live-Spiel bleibt 
 - Berufe Sammler, Koch, Schmied, Wache, Arzt (dazu Händlerin und Waffenmeister). Der Arzt stellt Medizin her.
 - „Während du weg warst …“: Ertrag nach Beruf, höchstens 8 Stunden, befreite Viertel erhöhen ihn; ab 2 Stunden liegt ein Ausrüstungsteil dabei. Im Mehrspieler rechnet und sammelt der Host.
 - Bilder: `beta/shots/p3-dorf-*.jpg`. Tests: Browser „dorf 01“, Host/Gast „Dorf 01“ grün.
+- Review-Runde zu 1–3: 14 Funde, alle behoben (u. a. alte Ausrüstung verlor beim Übernehmen eine Farbstufe, Gast ohne Verbindung konnte Viertel allein befreien, Speicherleck beim Umbau der Base).
+
+### 4. Neue Modelle & Grafik – fertig (Gebäude teilweise)
+- Spieler, Bewohner (Männer und Frauen), Zombies (Schlurfer, Renner, Brute/Boss) und Rex sind 3D-Modelle mit Skelett (Quaternius, CC0, zusammen rund 280 KB). Sie hängen am bisherigen Gelenkgerüst, deshalb gelten alle Posen und das Ragdoll weiter. Lizenzen: `beta/models/LIZENZEN.md`. Ohne Netz erscheinen die alten Figuren.
+- Läden mit Neonschrift und Nasenschildern, nachts farbige Lichtpfützen davor; über 15 Hinterhöfe mit Wäscheleinen, Fahrrädern, Tonnen, Beeten; hellere Tage, kräftigere Dämmerung, blauere Nächte. Gelb blinkende Ampeln, Efeu und Unkraut gab es bereits und wurden übernommen.
+- Offen: Die Stadthäuser außerhalb der Base sind weiterhin die bisherigen Altbau-Fassaden, keine neuen Modelle. Kleine Lücke an der linken Stützhand bei der Pistole, kein Blinzeln bei den neuen Gesichtern.
+- Leistung: Die Testmaschine hat keine Grafikkarte, echte FPS sind hier nicht messbar (Live und Beta je etwa 6 FPS in Software-Darstellung). Vergleich Beta zu Live, Pixel-7-Ansicht, Stufe Niedrig: Bildzeit −9 bis +14 % je nach Ort und Lauf, rund 17 % mehr Dreiecke. Die 40 FPS müssen auf einem echten Handy geprüft werden.
+- Bilder: `beta/shots/p4-*.jpg`. Test: Browser „modelle 01“ grün.

@@ -14,6 +14,7 @@ test('legacy migration retries without committing partial slot metadata',()=>{fo
 
 test('service worker network and offline fallback survive cache failures',async()=>{const src=fs.readFileSync(__dirname+'/../sw.js','utf8');for(const scenario of ['online','open-fail','put-fail','offline-nav','offline-asset','match-fail','offline-open-fail','cached']){const handlers={};let puts=0;const page={page:true},cached={cached:true},response={ok:true,status:200,type:'basic',headers:{get:()=>null},clone:()=>({})};const cache={put:async()=>{puts++;if(scenario==='put-fail')throw Error('quota')},match:async k=>{if(scenario==='match-fail')throw Error('cache');return scenario==='cached'?cached:k==='./index.html'?page:undefined}};vm.runInNewContext(src,{URL,Response,location:{origin:'https://game.test'},self:{registration:{scope:'https://game.test/game/'},addEventListener:(k,v)=>handlers[k]=v},caches:{open:async()=>{if(scenario.includes('open-fail'))throw Error('cache');return cache}},fetch:async()=>{if(!['online','open-fail','put-fail'].includes(scenario))throw Error('offline');return response}});let p;handlers.fetch({request:{url:'https://game.test/game/a',method:'GET',mode:scenario==='offline-nav'?'navigate':'cors',headers:{has:()=>false}},respondWith:v=>p=v});const result=await p;if(['online','open-fail','put-fail'].includes(scenario))assert.equal(result,response);else if(scenario==='offline-nav')assert.equal(result,page);else if(scenario==='cached')assert.equal(result,cached);else assert.equal(result.status,503);assert.equal(puts,['online','put-fail'].includes(scenario)?1:0)}});
 
+const AFF=vm.runInNewContext(h.slice(h.indexOf('function afxFix('),h.indexOf('\n',h.indexOf('function afxFix(')))+';afxFix',{AFX:{dmg:{v:[3,9]}},isFinite,clamp:(n,a,b)=>Math.max(a,Math.min(b,n)),Object,Array});
 test('service worker precaches a deployment from its own scope without reusing the HTTP cache',async()=>{
  const handlers={};
  const scope='https://game.test/zombie-moabit/';
@@ -28,7 +29,7 @@ test('service worker precaches a deployment from its own scope without reusing t
  handlers.install({waitUntil:promise=>{installed=promise}});
  await installed;
  assert.equal(activated,true);
- assert.deepEqual(Array.from(requests,r=>[r.url,r.cache]),['','index.html','manifest.webmanifest','icon-192.png','icon-512.png'].map(path=>[scope+path,'reload']));
+ assert.deepEqual(Array.from(requests,r=>[r.url,r.cache]),['','index.html','manifest.webmanifest','icon-192.png','icon-512.png',...['rig.js','mann.bin','mann2.bin','frau.bin','zwalk.bin','zrun.bin','zbrute.bin','rex.bin','weste.bin'].map(f=>'models/'+f)].map(path=>[scope+path,'reload']));
 });
 test('frame benchmark ignores hidden, zero and negative intervals',()=>{const line=h.slice(h.indexOf('function loop(now)'),h.indexOf('function loop(now)')+1800);const code=line.slice(line.indexOf('if(BENCH.on'),line.indexOf('if(now-last>2500)'));for(const [now,hidden,expected] of [[116,false,1],[100,false,0],[90,false,0],[116,true,0],[600,false,0]]){const c={now,last:100,document:{hidden},BENCH:{on:true,t:[]}};vm.runInNewContext(code,c);assert.equal(c.BENCH.t.length,expected)}});
 
@@ -47,7 +48,7 @@ test('loaded characters default malformed skills and inventory fields',()=>{
  ];
  const me={inv,sk:null};
  const normalize=vm.runInNewContext(source+';normMe',{
-  me, OLDW:{}, WPN:{knife:{}}, RAR:[{},{},{},{},{}],
+  me, OLDW:{}, WPN:{knife:{}},ARM:{},afxFix:AFF, RAR:[{},{},{},{},{}],
   clamp:(n,min,max)=>Math.max(min,Math.min(max,n))
  });
  normalize();
@@ -544,7 +545,7 @@ test('graphics 02: sun shadows around the player, shadow catcher over ground dec
  assert.match(h,/new T3\.ShadowMaterial\(\{opacity:\.42/,'one catcher plane shows shadows on every ground surface');
  assert.match(h,/st\.shC\.material\.opacity=\.42\*sk;st\.shC\.visible=sk>\.02;sun\.castShadow=sk>\.02;/,'no shadows at night or indoors');
  assert.match(h,/c\.isMesh&&c!==sh&&!NS\.has\(c\)&&c\.geometry!==GEO2\.eye[^;]*\)c\.castShadow=true/,'figures cast shadows');
- assert.match(h,/hemi\.intensity=\(\.7-nA\*\.41\)\*/);assert.match(h,/sun\.intensity=\(\.9-nA\*\.83\)\*/,'night light unchanged');
+ assert.match(h,/hemi\.intensity=\(\.7-nA\*\.41\)\*/);assert.match(h,/sun\.intensity=\(1\.04-nA\*\.96\)\*/,'brighter days, night light stays at about .08');
  assert.match(h,/html:not\(\.swr\) body\.ingame #gl\{filter:saturate\(\.84\) contrast\(1\.07\) brightness\(1\.02\)\}/,'colour grading only in game and with a graphics card');assert.match(h,/if\(SWR\)document\.documentElement\.classList\.add\('swr'\)/);
  assert.match(h,/function clothTex\(col,kind\)\{/);assert.match(h,/map:clothTex\('#d0d0d0','den'\)/,'denim trousers');
 });
@@ -1015,7 +1016,7 @@ test('ausrüstung 02: Oberteil und Jacke sind ein Platz, alte Stände behalten S
  assert.match(h,/jacket:\{n:'Lederjacke',sl:'b',t:1,a:10,h:18,/);assert.match(h,/moto:\{n:'Motorradjacke',sl:'b',t:2,a:14,h:26,/);assert.match(h,/flannel:\{n:'Holzfällerhemd',sl:'b',t:1,a:10,h:18,/);
  const source=h.slice(h.indexOf('function normMe('),h.indexOf('let base=fixBase(defBase())'));
  const ARM={tshirt:{sl:'b',a:1,h:0},flannel:{sl:'b',a:10,h:18},jacket:{sl:'b',a:10,h:18,jk:1},moto:{sl:'b',a:14,h:26,jk:1}},RAR=[{m:1},{m:1.15},{m:1.3},{m:1.5}];
- const run=(inv,eq)=>{const me={inv,eq};vm.runInNewContext(source+';normMe()',{me,OLDW:{},WPN:{},ARM,RAR:NR,clamp:(n,a,b)=>Math.max(a,Math.min(b,n))});return me};const NR=[{m:.88},...RAR],nmu=it=>NR[it.r].m*(1+.12*(it.u|0));
+ const run=(inv,eq)=>{const me={inv,eq};vm.runInNewContext(source+';normMe()',{me,afxFix:AFF,OLDW:{},WPN:{},ARM,RAR:NR,clamp:(n,a,b)=>Math.max(a,Math.min(b,n))});return me};const NR=[{m:.88},...RAR],nmu=it=>NR[it.r].m*(1+.12*(it.u|0));
  const mu=it=>RAR[it.r].m*(1+.12*(it.u|0)),old={tshirt:[1,0],flannel:[4,8],jacket:[6,10],moto:[10,18]};
  const cases=[[{id:'a',k:'a',b:'moto',r:3,u:5},{id:'b',k:'a',b:'flannel',r:3,u:10}],[{id:'a',k:'a',b:'jacket',r:0,u:0},{id:'b',k:'a',b:'tshirt',r:0,u:0}],[{id:'a',k:'a',b:'moto',r:1,u:0},null]];
  for(const [J,B] of cases){const inv=[J,B].filter(Boolean).map(x=>({...x})),ov=[J,B].filter(Boolean).reduce((s,it)=>s+old[it.b][0]*mu(it)+old[it.b][1]*mu(it)/2,0);
@@ -1290,4 +1291,12 @@ test('dorf 01: offline yield is capped at eight hours, follows the jobs and surv
  const c=vm.runInNewContext(src+';offCalc',{clamp,VT,Math}),B={surv:[{j:'store'},{j:'green'},{j:'hq'}]};
  const a=c(B,600);assert.equal(a.m,480);assert.equal(JSON.stringify(a),JSON.stringify(c(B,480)));assert.equal(a.wood,240);assert.equal(a.food,300);assert.ok(a.med>0);assert.equal(c({surv:[]},480).wood,0);assert.ok(c({...B,vt:{v1:{r:1}}},480).wood>a.wood,'liberated districts add to the yield');
  const f=vm.runInNewContext(h.slice(h.indexOf('function offFix(o){'),h.indexOf('function vtFix(v){'))+';offFix',{clamp,Math});assert.equal(f(null),null);assert.equal(f({m:0,wood:5}),null);assert.equal(JSON.stringify(f({m:9999,wood:-4,cash:'7',x:1})),JSON.stringify({m:480,wood:0,metal:0,food:0,weed:0,med:0,cash:7}));
+});
+
+test('kreislauf 01: old saves are migrated through the default character, broken finds cannot stop the game',()=>{
+ assert.match(h,/cash:60,rv3:0,pg:\[\]/,'the default must not mark old saves as migrated');const source=h.slice(h.indexOf('function normMe('),h.indexOf('let base=fixBase(defBase())'));
+ const run=me=>{vm.runInNewContext(source+';normMe()',{me,afxFix:AFF,OLDW:{},WPN:{knife:{}},ARM:{},RAR:[{},{},{},{},{}],clamp:(n,a,b)=>Math.max(a,Math.min(b,n))});return me};
+ const m=run({rv3:0,sk:{},inv:[{id:'a',k:'w',b:'knife',r:3,u:0},{id:'b',k:'w',b:'knife',r:2,u:0,q:1,x:[['weg',5],['dmg',99]]}],pg:[null,{id:'z',k:'w',b:'gibtsnicht',r:1},{id:'y',k:'w',b:'knife',r:2,q:1}]});
+ assert.deepEqual([...m.inv.map(i=>i.r)],[4,2],'old gold stays gold, rolled items keep their grade');assert.equal(JSON.stringify(m.inv[1].x),'[["dmg",9]]');assert.deepEqual([...m.pg.map(i=>i.id)],['y']);assert.equal(m.rv3,2);
+ assert.match(h,/const M3G=new Set\(\[/);assert.match(h,/NET\.host&&m\.t==='m3'&&!M3G\.has\(m\.k\)\)return/,'guests cannot hand out district rewards');
 });
