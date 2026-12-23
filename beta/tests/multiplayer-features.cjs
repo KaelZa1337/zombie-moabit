@@ -197,10 +197,10 @@ const poll = (fn,timeout=20000) => expect.poll(fn,{timeout,intervals:[50]});
   await guest.evaluate(()=>{__zdbg().P.hp=1e9});
   await host.evaluate(()=>{const d=__zdbg();for(const z of d.zs.filter(z=>z.gp))d.hurtZ(z,1e7,true,1,0)});
   await poll(()=>guest.evaluate(id=>JSON.stringify(__zdbg().spotSt(id)),spot.id)).toBe('{"r":0,"o":0,"b":1}');
-  const inv0=await guest.evaluate(()=>__zdbg().me.inv.length);
+  const inv0=await guest.evaluate(()=>(d=>d.me.inv.length+d.me.pg.length)(__zdbg()));
   await guest.evaluate(s=>{const d=__zdbg(),q=d.spots().find(v=>v.id===s.id);d.P.x=q.x;d.P.y=q.y+20;d.doAct(q)},spot);
   await poll(()=>host.evaluate(id=>__zdbg().spotSt(id).r>Date.now(),spot.id)).toBe(true);
-  assert.ok(await guest.evaluate(()=>__zdbg().me.inv.length)>=inv0+2,'guest got rare loot plus bonus');
+  assert.ok(await guest.evaluate(()=>(d=>d.me.inv.length+d.me.pg.length)(__zdbg()))>=inv0+2,'guest got rare loot plus bonus');
   console.log('Guest fought raiders at a special place and looted the shared chest.');
 
   // 3i. Händlerkarawane: Gast sieht dieselbe Karawane an derselben Stelle und kauft; der Host sieht das Angebot als verkauft.
@@ -612,7 +612,7 @@ const poll = (fn,timeout=20000) => expect.poll(fn,{timeout,intervals:[50]});
    assert.equal(wb[0],wb[1],'exactly one school bus in the scrap wall');
    await pg.evaluate(()=>openSheet('opt'));{const g0=await pg.evaluate(()=>__zdbg().gt);await pg.waitForTimeout(900);assert.ok(await pg.evaluate(g=>__zdbg().gt>g,g0),'no pause in multiplayer while the menu is open')}await pg.waitForTimeout(300);assert.equal(await pg.evaluate(()=>!!document.querySelector('#body #optMore')),true,'help and reset in a submenu');assert.equal(await pg.evaluate(()=>{const b=document.querySelector('#body [data-a="opt:aim"]');return b&&b.textContent}),'Aus','auto-aim option visible and off by default for host and guest');
     // Rückmeldung 01: Host und Gast melden ein Problem aus den Einstellungen; die Meldung nennt die Rolle.
-    {const n0=MELD.length,role=await pg.evaluate(()=>__zdbg().NET.host?'host':'gast');await pg.evaluate(()=>{document.querySelector('#body [data-a="rm"]').click();document.querySelector('#rmT').value='Test aus dem Mehrspieler';document.querySelector('#rmS').click()});await poll(()=>MELD.slice(n0).filter(m=>m.art==='meldung'&&m.modus==='mp'&&m.rolle===role&&m.text==='Test aus dem Mehrspieler').length,20000).toBe(1);assert.ok(!JSON.stringify(MELD).includes(code),'no room code in reports');console.log('Rückmeldung 01: report from the '+role+' arrived with its role, without the room code.')}
+    {const n0=MELD.length,role=await pg.evaluate(()=>__zdbg().NET.host?'host':'gast');await pg.evaluate(()=>{document.querySelector('#body [data-a="rm"]').click();document.querySelector('#rmT').value='Test aus dem Mehrspieler';document.querySelector('#rmS').click()});await poll(()=>MELD.slice(n0).filter(m=>m.art==='meldung'&&m.modus==='beta'&&m.rolle===role&&m.text==='Test aus dem Mehrspieler').length,20000).toBe(1);assert.ok(!JSON.stringify(MELD).includes(code),'no room code in reports');console.log('Rückmeldung 01: report from the '+role+' arrived with its role, without the room code.')}
     await pg.evaluate(()=>closeAll());
   }
   await guest.bringToFront();
