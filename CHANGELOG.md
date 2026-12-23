@@ -1,6 +1,7 @@
 # Entwicklungschronik
 Geprüfte Änderungen gehen seit 07.12.2026 automatisch live (main). Auswahl aus bisherigen Projektarbeiten; Git-Historie ist maßgeblich.
 ## Moabit 3.0 (Beta)
+- **Beta Paket 9:** Menü sofort sichtbar, Welt lädt im Hintergrund; zwei Kameras (Schräg/Nah), Wachen-Befehle Posten/Patrouille/Folgen, nur ein Name je Mitspieler, gemeinsamer Text für Tutorial und Hilfe.
 - **Beta Paket 8:** Tutorial für neue Spielstände, Grafik Niedrig/Hoch, Beute ausgewogener, Bosse bleiben in ihrem Viertel, neun Fehler aus der Durchsicht behoben.
 - **Beta Paket 7:** Raumcode im Startmenü, Einladungslink, Gruppenbonus nach Teamgröße, Extra-Beute beim gemeinsamen Befreien.
 - **Beta Paket 6:** Trefferstopp, Boss-Zeitlupe, Kill-Serien, Musik in Schichten, Intro und längeres Tutorial.
