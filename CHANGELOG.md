@@ -1,6 +1,8 @@
 # Entwicklungschronik
 Geprüfte Änderungen gehen seit 07.12.2026 automatisch live (main). Auswahl aus bisherigen Projektarbeiten; Git-Historie ist maßgeblich.
 ## Moabit 3.0
+- **Neue Stadt:** Vier Haustypen (Gründerzeit, Altbau, Backstein, Plattenbau) mit Erkern, Balkonen und Ladenzeilen, neuer Boden (Mosaikpflaster, Gehwegplatten, Bordsteine, Kopfstein, Markierungen, Gullys, Baumscheiben), Berliner Laternen, Litfaßsäulen, Poller, Haltestellen, Fahrradbügel.
+- **Kamera 05:** Beim längeren Laufen dreht die Kamera langsam in Laufrichtung mit (Aus/Leicht/Stark, am Handy Leicht), nie beim Umdrehen, im Stehen, im Kampf oder kurz nach dem Wischen.
 - **Hauptspiel 3.0:** Die Beta ist das Hauptspiel; Spielstände aus altem Spiel und Beta ziehen automatisch um (der neuere gewinnt, der andere liegt in den Sicherungen), alte Versionen bekommen „Bitte neu laden“, beta/ leitet weiter.
 - **Tests:** Mehrspieler-Prüfung wartet auf echte Gast-Position, freie Sicht und beantwortete Nachfragen statt zufällig rot zu werden.
 - **Beta Paket 9:** Menü sofort sichtbar, Welt lädt im Hintergrund; zwei Kameras (Schräg/Nah), Wachen-Befehle Posten/Patrouille/Folgen, nur ein Name je Mitspieler, gemeinsamer Text für Tutorial und Hilfe.

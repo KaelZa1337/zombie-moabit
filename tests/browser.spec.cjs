@@ -338,10 +338,10 @@ test('phones play upright: HUD keeps the joystick half free on three sizes, menu
  await expect(tp.locator('body')).toHaveClass(/\bpt\b/,{timeout:60000});await expect(tp.locator('#rot')).toBeHidden();
  await tp.setViewportSize({width:1180,height:820});await expect(tp.locator('body')).not.toHaveClass(/\bpt\b/);await expect(tp.locator('#rot')).toBeHidden();await t.close();
 });
-for(const [W,H] of [[390,844],[360,640],[430,932]])test('camera phone '+W+': never turns by itself, eight directions and turning round at once, swiping in the upper half turns it, double tap is north, houses in front are cut open',async({browser})=>{
+for(const [W,H] of [[390,844],[360,640],[430,932]])test('camera phone '+W+': with the follow option off it never turns by itself, eight directions and turning round at once, swiping in the upper half turns it, double tap is north, houses in front are cut open',async({browser})=>{
  test.setTimeout(300000);
  {const first=W===390,g=await phoneGame(browser,{width:W,height:H}),{page,touch}=g,X=W/2,Y=Math.round(H*.76);
- const o=await page.evaluate(()=>{const d=__zdbg();d.me.opt={...(d.me.opt||{}),aloot:0};setInterval(()=>{for(const z of d.zs)if(!z.keep)z.dead=1;d.P.hp=1e6},40);for(let r=d.BH+220;r<1500;r+=30)for(let q=0;q<48;q++){const x=d.BX+Math.cos(q*.1309)*r,y=d.BY+Math.sin(q*.1309)*r;let ok=true;for(let a=0;a<12&&ok;a++)for(let k=20;k<=140&&ok;k+=20)if(!d.freeC(x+Math.cos(a*.5236)*k,y+Math.sin(a*.5236)*k,14))ok=false;if(ok)return[x,y]}return null});expect(o).not.toBe(null);
+ const o=await page.evaluate(()=>{const d=__zdbg();d.me.opt={...(d.me.opt||{}),aloot:0,cama:0};setInterval(()=>{for(const z of d.zs)if(!z.keep)z.dead=1;d.P.hp=1e6},40);for(let r=d.BH+220;r<1500;r+=30)for(let q=0;q<48;q++){const x=d.BX+Math.cos(q*.1309)*r,y=d.BY+Math.sin(q*.1309)*r;let ok=true;for(let a=0;a<12&&ok;a++)for(let k=20;k<=140&&ok;k+=20)if(!d.freeC(x+Math.cos(a*.5236)*k,y+Math.sin(a*.5236)*k,14))ok=false;if(ok)return[x,y]}return null});expect(o).not.toBe(null);
  /* je Bild: Lage der Figur im Bild und Blickrichtung der Kamera */
  await page.evaluate(()=>{window.__f=[];const q=()=>{const d=__zdbg(),a=d.proj3(d.P.x,18,d.P.y),e=d.cam3.matrixWorld.elements;__f.push([a[0]/innerWidth,a[1]/innerHeight,-e[8],-e[9],-e[10]]);requestAnimationFrame(q)};q()});
  const put=()=>page.evaluate(o=>{const d=__zdbg();d.P.x=o[0];d.P.y=o[1];d.P.vx=d.P.vy=0},o);
@@ -824,3 +824,24 @@ for(const [file,wood,wave,bak] of [['alt-live',41,3,[]],['alt-beta',77,6,[41]]])
  expect(errors).toEqual([]);await g.close();
 });
 test('umzug 3.0: old beta links lead to the main game and keep the room code',async({page})=>{await page.goto('http://127.0.0.1:8765/beta/?x=1#ABCDE',{waitUntil:'commit'});await page.waitForURL('http://127.0.0.1:8765/?x=1#ABCDE',{timeout:20000,waitUntil:'commit'})});
+
+// Kamera 05: dreht beim längeren Laufen langsam in Laufrichtung, nie beim Umdrehen, im Stehen, im Kampf oder kurz nach dem Wischen. Gemessen in Spielzeit.
+for(const pc of [false,true])test('kamera 05 '+(pc?'PC':'phone')+': follows the running direction slowly, not when turning round, standing, fighting or after a swipe; three steps in the options',async({browser},info)=>{
+ test.setTimeout(300000);const g=await phoneGame(browser,pc?{width:1366,height:768}:{width:390,height:844},pc),{page}=g;
+ expect(await page.evaluate(()=>__zdbg().OPT('cama'))).toBe(pc?0:1);
+ const o=await page.evaluate(()=>{const d=__zdbg();d.me.opt={...(d.me.opt||{}),aloot:0,aatk:0};window.__iv=setInterval(()=>{for(const z of d.zs)if(!z.keep)z.dead=1;d.P.hp=1e6;d.P.sta=100},40);for(let r=d.BH+220;r<1500;r+=30)for(let q=0;q<48;q++){const x=d.BX+Math.cos(q*.1309)*r,y=d.BY+Math.sin(q*.1309)*r;let ok=true;for(let a=0;a<12&&ok;a++)for(let k=20;k<=140&&ok;k+=20)if(!d.freeC(x+Math.cos(a*.5236)*k,y+Math.sin(a*.5236)*k,14))ok=false;if(ok)return[x,y]}return null});expect(o).not.toBe(null);
+ /* Stick t Sekunden Spielzeit halten (Figur bleibt auf der freien Fläche), Kamerawinkel und Laufrichtung je Bild */
+ const run=(x,y,t,pre)=>page.evaluate(([x,y,t,o,pre])=>new Promise(res=>{const d=__zdbg(),A=[];let last=d.camS.yaw,sum=0,g0=d.gt,ga=d.gt;if(pre)(0,eval)(pre);d.inp.mx=x;d.inp.my=y;const f=()=>{const d=__zdbg();if(Math.hypot(d.P.x-o[0],d.P.y-o[1])>90){d.P.x=o[0];d.P.y=o[1]}const dy=Math.atan2(Math.sin(d.camS.yaw-last),Math.cos(d.camS.yaw-last)),dt=d.gt-ga;sum+=dy;if(dt>0)A.push([d.gt-g0,sum,dy/dt]);last=d.camS.yaw;ga=d.gt;if(d.gt-g0<t)requestAnimationFrame(f);else{const c=d.camS.yaw+Math.PI/2,w=Math.atan2(x*Math.sin(c)+y*Math.cos(c),x*Math.cos(c)-y*Math.sin(c)),v=Math.atan2(d.P.vy,d.P.vx);d.inp.mx=d.inp.my=0;res({sum,max:Math.max(...A.map(a=>Math.abs(a[2]))),early:A.filter(a=>a[0]<.8).at(-1)?.[1]||0,rel:Math.cos(v-w)})}};requestAnimationFrame(f)}),[x,y,t,o,pre]);
+ const set=v=>page.evaluate(v=>{const d=__zdbg();setOptDev('cama',v);d.camS.yaw=-Math.PI/2;d.camS.v=0;d.camS.to=null;d.camS.man=-9},v),rest=()=>run(0,0,.4);
+ await set(0);expect((await run(1,0,2.5)).sum,'off').toBe(0);await rest();
+ await set(1);const L=await run(1,0,3.5);expect(L.early,'not at once').toBe(0);expect(L.sum,'right turns right').toBeGreaterThan(.3);expect(L.max,'at most 20° per second').toBeLessThan(.36);expect(L.rel,'the stick stays relative to the turning camera').toBeGreaterThan(.97);
+ expect(Math.abs((await rest()).sum),'standing').toBe(0);
+ if(!pc){/* gleiche Rechnung auf beiden Geräten, am PC ohne Grafikkarte nur die Grundprüfung */
+ expect((await run(-1,0,3)).sum,'left turns left').toBeLessThan(-.2);
+ /* Umdrehen: Figur sofort herum, Kamera bleibt */expect((await run(1,0,.7)).sum,'turning round').toBe(0);await rest();expect((await run(0,1,3)).sum,'running towards the camera').toBe(0);await rest();expect(Math.abs((await run(0,-1,3)).sum),'straight ahead').toBeLessThan(.001);await rest();
+ expect((await run(1,0,1.8,'__zdbg().camS.man=__zdbg().gt')).sum,'two seconds after a swipe').toBe(0);await rest();
+ expect((await run(1,0,2.5,'__zdbg().P.lastShot=__zdbg().gt+2')).sum,'fighting').toBe(0);await rest();
+ await set(2);const H=await run(1,0,3.5);expect(H.sum).toBeGreaterThan(L.sum*1.2);expect(H.max,'at most 30° per second').toBeLessThan(.53)}
+ await set(2);await page.evaluate(()=>openSheet('opt'));await expect(page.locator('[data-a="cama:2"]')).toHaveClass(/on/);await page.locator('[data-a="cama:1"]').click();await expect(page.locator('[data-a="cama:1"]')).toHaveClass(/on/);await page.locator('[data-a="cama:1"]').scrollIntoViewIfNeeded();await page.screenshot({path:info.outputPath('kamera05-'+(pc?'pc':'handy')+'.png')});
+ expect(g.errors).toEqual([]);await g.context.close();
+});

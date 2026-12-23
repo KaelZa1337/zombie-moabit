@@ -579,7 +579,7 @@ test('dog 01: every player has a dog that follows, bites once, finds loot and un
 });
 
 test('ground textures 01: cobblestone, puddles and leaves from map data, wet ground follows the rain',()=>{
- assert.match(h,/const rk=mulberry\(4711\),cob=new Set\(\);d\.roads\.forEach\(\(r,i\)=>\{const h=rk\(\);if\(r\.c===6\|\|\(r\.c===4&&h<\.45\)\)cob\.add\(i\)\}\)/,'fixed seed: same cobbled streets for everybody');
+ assert.match(h,/const rk=mulberry\(4711\),cob=new Set\(\);d\.roads\.forEach\(\(r,i\)=>\{const h=rk\(\);if\(r\.c===6\|\|\(r\.c===4&&h<\.8\)\)cob\.add\(i\)\}\)/,'fixed seed: same cobbled streets for everybody');
  assert.match(h,/x\.fillStyle='#000';x\.fillRect\(BX-BH-6,BY-BH-6,BH\*2\+12,BH\*2\+12\)/,'nothing inside the base');
  assert.match(h,/as2=\(1\.-gr2\)\*max\(smoothstep\(\.27,\.2,lum\),dm\.r\)/,'cobble counts as road surface');
  assert.match(h,/leafAmt:\{value:SEASON==='autumn'\?1:SEASON==='winter'\?0:/,'leaves mostly in autumn, none in winter');
@@ -617,8 +617,8 @@ test('houses 02: real proportions - storey 1.6x a figure, tall ground floor, doo
  assert.match(h,/const FLH=40,FGF=50;/,'storey and ground floor height');
  assert.match(h,/rp=MB\(\);const GF=FGF;/,'outside facades use the tall ground floor');
  assert.match(h,/\[dx,dy\]=b\.door,DW=24,DH=42,GF=FGF,/,'enterable doors below the first floor');
- assert.match(h,/quad\(U,x1,y1,x2,y2,GF,h,uu0,uu1,0,\(h-GF\)\/160,/,'facade texture scaled with the storeys');
- assert.match(h,/for\(let y=y0\+5\.9;y<height-6;y\+=FLH\)\{/,'window sills follow the storeys');
+ assert.match(h,/fquad\(U,ax,ay,bx,by,GF,h,uu0\+a\/140,uu0\+e\/140,s0,/,'facade texture scaled with the storeys');
+ assert.match(h,/for\(let y=y0\+6\.2;y<height-6;y\+=FLH\)\{/,'window sills follow the storeys');
  assert.match(h,/b\.z==='c'\?FGF\+FLH\*\(3\+Math\.floor\(b\.seed\*2\)\)\+6/,'city houses 3-4 storeys above the shops');
 });
 test('base 03 and city 03: cosy settlement, rooftops, curtains, graffiti, clutter, lights, rain, snow prints, faces',()=>{
@@ -1107,12 +1107,12 @@ test('hochformat 01 / ein-daumen 01: touch only, phones upright, guest messages 
  assert.match(h,/m\.t==='npt'\)\{[^}]*dist\(n\.x,n\.y,q\.x,q\.y\)<110/,'host checks the distance before a guest tap talks to a figure');
 });
 
-test('kamera 04/05 / hud 05: camera turns only by hand, screen directions, view hole, noise-safe ground shader, one goal chip', () => {
+test('kamera 04/05 / hud 05: camera turns by hand (follow option off), screen directions, view hole, noise-safe ground shader, one goal chip', () => {
  {const F=vm.runInNewContext('('+h.match(/const FC=(\{[^\n]*?\});/)[1]+')');assert.ok(F.pit>=.55&&F.pit<=.65&&F.min<F.dist&&F.dist<F.max);}
  for(const old of [/TPC\b/,/camFixed/,/requestPointerLock/,/camAuto/,/mlock/,/mmRot/,/camReset/,/function (tpSteer|camFollow|yawTo|camSnap|camHit)\b/])assert.doesNotMatch(h,old,'old turning camera is gone: '+old);
  {/* gedreht wird nur durch Wischen, Tasten, Auslaufen und das Zurückdrehen: ohne Eingabe bleibt der Winkel exakt stehen, auch beim Laufen */
-  const a=h.indexOf('function camTurn('),src=h.slice(a,h.indexOf('\n}',h.indexOf('function camMove(',a))>0?h.indexOf('\n',h.indexOf('function camMove(',a)):a);
-  const c=vm.runInNewContext('const CNO=-Math.PI/2,camS={yaw:CNO,v:0,to:null,drag:0},camR=()=>camS.yaw-CNO,started=true,P={dead:0},inp={keys:{}},KB=k=>k,sfx=()=>{};'+src+';({camS,P,inp,camUpd,camMove,camNorth,camTurn})',{Math});
+  const a=h.indexOf('const CAMA='),src=h.slice(a,h.indexOf('\n}',h.indexOf('function camMove(',a))>0?h.indexOf('\n',h.indexOf('function camMove(',a)):a);
+  const c=vm.runInNewContext('const CNO=-Math.PI/2,camS={yaw:CNO,v:0,to:null,drag:0},camR=()=>camS.yaw-CNO,started=true,P={dead:0},inp={keys:{}},KB=k=>k,sfx=()=>{},OPT=()=>0,TH={a:0},gt=0,clamp=(v,a,b)=>Math.max(a,Math.min(b,v));'+src+';({camS,P,inp,camUpd,camMove,camNorth,camTurn})',{Math});
   c.inp.mx=1;for(let i=0;i<200;i++){c.P.dir=i;c.camUpd(.05)}assert.equal(c.camS.yaw,-Math.PI/2,'no automatic turning');
   let m=c.camMove(0,-1);assert.ok(m[0]===0&&m[1]===-1,'north: up is north');c.camTurn(Math.PI/2);m=c.camMove(0,-1);assert.ok(Math.abs(m[0]-1)<1e-9&&Math.abs(m[1])<1e-9,'turned right: up is east');m=c.camMove(1,0);assert.ok(Math.abs(m[1]-1)<1e-9,'right is south');
   c.camS.v=2;const y0=c.camS.yaw;for(let i=0;i<60;i++)c.camUpd(1/30);const run=c.camS.yaw-y0;assert.ok(run>.05&&run<.4,'short run-out: '+run);assert.equal(c.camS.v,0);const y1=c.camS.yaw;for(let i=0;i<60;i++)c.camUpd(1/30);assert.equal(c.camS.yaw,y1,'then it stays');
@@ -1330,4 +1330,13 @@ test('umzug 3.0: only old or only beta saves, very old saves, damaged saves and 
  {const S=store(put({'za_base_solo':{res:{wood:5},wave:8},'za_me':{lvl:4}},'beta:',[sv('neu',9,3)]));mig().mig3(S);assert.deepEqual(JSON.parse(S.getItem('za_slots')).map(q=>q.id).sort(),['gsoloold','neu']);assert.equal(JSON.parse(S.getItem('za_base_gsoloold')).wave,8)}
  {const o=put(put({},'',[sv('a',1,3)]),'beta:',[sv('a',9,6)]);o['beta:za_base_a']='{kaputt';const S=store(o);mig().mig3(S);assert.equal(JSON.parse(S.getItem('za_base_a')).wave,3,'a damaged save never wins')}
  for(let f=1;f<=5;f++){const o=put(put({},'',[sv('a',1,3)]),'beta:',[sv('a',9,6)]),S=store(o,f),was=JSON.stringify([...S.m].sort());assert.equal(mig().mig3(S),-1);assert.equal(JSON.stringify([...S.m].sort()),was,'full storage at write '+f+' leaves everything as it was')}
+});
+
+test('neue stadt: four house types from the seed, wall pieces stay inside their texture row, street furniture from map data only',()=>{
+ const src=h.slice(h.indexOf('const FLH=40'),h.indexOf('const _fc={};')),fq=h.slice(h.indexOf('function fquad('),h.indexOf('// ---- Endzeit-Requisiten')),Q=[];
+ const o=vm.runInNewContext(src+fq+';({houseSty,fquad})',{Math,clamp:(v,a,b)=>Math.max(a,Math.min(b,v)),quad:(...a)=>Q.push(a)});
+ const S=new Set(),C=new Set();for(let i=0;i<200;i++){const a=o.houseSty(i/200,''),b=o.houseSty(i/200,'');assert.deepEqual({...a},{...b},'same house for everybody');S.add(a.s);C.add(a.col)}assert.deepEqual([...S].sort(),[0,1,2,3]);assert.ok(C.size>=12,'palettes: '+C.size);
+ const c={clone(){return this},lerp(){return this}};for(let s=0;s<4;s++){Q.length=0;o.fquad([],0,0,100,0,50,250,0,1,s,c,c,0,1);assert.equal(Q.length,2,'split after four storeys');assert.equal(Q[0][5],50);assert.equal(Q.at(-1)[6],250);for(const q of Q)assert.ok(q[9]>=s/4&&q[10]<=(s+1)/4&&q[9]<q[10],'row '+s)}
+ const f=h.slice(h.indexOf('function city05('),h.indexOf('function innDone('));assert.match(f,/mulberry\(51205\)/);assert.doesNotMatch(f,/Math\.random/,'host and guests get the same columns and shelters');
+ for(const k of ['lit','bike','bs'])assert.match(h,new RegExp("k==='"+k+"'\\)\\{"),k);
 });
