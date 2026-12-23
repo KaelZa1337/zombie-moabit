@@ -1,5 +1,8 @@
 # Entwicklungschronik
 Geprüfte Änderungen gehen seit 07.12.2026 automatisch live (main). Auswahl aus bisherigen Projektarbeiten; Git-Historie ist maßgeblich.
+## Moabit 3.0 (Beta)
+- **Beta Pakete 1–3** unter `beta/` (Live unverändert): fünf Seltenheiten mit Zufallswerten und Lichtstrahl, Tour-Abschluss, acht Viertel zum Befreien mit Boss und Markt, neues Base-Dorf mit drei Ausbaustufen, Berufe und Ertrag während der Abwesenheit.
+
 ## Welt und Begleiter
 - 22.12.2026 · Welt & Sound 02 (Auftrag Projektinhaber): Mehr Unkraut und Sträucher an Mauern, Baumscheiben, Gleisen und Bordsteinen; Gras wird niedergetreten und richtet sich langsam auf; kaputte Ampeln blinken gelb. Wind rund 40 % leiser und tags wie nachts fast gleich, Schritte je Boden (Stein, Fliesen, Holz, Kies, Gras, Glas, Pfütze), Atem beim Sprinten, Herzschlag unter 30 % Leben, dumpfes Ohrenpfeifen nach nahen Explosionen, Schüsse hallen in Räumen und Untergrund, Mitspieler-Schritte laut und nach Seite ortbar.
 - 22.12.2026 · Ragdoll 01 (Auftrag Projektinhaber): Zombies, Plünderer und Spieler am Boden fallen als eigene Verlet-Ragdoll (13 Punkte, Gelenkgrenzen, Autos, Container, Möbel und Wände als Hindernis). Wucht nach Waffe und Richtung, Kopftreffer, nach 2–3 s Leiche; Aufstehen und Wiederbeleben blenden weich über. Höchstens sechs gleichzeitig, bei Niedrig, Akku unter 20 % oder weit weg die festen Posen. MP: Host gibt Anstoß und Endpunkt vor.
