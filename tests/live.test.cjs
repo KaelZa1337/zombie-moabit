@@ -1,4 +1,4 @@
-const {test}=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm');const h=fs.readFileSync('index.html','utf8');
+const {test}=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm');const h=fs.readFileSync(__dirname+'/../index.html','utf8');
 test('inline scripts parse',()=>{for(const m of h.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)){if(/\bsrc\s*=/.test(m[1])||/type\s*=\s*["'](?:application\/json|module)/.test(m[1]))continue;new vm.Script(m[2])}});
 test('network rejects malformed payloads',()=>{const f=vm.runInNewContext(h.slice(h.indexOf('function netSafe('),h.indexOf('function netMsg('))+';netSafe');assert.equal(f({t:'pos',x:1,y:2}),true);assert.equal(f({t:'pos',x:Infinity}),false);assert.equal(f(JSON.parse('{"t":"diff","d":{"__proto__":{}}}')),false)});
 test('failed backup prevents slot replacement',()=>{const c={legacyMigrationFailed:false,slotsGet:()=>[{id:'a',mode:'solo',t:2},{id:'b',mode:'solo',t:1}],backupSlot:()=>false,LS:{del:()=>{throw Error('deleted')},set:()=>{throw Error('written')}},ri:()=>10};const f=vm.runInNewContext(h.slice(h.indexOf('function slotNew('),h.indexOf('function loadSlot('))+';slotNew',c);assert.equal(f('solo'),null)});
@@ -12,13 +12,14 @@ test('portable save roundtrip and legacy base without version',()=>{const parse=
 
 test('legacy migration retries without committing partial slot metadata',()=>{for(const key of ['za_base_gsoloold','za_me_gsoloold','za_slots']){const data=new Map([['za_base_solo',{res:{wood:8}}],['za_me',{lvl:4}]]);let fail=key;const c={LS:{get:k=>data.get(k),set:(k,v)=>{if(k===fail)return false;data.set(k,v);return true}}};const f=vm.runInNewContext(h.slice(h.indexOf('let legacyMigrationFailed='),h.indexOf('function slotTouch('))+';({get:slotsGet,failed:()=>legacyMigrationFailed})',c);f.get();assert.equal(f.failed(),true);assert.equal(data.has('za_slots'),false);assert.equal(data.get('za_base_solo').res.wood,8);fail=null;assert.equal(f.get().length,1);assert.equal(f.failed(),false);assert.equal(data.get('za_me_gsoloold').lvl,4);assert.equal(data.get('za_slots').length,1)}});
 
-test('service worker network and offline fallback survive cache failures',async()=>{const src=fs.readFileSync('sw.js','utf8');for(const scenario of ['online','open-fail','put-fail','offline-nav','offline-asset','match-fail','offline-open-fail','cached']){const handlers={};let puts=0;const page={page:true},cached={cached:true},response={ok:true,status:200,type:'basic',headers:{get:()=>null},clone:()=>({})};const cache={put:async()=>{puts++;if(scenario==='put-fail')throw Error('quota')},match:async k=>{if(scenario==='match-fail')throw Error('cache');return scenario==='cached'?cached:k==='./index.html'?page:undefined}};vm.runInNewContext(src,{URL,Response,location:{origin:'https://game.test'},self:{registration:{scope:'https://game.test/game/'},addEventListener:(k,v)=>handlers[k]=v},caches:{open:async()=>{if(scenario.includes('open-fail'))throw Error('cache');return cache}},fetch:async()=>{if(!['online','open-fail','put-fail'].includes(scenario))throw Error('offline');return response}});let p;handlers.fetch({request:{url:'https://game.test/game/a',method:'GET',mode:scenario==='offline-nav'?'navigate':'cors',headers:{has:()=>false}},respondWith:v=>p=v});const result=await p;if(['online','open-fail','put-fail'].includes(scenario))assert.equal(result,response);else if(scenario==='offline-nav')assert.equal(result,page);else if(scenario==='cached')assert.equal(result,cached);else assert.equal(result.status,503);assert.equal(puts,['online','put-fail'].includes(scenario)?1:0)}});
+test('service worker network and offline fallback survive cache failures',async()=>{const src=fs.readFileSync(__dirname+'/../sw.js','utf8');for(const scenario of ['online','open-fail','put-fail','offline-nav','offline-asset','match-fail','offline-open-fail','cached']){const handlers={};let puts=0;const page={page:true},cached={cached:true},response={ok:true,status:200,type:'basic',headers:{get:()=>null},clone:()=>({})};const cache={put:async()=>{puts++;if(scenario==='put-fail')throw Error('quota')},match:async k=>{if(scenario==='match-fail')throw Error('cache');return scenario==='cached'?cached:k==='./index.html'?page:undefined}};vm.runInNewContext(src,{URL,Response,location:{origin:'https://game.test'},self:{registration:{scope:'https://game.test/game/'},addEventListener:(k,v)=>handlers[k]=v},caches:{open:async()=>{if(scenario.includes('open-fail'))throw Error('cache');return cache}},fetch:async()=>{if(!['online','open-fail','put-fail'].includes(scenario))throw Error('offline');return response}});let p;handlers.fetch({request:{url:'https://game.test/game/a',method:'GET',mode:scenario==='offline-nav'?'navigate':'cors',headers:{has:()=>false}},respondWith:v=>p=v});const result=await p;if(['online','open-fail','put-fail'].includes(scenario))assert.equal(result,response);else if(scenario==='offline-nav')assert.equal(result,page);else if(scenario==='cached')assert.equal(result,cached);else assert.equal(result.status,503);assert.equal(puts,['online','put-fail'].includes(scenario)?1:0)}});
 
+const AFF=vm.runInNewContext(h.slice(h.indexOf('function afxFix('),h.indexOf('\n',h.indexOf('function afxFix(')))+';afxFix',{AFX:{dmg:{v:[3,9]}},isFinite,clamp:(n,a,b)=>Math.max(a,Math.min(b,n)),Object,Array});
 test('service worker precaches a deployment from its own scope without reusing the HTTP cache',async()=>{
  const handlers={};
  const scope='https://game.test/zombie-moabit/';
  let requests,activated=false;
- vm.runInNewContext(fs.readFileSync('sw.js','utf8'),{
+ vm.runInNewContext(fs.readFileSync(__dirname+'/../sw.js','utf8'),{
   URL,Request,
   self:{registration:{scope},addEventListener:(name,fn)=>handlers[name]=fn,
    skipWaiting:()=>{activated=true}},
@@ -28,7 +29,7 @@ test('service worker precaches a deployment from its own scope without reusing t
  handlers.install({waitUntil:promise=>{installed=promise}});
  await installed;
  assert.equal(activated,true);
- assert.deepEqual(Array.from(requests,r=>[r.url,r.cache]),['','index.html','manifest.webmanifest','icon-192.png','icon-512.png'].map(path=>[scope+path,'reload']));
+ assert.deepEqual(Array.from(requests,r=>[r.url,r.cache]),['','index.html','manifest.webmanifest','icon-192.png','icon-512.png',...['rig.js','mann.bin','mann2.bin','frau.bin','zwalk.bin','zrun.bin','zbrute.bin','rex.bin','weste.bin'].map(f=>'models/'+f)].map(path=>[scope+path,'reload']));
 });
 test('frame benchmark ignores hidden, zero and negative intervals',()=>{const line=h.slice(h.indexOf('function loop(now)'),h.indexOf('function loop(now)')+1800);const code=line.slice(line.indexOf('if(BENCH.on'),line.indexOf('if(now-last>2500)'));for(const [now,hidden,expected] of [[116,false,1],[100,false,0],[90,false,0],[116,true,0],[600,false,0]]){const c={now,last:100,document:{hidden},BENCH:{on:true,t:[]}};vm.runInNewContext(code,c);assert.equal(c.BENCH.t.length,expected)}});
 
@@ -47,12 +48,12 @@ test('loaded characters default malformed skills and inventory fields',()=>{
  ];
  const me={inv,sk:null};
  const normalize=vm.runInNewContext(source+';normMe',{
-  me, OLDW:{}, WPN:{knife:{}}, RAR:[{},{},{},{}],
+  me, OLDW:{}, WPN:{knife:{}},ARM:{},afxFix:AFF, RAR:[{},{},{},{},{}],
   clamp:(n,min,max)=>Math.max(min,Math.min(max,n))
  });
  normalize();
  assert.equal(Object.keys(me.sk).length,0);
- assert.deepEqual(inv.map(({r,u})=>[r,u]),[[0,0],[2,7],[0,0]]);
+ /* Grau ist neu ganz unten, alte Teile rücken genau einmal um eins auf */assert.deepEqual(inv.map(({r,u})=>[r,u]),[[1,0],[3,7],[1,0]]);normalize();assert.deepEqual(inv.map(({r,u})=>[r,u]),[[1,0],[3,7],[1,0]]);
 });
 
 test('slot creation without confirmation cannot replace a save added by another tab',()=>{
@@ -94,7 +95,7 @@ test('a disconnected multiplayer guest cannot persist the shared base or host sl
   const save=(key)=>writes.push(key);
   vm.runInNewContext(sync+touch+';op(base=>base.wave++);slotTouch()',{
    mode:scenario.mode,window:{__SA:scenario.standalone},NET:{on:false,host:scenario.host},
-   GID:'shared',base,baseRef:null,fixBase(){},localStorage:{setItem:save},
+   GID:'shared',base,baseRef:null,fixBase(){},netLost(){},localStorage:{setItem:save},
    legacyMigrationFailed:false,slotsGet:()=>[{id:'shared'}],me:{lvl:2},LS:{set:save}
   });
   assert.equal(base.wave,2);
@@ -125,7 +126,7 @@ test('guest releases a late slot reservation when its connection is no longer cu
  const NET={joining:true,on:false},MQ={};
  let released=false;
  const setup=vm.runInNewContext(source+';netClientSetup',{
-  NET,MQ,TOP:'test/',uid:'Tester',P:{col:'red'},me:{lvl:1},PV:7,GID:null,
+  NET,MQ,TOP:'test/',joinHi:()=>({t:'hi'}),uid:'Tester',P:{col:'red'},me:{lvl:1},PV:7,GID:null,
   mqPub(){},mqSub(){},netSafe:()=>true,
   netMsg:()=>assert.fail('stale connection was allowed to load the save'),
   reserveMultiplayerSlot:async id=>{
@@ -330,12 +331,12 @@ test('the trader caravan moves by clock along its route, waits at the base and l
  const back=A.caraPos(car,(20+180+2)*1000);assert.equal(back.ph,'leave');assert.equal(back.back,1);assert.equal(back.d,810);
  assert.equal(A.caraPos(car,A.caraEnd(car)+1),null,'gone after leaving');
  const of=A.caraOffers();assert.equal(of.length,2,'only items up to armory tier + 2, never tier 0');assert.ok(of.every(o=>o.r>=2&&o.p>0&&o.s===0));
- assert.match(h,/'camp','bq','sp','car'(,'furn')?\]/);assert.match(h,/b\.car=b\.car&&typeof b\.car==='object'/);
+ assert.match(h,/'camp','bq','sp','car'(,'furn')?(,'vt')?\]/);assert.match(h,/b\.car=b\.car&&typeof b\.car==='object'/);
 });
 test('the event display lists horde, raiders, supplies, caravan and survivor with distance and priority',()=>{
  const src=h.slice(h.indexOf('/* Ereignisanzeige'),h.indexOf('function minimap('));
  const car={id:'c1',t0:0,pts:[[0,0],[240,0]],of:[]};
- const c={dist:(a,b,x,y)=>Math.hypot(a-x,b-y),Math,Date,started:true,P:{x:0,y:0},hrdC:null,bfB:()=>null,supplies:[{x:0,y:240,cd:0},{x:5,y:5,cd:9}],base:{car:null,sreq:{x:-240,y:0,n:'Mia'}},
+ const c={dist:(a,b,x,y)=>Math.hypot(a-x,b-y),Math,Date,started:true,zs:[],vtBossN:()=>'',P:{x:0,y:0},hrdC:null,bfB:()=>null,supplies:[{x:0,y:240,cd:0},{x:5,y:5,cd:9}],base:{car:null,sreq:{x:-240,y:0,n:'Mia'}},
   spots:()=>[{id:'sp0',n:'Baumarkt-Lager',x:0,y:-480}],spotSt:()=>({o:0}),caraPos:(q,now)=>q?{d:240,ph:'stay'}:null,caraAt:(q,d)=>({x:d,y:0})};
  vm.runInNewContext(src+';this.api={evts,evTop,evLine}',c);const A=c.api;
  let E=A.evts();assert.deepEqual(Array.from(E,e=>e.k),['sup','srv'],'looted crates are hidden');assert.equal(E[0].m,100);assert.equal(E[0].a,'↓');assert.equal(A.evTop(E).k,'sup');
@@ -381,7 +382,7 @@ test('the subway connects Birkenstraße and Turmstraße with a tunnel wide enoug
 test('claimed daily tasks disappear from the goals list and the bonus card closes the day',()=>{
  assert.match(h,/\+d\.q\.map\(\(q,i\)=>\{if\(q\.c\)return '';/,'claimed tasks are not rendered');
  assert.match(h,/d\.b\?`<div class="card dqdone"><div><b>Alle Tagesaufgaben erledigt<\/b>/,'after the bonus only a short note remains');
- const a=h.indexOf('function dailyReady('),src=h.slice(a,h.indexOf('\n',a));const c={me:{day:{q:[{c:1,n:1,k:'kill',s:0},{c:0,n:1,k:'kill',s:0}],b:0},st:{kill:5}},dProg:q=>Math.min(q.n,5-q.s)};
+ const a=h.indexOf('function dailyReady('),src=h.slice(a,h.indexOf('\n',a));const c={day5Due:()=>0,bookDue:()=>0,me:{day:{q:[{c:1,n:1,k:'kill',s:0},{c:0,n:1,k:'kill',s:0}],b:0},st:{kill:5}},dProg:q=>Math.min(q.n,5-q.s)};
  vm.runInNewContext(src+';this.f=dailyReady',c);assert.equal(c.f(),1,'only unclaimed finished tasks count for the HUD hint');
 });
 test('loot hints mark nearby lootable buildings, containers and cars, nearest first, never empty ones',()=>{
@@ -443,14 +444,14 @@ test('aim preview 01: shows beforehand which zombie the aim assist would pick, w
  assert.match(h,/function meleePick\(wd\)\{[^\n]*if\(d>wd\.ra\+z\.r\+14\)continue;const sc=d\+angD\(Math\.atan2\(z\.y-P\.y,z\.x-P\.x\),P\.dir\)\*2\.5;/,'Kampf 06: nearest first, all around, direction only breaks ties');
  assert.match(h,/if\(!\(st\.frame%5\)\)P\.aimPv=aimPreview\(\);/);
 });
-test('balance 01: voice cap, auto-aim option (default off), no junk loot, 2 bigger dailies, shorter rescue walks, rarer events',()=>{
+test('balance 01: voice cap, auto-aim option (default off), no junk loot, 3 dailies, shorter rescue walks, rarer events',()=>{
  assert.match(h,/MV=MV\.filter\(e=>e>n0\);if\(MV\.length>=3\)return;/);
  assert.match(h,/goal:1,aim:0[,}]/);assert.match(h,/t\('aim','Auto-Zielen'/);assert.match(h,/if\(best\)\{const ad=Math\.atan2\(best\.y-P\.y,best\.x-P\.x\);/);assert.match(h,/function aimPreview\(\)\{if\(!OPT\('aim'\)/);
- assert.match(h,/d\.t>=1&&d\.t<=maxT\)/);assert.match(h,/for\(let i=1;i<3&&pool\.length;i\+\+\)/);assert.match(h,/BX,BY\)<800\);/);
+ assert.match(h,/d\.t>=1&&d\.t<=maxT\)/);assert.match(h,/for\(let i=0;i<3&&pool\.length;i\+\+\)/);assert.match(h,/BX,BY\)<800\);/);
  assert.match(h,/supT=rr\(450,630\)/);assert.match(h,/bfT=rr\(450,720\)/);assert.match(h,/DR=blds\.filter\(b=>b\.ent&&b\.door\)/);
 });
 test('world 06: broken shop windows, open wreck doors with luggage, optional pain blur, shared fame in the Kiez',()=>{
- assert.match(h,/function g6Init\(st\)\{st\.g6=1;/);assert.match(h,/if\(!st\.g6\)g6Init\(st\);/);assert.match(h,/aim:0,pblur:1,zeyes:1\}/);assert.match(h,/t\('zeyes','Leuchtende Zombie-Augen'/);assert.match(h,/t\('pblur','Schmerz-Unschärfe'/);
+ assert.match(h,/function g6Init\(st\)\{st\.g6=1;/);assert.match(h,/if\(!st\.g6\)g6Init\(st\);/);assert.match(h,/aim:0,pblur:1,zeyes:1,jask:0\}/);assert.match(h,/t\('zeyes','Leuchtende Zombie-Augen'/);assert.match(h,/t\('pblur','Schmerz-Unschärfe'/);
  assert.match(h,/R3\.domElement\.style\.filter=pn\?'blur\(1\.3px\)':''/);
  assert.match(h,/const fameT0=f=>f>=70\?3:f>=30\?2:f>=10\?1:0;/);assert.match(h,/\{const x=\(b\.fame\|0\)-\(a\.fame\|0\);if\(x\)d\.fame=x\}/);assert.match(h,/if\(\+d\.fame>0\)B\.fame=\(B\.fame\|0\)\+Math\.min\(5,\+d\.fame\|0\);/);
  assert.equal((h.match(/\(wk\('armory'\)\?\.8:1\)\*fameK\(\)\)/g)||[]).length,3,'fame discount on gear and ammo');
@@ -544,7 +545,7 @@ test('graphics 02: sun shadows around the player, shadow catcher over ground dec
  assert.match(h,/new T3\.ShadowMaterial\(\{opacity:\.42/,'one catcher plane shows shadows on every ground surface');
  assert.match(h,/st\.shC\.material\.opacity=\.42\*sk;st\.shC\.visible=sk>\.02;sun\.castShadow=sk>\.02;/,'no shadows at night or indoors');
  assert.match(h,/c\.isMesh&&c!==sh&&!NS\.has\(c\)&&c\.geometry!==GEO2\.eye[^;]*\)c\.castShadow=true/,'figures cast shadows');
- assert.match(h,/hemi\.intensity=\(\.7-nA\*\.41\)\*/);assert.match(h,/sun\.intensity=\(\.9-nA\*\.83\)\*/,'night light unchanged');
+ assert.match(h,/hemi\.intensity=\(\.7-nA\*\.41\)\*/);assert.match(h,/sun\.intensity=\(1\.04-nA\*\.96\)\*/,'brighter days, night light stays at about .08');
  assert.match(h,/html:not\(\.swr\) body\.ingame #gl\{filter:saturate\(\.84\) contrast\(1\.07\) brightness\(1\.02\)\}/,'colour grading only in game and with a graphics card');assert.match(h,/if\(SWR\)document\.documentElement\.classList\.add\('swr'\)/);
  assert.match(h,/function clothTex\(col,kind\)\{/);assert.match(h,/map:clothTex\('#d0d0d0','den'\)/,'denim trousers');
 });
@@ -660,7 +661,7 @@ test('houses 03 + sidewalk 03: houses keep their shape when streets widen, pavem
  assert.match(h,/if\(!best\|\|best\[0\]<=0\|\|best\[0\]>110\)continue;/,'only for facades near a street');
 });
 test('usability 01: calm HUD, one place label at a time, goal arrow, setup wizard once',()=>{
- assert.match(h,/eco:1,sh:1,goal:1(,aim:0(,pblur:1(,zeyes:1)?)?)?\};/,'goal arrow on by default');
+ assert.match(h,/eco:0,sh:1,goal:1(,aim:0(,pblur:1(,zeyes:1(,jask:0)?)?)?)?\};/,'goal arrow on by default');
  for(const id of ['bSet','rcol','quest','bBetter','tmc','tmq','alB','emk','emkBar','bFunk','hunb','thib','bagb','shb','dogb','bJump','bJoint','bLamp'])assert.doesNotMatch(h,new RegExp('[#"\']'+id+'["\' ,.{]'),id+' of the old HUD is gone');
  assert.match(h,/function plabFlush\(\)\{if\(PLB\.length&&!\(near&&P\.dead<=0\)\)/,'only the nearest place label, none while an action hint is shown');
  assert.match(h,/\(st\.o\?txt:plab\(/,'occupied places stay visible as a warning');
@@ -681,7 +682,7 @@ test('wall 05: no vehicles under the scrap wall, exactly one school bus replaces
 test('cleanup 01: bundled hints, submenu, goal chip bundles tutorial/rewards, short intro and story, calm warnings',()=>{
  assert.match(h,/if\(h&&h\.style\.display==='block'&&h\.textContent===m\)return\}/,'R1 no toast that repeats the action hint');
  assert.match(h,/<details class="card more" id="optMore"><summary><b>Hilfe & Zurücksetzen<\/b><\/summary>/,'R3 rare settings in a submenu');
- assert.match(h,/if\(TUT\[me\.tut\]\)return null;/,'R4 tutorial box is the goal while it runs');
+ assert.match(h,/if\(TUT\[me\.tut\]\)return TUT\[me\.tut\]\[0\]==='vt'&&phase!=='night'\?vtGoal\(\):null;/,'R4 tutorial box is the goal while it runs');
  assert.match(h,/return\{n:'🎁 '\+r\+' Belohnung'/,'R4 rewards shown in the goal chip');
  assert.match(h,/Math\.max\(300,1800-\(performance\.now\(\)-t0\)\)/,'R5 shorter intro');
  assert.match(h,/if\(a==='quit'\)\{if\(mode==='multi'&&!confirm\(/,'R22 no question when leaving solo (saved)');
@@ -694,10 +695,10 @@ test('tech 01: faster load, solo pause, battery saver, no unused code',()=>{
  assert.match(h,/g\.drawImage\(A,0,0,G\.width,G\.height\)/,'scaled back up');
  assert.match(h,/const B2=BBc\.get\(r\);if\(bC\[2\]<B2\[0\]/,'S1 cached house bounding boxes');
  assert.match(h,/function soloPause\(\)\{const on=mode!=='multi'&&/,'S20 pause only in solo');
- assert.match(h,/if\(started\)\{if\(!soloPause\(\)\)update\(dt\)\}/,'S20 the world stops');
+ assert.match(h,/if\(started\)\{if\(!soloPause\(\)&&!\(INTRO3\.on&&mode!=='multi'\)\)update\(slow3\(dt\)\)/,'S20 the world stops');
  assert.match(h,/if\(d>0&&base&&base\.nightAt\)base\.nightAt\+=d/,'S20 night is postponed by the pause');
  assert.match(h,/BATLOW=!b\.charging&&b\.level<\.2\?1:0/,'R18 low battery detected');
- assert.match(h,/const OPT=k=>\{if\(k==='hand'\)return H2\(\)\?1:0;if\(k==='eco'&&BATLOW\)return 1;if\(\(k==='film'\|\|k==='sh'\)&&BATLOW\)return 0;return OPT0\(k\)\};/,'R18 battery saver also drops film grain and shadows');
+ assert.match(h,/OPT=k=>\{if\(k==='cam'\)return camN\(\);if\(k==='q'\)return Math\.min\(OPT0\(k\)\|0,COARSE\?1:2\);if\(k==='hand'\)return H2\(\)\?1:0;if\(k==='eco'&&BATLOW\)return 1;if\(\(k==='film'\|\|k==='sh'\)&&BATLOW\)return 0;return OPT0\(k\)\};/,'R18 battery saver also drops film grain and shadows');
  for(const f of ['drawBox','drawBoat','faceTex','drawBShadow','cLeaf'])assert.doesNotMatch(h,new RegExp('function '+f+'\\('),'R26 unused '+f+' removed');
  assert.equal(fs.existsSync('docs/ERGEBNISBERICHT-2026-12-05.md'),false,'R24 old report merged');
 });
@@ -733,8 +734,8 @@ test('animationen 05, hund 03, mauer 02, auftrag unter minimap', () => {
   assert.match(h, /function tmPct\(M\)/);
 });
 
-test('sicherungen: höchstens 2 neueste als kleine Knöpfe, alle bleiben gespeichert', () => {
-  assert.match(h, /backups\.filter\(v=>v\?\.slot\?\.mode===md\)\.sort\(\(x,y\)=>\(y\.slot\.t\|\|0\)-\(x\.slot\.t\|\|0\)\)\.slice\(0,2\)/);
+test('sicherungen: höchstens 4 neueste als kleine Knöpfe, alle bleiben gespeichert', () => {
+  assert.match(h, /backups\.filter\(v=>v\?\.slot\?\.mode===md\)\.sort\(\(x,y\)=>\(y\.slot\.t\|\|0\)-\(x\.slot\.t\|\|0\)\)\.slice\(0,4\)/);
   assert.match(h, /b\.setAttribute\('aria-label','Sicherung wiederherstellen · '/);
   assert.match(h, /#slotP \.bkb\{/);
 });
@@ -849,7 +850,7 @@ test('u18: backpack fill visible in collapsed HUD, colour warns when nearly full
 test('zombies 05: feeding, windows, cars, alarms, variants, stumbling, blood scent, day/night, scary moans, rising corpses', () => {
  assert.match(h,/function carNoise\(x,y,r\)\{\/\* Z5/,'shots trigger car alarms');
  assert.match(h,/function zVar\(x,y\)/,'zombie variants by district');
- assert.match(h,/\|\(q\.eat>0\?1024:0\)\|\(q\.fall>0\?2048:0\)\|\(q\.win\?4096:0\)\|\(\(q\.vr\|0\)<<16\)/,'zombie states reach guests');
+ assert.match(h,/\|\(q\.eat>0\?1024:0\)\|\(q\.fall>0\?2048:0\)\|\(q\.win\?4096:0\)\|\(\(q\.vr&3\)<<16\)\|\(q\.wbk\?1<<20:0\)/,'zombie states reach guests');
  assert.match(h,/z\.vr=\(f>>16\)&3;z\.eatV=!!\(f&1024\);z\.winV=!!\(f&4096\);/,'guest reads zombie states');
  assert.match(h,/sp\*=\.8\+\.35\*nightA;/,'roaming zombies sluggish by day, faster at night');
  assert.match(h,/if\(!hunt&&T\.hpF<\.35&&dp<300&&!T\.dead\)/,'zombies smell blood');
@@ -867,7 +868,7 @@ test('ui 03: compass, waypoints for everyone, loading tips, rotating minimap, bu
  assert.match(h,/<div id="ldTip"><\/div>/,'loading tips');
  assert.match(h,/kmp:1,names:1/,'compass on');assert.doesNotMatch(h,/mmE\.style\.transform/,'minimap keeps north up (Kamera 04)');
  assert.match(h,/M6\.on\.n\+\+;M6\.on\.el\.textContent=m\+' ×'\+M6\.on\.n/,'bundled toasts');assert.match(h,/function toast\(m,cls=''\)\{m=String\(m\);[^\n]*msg6\(m,cls\)\}/,'every device uses the one-message queue');
- for(const C of [true,false]){const H=vm.runInNewContext(h.slice(h.indexOf('const HELP=['),h.indexOf('let helpI=0;function helpShow'))+';HELP',{COARSE:C});assert.equal(H.length,4,'four short help pages');const t=H.map(q=>q.join(' ')).join(' ');for(const w of [/Läufer/,/Wegpunkt/,/Deckung/,/Schwierigkeit/,/Welle 25/,/3 Leben/,/Heilkräuter/,/infizieren/])assert.match(t,w);if(C){assert.match(t,/Einhändig/);assert.match(t,/Zweihändig/);assert.match(t,/wischen dreht/);assert.doesNotMatch(t,/<kbd>/)}else{assert.match(t,/<kbd>F<\/kbd>/);assert.match(t,/Q \/ E/)}}
+ for(const C of [true,false]){const H=vm.runInNewContext(h.slice(h.indexOf('const TX9={'),h.indexOf('let helpI=0;function helpShow'))+';HELP',{COARSE:C});assert.equal(H.length,4,'four short help pages');const t=H.map(q=>q.join(' ')).join(' ');for(const w of [/Läufer/,/Wegpunkt/,/Deckung/,/Schwierigkeit/,/Welle 25/,/3 Leben/,/Heilkräuter/,/infizieren/])assert.match(t,w);if(C){assert.match(t,/Einhändig/);assert.match(t,/Zweihändig/);assert.match(t,/wischen dreht/);assert.doesNotMatch(t,/<kbd>/)}else{assert.match(t,/<kbd>F<\/kbd>/);assert.match(t,/Q \/ E/)}}
 });
 
 test('figuren 03: look editor, armour details, breath, sitting, barking, dog gear, head look', () => {
@@ -1015,12 +1016,12 @@ test('ausrüstung 02: Oberteil und Jacke sind ein Platz, alte Stände behalten S
  assert.match(h,/jacket:\{n:'Lederjacke',sl:'b',t:1,a:10,h:18,/);assert.match(h,/moto:\{n:'Motorradjacke',sl:'b',t:2,a:14,h:26,/);assert.match(h,/flannel:\{n:'Holzfällerhemd',sl:'b',t:1,a:10,h:18,/);
  const source=h.slice(h.indexOf('function normMe('),h.indexOf('let base=fixBase(defBase())'));
  const ARM={tshirt:{sl:'b',a:1,h:0},flannel:{sl:'b',a:10,h:18},jacket:{sl:'b',a:10,h:18,jk:1},moto:{sl:'b',a:14,h:26,jk:1}},RAR=[{m:1},{m:1.15},{m:1.3},{m:1.5}];
- const run=(inv,eq)=>{const me={inv,eq};vm.runInNewContext(source+';normMe()',{me,OLDW:{},WPN:{},ARM,RAR,clamp:(n,a,b)=>Math.max(a,Math.min(b,n))});return me};
+ const run=(inv,eq)=>{const me={inv,eq};vm.runInNewContext(source+';normMe()',{me,afxFix:AFF,OLDW:{},WPN:{},ARM,RAR:NR,clamp:(n,a,b)=>Math.max(a,Math.min(b,n))});return me};const NR=[{m:.88},...RAR],nmu=it=>NR[it.r].m*(1+.12*(it.u|0));
  const mu=it=>RAR[it.r].m*(1+.12*(it.u|0)),old={tshirt:[1,0],flannel:[4,8],jacket:[6,10],moto:[10,18]};
  const cases=[[{id:'a',k:'a',b:'moto',r:3,u:5},{id:'b',k:'a',b:'flannel',r:3,u:10}],[{id:'a',k:'a',b:'jacket',r:0,u:0},{id:'b',k:'a',b:'tshirt',r:0,u:0}],[{id:'a',k:'a',b:'moto',r:1,u:0},null]];
  for(const [J,B] of cases){const inv=[J,B].filter(Boolean).map(x=>({...x})),ov=[J,B].filter(Boolean).reduce((s,it)=>s+old[it.b][0]*mu(it)+old[it.b][1]*mu(it)/2,0);
   const me=run(inv,{j:J.id,...(B?{b:B.id}:{})});assert.equal(me.eq.j,undefined,'Jacken-Platz entfernt');const k=me.inv.find(i=>i.id===me.eq.b);assert.ok(k,'eins bleibt angelegt');assert.equal(me.inv.length,inv.length,'das andere bleibt im Inventar');
-  assert.ok(ARM[k.b].a*mu(k)+ARM[k.b].h*mu(k)/2+1e-6>=ov||k.u===10,'niemand wird schwächer')}
+  assert.ok(ARM[k.b].a*nmu(k)+ARM[k.b].h*nmu(k)/2+1e-6>=ov||k.u===10,'niemand wird schwächer')}
  const me=run([{id:'x',k:'a',b:'flannel',r:0,u:0}],{b:'x'});assert.equal(me.eq.b,'x');assert.equal(me.eqMig,undefined,'neue Stände unverändert');
 });
 
@@ -1100,7 +1101,7 @@ test('herr s. 02: tips only houses whose main crate is still full',()=>{
 
 test('hochformat 01 / ein-daumen 01: touch only, phones upright, guest messages checked, no new save fields required', () => {
  assert.match(h,/Handy hochkant halten/);assert.doesNotMatch(h,/Handy quer halten/);
- assert.equal(JSON.parse(fs.readFileSync('manifest.webmanifest','utf8')).orientation,'any','tablets may choose, phones are locked in code');
+ assert.equal(JSON.parse(fs.readFileSync(__dirname+'/../manifest.webmanifest','utf8')).orientation,'any','tablets may choose, phones are locked in code');
  assert.match(h,/;\{thumbUpd\(dt,m\);const g=thGo\(dt,m\)/,'automation runs on every device since Desktop 01');assert.match(h,/if\(inp\.mA\)\{TH\.hand=gt\+\.6;/,'mouse and attack key go first');
  assert.match(h,/stickFix:COARSE\?0:1/);assert.match(h,/aatk:1,aloot:1,hand:0,aatk2:0,aloot2:0,aeat:1/,'automation and auto food are on by default, one-handed is the default, off in two-handed mode');
  assert.match(h,/m\.t==='npt'\)\{[^}]*dist\(n\.x,n\.y,q\.x,q\.y\)<110/,'host checks the distance before a guest tap talks to a figure');
@@ -1219,7 +1220,7 @@ test('leistung 01: costly effects are off on touch devices without Kino-Look, th
  assert.deepEqual([...mk(true,{q:1,film:0},1).lv()],[0,0],'phone default');assert.deepEqual([...mk(true,{q:1,film:1},1).lv()],[1,1],'phone with Kino-Look');assert.deepEqual([...mk(false,{q:1,film:1},0).lv()],[1,1],'PC default');
  const p=mk(false,{q:2,film:1},0);p.run(20,30);assert.equal(p.X(),0,'50 fps stays');p.run(30,12);assert.deepEqual([...p.lv()],[2,0],'below 40 fps: post chain first');p.run(30,12);assert.deepEqual([...p.lv()],[1,0]);p.run(30,30);assert.equal(p.X(),3,'then fine shadows, never further');
  const e=mk(true,{q:1,film:0},1);e.run(33.4,60);assert.equal(e.X(),0,'30 fps saver is not a stutter');e.run(45,14);assert.equal(e.X(),3,'nothing else to drop: straight to small shadows');
- assert.match(h,/zeyes:1\}/);assert.match(h,/,q:1,eco:1/,'Mittel is the default everywhere');assert.match(h,/SHML=\{m:1024,R:320,all:1,n:3\}/,'smaller shadow map on phones');
+ assert.match(h,/zeyes:1,jask:0\}/);assert.match(h,/,q:matchMedia\('\(pointer:coarse\)'\)\.matches\?0:1,eco:0/,'Niedrig on phones, Hoch on PCs');assert.match(h,/SHML=\{m:1024,R:320,all:1,n:3\}/,'smaller shadow map on phones');
 });
 test('aufräumen 01: every element addressed by id exists in the page or is created by the game',()=>{
  const st=[...h.matchAll(/<style[^>]*>([\s\S]*?)<\/style>/g)].map(m=>m[1]).join('').replace(/\/\*[\s\S]*?\*\//g,'').replace(/\{[^{}]*\}/g,'{}'),rest=h.replace(/<style[^>]*>[\s\S]*?<\/style>/g,'');
@@ -1236,4 +1237,97 @@ test('sound 02: quieter wind, every ground has its own step, echo by place, loud
  L.length=0;for(let i=0;i<100;i++)o.bodySnd(.05);assert.equal(L.length,0,'healthy and rested: silent');P.hp=10;for(let i=0;i<100;i++)o.bodySnd(.05);assert.ok(o.S2.hb>4&&o.S2.hb<10);P.hp=100;P.spr=true;P.sprT=1;for(let i=0;i<60;i++)o.bodySnd(.05);assert.ok(o.S2.br>=3&&o.S2.br<=6);P.spr=false;
  const p={x:100,y:0};peers.set('a',p);o.peerSteps();for(let i=0;i<10;i++){p.x+=8;o.peerSteps()}assert.equal(o.S2.peer,2);assert.ok(p.stp.p.pan.value>.4,'right side');assert.ok(p.stp.n.gain.value>1.2,'louder than own steps');{const bad={x:100};peers.set('neu',bad);for(let i=0;i<9;i++){bad.x+=8;o.peerSteps()}assert.ok(!bad.stp.n,'no position yet: silent, never breaks the game loop');peers.delete('neu')}p.x=-100;p.x-=70;o.peerSteps();assert.equal(o.S2.peer,2,'no step after a jump');assert.equal(o.out(),null);
  assert.match(h,/\(\(inBase\(\)\?\.012:\.022\)\+\(phase==='night'\?\.003:0\)\)\*\.6/);assert.match(h,/wg\.gain\.value=\.21/);
+});
+test('zombies 08: crowd rules, one path search per frame, the guest gets everything from the host',()=>{
+ const src=h.slice(h.indexOf('const zPush='),h.indexOf('function zUnstuck(z')),P={x:0,y:0},zs=[],w={__zJam:1};const o=vm.runInNewContext('let jamT=0;const Z8={jam:0};'+src+';({zJam,Z8,t:v=>{gt=v}})',{P,zs,window:w,gt:1,Math,RAIDT:{},fallFx(){},dist:(a,b,c,d)=>Math.hypot(a-c,b-d)});
+ const mk=(x,y,t='walker')=>{const z={x,y,r:12,type:t,rise:1,hu:true,hd:0,dir:0};zs.push(z);return z};mk(0,0);mk(22,0);mk(44,0);o.zJam(1);assert.equal(o.Z8.jam,0,'three are no crowd');const L=[mk(11,20),mk(33,20),mk(55,20)];for(let i=0;i<20;i++)o.zJam(1);const f=zs.filter(z=>z.fall>0);assert.ok(f.length>=1&&f.length<=3,'some fall, never the whole crowd: '+f.length);for(const z of zs)z.fall=0;const n=o.Z8.jam;for(let i=0;i<20;i++)o.zJam(1);assert.ok(o.Z8.jam-n<=6-f.length,'nobody is knocked over twice in a row');
+ zs.length=0;for(let i=0;i<6;i++)mk(i*20,0,'biker');o.zJam(1);assert.equal(zs.filter(z=>z.fall>0).length,0);
+ assert.match(h,/else\{ZPF=1;dawnUpd\(dt\);zJam\(dt\);/,'host only');assert.match(h,/if\(z\.w&&z\.fall>0\)\{z\.fall-=dt/,'wave zombies get up again');assert.match(h,/if\(!z\.fallV\)\{z\.fallT=gt;fallFx\(z\)\}/,'guest sees and hears the fall');
+});
+test('handel 01: double confirmation, nothing lost or doubled even when messages get lost or players reload',()=>{
+ const src=h.slice(h.indexOf('const TRM='),h.indexOf('function trTxt(o)'));let now=1e6,seed=7;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
+ const mk=host=>{const c={n:0,up:true,ticks:[]};c.x={clamp:(v,a,b)=>Math.max(a,Math.min(b,v)),ri:(a,b)=>a+Math.floor(rnd()*(b-a+1)),dist:(a,b,x,y)=>Math.hypot(a-x,b-y),RESB:['wood','metal'],WPN:{ak:{}},ARM:{vest:{}},RAR:[{},{},{}],P:{x:0,y:0,dead:0},NET:{on:true,host,me:host?'h1':'g1',hostConn:{open:true,send:m=>net('host','g1',m)}},peers:new Map([[host?'g1':'host',{x:20,y:0,u:'Freund'}]]),
+  uid:host?'A':'B',base:{trd:[]},me:{cash:500,bag:{wood:40,metal:0},inv:[{id:host?'w1':'a1',k:host?'w':'a',b:host?'ak':'vest',r:1,u:2}],eq:{},esc:{},trD:[]},started:true,popK:null,GID:'x',LS:{set(){}},saveMe(){},toast(){},sfx(){},vib(){},stat(){},esc:s=>s,askChip(id,t,a,b,cb){c.ask=cb},askDrop(){c.ask=null},ASKC:new Map(),closeAll(){},openPop(k){c.x.popK=k},closePop(){c.x.popK=null},renderPop(){},netOn:()=>true,trTxt:()=>[],netTo:(id,m)=>net('g1','host',m),netBroadcastBase:()=>{c.bc=1},setInterval:f=>c.ticks.push(f),Date:{now:()=>now},afxFix:(q,o)=>o,JSON,Math,Object,Array,String,Number,Map};
+  c.api=vm.runInNewContext(src+';({TR,trOut,trHost,trIn,trChk,trAct:null,trOf,trTake,trCut,trGive,trdOk})',c.x);return c};
+ let loss=0,q=[];const net=(to,from,m)=>{if(rnd()>=loss)q.push([to,from,JSON.parse(JSON.stringify(m))])};let H=mk(true),G=mk(false);
+ const flow=()=>{for(let i=0;i<50&&q.length;i++){const [to,from,m]=q.shift();if(to==='host')H.api.trHost(m,from);else G.api.trIn(m)}if(H.bc){H.bc=0;if(rnd()>=loss)G.x.base=JSON.parse(JSON.stringify(H.x.base))}};
+ const tick=n=>{for(let i=0;i<n;i++){now+=1000;H.ticks[0]();flow();G.ticks[0]();flow();if(i%5===4){G.x.base=JSON.parse(JSON.stringify(H.x.base))}}};
+ const offer=(c,o)=>{const T=c.api.TR.me;if(!T||T.st!=='o'||T.ok[0])return;T.m=c.api.trCut(o);c.api.trOut({t:'tro',id:T.id,o:T.m});flow()},ok=c=>{const T=c.api.TR.me;if(!T||T.st!=='o'||T.ok[0]||c.x.me.esc[T.id])return;const o=c.api.trCut(T.m);c.api.trTake(o);c.x.me.esc[T.id]={o,rev:T.rev,s:T.s};T.ok[0]=1;c.api.trOut({t:'trk',id:T.id,rev:T.rev,o});flow()};
+ const sum=()=>{const r={cash:0,wood:0,ids:[]};for(const c of [H,G]){r.cash+=c.x.me.cash;r.wood+=c.x.me.bag.wood;r.ids.push(...c.x.me.inv.map(i=>i.b));for(const e of Object.values(c.x.me.esc)){r.cash+=e.o.c;r.wood+=e.o.r.wood||0;r.ids.push(...e.o.i.map(i=>i.b))}}return r.cash+'|'+r.wood+'|'+r.ids.sort()};
+ const open=()=>{H.api.trOut({t:'trq',to:'g1'});flow();G.ask&&G.ask(1);flow()};
+ open();assert.equal(H.x.popK,'trade');assert.equal(G.x.popK,'trade');offer(H,{c:120,i:H.x.me.inv});ok(H);assert.equal(H.x.me.cash,380,'put aside');assert.equal(G.x.me.cash,500,'nothing handed over yet');
+ /* Angebot nach der Bestätigung geändert: Bestätigung verfällt */offer(G,{r:{wood:5}});assert.equal(H.x.me.cash,500);assert.deepEqual(Object.keys(H.x.me.esc),[]);offer(G,{});ok(H);ok(G);tick(8);assert.equal(H.x.me.cash,380);assert.equal(G.x.me.cash,620);assert.deepEqual([...G.x.me.inv.map(i=>i.b)],['vest','ak']);assert.equal(G.x.me.inv[1].u,2,'upgrade level kept');assert.equal(H.x.base.trd.length,0,'finished trade is cleaned up');
+ open();offer(G,{i:G.x.me.inv.filter(i=>i.b==='vest')});ok(G);ok(H);tick(8);assert.deepEqual([...H.x.me.inv.map(i=>i.b)],['vest']);
+ /* Abbruch */open();offer(H,{c:50});ok(H);G.x.popK=null;tick(6);assert.equal(H.x.me.cash,380);assert.equal(sum(),'1000|80|ak,vest');
+ /* 300 zufällige Tauschversuche mit 35 % verlorenen Nachrichten und Neuladen mitten im Handel */
+ for(let n=0;n<300;n++){loss=.35;open();tick(1);for(let k=0;k<8;k++){const c=rnd()<.5?H:G,a=rnd();if(a<.45)offer(c,{c:Math.floor(rnd()*200),r:{wood:Math.floor(rnd()*30)},i:rnd()<.5?c.x.me.inv:[]});else if(a<.85)ok(c);else if(a<.9)c.x.popK=null;else if(a<.95&&c===G){const me=JSON.parse(JSON.stringify(G.x.me));G=mk(false);G.x.me=me;G.x.base=JSON.parse(JSON.stringify(H.x.base))}tick(rnd()<.5?1:0)}
+  loss=0;H.x.popK=G.x.popK=null;tick(40);assert.equal(sum(),'1000|80|ak,vest','round '+n);assert.deepEqual([Object.keys(H.x.me.esc).length,Object.keys(G.x.me.esc).length,H.x.base.trd.length],[0,0,0],'nothing left open '+n)}
+ /* unehrliche Daten */const z=H.api.trOf({c:-5,r:{wood:1e9,gold:4},i:[{id:'x',k:'w',b:'toString'},{id:'y',k:'w',b:'ak',r:99,u:99}]});assert.equal(JSON.stringify(z),JSON.stringify({c:0,r:{wood:9999},i:[{id:'y',k:'w',b:'ak',r:2,u:10}]}));assert.equal(H.api.trdOk('x').length,0);
+});
+test('raumcode 01: host approves late guests, known players come back in, unsent actions are repeated once',()=>{
+ const src=h.slice(h.indexOf('const JQ=new Map(),joinK'),h.indexOf('function joinHi()')).replace(/crypto\.getRandomValues\(new Uint8Array\(9\)\)/,'new Uint8Array(9)')+h.slice(h.indexOf('function joinGate('),h.indexOf('setInterval(()=>{for(const [f,j] of JQ)'));
+ const st={},out=[],chips={},NET={code:'ABCDE'},x={NET,PV:80,toast:m=>out.push('toast'),GID:'g',TOP:'t/',started:true,ask:1,LS:{get:k=>st[k],set:(k,v)=>{st[k]=v}},OPT:()=>x.ask,mqPub:(t,m)=>out.push(m.t),hostConn:f=>'c'+f,sfx(){},esc:s=>s,askChip:(id,t,a,b,cb)=>{chips[id]=cb},askDrop:id=>{delete chips[id]},Date,Uint8Array};const o=vm.runInNewContext(src+';({joinGate,joinKeep,devKey,JQ})',x);
+ assert.equal(o.joinGate('a',{t:'hi',pv:80,u:'X',k:'12345678'}),null);assert.deepEqual(out,['wait']);chips.ja(1);assert.equal(o.joinGate('a',{t:'pos'}),'ca');assert.equal(o.joinGate('b',{t:'pos'}),null);assert.equal(out.at(-1),'who');
+ o.joinGate('b',{t:'hi',pv:80,u:'Y',k:'abcdefgh'});chips.jb(0);assert.equal(out.at(-1),'deny');o.joinKeep('knownkey1');assert.equal(o.joinGate('c',{t:'hi',pv:80,k:'knownkey1'}),'cc','has played here before');x.ask=0;assert.equal(o.joinGate('d',{t:'hi',pv:80}),'cd','open room');
+ /* alte Spielversion: kein Beitritt, Hinweis an beide, der Host-Hinweis nur einmal */out.length=0;assert.equal(o.joinGate('e',{t:'hi',pv:70,u:'Alt'}),null);assert.equal(o.joinGate('e',{t:'hi',pv:70,u:'Alt'}),null);assert.deepEqual(out,['tst','toast','tst']);assert.match(h,/Andere Spielversion beim Host – Bitte neu laden\./);
+ assert.match(h,/\(m\.q\|0\)<=\(\(NET\.ack\|\|\{\}\)\[c\.peer\]\|0\)\)\{netBroadcastBase\(\);return\}applyDiff/,'repeated action counts once');assert.match(h,/mqOk\)\{const cand/,'an offline guest never takes over the room');
+});
+
+/* ================= Moabit 3.0 ================= */
+test('kreislauf 01: five rarities, random bonuses stay in bounds, foreign items are cleaned, bonuses raise the values',()=>{
+ const src=h.slice(h.indexOf('const RAR='),h.indexOf('const PRICE=[0,'));const c=vm.runInNewContext(src+';({RAR,AFX,afxRoll,afxFix,newIt,itN})',{Math,Date,Number,Array,Object,String,WPN:{ak47:{n:'AK-47',ty:'r'},knife:{n:'Messer',ty:'m'}},ARM:{vest2:{n:'Schutzweste'}},clamp:(v,a,b)=>Math.max(a,Math.min(b,v)),ri:(a,b)=>a+Math.floor(Math.random()*(b-a+1))});
+ assert.deepEqual([...c.RAR.map(r=>r.n)],['Grau','Grün','Blau','Lila','Gold']);
+ for(let i=0;i<600;i++){const r=i%5,[k,b]=[['w','ak47'],['w','knife'],['a','vest2']][i%3],it=c.newIt(k,b,r);assert.equal((it.x||[]).length,r);assert.ok(it.q>=.94&&it.q<=1.08);assert.equal(new Set((it.x||[]).map(a=>a[0])).size,r);for(const [n,v] of it.x||[]){const d=c.AFX[n];assert.ok(k==='w'?d.w:d.a);assert.ok(!(b==='knife'&&n==='rl'));assert.ok(v>=d.v[0]-.05&&v<=d.v[1]+.05,n+' '+v)}assert.equal(it.nm!=null,r===4)}
+ const f=c.afxFix({x:[['dmg',9e9],['toString',4],['hp','x'],['crit',3],['cash',5]],q:50,nm:99},{});assert.equal(JSON.stringify(f),JSON.stringify({x:[['dmg',14],['crit',3]],q:1.1,nm:7}));
+});
+
+test('viertel 01: district progress is cleaned, liberated implies boss defeated, unknown districts vanish',()=>{
+ const src=h.slice(h.indexOf('function vtFix(v){'),h.indexOf('function fixBase0(b){'));const f=vm.runInNewContext(src+';vtFix',{Math});
+ assert.equal(JSON.stringify(f({v1:{r:1,t:5},v2:{b:1},v3:{b:0},v9:{r:1},x:3})),JSON.stringify({v1:{b:1,r:1,t:5},v2:{b:1,r:0,t:0}}));assert.equal(JSON.stringify(f('x')),'{}');assert.equal(JSON.stringify(f(null)),'{}');
+ const V=vm.runInNewContext(h.slice(h.indexOf('const VT=['),h.indexOf('const vtS=v=>'))+';VT');assert.equal(V.length,8);assert.deepEqual([...V.map(v=>v.lv)],[1,2,3,4,5,6,7,8]);
+});
+
+test('dorf 01: offline yield is capped at eight hours, follows the jobs and survives a broken save',()=>{
+ const src=h.slice(h.indexOf('const OFR='),h.indexOf('let offT=0'));const VT=['v1','v2'].map(id=>({id}));const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+ const c=vm.runInNewContext(src+';offCalc',{clamp,VT,Math}),B={surv:[{j:'store'},{j:'green'},{j:'hq'}]};
+ const a=c(B,600);assert.equal(a.m,480);assert.equal(JSON.stringify(a),JSON.stringify(c(B,480)));assert.equal(a.wood,240);assert.equal(a.food,300);assert.ok(a.med>0);assert.equal(c({surv:[]},480).wood,0);assert.ok(c({...B,vt:{v1:{r:1}}},480).wood>a.wood,'liberated districts add to the yield');
+ const f=vm.runInNewContext(h.slice(h.indexOf('function offFix(o){'),h.indexOf('function vtFix(v){'))+';offFix',{clamp,Math});assert.equal(f(null),null);assert.equal(f({m:0,wood:5}),null);assert.equal(JSON.stringify(f({m:9999,wood:-4,cash:'7',x:1})),JSON.stringify({m:480,wood:0,metal:0,food:0,weed:0,med:0,cash:7}));
+});
+
+test('kreislauf 01: old saves are migrated through the default character, broken finds cannot stop the game',()=>{
+ assert.match(h,/cash:60,rv3:0,pg:\[\]/,'the default must not mark old saves as migrated');const source=h.slice(h.indexOf('function normMe('),h.indexOf('let base=fixBase(defBase())'));
+ const run=me=>{vm.runInNewContext(source+';normMe()',{me,afxFix:AFF,OLDW:{},WPN:{knife:{}},ARM:{},RAR:[{},{},{},{},{}],clamp:(n,a,b)=>Math.max(a,Math.min(b,n))});return me};
+ const m=run({rv3:0,sk:{},inv:[{id:'a',k:'w',b:'knife',r:3,u:0},{id:'b',k:'w',b:'knife',r:2,u:0,q:1,x:[['weg',5],['dmg',99]]}],pg:[null,{id:'z',k:'w',b:'gibtsnicht',r:1},{id:'y',k:'w',b:'knife',r:2,q:1}]});
+ assert.deepEqual([...m.inv.map(i=>i.r)],[4,2],'old gold stays gold, rolled items keep their grade');assert.equal(JSON.stringify(m.inv[1].x),'[["dmg",9]]');assert.deepEqual([...m.pg.map(i=>i.id)],['y']);assert.equal(m.rv3,2);
+ assert.match(h,/const M3G=new Set\(\[/);assert.match(h,/NET\.host&&m\.t==='m3'&&!M3G\.has\(m\.k\)\)return/,'guests cannot hand out district rewards');
+});
+
+test('Vereinfachen: zwei Kameras mit alter Einstellung, drei Wachen-Befehle, ein Name, ein Text für Tutorial und Hilfe',()=>{
+ const h=fs.readFileSync(require('node:path').join(__dirname,'../index.html'),'utf8');
+ const src=h.slice(h.indexOf('const camN=()=>'),h.indexOf(',camDst=()=>'));
+ const N=(opt,dev={})=>vm.runInNewContext(src+';camN()',{me:{opt},DEVOPT:dev});
+ assert.equal(N({}),0);assert.equal(N({camDist:100}),1);assert.equal(N({camDist:200}),0);assert.equal(N({camDist:100,cam:0}),0);assert.equal(N({},{cam:1}),1);
+ assert.match(h,/GCMD=\{p:'Patrouille',h:'Posten',f:'Folgen'\}/);
+ assert.ok(!h.includes("${p.dn?'✚ ':''}${esc(names[p.u]||p.u)}</span>"),'kein zweiter Name im HUD');
+ assert.equal(h.split('Schlachte ein Auto aus, gibt Metall').length,2,'Text nur einmal vorhanden');
+});
+
+/* Umzug auf Moabit 3.0: je Spielstand der neuere von altem Spiel und Beta */
+const mig=()=>vm.runInNewContext(h.slice(h.indexOf('function mig3(S){'),h.indexOf('try{window.__MIG3='))+';({mig3,mig3Done})',{JSON,Math,Date,Map,Set,Array,console:{warn(){}}});
+const store=(o,fail)=>{const m=new Map(Object.entries(o).map(([k,v])=>[k,typeof v==='string'?v:JSON.stringify(v)]));let w=0;return{m,getItem:k=>m.has(k)?m.get(k):null,setItem(k,v){if(fail&&++w===fail)throw Error('voll');m.set(k,String(v))},removeItem:k=>m.delete(k),key:i=>[...m.keys()][i]??null,get length(){return m.size}}};
+const sv=(n,t,w)=>({q:{id:n,mode:'solo',t,wave:w,lvl:w},base:{res:{wood:w},wave:w},me:{lvl:w,t}});
+const put=(o,p,l)=>{o[p+'za_slots']=l.map(x=>x.q);for(const x of l){o[p+'za_base_'+x.q.id]=x.base;o[p+'za_me_'+x.q.id]=x.me}return o};
+test('umzug 3.0: per slot the newer save wins, the other one is kept as a backup, old keys go only after loading',()=>{
+ const o={'za_name':'Alt','beta:za_name':'Neu','beta:__kopie':'x','za_devkey':'"live"','beta:za_devkey':'"beta"','beta:za_devopt':'{"q":1}'};put(o,'',[sv('a',100,3),sv('b',900,9),sv('nurlive',50,2)]);put(o,'beta:',[sv('a',500,6),sv('b',200,4),sv('nurbeta',600,7)]);
+ const S=store(o),x=mig(),J=k=>JSON.parse(S.getItem(k));assert.equal(x.mig3(S),1);assert.deepEqual(J('za_slots').map(q=>q.id).sort(),['a','b','nurbeta','nurlive']);assert.deepEqual(['a','b','nurlive','nurbeta'].map(i=>J('za_base_'+i).wave),[6,9,2,7]);assert.deepEqual(['a','b'].map(i=>J('za_me_'+i).lvl),[6,9]);
+ assert.deepEqual(J('za_live_backups_v1').map(v=>v.slot.id+v.base.wave).sort(),['a3','b4']);assert.equal(S.getItem('za_name'),'Alt','settings of the side played last');assert.equal(S.getItem('za_devopt'),'{"q":1}');assert.equal(J('za_devkey'),'live');
+ for(const i of ['a','b','nurbeta'])assert.ok(S.getItem('beta:za_base_'+i),'nothing removed yet');assert.equal(x.mig3(S),0,'runs once');
+ x.mig3Done(S,'a');assert.equal(S.getItem('beta:za_base_a'),null);assert.ok(S.getItem('beta:za_base_b'));assert.ok(S.getItem('beta:za_devopt'));x.mig3Done(S,'b');x.mig3Done(S,'nurbeta');assert.equal([...S.m.keys()].filter(k=>k.startsWith('beta:')).length,0);assert.equal(J('za_base_a').wave,6);
+});
+test('umzug 3.0: only old or only beta saves, very old saves, damaged saves and full storage lose nothing',()=>{
+ {const S=store(put({},'',[sv('a',1,3)]));assert.equal(mig().mig3(S),0);assert.equal(JSON.parse(S.getItem('za_base_a')).wave,3)}
+ {const S=store(put({},'beta:',[sv('a',1,3)]));assert.equal(mig().mig3(S),1);assert.equal(JSON.parse(S.getItem('za_base_a')).wave,3);assert.equal(JSON.parse(S.getItem('za_slots')).length,1)}
+ {const S=store(put({'za_base_solo':{res:{wood:5},wave:8},'za_me':{lvl:4}},'beta:',[sv('neu',9,3)]));mig().mig3(S);assert.deepEqual(JSON.parse(S.getItem('za_slots')).map(q=>q.id).sort(),['gsoloold','neu']);assert.equal(JSON.parse(S.getItem('za_base_gsoloold')).wave,8)}
+ {const o=put(put({},'',[sv('a',1,3)]),'beta:',[sv('a',9,6)]);o['beta:za_base_a']='{kaputt';const S=store(o);mig().mig3(S);assert.equal(JSON.parse(S.getItem('za_base_a')).wave,3,'a damaged save never wins')}
+ for(let f=1;f<=5;f++){const o=put(put({},'',[sv('a',1,3)]),'beta:',[sv('a',9,6)]),S=store(o,f),was=JSON.stringify([...S.m].sort());assert.equal(mig().mig3(S),-1);assert.equal(JSON.stringify([...S.m].sort()),was,'full storage at write '+f+' leaves everything as it was')}
 });

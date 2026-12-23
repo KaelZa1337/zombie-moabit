@@ -1,9 +1,13 @@
-# Zombie Moabit 2.0 – Roadmap
+# Zombie Moabit 3.0 – Roadmap
 Stand 16.12.2026. Reihenfolge als Richtschnur (Details in AGENTS.md: sichtbare Verbesserungen und Aufträge des Projektinhabers gehen vor); Detailvorschläge keine bereits implementierten Features. Siehe PROJECT_STATUS.md und TESTING.md.
-## Moabit 3.0 (Beta, 23.12.2026)
-- [x] Pakete 1–9 in `beta/` spielbar, siehe docs/BETA-NACHT.md.
-- [ ] Neue Fassaden für die Stadthäuser außerhalb der Base.
-- [ ] Test auf echten Handys, danach Entscheidung Beta → Live.
+## Moabit 3.0 ist das Hauptspiel (23.12.2026)
+- [x] Beta-Pakete 1–9 (docs/archiv/BETA-NACHT.md) sind das Hauptspiel, Spielstände ziehen beim ersten Start um.
+- [ ] Kamera 05: dreht beim Laufen leicht mit.
+- [ ] Neue Stadt: Fassaden, Boden, Straßenmöbel.
+- [ ] Dorf wirklich neu: Dorfplatz, Siedlungsstil, gedämpftes Licht.
+- [ ] Animationen der neuen Modelle, Rex-Laufzyklus.
+- [ ] HUD 07: Ressourcenblock, Welle neben der Minikarte.
+- [ ] Test auf echten Handys (FPS, Wärme).
 ## P0 Stabilisierung – in Arbeit
 - [x] Importierten Spielstand nach Reload starten. Absturz aus #47571662107 lokal reproduziert und behoben.
 - [x] Nativen Spielstand nach Offline-Reload starten und migrierten Altstand im Slotmenü wiederfinden.

@@ -249,7 +249,7 @@ test('houses keep their shape after the streets were widened, stand on paved gro
 });
 test('a night wave reaches the base: no zombie stays stuck behind dumpsters or obstacles',async({page})=>{
  test.setTimeout(330000);const errors=[];page.on('pageerror',e=>errors.push(e.message));
- await page.addInitScript(()=>{localStorage.setItem('za_help','1');localStorage.setItem('za_setup','1');localStorage.setItem('za_dbg','1')});
+ await page.addInitScript(()=>{window.__vtOff=1;localStorage.setItem('za_help','1');localStorage.setItem('za_setup','1');localStorage.setItem('za_dbg','1')});
  await page.goto('http://127.0.0.1:8765/',{waitUntil:'domcontentloaded'});
  await page.locator('#goSolo').click({timeout:120000});await page.locator('#slotP [data-s="new"]').click({timeout:30000});
  await page.waitForFunction(()=>document.body.classList.contains('ingame'),null,{timeout:60000});await page.waitForTimeout(1500);
@@ -276,7 +276,7 @@ test('a night wave reaches the base: no zombie stays stuck behind dumpsters or o
 });
 test('Herr S. only names houses whose main crate is still full; a full shelf does not count',async({page})=>{
  const errors=[];page.on('pageerror',e=>errors.push(e.message));
- await page.addInitScript(()=>{localStorage.setItem('za_help','1');localStorage.setItem('za_setup','1');localStorage.setItem('za_dbg','1')});
+ await page.addInitScript(()=>{window.__vtOff=1;localStorage.setItem('za_help','1');localStorage.setItem('za_setup','1');localStorage.setItem('za_dbg','1')});
  await page.goto('http://127.0.0.1:8765/',{waitUntil:'domcontentloaded'});
  await page.locator('#goSolo').click({timeout:120000});await page.locator('#slotP [data-s="new"]').click({timeout:30000});
  await page.waitForFunction(()=>document.body.classList.contains('ingame'),null,{timeout:60000});await page.waitForTimeout(1000);
@@ -299,7 +299,7 @@ test('Herr S. only names houses whose main crate is still full; a full shelf doe
 async function phoneGame(browser,viewport,pc){
  const context=await browser.newContext(pc?{viewport}:{viewport,isMobile:true,hasTouch:true,deviceScaleFactor:1});await context.route(STATRX,r=>r.abort());
  const page=await context.newPage(),errors=[];page.on('pageerror',e=>errors.push(e.message));
- await page.addInitScript(()=>{localStorage.setItem('za_help','1');localStorage.setItem('za_setup','1');localStorage.setItem('za_dbg','1')});if(pc)/* HUD und Bedienung, nicht Grafik: niedrige Stufe, damit die Spielzeit ohne Grafikkarte vorankommt */await page.addInitScript(()=>{if(!localStorage.getItem('za_devopt'))localStorage.setItem('za_devopt','{"q":0}')});
+ await page.addInitScript(()=>{window.__vtOff=1;localStorage.setItem('za_help','1');localStorage.setItem('za_setup','1');localStorage.setItem('za_dbg','1')});if(pc)/* HUD und Bedienung, nicht Grafik: niedrige Stufe, damit die Spielzeit ohne Grafikkarte vorankommt */await page.addInitScript(()=>{if(!localStorage.getItem('za_devopt'))localStorage.setItem('za_devopt','{"q":0}')});
  await page.goto('http://127.0.0.1:8765/',{waitUntil:'domcontentloaded'});
  await page.locator('#goSolo').click({timeout:120000});await page.locator('#slotP [data-s="new"]').click({timeout:30000});
  await page.waitForFunction(()=>document.body.classList.contains('ingame'),null,{timeout:60000});await page.waitForTimeout(2500);
@@ -388,7 +388,7 @@ test('camera PC: WASD follows the screen, mouse aims without turning the view, r
  await page.mouse.move(500,300);await page.mouse.down({button:'right'});await page.mouse.move(800,200,{steps:10});await page.waitForTimeout(150);await page.mouse.up({button:'right'});const yaw=()=>page.evaluate(()=>__zdbg().camS.yaw+Math.PI/2);await page.waitForTimeout(300);const y1=await yaw();expect(y1).toBeGreaterThan(1.3);expect(y1).toBeLessThan(1.7);
  for(const [k,x,y] of [['w',0,-1],['d',1,0],['s',0,1],['a',-1,0]]){const c=Math.cos(y1),s=Math.sin(y1),X=x*c-y*s,Y=x*s+y*c,p=await at();await page.keyboard.down(k);await expect.poll(async()=>{const q=await at();return (q[0]-p[0])*X+(q[1]-p[1])*Y}).toBeGreaterThan(20);await page.keyboard.up(k)}expect(Math.abs(await yaw()-y1)).toBeLessThan(.001);
  await page.mouse.click(500,300,{button:'middle'});await expect.poll(async()=>Math.abs(await yaw())).toBeLessThan(.0001);await page.keyboard.down('e');await expect.poll(yaw).toBeGreaterThan(.4);await page.keyboard.up('e');await page.waitForTimeout(600);const y2=await yaw();await page.keyboard.down('q');await expect.poll(yaw).toBeLessThan(y2-.4);await page.keyboard.up('q');await expect.poll(()=>page.evaluate(()=>__zdbg().camS.v)).toBe(0);await page.keyboard.press('Home');await expect.poll(async()=>Math.abs(await yaw())).toBeLessThan(.0001);await page.waitForTimeout(200);
- const d0=await page.evaluate(()=>__zdbg().camS.dist);await page.mouse.wheel(0,400);await expect.poll(()=>page.evaluate(()=>__zdbg().camS.dist)).toBeGreaterThan(d0);await page.waitForTimeout(300);expect(await look()).toEqual(l0);
+ await page.mouse.wheel(0,-400);await expect.poll(()=>page.evaluate(()=>__zdbg().camS.dist)).toBeLessThan(110);const d0=await page.evaluate(()=>__zdbg().camS.dist);await page.mouse.wheel(0,400);await expect.poll(()=>page.evaluate(()=>__zdbg().camS.dist)).toBeGreaterThan(d0);await page.waitForTimeout(300);expect(await look()).toEqual(l0);
  expect(g.errors).toEqual([]);await g.context.close();
 });
 test('hud 06: no overlap on three phones, an upright tablet and three desktop sizes with goal, team, message, alarm stage 3, hit arc, sprint, looting and night',async({browser},info)=>{
@@ -526,6 +526,23 @@ for(const [dev,vp,pc] of [['phone',{width:390,height:844}],['PC',{width:1366,hei
  await page.evaluate(()=>{const d=__zdbg();window.__hp=setInterval(()=>{d.P.hp=d.S().maxHp*.15},5)});await expect.poll(()=>page.evaluate(()=>__zdbg().SND2.hb>1)).toBe(true);await page.evaluate(()=>{const d=__zdbg();clearInterval(__hp);d.P.hp=d.S().maxHp});
  expect(await page.evaluate(()=>{const d=__zdbg(),s=d.SND2,a=s.ear;d.boomEar(d.P.x+60,d.P.y);const b=s.ear;d.boomEar(d.P.x+600,d.P.y);return[b-a,s.ear-b]})).toEqual([1,0]);
  expect(await page.evaluate(async()=>{const d=__zdbg(),b=d.world().blds.find(b=>b.ent&&d.sndIn(b.cx,b.cy));await new Promise(r=>setTimeout(r,300));d.shotSnd(b.cx,b.cy);const i=d.SND2.env;await new Promise(r=>setTimeout(r,300));d.shotSnd(d.P.x,d.P.y);return[!!i,d.SND2.env]})).toEqual([true,'']);
+ expect(g.errors).toEqual([]);await g.context.close();
+});
+test('zombies 08: crowds knock each other over, nobody sticks behind a shop window or a locked door, retreat into houses at dawn and out again at night',async({browser})=>{
+ test.setTimeout(240000);const g=await phoneGame(browser,{width:390,height:844}),{page}=g;await clean(page);
+ await page.evaluate(()=>{const d=__zdbg();d.me.opt={...(d.me.opt||{}),aatk:0,aatk2:0};d.dbgSet('hrdT',1e9);window.only=(...L)=>{for(const z of __zdbg().zs)if(!L.includes(z))z.dead=1;d.P.hp=1e6;d.P.grabCd=1e9}});
+ /* Schaufenster: Zombie steht drinnen an der türfernen Wand, Spieler davor auf der Straße; er muss in jedem Haus durch die Tür hinausfinden */
+ const win=await page.evaluate(()=>{const d=__zdbg(),out=[];for(let rep=0;rep<5;rep++)for(const b of d.world().blds){if(!b.ent||!b.door||!b.dn||b.room||b.inn||d.isLocked(b)||Math.max(Math.abs(b.cx-d.BX),Math.abs(b.cy-d.BY))<d.BHM+200)continue;let q=null;for(let k=0;k<24&&!q;k++){const a=k*.262,c=Math.cos(a),s=Math.sin(a);if(c*b.dn[0]+s*b.dn[1]>.2)continue;let r=0;while(r<300&&d.inPoly(b.cx+c*r,b.cy+s*r,b.p))r+=2;const i=[b.cx+c*(r-16),b.cy+s*(r-16)],o=[b.cx+c*(r+30),b.cy+s*(r+30)];if(d.freeC(i[0],i[1],8)&&d.freeC(o[0],o[1],14)&&d.findPath(i[0],i[1],o[0],o[1]))q={i,o}}if(!q)continue;
+   only();d.P.x=q.o[0];d.P.y=q.o[1];d.P.vx=d.P.vy=0;d.tick(.1);const z=d.mkZ('walker',q.i[0],q.i[1],1,false);z.rise=1;z.sp=110;z.hp=z.max=1e6;__zdbg().zs.push(z);out.push([b.id,+d.tick(25,()=>{only(z);d.P.x=q.o[0];d.P.y=q.o[1];z.aggro=Math.max(z.aggro||0,5);return !d.inPoly(z.x,z.y,b.p)}).toFixed(1)]);z.dead=1}return out});
+ expect(win.length).toBeGreaterThan(9);for(const w of win)expect(w[1],JSON.stringify(win)).toBeGreaterThanOrEqual(0);
+ /* Gedränge */
+ const jam=await page.evaluate(()=>{const d=__zdbg();let o=null;for(let y=200;y<d.MAP.H-200&&!o;y+=40)for(let x=300;x<d.MAP.W-300&&!o;x+=40)if(Math.max(Math.abs(x-d.BX),Math.abs(y-d.BY))>d.BHM+250&&Array.from({length:9},(_,i)=>i).every(i=>[-30,0,30].every(v=>d.freeC(x-i*30,y+v,14))))o=[x,y];only();d.tick(.1);d.P.x=o[0];d.P.y=o[1];const L=[],n0=d.Z8.jam;window.__zJam=1;window.__zFall=0;for(let i=0;i<10;i++){const z=d.mkZ('walker',o[0]-110-(i>>1)*20,o[1]+(i%2?11:-11),1,false);z.rise=1;z.aggro=7;z.hu=1;z.hd=z.dir=0;z.dmg=0;z.hp=z.max=1e6;__zdbg().zs.push(z);L.push(z)}let mx=0;const hold=()=>{only(...L);d.P.x=o[0];d.P.y=o[1]};d.tick(5,()=>{hold();mx=Math.max(mx,L.filter(z=>z.fall>0).length)});const n=d.Z8.jam-n0;window.__zJam=0;const up=d.tick(6,()=>{hold();return L.every(z=>!(z.fall>0))});delete window.__zJam;delete window.__zFall;for(const z of L)z.dead=1;return{jam:n,mx,up}});
+ expect(jam.jam).toBeGreaterThan(1);expect(jam.mx).toBeLessThan(6);expect(jam.up).toBeGreaterThanOrEqual(0);
+ /* Morgens hinein, nachts hinaus */
+ const day=await page.evaluate(()=>{const d=__zdbg(),W=d.world(),b=W.blds.find(b=>b.ent&&b.door&&b.dn&&!b.room&&!d.isLocked(b)&&Math.max(Math.abs(b.cx-d.BX),Math.abs(b.cy-d.BY))>d.BHM+300&&d.freeC(b.door[0]+b.dn[0]*70,b.door[1]+b.dn[1]*70,20));let P0=null;for(let r=420;r<700&&!P0;r+=20)for(let k=0;k<24&&!P0;k++){const x=b.cx+Math.cos(k*.262)*r,y=b.cy+Math.sin(k*.262)*r;if(d.freeC(x,y,14)&&!d.inBase(x,y))P0=[x,y]}only();d.tick(.1);const L=[],hold=()=>{only(...L);d.P.x=P0[0];d.P.y=P0[1]};hold();for(let i=0;i<3;i++){const z=d.mkZ('walker',b.door[0]+b.dn[0]*70+(i-1)*14,b.door[1]+b.dn[1]*70,1,false);z.rise=1;z.sp=90;z.hp=z.max=1e6;__zdbg().zs.push(z);L.push(z)}
+  d.dawnStart(777);const inn=d.tick(60,()=>{hold();return L.every(z=>z.home&&d.inPoly(z.x,z.y,W.blds.find(b=>b.id===z.home).p))}),stay=d.tick(20,hold)<0&&L.every(z=>z.home);
+  d.op(B=>{B.traps=[]});d.tick(75,hold);d.dbgSet('toSpawn',5);d.dbgSet('phase','night');const out=d.tick(90,()=>{hold();return L.every(z=>!z.home&&!W.blds.some(b=>b.ent&&d.inPoly(z.x,z.y,b.p)))});return{inn,stay,out,st:L.map(z=>[z.x|0,z.y|0,z.home,z.rtH,!!z.rt])}});
+ expect(day.inn,JSON.stringify(day)).toBeGreaterThanOrEqual(0);expect(day.stay).toBe(true);expect(day.out,JSON.stringify(day)).toBeGreaterThanOrEqual(0);
  expect(g.errors).toEqual([]);await g.context.close();
 });
 test('interiors: bank, hardware store and mall storage can be entered; the vault needs a crowbar',async({browser})=>{
@@ -709,8 +726,101 @@ test('leistung 01: a phone starts on Mittel without the costly effects, Kino-Loo
  await page.goto('http://127.0.0.1:8765/',{waitUntil:'domcontentloaded'});await page.locator('#goSolo').click({timeout:60000});await page.locator('#slotP [data-s="new"]').click();await page.waitForFunction(()=>document.body.classList.contains('ingame'),null,{timeout:60000});await page.waitForTimeout(2500);if(await page.locator('#stOk').isVisible())await page.locator('#stOk').click();
  const g=()=>page.evaluate(()=>{const d=__zdbg(),s=d.W3;return{lv:d.G9L(),px:d.PX9(),map:s.shQ&&s.shQ.m,bump:!!s.facM.bumpMap,chain:!!d.Q9}});
  await expect.poll(g,{timeout:30000}).toEqual({lv:0,px:0,map:1024,bump:false,chain:false});
- await page.evaluate(()=>{__zdbg().me.opt={...(__zdbg().me.opt||{}),film:1}});await expect.poll(g,{timeout:60000}).toMatchObject({lv:1,px:1,map:2048,bump:true,chain:true});
+ await page.evaluate(()=>{__zdbg().me.opt={...(__zdbg().me.opt||{}),q:1,film:1}});await expect.poll(g,{timeout:60000}).toMatchObject({lv:1,px:1,map:2048,bump:true,chain:true});
  await page.evaluate(()=>__zdbg().g9Down());await expect.poll(g).toMatchObject({lv:1,px:0});await page.evaluate(()=>{__zdbg().me.opt.film=0});
  await page.locator('#bBag').tap();await page.locator('[data-a="dog5"]').tap();await expect(page.locator('#dogP.on #dogN')).toBeVisible();await page.locator('#dogOk').tap();
  expect(errors).toEqual([]);await context.close();
 });
+test('handel 01: trade window, room code and host approval fit phone upright and desktop without overlap',async({browser},info)=>{
+ test.setTimeout(480000);for(const [n,v,pc] of [['handy',{width:390,height:844}],['klein',{width:360,height:640}],['desktop',{width:1366,height:768},true]]){const g=await phoneGame(browser,v,pc),{page}=g;await clean(page);page.setDefaultTimeout(25000);
+ await page.evaluate(()=>{const d=__zdbg();d.dbgSet('hrdT',1e9);setInterval(()=>{for(const z of d.zs)z.dead=1;d.P.hp=100},40);window.__out=[];const N=d.NET;Object.assign(N,{on:true,host:true,code:'KIEZX',me:'h1',conns:[{peer:'g1',open:true,last:Date.now(),send:m=>__out.push(JSON.parse(JSON.stringify(m)))}]});d.dbgSet('mode','multi');setInterval(()=>{for(const c of N.conns)c.last=Date.now();const p=d.peers.get('g1')||{};d.peers.set('g1',Object.assign(p,{x:d.P.x+30,y:d.P.y,tx:d.P.x+30,ty:d.P.y,u:'Kalle',c:'#7fb4ff',hp:1,l:3,seen:Date.now()}))},100);
+  d.P.delT=1e9;/* in der Base nicht sofort ins Lager legen */d.me.cash=850;d.me.bag.wood=35;d.me.bag.metal=12;d.me.inv=d.me.inv.filter(i=>Object.values(d.me.eq).includes(i.id));for(const [i,k,b] of [[1,'w','ak47'],[2,'w','shotgun'],[3,'a','vest2'],[4,'a','helm1'],[5,'w','mp5']].filter(q=>(q[1]==='w'?d.WPN:d.ARM)[q[2]]))d.me.inv.push({id:'q'+i,k,b,r:i%4,u:i})});
+ await page.locator('[data-br="ok"]').click();await page.evaluate(()=>__zdbg().openPop('gift:g1'));await page.locator('#pop [data-a="trq:g1"]').click();const id=await page.evaluate(()=>[...__zdbg().TR.s.keys()][0]);expect(await page.locator('#pop').textContent()).toContain('Warte, bis Kalle zustimmt');
+ await page.evaluate(id=>{const d=__zdbg();d.trHost({t:'tra',id},'g1');d.trHost({t:'tro',id,o:{c:60,r:{metal:20},i:[{id:'z9',k:'a',b:'vest2',r:3,u:4}]}},'g1')},id);
+ await page.locator('#pop [data-a="tr:c:100"]').click();await page.locator('#pop [data-a="tr:i:q1"]').click();await page.locator('#pop [data-a="tr:r:wood"]').click();
+ const box=()=>page.evaluate(()=>{const p=document.querySelector('#pop'),r=p.getBoundingClientRect(),vis=[...p.querySelectorAll('.trC,.trK,.ph,.trF')].map(e=>e.getBoundingClientRect()),b=[...p.querySelectorAll('button')].map(e=>[e.getBoundingClientRect(),e]),bad=[];
+  if(r.left<0||r.right>innerWidth+.5||r.top<0||r.bottom>innerHeight+.5)bad.push('Fenster');if(p.scrollWidth>p.clientWidth+1)bad.push('breiter');for(const [q,e] of b){if(q.height<43)bad.push('klein '+e.textContent);if(e.scrollWidth>e.clientWidth+2)bad.push('Text '+e.textContent)}
+  for(let i=0;i<b.length;i++)for(let j=i+1;j<b.length;j++){if(b[i][1].closest('.trF')||b[j][1].closest('.trF'))continue;const A=b[i][0],B=b[j][0];if(Math.min(A.right,B.right)-Math.max(A.left,B.left)>1&&Math.min(A.bottom,B.bottom)-Math.max(A.top,B.top)>1)bad.push('Knöpfe')}const f=p.querySelector('.trF').getBoundingClientRect();if(f.bottom>innerHeight+.5)bad.push('Leiste');return bad});
+ expect(await box()).toEqual([]);await page.waitForTimeout(500);await info.attach('handel-'+n,{path:await(async()=>{const f=info.outputPath('handel-'+n+'.png');await page.screenshot({path:f});return f})()});
+ await page.locator('#pop [data-a="tr:ok"]').click();expect(await page.evaluate(()=>__zdbg().me.cash)).toBe(750);expect(await box()).toEqual([]);const rev=await page.evaluate(id=>__zdbg().TR.s.get(id).rev,id);
+ await page.evaluate(([id,rev])=>{const d=__zdbg();d.trHost({t:'trk',id,rev,o:{c:60,r:{metal:20},i:[{id:'z9',k:'a',b:'vest2',r:3,u:4}]}},'g1')},[id,rev]);await expect.poll(()=>page.evaluate(()=>{const d=__zdbg();return[d.me.cash,d.me.bag.wood,d.me.bag.metal,d.me.inv.some(i=>i.id==='q1'),d.me.inv.some(i=>i.id==='z9')]})).toEqual([810,25,32,false,true]);await expect(page.locator('#pop')).toBeHidden();
+ /* Raumcode und Freigabe */await page.evaluate(()=>{const d=__zdbg();document.querySelector('[data-br="ok"]')?.click();d.openSheet('opt')});await expect(page.locator('.roomC .code')).toHaveText('KIEZX');/* Fenster gleitet erst herein */await expect.poll(()=>page.evaluate(()=>{const c=document.querySelector('.roomC .code');return [parseFloat(getComputedStyle(c).fontSize)>=28,c.closest('.card').getBoundingClientRect().right<=innerWidth]})).toEqual([true,true]);await page.locator('.roomC [data-copy]').click();await expect(page.locator('.roomC [data-copy]')).not.toHaveText('Kopieren');await info.attach('raum-'+n,{path:await(async()=>{const f=info.outputPath('raum-'+n+'.png');await page.screenshot({path:f});return f})()});
+ await page.locator('[data-a="jask:1"]').click();expect(await page.evaluate(()=>__zdbg().joinGate('neu',{t:'hi',u:'Emre',k:'abcdefghi'}))).toBe(null);await expect(page.locator('#askB')).toContainText('Emre möchte beitreten');const a=await page.evaluate(()=>{const r=document.querySelector('#askB').getBoundingClientRect();return r.left>=0&&r.right<=innerWidth&&r.bottom<innerHeight});expect(a).toBe(true);await page.locator('#askB .btn').first().click();expect(await page.evaluate(()=>__zdbg().NET.conns.map(c=>c.peer))).toEqual(['g1','neu']);await expect(page.locator('#askB > div')).toHaveCount(0);
+ expect(g.errors).toEqual([]);await g.context.close()}
+});
+/* ================= Moabit 3.0 ================= */
+test('kreislauf 01: loot lies on the ground with a beam, better gear lights the bag dot, coming home shows the tour result',async({browser})=>{
+ test.setTimeout(240000);for(const v of [{width:390,height:844},{width:1366,height:768}]){const g=await phoneGame(browser,v),{page}=g;await clean(page);
+ const r=await page.evaluate(()=>{const d=__zdbg(),kz=()=>{for(const z of __zdbg().zs)z.dead=1;d.P.hp=1e6};d.me.opt={...(d.me.opt||{}),aatk:0};d.dbgSet('hrdT',1e9);let o=null;for(let y=200;y<d.MAP.H-200&&!o;y+=40)for(let x=300;x<d.MAP.W-300&&!o;x+=40)if(Math.max(Math.abs(x-d.BX),Math.abs(y-d.BY))>d.BHM+350&&[...Array(8).keys()].every(i=>[-70,0,70].every(w=>d.freeC(x-120+i*30,y+w,12))))o=[x,y];d.P.x=o[0];d.P.y=o[1];d.tick(3,kz);const on=d.TOUR.on,n0=d.me.inv.length,k0=d.me.kills;/* zufällige Funde von vorher wegräumen */d.GDR.length=0;d.me.pg.length=0;d.gearDrop(d.newIt('a','helm1',4),o[0]+130,o[1]);const pg=d.me.pg.length,g=d.GDR[0];d.tick(1.2,kz);const lie=d.GDR.length===1&&d.me.inv.length===n0;d.rend3&&0;d.P.x=g.gx;d.P.y=g.gy;d.tick(1.5,kz);const got=d.me.inv.length-n0,left=d.me.pg.length;d.tick(20,kz);d.TOUR.far=999;d.me.kills=k0+9;d.P.x=d.BX;d.P.y=d.BY+75;d.tick(3,kz);return{on,pg,lie,got,left,tour:d.me.tour,show:d.TOUR.show,t:document.querySelector('#tour3').innerText}});
+ expect(r).toMatchObject({on:1,pg:1,lie:true,got:1,left:0,tour:1,show:1});expect(r.t).toContain('Heil zurück');expect(r.t).toContain('Helm');
+ const box=await page.locator('#tour3 .c').boundingBox();expect(box.x).toBeGreaterThanOrEqual(0);expect(box.x+box.width).toBeLessThanOrEqual(v.width);expect(box.y+box.height).toBeLessThanOrEqual(v.height);
+ await page.evaluate(()=>document.querySelector('#tour3 .btn').click());await expect(page.locator('#tour3')).toBeHidden();await expect.poll(()=>page.evaluate(()=>getComputedStyle(document.querySelector('#bBag .up5')).display)).toBe('block');
+ expect(g.errors).toEqual([]);await g.context.close()}
+});
+test('viertel 01: boss guards the mast, generator frees the district, lamps go on, fewer zombies, market opens, portrait map lists all eight',async({browser})=>{
+ test.setTimeout(240000);const g=await phoneGame(browser,{width:390,height:844}),{page}=g;await clean(page);await page.evaluate(()=>{window.__vtOff=0});
+ const r=await page.evaluate(()=>{const d=__zdbg(),out={};d.me.opt={...(d.me.opt||{}),aatk:0};d.dbgSet('hrdT',1e9);d.me.tut=99;out.sites=d.VT.map(v=>{const q=d.vtSite(v);return !!q&&!q.bad&&d.freeC(q.x,q.y,20)&&d.vtAt(q.x,q.y)===v&&(!!d.findPath(d.BX,d.BY+90,q.x,q.y+34)||d.VT.some(w=>{const o=d.vtSite(w);return w!==v&&Math.hypot(o.x-q.x,o.y-q.y)<2000&&!!d.findPath(o.x,o.y,q.x,q.y)}))});
+  const v=d.VT[1],q=d.vtSite(v),hold=()=>{d.P.hp=1e6;d.P.grabCd=1e9;d.P.x=q.x+16;d.P.y=q.y+34};hold();d.tick(1.2,hold);const z=__zdbg().zs.find(z=>z.vt==='v2');out.boss=!!z&&z.type==='boss';out.lock=d.vtNear();d.hurtZ(z,1e9,true,1,0);d.tick(.7,()=>{hold();for(const z of __zdbg().zs)z.dead=1});out.b=d.base.vt.v2;const n=d.base.surv.length,c=d.me.cash;const a=d.vtNear();out.lab=a.lab;d.vtDo(a.o);out.f=d.vtFree(v);out.surv=d.base.surv.length-n;out.cash=d.me.cash-c;d.tick(.7,()=>{hold();for(const z of __zdbg().zs)z.dead=1});out.shop=d.vtNear().lab;d.vtDo(d.vtNear().o);return out});
+ expect(r.sites).toEqual(Array(8).fill(true));expect(r).toMatchObject({boss:true,lock:{k:'info'},b:{b:1,r:0},f:true,cash:200});expect(r.lab).toContain('Birkenkiez befreien');expect(r.shop).toContain('Markt Birkenkiez');await expect(page.locator('#pop')).toContainText('Markt Birkenkiez');
+ await page.evaluate(()=>{const d=__zdbg();setInterval(()=>{for(const z of __zdbg().zs)z.dead=1;d.P.hp=1e6},40);d.closeAll();d.bigMapOpen()});await expect(page.locator('#vtl [data-vt]')).toHaveCount(8);await expect(page.locator('#vtl .on')).toHaveCount(1);const w=await page.evaluate(()=>{const b=[...document.querySelectorAll('#vtl [data-vt],#bmc,#bmx')].map(e=>e.getBoundingClientRect());return b.every(r=>r.left>=0&&r.right<=innerWidth+.5&&r.width>0)});expect(w).toBe(true);
+ await page.locator('#vtl [data-vt="v3"]').click();expect(await page.evaluate(()=>{const d=__zdbg(),q=d.vtSite(d.VT[2]);return Math.hypot(d.me.wp[0]-q.x,d.me.wp[1]-q.y)<2})).toBe(true);
+ await expect.poll(()=>page.evaluate(()=>{const d=__zdbg();const L=d.lamps.filter(l=>d.vtAt(l.x,l.y).id==='v2');return L.length>0&&L.every(l=>l.on)}),{timeout:60000}).toBe(true);
+ expect(g.errors).toEqual([]);await g.context.close();
+});
+test('dorf 01: every building shows three clearly different stages, plots are marked and the offline window pays out once',async({browser})=>{
+ test.setTimeout(240000);const g=await phoneGame(browser,{width:390,height:844}),{page}=g;await clean(page);
+ const r=await page.evaluate(()=>{const d=__zdbg(),out={};d.me.tut=99;const tri=()=>{let n=0;d.W3.baseG.traverse(o=>{if(o.isMesh)n+=o.geometry.attributes.position.count/3});return Math.round(n)};out.t=[1,2,4].map(l=>{for(const k in d.base.b)if(k!=='wall')d.base.b[k]=l;d.rebuildBase();return tri()});
+  const J=['store','green','workshop','hq'];d.op(B=>{B.surv=J.map((j,i)=>({n:'T'+i,j}));B.res.wood=0;B.off=d.offCalc(B,300)});out.w=d.base.off.wood;d.offShow();return out});
+ expect(new Set(r.t).size).toBe(3);expect(Math.max(...r.t)).toBeLessThan(90000);expect(r.w).toBeGreaterThan(50);await expect(page.locator('#off3.on')).toBeVisible();await expect(page.locator('#off3')).toContainText('5 h');const b=await page.locator('#off3 .c').boundingBox();expect(b.x).toBeGreaterThanOrEqual(0);expect(b.x+b.width).toBeLessThanOrEqual(390);
+ await page.locator('#off3 [data-off]').click();await expect(page.locator('#off3.on')).toHaveCount(0);expect(await page.evaluate(w=>{const d=__zdbg(),a=d.base.res.wood;d.offTake();return[a===w,d.base.res.wood===a,d.base.off===null]},r.w)).toEqual([true,true,true]);
+ expect(g.errors).toEqual([]);await g.context.close();
+});
+test('modelle 01: skinned figures for player, zombies, residents and Rex, neon shops and courtyards, everything is released again',async({browser})=>{
+ test.setTimeout(240000);const g=await phoneGame(browser,{width:390,height:844}),{page}=g;await clean(page);await page.waitForFunction(()=>window.RIG3&&RIG3.ready,null,{timeout:60000});
+ const r=await page.evaluate(()=>{const d=__zdbg(),out={};d.me.tut=99;d.dbgSet('hrdT',1e9);d.op(B=>{B.surv=['Kalle','Lena'].map(n=>({n,j:'free'}))});const T=['walker','runner','brute','screamer','cop'];T.forEach((t,i)=>{const z=d.mkZ(t,d.P.x-60+i*28,d.P.y-60,1,false);z.rise=1;z.sp=0;z.my=1;d.zs.push(z)});d.tick(.5,()=>{d.P.hp=1e6});return T.length});
+ expect(r).toBe(5);await expect.poll(()=>page.evaluate(()=>{const S=__zdbg().st(),k={};for(const [n,f] of S.figs)if(f.userData.r3)k[f.userData.r3.kind]=1;return Object.keys(k).sort().join()}),{timeout:40000}).toContain('zbrute');
+ const k=await page.evaluate(()=>{const S=__zdbg().st(),k=new Set();let nan=0;for(const [n,f] of S.figs){if(f.userData.r3)k.add(f.userData.r3.kind);f.traverse(o=>{if(o.matrixWorld.elements.some(v=>!isFinite(v)))nan++})}return{k:[...k],nan,neo:S.neo.length,yard:S.yard3.length}});for(const q of ['mann','zwalk','zrun','zbrute','rex'])expect(k.k).toContain(q);expect(k.nan).toBe(0);expect(k.neo).toBeGreaterThan(30);expect(k.yard).toBeGreaterThan(15);
+ await page.evaluate(()=>{const d=__zdbg();for(const z of d.zs)z.dead=1});await page.waitForTimeout(500);expect(g.errors).toEqual([]);await g.context.close();
+});
+test('langfristig 01: daily streak pays once per day and restarts after a gap, week boss, collection book, titles and base talents',async({browser})=>{
+ test.setTimeout(240000);const g=await phoneGame(browser,{width:390,height:844}),{page}=g;await clean(page);await page.evaluate(()=>{window.__vtOff=0});
+ const r=await page.evaluate(()=>{const d=__zdbg(),o={};d.me.tut=99;d.me.lvl=5;d.dbgSet('hrdT',1e9);const day=d.dayNo(),gold=()=>d.me.inv.filter(i=>i.r===4).length,g0=gold();d.me.d5={l:day-1,n:6};d.day5Take();o.g=gold()-g0;o.n=d.me.d5.n;const c=d.me.cash;d.day5Take();o.once=d.me.cash===c;d.me.d5={l:day-3,n:4};d.day5Take();o.gap=d.me.d5.n;d.me.d5={l:day-1,n:7};d.day5Take();o.wrap=d.me.d5.n;
+  const k0=d.cost?d.cost('store',2).wood:0;d.me.sk.bau=5;o.bau=d.cost?d.cost('store',2).wood<k0:true;for(const k in d.BKC[2][2]())d.bookPut('f',k);d.openSheet('goal');document.querySelector('#bk3').open=true;return o});
+ expect(r).toEqual({g:1,n:7,once:true,gap:1,wrap:1,bau:true});await page.locator('[data-bk="f"]').click();await expect(page.locator('#bk3')).toContainText('Belohnung abgeholt');await page.locator('[data-ttl="10"]').click();expect(await page.evaluate(()=>[__zdbg().me.ttl,__zdbg().me.bk.c.f])).toEqual([10,1]);await page.waitForTimeout(1300);expect(await page.evaluate(()=>+getComputedStyle(document.querySelector('#goldV')).opacity)).toBeLessThan(.05);
+ const w=await page.evaluate(()=>{const d=__zdbg();d.closeAll();d.op(B=>{B.wave=4});const q=d.wbSite(),h=()=>{d.P.hp=1e6;d.P.x=q.x+10;d.P.y=q.y+110;for(const z of __zdbg().zs)if(!z.wbk)z.dead=1};h();d.tick(1.2,h);const z=__zdbg().zs.find(z=>z.wbk);if(!z)return'kein Boss';const c=d.me.cash;d.hurtZ(z,1e9,true,1,0);const a=[d.base.wb.b,d.me.cash-c>=400,d.me.d5.wn];d.tick(1.2,h);return[...a,__zdbg().zs.some(z=>z.wbk&&!z.dead)]});expect(w).toEqual([1,true,1,false]);
+ expect(g.errors).toEqual([]);await g.context.close();
+});
+test('spielgefuehl 01: intro plays and can be skipped, kill streak, slow motion only in solo, music follows the danger, tutorial leads into the loop',async({browser})=>{
+ test.setTimeout(240000);const g=await phoneGame(browser,{width:390,height:844}),{page}=g;await clean(page);await page.evaluate(()=>{window.__vtOff=0});
+ await page.evaluate(()=>{const d=__zdbg();d.me.tut=99;d.dbgSet('hrdT',1e9);d.intro3()});await expect(page.locator('#intro3')).toBeVisible();await page.locator('#intro3 button').click();await expect(page.locator('#intro3')).toBeHidden();
+ await page.evaluate(()=>{const d=__zdbg();d.intro3();d.INTRO3.t=9.8});await expect(page.locator('#intro3')).toBeHidden({timeout:15000});
+ const r=await page.evaluate(()=>{const d=__zdbg(),o={};d.closeAll();const q=d.vtSite(d.VT[0]);d.P.x=q.x+300;d.P.y=q.y;d.P.hp=1e6;for(const z of d.zs)z.dead=1;o.calm=d.mus3L();d.P.ksN=0;for(let i=0;i<4;i++){const z=d.mkZ('walker',d.P.x+60+i*4,d.P.y,1,false);z.rise=1;d.zs.push(z)}o.fight=d.mus3L();for(const z of [...__zdbg().zs])if(!z.dead)d.hurtZ(z,999,true,1,0);o.ks=d.P.ksN;o.txt=document.querySelector('#ks3 i').textContent;const b=d.mkZ('boss',d.P.x+80,d.P.y,3,false);b.rise=1;d.zs.push(b);o.boss=d.mus3L();d.hurtZ(b,1e9,true,1,0);o.slow=d.SLOW3.t>1;return o});
+ expect(r).toEqual({calm:0,fight:2,ks:4,txt:'4er-Serie!',boss:3,slow:true});
+ const u=await page.evaluate(()=>{const d=__zdbg();d.closeAll();d.P.x=d.BX;d.P.y=d.BY+120;const n=d.me.inv.length;d.me.tut=5;d.me.tutS=0;d.me.st.kill=3;d.tutCheck();const s=d.me.tut;d.tick(3,()=>{d.P.hp=1e6});return[s,d.me.inv.length-n]});expect(u).toEqual([6,1]);
+ expect(g.errors).toEqual([]);await g.context.close();
+});
+
+test('mehrspieler 03: room code in the start menu and invite link lead into the lobby with the code filled in, nothing overlaps',async({browser})=>{
+ test.setTimeout(180000);
+ for(const [vp,hash] of [[{width:360,height:640},''],[{width:1366,height:768},'#raum=abcd12']]){
+  const c=await browser.newContext({viewport:vp}),page=await c.newPage();await page.route(/supabase\.co|stat\.fake|hivemq|emqx|mosquitto/,r=>r.abort());
+  await page.goto('http://127.0.0.1:8765/'+hash);await page.waitForFunction(()=>document.querySelector('#join3'));
+  if(!hash){await page.evaluate(()=>{for(const b of document.querySelectorAll('button'))if(b.textContent.trim()==='✕'&&b.offsetParent)b.click()});
+   const r=await page.evaluate(()=>{const q=s=>document.querySelector(s).getBoundingClientRect(),a=q('#join3'),L=['#goSolo','#goMulti','#goHelp','#goRm'].map(q);return{in:a.left>=0&&a.right<=innerWidth&&a.height<70,over:L.some(b=>a.left<b.right&&b.left<a.right&&a.top<b.bottom&&b.top<a.bottom)}});expect(r).toEqual({in:true,over:false});
+   await page.evaluate(()=>{document.querySelector('#jc3').value='abcd12';document.querySelector('#join3').requestSubmit()})}
+  await expect.poll(()=>page.evaluate(()=>[(document.querySelector('#netCode')||{}).value,getComputedStyle(document.querySelector('#lobby')).display!=='none',location.hash].join('|')),{timeout:60000}).toBe('ABCD12|true|');
+  await c.close()}
+});
+// Umzug auf Moabit 3.0: echte Stände aus dem alten Spiel und der alten Beta (tests/fixtures) laden, der neuere gewinnt, der andere liegt in den Sicherungen.
+for(const [file,wood,wave,bak] of [['alt-live',41,3,[]],['alt-beta',77,6,[41]]])test('umzug 3.0: '+file+' save loads in the new main game and nothing is lost',async({browser})=>{
+ const g=await browser.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true,serviceWorkers:'block'});await g.route(STATRX,r=>r.abort());const page=await g.newPage(),errors=[];page.on('pageerror',e=>errors.push(e.message));
+ await page.addInitScript(o=>{if(!localStorage.getItem('za_v3')&&!sessionStorage.getItem('s'))for(const [k,v] of Object.entries(o))localStorage.setItem(k,v);sessionStorage.setItem('s','1');localStorage.setItem('za_dbg','1')},require('./fixtures/'+file+'.json'));
+ await page.goto('http://127.0.0.1:8765/',{waitUntil:'commit'});await page.locator('#goSolo').click({timeout:90000});await expect(page.locator('#slotP .slotb:not(.newb)')).toHaveCount(1);await expect(page.locator('#slotP .bkb')).toHaveCount(bak.length);
+ const beta=()=>page.evaluate(()=>Object.keys(localStorage).filter(k=>k.startsWith('beta:')).length);if(bak.length)expect(await beta()).toBeGreaterThan(0);
+ await page.locator('#slotP .slotb').first().click();await expect(page.locator('body')).toHaveClass(/ingame/,{timeout:60000});
+ expect(await page.evaluate(()=>{const d=__zdbg();return[d.base.res.wood,d.base.wave,d.me.cash,d.me.inv.some(i=>i.id.startsWith('fix'))]})).toEqual([wood,wave,wood*2,true]);
+ expect(await page.evaluate(()=>(JSON.parse(localStorage.getItem('za_live_backups_v1'))||[]).map(v=>v.base.res.wood))).toEqual(bak);
+ await page.evaluate(()=>{Object.defineProperty(document,'hidden',{value:true,configurable:true});document.dispatchEvent(new Event('visibilitychange',{bubbles:true}))});await expect.poll(beta).toBe(0);
+ expect(errors).toEqual([]);await g.close();
+});
+test('umzug 3.0: old beta links lead to the main game and keep the room code',async({page})=>{await page.goto('http://127.0.0.1:8765/beta/?x=1#ABCDE',{waitUntil:'commit'});await page.waitForURL('http://127.0.0.1:8765/?x=1#ABCDE',{timeout:20000,waitUntil:'commit'})});

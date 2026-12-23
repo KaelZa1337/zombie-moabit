@@ -49,3 +49,6 @@ durch einen Gast nach dem Schließen des Hosts. Die
 öffentlichen MQTT-WebSockets und reale Mobilgeräte werden dabei nicht geprüft.
 
 CI: Die Stabilitätsprüfungen (Live Stability Checks) laufen auf develop/live-stabilisierung; Läufe auf main in der Actions-Liste sind die Pages-Veröffentlichung. Browser-Test „web font host never answers“ sichert ab, dass externe Schriften den Start nicht blockieren.
+
+## Moabit 3.0: Umzug der Spielstände
+`tests/fixtures/alt-live.json` und `alt-beta.json` sind echte Stände aus dem alten Spiel und der alten Beta (Commit 66a964d). Der Browser-Test „umzug 3.0“ lädt beide; die Funktionstests prüfen Vorrang, Sicherung und Rückrollen bei vollem Speicher.

@@ -1,8 +1,9 @@
 # Projektstatus / Codex-Übergabe
 Stand 23.12.2026. Repository KaelZa1337/zombie-moabit, Entwicklungsbranch develop/live-stabilisierung; main wird nach bestandenen Prüfungen automatisch nachgezogen (Live-Seite).
-## Sitzung 23.12.2026 (Nachtauftrag Moabit 3.0)
-Gebaut in `beta/` (eigener Speicher, eigener Cache), Details und offene Punkte in docs/BETA-NACHT.md. Das Live-Spiel blieb seit Welt & Sound 02 unverändert. Die Pakete Zombies & Gameplay 02, Raumcode & Handel und Vereinfachen gibt es bisher nur in der Beta.
-Offen: Test auf echten Handys (FPS, Wärme), Freigabe Beta → Live durch den Projektinhaber, SQL-Befehl für `modus=beta`, Tutorial im Live-Spiel weiterhin aus (in der Beta an), neue Fassaden für die Stadthäuser.
+## Moabit 3.0 ist das Hauptspiel (23.12.2026)
+Die Beta der Nacht (docs/archiv/BETA-NACHT.md) hat das alte Spiel ersetzt. Je Spielstand gewinnt beim ersten Start der neuere aus altem Spiel und Beta, der andere liegt in den automatischen Sicherungen; die alten Schlüssel verschwinden erst nach dem ersten geglückten Laden. Alte und neue Versionen spielen nicht zusammen (Netzversion 80, Hinweis „Bitte neu laden“). Statistik und Meldungen senden wieder solo/mp, der SQL-Befehl für `modus=beta` entfällt.
+Rückweg: Commit `66a964d`. Der Tag `v2-final` ließ sich aus der Cloud-Sitzung nicht pushen (403) und muss vom Projektinhaber gesetzt werden.
+Offen: Test auf echten Handys (FPS, Wärme).
 ## Sitzung 22.12.2026
 Zweiter Teil: Kamera 04/05 (feste Schrägkamera, nur von Hand drehbar; ersetzt Kamera 03), Haltung 01, Leistung 01, Aufräumen 01, Steuerung 03 (Einhändig/Zweihändig), Einstieg & Balance 01 (docs/BALANCE.md), Ragdoll 01 (Bewohner, Wachen und Rex können im Spiel nicht sterben oder umfallen, dort gibt es daher keinen Auslöser).
 Offen: Test auf echten Handys (Wärme, FPS, Griffgefühl zweihändig). Die alte Tutorial-Aufgabenreihe (TUT) ist seit v58 abgeschaltet und noch im Code; Entscheidung des Projektinhabers, ob sie zurückkommt oder entfernt wird.

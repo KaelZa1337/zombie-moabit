@@ -55,6 +55,7 @@ jobs:
       - run: |
           mkdir -p preview
           cp index.html sw.js manifest.webmanifest apple-touch-icon.png icon-192.png icon-512.png README.md preview/
+          cp -r models beta preview/
       - uses: actions/upload-artifact@v4
         with:
           name: zombie-moabit-preview

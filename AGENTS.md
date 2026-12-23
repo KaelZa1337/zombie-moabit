@@ -1,4 +1,5 @@
 # Zombie Moabit
+Moabit 3.0 ist das Hauptspiel (Projektinhaber, 23.12.2026): ein Spiel in index.html, Modelle in models/, ein Satz Tests in tests/. beta/ ist nur noch eine Weiterleitung. Sichtbare Pakete brauchen Vorher-/Nachher-Bilder (Handy hochkant und Desktop), die den Unterschied deutlich zeigen.
 ## Arbeitsstil (Projektinhaber, Token sparen)
 - Antworten auf Deutsch, maximal 3 Zeilen. Kein Plan vorab, keine Zwischenberichte, keine Zusammenfassungen von Gelesenem.
 - Einfach umsetzen. Nur nachfragen bei echten Designentscheidungen oder destruktiven Aktionen.

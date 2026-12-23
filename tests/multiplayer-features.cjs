@@ -30,7 +30,7 @@ const poll = (fn,timeout=20000) => expect.poll(fn,{timeout,intervals:[50]});
     window.__MQB=[endpoint];window.__STAT={url:'https://stat.fake.invalid'};
     localStorage.setItem('za_help','1');
     localStorage.setItem('za_setup','1');
-    localStorage.setItem('za_dbg','1');
+    window.__vtOff=1;/* Viertel- und Wochenbosse erst in ihren eigenen Schritten */localStorage.setItem('za_dbg','1');
     /* Automatik aus, solange einzelne Aktionen gezielt geprüft werden; der Ein-Daumen-Schritt schaltet sie beim Gast ein */
     localStorage.setItem('za_devopt',JSON.stringify({q:0,aatk:0,aloot:0,aeat:0}));
    },url);
@@ -197,10 +197,10 @@ const poll = (fn,timeout=20000) => expect.poll(fn,{timeout,intervals:[50]});
   await guest.evaluate(()=>{__zdbg().P.hp=1e9});
   await host.evaluate(()=>{const d=__zdbg();for(const z of d.zs.filter(z=>z.gp))d.hurtZ(z,1e7,true,1,0)});
   await poll(()=>guest.evaluate(id=>JSON.stringify(__zdbg().spotSt(id)),spot.id)).toBe('{"r":0,"o":0,"b":1}');
-  const inv0=await guest.evaluate(()=>__zdbg().me.inv.length);
+  const inv0=await guest.evaluate(()=>(d=>d.me.inv.length+d.me.pg.length)(__zdbg()));
   await guest.evaluate(s=>{const d=__zdbg(),q=d.spots().find(v=>v.id===s.id);d.P.x=q.x;d.P.y=q.y+20;d.doAct(q)},spot);
   await poll(()=>host.evaluate(id=>__zdbg().spotSt(id).r>Date.now(),spot.id)).toBe(true);
-  assert.ok(await guest.evaluate(()=>__zdbg().me.inv.length)>=inv0+2,'guest got rare loot plus bonus');
+  assert.ok(await guest.evaluate(()=>(d=>d.me.inv.length+d.me.pg.length)(__zdbg()))>=inv0+2,'guest got rare loot plus bonus');
   console.log('Guest fought raiders at a special place and looted the shared chest.');
 
   // 3i. Händlerkarawane: Gast sieht dieselbe Karawane an derselben Stelle und kauft; der Host sieht das Angebot als verkauft.
@@ -874,8 +874,9 @@ const poll = (fn,timeout=20000) => expect.poll(fn,{timeout,intervals:[50]});
    await host.bringToFront();await host.evaluate(()=>__zdbg().dbgSet('phase','day'))}
   console.log('Figuren 04 / Grafik 08: host and guest see each other as soft figures with soles and the same headwear; rim light and night grading on both.');
   // Zombies 06: Der Host entscheidet die Wahrnehmung (Aufschrecken, Herde, Suchen); der Gast sieht die Schnüffel-Pose über den Pose-Code. Stirnlampe: Gast schaltet aus, der Host sieht es (kein Kegel, Zombies bemerken ihn später).
-  {await host.bringToFront();
-   await host.evaluate(()=>{const d=__zdbg();let g=null;for(const [,p] of d.peers)if(!p.lob)g=p;const at=(()=>{/* freie Stelle mit Sicht auf den Gast, sonst steht womöglich eine Hauswand dazwischen */for(const r of [90,70,120,150])for(let a=0;a<16;a++){const q=a*.3927+3.1416,x=g.x+Math.cos(q)*r,y=g.y+Math.sin(q)*r;if(d.freeC(x,y,14)&&d.losF(x,y,g.x,g.y,4))return[x,y]}return[g.x-90,g.y]})();const z=d.mkZ('walker',at[0],at[1],1,false);z.rise=1;z.hp=z.max=1e7;z.dir=z.hd=Math.atan2(g.y-at[1],g.x-at[0]);z.eat=30;z.wt=99;z.id='s06';d.zs.push(z);window.__s06=z;window.__s06p=0;const t=setInterval(()=>{if(d.zPs(z)===1)window.__s06p=1},16);setTimeout(()=>clearInterval(t),30000)});
+  {/* erst wenn der Host die wirkliche Stelle des Gasts kennt, sonst steht der Zombie weit weg von ihm */await poll(async()=>{await guest.bringToFront();await guest.waitForTimeout(300);await host.bringToFront();await host.waitForTimeout(300);const a=await guest.evaluate(()=>{const P=__zdbg().P;P.cr=false;return[P.x,P.y]}),b=await host.evaluate(()=>{const p=[...__zdbg().peers.values()].find(p=>!p.lob);return[p.x,p.y]});return Math.hypot(a[0]-b[0],a[1]-b[1])<15},40000).toBe(true);
+await host.bringToFront();
+   await host.evaluate(()=>{const d=__zdbg();let g=null;for(const [,p] of d.peers)if(!p.lob)g=p;const at=(()=>{/* freie Stelle mit Sicht auf den Gast, sonst steht womöglich eine Hauswand dazwischen */for(const r of [70,60,85,50])for(let a=0;a<16;a++){const q=a*.3927+3.1416,x=g.x+Math.cos(q)*r,y=g.y+Math.sin(q)*r;if(d.freeC(x,y,14)&&d.losF(x,y,g.x,g.y,4))return[x,y]}return[g.x-90,g.y]})();const z=d.mkZ('walker',at[0],at[1],1,false);z.rise=1;z.hp=z.max=1e7;z.dir=z.hd=Math.atan2(g.y-at[1],g.x-at[0]);z.eat=30;z.wt=99;z.id='s06';d.zs.push(z);window.__s06=z;window.__s06p=0;const t=setInterval(()=>{if(d.zPs(z)===1)window.__s06p=1},16);setTimeout(()=>clearInterval(t),30000)});
    let seen=false;const t1=Date.now();while(Date.now()-t1<30000&&!seen){await host.bringToFront();await host.evaluate(()=>{const z=window.__s06;if(!(z.sn>0)&&!z.hu){z.aggro=0;z.eat=30}});await host.waitForTimeout(250);await guest.bringToFront();seen=await guest.evaluate(()=>{const t0=performance.now();return new Promise(r=>{const f=()=>{const z=__zdbg().zs.find(q=>q.id==='s06');if(z&&z.psV===1)return r(true);if(performance.now()-t0>900)return r(false);requestAnimationFrame(f)};f()})})}
    assert.ok(await host.evaluate(()=>window.__s06p===1),'host: the feeding zombie startles and sniffs');assert.ok(seen,'guest sees the sniff pose');
    await host.bringToFront();await host.evaluate(()=>{window.__s06.dead=1});
@@ -900,6 +901,67 @@ const poll = (fn,timeout=20000) => expect.poll(fn,{timeout,intervals:[50]});
    await poll(async()=>{await host.bringToFront();await host.waitForTimeout(250);await guest.bringToFront();await guest.waitForTimeout(500);const r=await guest.evaluate(()=>{const d=__zdbg();return {p:d.gLocal.map(g=>[g.x,g.y]),say:d.gLocal.some(g=>g.sayI===9&&g.sayN>0)}});const hp=await host.evaluate(()=>__zdbg().gLocal.map(g=>[g.x,g.y]));return r.say&&r.p.length===hp.length&&r.p.every((q,i)=>Math.hypot(q[0]-hp[i][0],q[1]-hp[i][1])<70)},30000).toBe(true);
    await host.bringToFront();await host.evaluate(()=>{const d=__zdbg();window.__w02.dead=1;const g0=JSON.parse(window.__gB);d.op(B=>{B.guards=g0})})}
   console.log('Wachen 02: a zombie inside the base is chased and fought by a guard; the guest sees the guard at the same spot and its call.');
+  // Zombies 08: Gedränge und Rückzug am Morgen – der Host entscheidet, der Gast sieht dieselben Zombies fallen und an derselben Stelle im Haus.
+  {await host.bringToFront();const ids=await host.evaluate(()=>{const d=__zdbg();for(const z of d.zs)z.dead=1;d.dbgSet('phase','day');const g=[...d.peers.values()].find(p=>!p.lob);let o=null;for(let r=60;r<900&&!o;r+=20)for(let a=0;a<16&&!o;a++){const x=g.x+Math.cos(a*.393)*r,y=g.y+Math.sin(a*.393)*r;if(!d.inBase(x,y)&&Math.max(Math.abs(x-d.BX),Math.abs(y-d.BY))>d.BH+90&&[0,25,50,75].every(k=>[-20,20].every(v=>d.freeC(x+k,y+v,14))))o=[x,y]}window.__zJam=1;window.__j8=[];for(let i=0;i<8;i++){const z=d.mkZ('walker',o[0]+(i>>1)*21,o[1]+(i%2?11:-11),1,false);z.rise=1;z.hp=z.max=1e6;z.dmg=0;Object.defineProperty(z,'hu',{get:()=>true,set(){}});z.hd=z.dir=0;d.zs.push(z);__j8.push(z)}window.__j8s=new Set();window.__j8t=setInterval(()=>{for(const z of __j8)if(z.fall>0)__j8s.add(z.id)},20);return __j8.map(z=>z.id)});
+   await guest.evaluate(ids=>{window.__j8s=new Set();window.__j8t=setInterval(()=>{for(const z of __zdbg().zs)if(z.fallV&&ids.includes(z.id))__j8s.add(z.id)},20)},ids);
+   await poll(async()=>{await host.bringToFront();await host.waitForTimeout(400);await guest.bringToFront();await guest.waitForTimeout(400);const a=await host.evaluate(()=>[...__j8s]),b=await guest.evaluate(()=>[...__j8s]);return b.length>1&&b.every(i=>a.includes(i))},40000).toBe(true);
+   for(const p of [host,guest])await p.evaluate(()=>{clearInterval(window.__j8t);delete window.__zJam});await host.bringToFront();
+   const nh=await host.evaluate(()=>{const d=__zdbg();for(const z of d.zs)z.dead=1;const g=[...d.peers.values()].find(p=>!p.lob),b=d.world().blds.filter(b=>b.ent&&b.door&&b.dn&&!b.room&&!d.isLocked(b)&&Math.hypot(b.door[0]-g.x,b.door[1]-g.y)>300&&Math.hypot(b.door[0]-d.P.x,b.door[1]-d.P.y)>300&&d.freeC(b.door[0]+b.dn[0]*50,b.door[1]+b.dn[1]*50,16)).sort((p,q)=>Math.hypot(p.cx-g.x,p.cy-g.y)-Math.hypot(q.cx-g.x,q.cy-g.y))[0];window.__h8=[];for(let i=0;i<2;i++){const z=d.mkZ('walker',b.door[0]+b.dn[0]*50+i*16-8,b.door[1]+b.dn[1]*50,1,false);z.rise=1;z.sp=90;z.hp=z.max=1e6;d.zs.push(z);__h8.push(z)}d.dawnStart(888);return __h8.map(z=>z.id)});
+   await poll(()=>host.evaluate(()=>__h8.every(z=>z.home&&__zdbg().inPoly(z.x,z.y,__zdbg().world().blds.find(b=>b.id===z.home).p))),150000).toBe(true);
+   await poll(async()=>{await host.bringToFront();await host.waitForTimeout(300);const h=await host.evaluate(()=>__h8.map(z=>[z.x,z.y]));await guest.bringToFront();await guest.waitForTimeout(500);const q=await guest.evaluate(ids=>ids.map(i=>{const z=__zdbg().zs.find(z=>z.id===i);return z?[z.x,z.y]:null}),nh);return q.every((v,i)=>v&&Math.hypot(v[0]-h[i][0],v[1]-h[i][1])<30)},30000).toBe(true);
+   await host.bringToFront();await host.evaluate(()=>{for(const z of __zdbg().zs)z.dead=1});
+   console.log('Zombies 08: crowds fall over each other and retreat into a house at dawn; the guest sees the same zombies at the same spots.');}
+  // Handel 01: Host übergibt Waffe und Geld, der Gast schenkt eine Ausrüstung zurück; danach Funkloch beim Gast ohne Verlust.
+  {await host.bringToFront();const at=await host.evaluate(()=>{const d=__zdbg();d.dbgSet('phase','day');window.__trz=setInterval(()=>{for(const z of d.zs)z.dead=1;d.P.dead=0;d.P.hp=1e9},40);for(let r=300;r<1500;r+=30)for(let a=0;a<16;a++){const x=d.BX+Math.cos(a*.393)*r,y=d.BY+Math.sin(a*.393)*r;if(!d.inBase(x,y)&&d.freeC(x,y,14)&&d.freeC(x+34,y,14))return[x,y]}});
+   for(const [p,dx,items] of [[host,0,[{id:'tw1',k:'w',b:'ak47',r:2,u:3}]],[guest,34,[{id:'ta1',k:'a',b:'vest2',r:1,u:1}]]])await p.evaluate(([at,dx,items])=>{const d=__zdbg();d.closeAll&&d.closeAll();d.P.x=at[0]+dx;d.P.y=at[1];d.me.cash=500;d.me.inv=d.me.inv.filter(i=>Object.values(d.me.eq).includes(i.id)).concat(items);d.me.esc={};window.__hold=setInterval(()=>{d.P.x=at[0]+dx;d.P.y=at[1]},50)},[at,dx,items]);
+   const both=async(fn,t=30000)=>{const t0=Date.now();while(Date.now()-t0<t){for(const p of [guest,host]){await p.bringToFront();await p.waitForTimeout(400)}if(await fn())return true}return false},st=p=>p.evaluate(()=>{const d=__zdbg();return{cash:d.me.cash,inv:d.me.inv.filter(i=>/^t[wa]1$/.test(i.id)).map(i=>i.b+i.r+i.u),esc:Object.keys(d.me.esc).length,T:d.TR.me&&{st:d.TR.me.st,ok:d.TR.me.ok,m:d.TR.me.m,o:d.TR.me.o}}}),tap=(p,a)=>p.evaluate(a=>{const b=document.querySelector('#pop [data-a="'+a+'"]');if(!b)throw Error('Knopf '+a+' fehlt: '+document.querySelector('#pop').className+' · '+document.querySelector('#pop').innerText.slice(0,200)+' · '+[...document.querySelectorAll('.toast')].map(t=>t.textContent).join('|'));b.click()},a);
+   assert.ok(await both(()=>host.evaluate(()=>{const d=__zdbg(),q=[...d.peers.values()].find(p=>!p.lob);return !!q&&Math.hypot(q.x-d.P.x,q.y-d.P.y)<60})),'players stand together');
+   const trade=async(from,to,acts)=>{const id=await from.evaluate(()=>{const d=__zdbg(),id=[...d.peers.entries()].find(([k,p])=>!p.lob)[0];d.openPop('gift:'+id);return id});await tap(from,'trq:'+id);assert.ok(await both(()=>to.evaluate(()=>!!document.querySelector('#askB [data-ask="trade"]'))),'invitation arrives');await to.evaluate(()=>document.querySelector('#askB .btn').click());
+    assert.ok(await both(async()=>(await st(from)).T?.st==='o'&&(await st(to)).T?.st==='o'),'both see the trade window');for(const a of acts){await tap(from,a);assert.ok(await both(async()=>{const a1=await st(from),b1=await st(to);return JSON.stringify(a1.T?.m)===JSON.stringify(b1.T?.o)}),'offer in sync')}};
+   await trade(host,guest,['tr:c:100','tr:c:100','tr:i:tw1']);await tap(host,'tr:ok');assert.ok(await both(async()=>(await st(guest)).T.ok[1]===1),'guest sees the confirmation');let a=await st(host),b=await st(guest);assert.deepEqual([b.cash,b.inv],[500,['vest211']],'nothing moves before both confirm');
+   await guest.bringToFront();assert.equal(await guest.evaluate(()=>document.querySelector('#pop [data-a="tr:ok"]').textContent),'Annehmen');await tap(guest,'tr:ok');
+   assert.ok(await both(async()=>{a=await st(host);b=await st(guest);return !a.esc&&!b.esc&&b.cash===700}),'trade finished');assert.deepEqual([a.cash,a.inv,b.cash,b.inv.sort()],[300,[],700,['ak4723','vest211']]);
+   await trade(guest,host,['tr:i:ta1']);await tap(guest,'tr:ok');assert.ok(await both(async()=>(await st(host)).T?.ok[1]===1));await tap(host,'tr:ok');assert.ok(await both(async()=>{a=await st(host);b=await st(guest);return !a.esc&&!b.esc&&a.inv.length===1}),'gift accepted');assert.deepEqual([a.cash,a.inv,b.cash,b.inv],[300,['vest211'],700,['ak4723']],'both inventories match');
+   assert.ok(await both(()=>host.evaluate(()=>__zdbg().base.trd.length===0)),'trade closed on both sides');
+   console.log('Handel 01: the host hands over a weapon and money, the guest gives armour back; both inventories match.');
+   /* Funkloch: der Gast verliert die Leitung, lagert währenddessen Holz ein und ist danach von selbst wieder im Raum – genau einmal gebucht */
+   const w0=await host.evaluate(()=>__zdbg().base.res.wood|0),me0=await guest.evaluate(()=>{const d=__zdbg();window.__ws=window.WebSocket;window.WebSocket=function(){throw Error('Funkloch')};d.MQ.ws.close();return d.NET.me});
+   await guest.waitForTimeout(1500);await guest.evaluate(()=>{const d=__zdbg();d.op(B=>{B.res.wood=(B.res.wood||0)+7});window.WebSocket=window.__ws});
+   assert.ok(await both(async()=>await guest.evaluate(()=>{const d=__zdbg();return d.mqAlive()&&d.NET.on&&!d.NET.host&&Date.now()-d.NET.hostConn.last<4000&&!(d.NET.pend||[]).length})&&await host.evaluate(()=>[...__zdbg().peers.values()].some(p=>!p.lob&&Date.now()-(p.seen||0)<3000)),45000),'guest is back in the room by itself');
+   assert.deepEqual([await host.evaluate(()=>__zdbg().base.res.wood|0),await guest.evaluate(()=>__zdbg().base.res.wood|0),await guest.evaluate(()=>__zdbg().NET.me),(await st(guest)).inv],[w0+7,w0+7,me0,['ak4723']],'deposit counted once, loot kept');
+   for(const p of [host,guest])await p.evaluate(()=>{clearInterval(window.__hold);clearInterval(window.__trz)});
+   console.log('Handel 01: after a connection loss the guest is put back into the room without losing loot.');}
+  // Kreislauf 01:
+  /* Eigene Beute je Spieler, Gold-Fund meldet sich bei der ganzen Gruppe (Host→Gast und Gast→Host) */
+  for(const [a,b] of [[host,guest],[guest,host]]){await a.bringToFront();const n=await a.evaluate(()=>{const d=__zdbg(),it=d.newIt('w','ak47',4);d.gearDrop(it);d.gearTake(d.GDR[d.GDR.length-1]);window.__fund=it;return d.itN(it)});const other=await b.evaluate(()=>__zdbg().me.inv.filter(i=>i.id===undefined).length);assert.equal(other,0);await b.bringToFront();await expect.poll(()=>b.evaluate(()=>{const m=__zdbg().M6;return[m.on&&m.on.m,...m.q.map(q=>q.m)].join('|')}),{timeout:30000}).toContain('findet Gold: '+n)}
+  console.log('ok Kreislauf 01: Beute gehört dem Finder, Gold-Fund erscheint bei Host und Gast');
+  // Viertel 01:
+  {/* Boss am Funkmast ist für beide derselbe, der Gast schaltet den Strom an, das Viertel ist danach bei beiden frei */
+   await host.bringToFront();await host.evaluate(()=>{window.__vtOff=0});const c0=await Promise.all([host,guest].map(p=>p.evaluate(()=>{const d=__zdbg(),q=d.vtSite(d.VT[1]);d.me.tut=99;d.dbgSet('hrdT',1e9);window.__vt=setInterval(()=>{d.P.hp=1e6;d.P.grabT=0;d.P.x=q.x+(d.NET.host?-24:20);d.P.y=q.y+34;for(const z of __zdbg().zs)if(d.NET.host&&!z.vt)z.dead=1},50);return[q.x,q.y]})));assert.deepEqual(c0[0],c0[1],'same mast position on every device');
+   await expect.poll(()=>host.evaluate(()=>__zdbg().zs.some(z=>z.vt==='v2'&&!z.dead)),{timeout:90000}).toBe(true);await guest.bringToFront();await expect.poll(()=>guest.evaluate(()=>__zdbg().zs.some(z=>z.type==='boss')),{timeout:60000}).toBe(true);
+   await host.bringToFront();await host.evaluate(()=>{const d=__zdbg();d.hurtZ(d.zs.find(z=>z.vt==='v2'),1e9,true,1,0)});
+   await guest.bringToFront();await expect.poll(()=>guest.evaluate(()=>{const v=__zdbg().base.vt.v2;return v?v.b+'|'+v.r:''}),{timeout:60000}).toBe('1|0');
+   const m0=await guest.evaluate(()=>{const d=__zdbg(),m=d.me.cash;d.vtDo({t:'vt',id:'v2',st:0});return m});
+   await host.bringToFront();await expect.poll(()=>host.evaluate(()=>__zdbg().vtFree(__zdbg().VT[1])),{timeout:60000}).toBe(true);await guest.bringToFront();await expect.poll(()=>guest.evaluate(()=>__zdbg().vtFree(__zdbg().VT[1])),{timeout:60000}).toBe(true);
+   await expect.poll(()=>guest.evaluate(m=>__zdbg().me.cash-m,m0),{timeout:30000}).toBeGreaterThanOrEqual(200);/* Gruppenbonus: beide sehen ihn und bekommen die Extra-Beute genau einmal */for(const p of [host,guest]){await p.bringToFront();await expect.poll(()=>p.evaluate(()=>[__zdbg().me.grpV|0,__zdbg().grp3(),document.querySelector('#team').dataset.gb]),{timeout:30000}).toEqual([1,.25,'Zusammen: +25 % Beute'])}for(const p of [host,guest])await p.evaluate(()=>clearInterval(window.__vt));
+   console.log('ok Viertel 01: Boss, Generator durch den Gast, Viertel bei Host und Gast befreit, beide belohnt');}
+  // Dorf 01:
+  {/* Offline-Ertrag: der Host sammelt ein, das gemeinsame Lager wächst bei beiden, nur einmal */
+   await host.bringToFront();for(let i=0;i<5&&await host.locator('#stOk').isVisible();i++){await host.locator('#stOk').click();await host.waitForTimeout(300)}const w0=await host.evaluate(()=>{const d=__zdbg();d.op(B=>{B.b.store=Math.max(2,B.b.store|0);B.res.wood=1;B.off={m:120,wood:37,metal:0,food:0,weed:0,med:0,cash:0}});d.offShow();return d.base.res.wood});await host.locator('#off3 [data-off]').click();
+   await expect.poll(()=>host.evaluate(()=>__zdbg().base.res.wood),{timeout:20000}).toBeGreaterThanOrEqual(w0+37);await guest.bringToFront();await expect.poll(()=>guest.evaluate(()=>[__zdbg().base.res.wood>=38,!__zdbg().base.off].join()),{timeout:60000}).toBe('true,true');
+   console.log('ok Dorf 01: Offline-Ertrag landet im gemeinsamen Lager bei Host und Gast');}
+  // Langfristig 01:
+  {/* Wochenboss: Host und Gast kämpfen zusammen, beide bekommen ihre Beute genau einmal; der Titel steht beim anderen */
+   await host.bringToFront();await host.evaluate(()=>{window.__vtOff=0});for(const p of [host,guest])await p.evaluate(()=>{const d=__zdbg();d.me.tut=99;d.me.lvl=Math.max(5,d.me.lvl);d.me.ttl=1;delete d.me.d5.w;d.me.d5.wn=0;d.dbgSet('hrdT',1e9);if(d.NET.host)d.op(B=>{B.wave=Math.max(4,B.wave);B.wb=null});const q=d.wbSite();window.__w=setInterval(()=>{d.P.hp=1e6;d.P.grabT=0;d.P.x=q.x+(d.NET.host?-20:20);d.P.y=q.y+110;if(d.NET.host)for(const z of __zdbg().zs)if(!z.wbk)z.dead=1},50)});
+   await expect.poll(()=>host.evaluate(()=>__zdbg().zs.some(z=>z.wbk&&!z.dead)),{timeout:90000}).toBe(true);await expect.poll(()=>host.evaluate(()=>[...__zdbg().peers.values()].some(p=>p.tt===1)),{timeout:30000}).toBe(true);
+   await guest.bringToFront();await expect.poll(()=>guest.evaluate(()=>{const d=__zdbg(),q=d.wbSite();return Math.hypot(d.P.x-q.x,d.P.y-q.y)<140&&d.zs.some(z=>z.type==='boss')}),{timeout:60000}).toBe(true);
+   await host.bringToFront();await host.evaluate(()=>{const d=__zdbg();d.hurtZ(d.zs.find(z=>z.wbk),1e9,true,1,0)});for(const p of [host,guest]){await p.bringToFront();await expect.poll(()=>p.evaluate(()=>__zdbg().me.d5.wn),{timeout:60000}).toBe(1);await p.evaluate(()=>{clearInterval(window.__w);__zdbg().me.ttl=0})}
+   await host.evaluate(()=>{window.__vtOff=1;for(const z of __zdbg().zs)z.dead=1});/* Bosse für die älteren Schritte wieder aus */
+   console.log('ok Langfristig 01: Wochenboss-Beute bei Host und Gast, Titel beim anderen sichtbar');}
+  // Spielgefühl 01:
+  {/* Zeitlupe und Trefferstopp dürfen im Mehrspieler nie die Welt bremsen; Kill-Serie zählt bei Host und Gast */
+   for(const p of [host,guest]){await p.bringToFront();const r=await p.evaluate(()=>{const d=__zdbg();d.bossSlow();d.punch3('boss',d.P.x,d.P.y);d.P.ksN=3;d.ks3();return document.querySelector('#ks3 i').textContent});expect(r).toBe('3er-Serie!');await expect.poll(()=>p.evaluate(()=>__zdbg().SLOW3.t+Math.max(0,__zdbg().SLOW3.s)),{timeout:20000}).toBe(0)}
+   console.log('ok Spielgefühl 01: Serien bei Host und Gast, keine Zeitlupe im Mehrspieler');}
   // Ein-Daumen 01: Gast (Handy hochkant) läuft, greift dabei automatisch einen Zombie an, bleibt stehen und plündert eine Kiste; der Host sieht beides.
   {await guest.bringToFront();const cdp=await guest.context().newCDPSession(guest),touch=(type,x,y)=>cdp.send('Input.dispatchTouchEvent',{type,touchPoints:type==='touchEnd'?[]:[{x,y,id:1}]});
    /* kommt Shemmo oder ein anderer Besucher mit einer Nachfrage, liegt sie über dem Stick: mit „Nein“ beantworten */await guest.evaluate(()=>{window.__noAsk=setInterval(()=>{const q=document.querySelector('#ask.on [data-b="no"]');if(q)q.click()},200)});
@@ -914,10 +976,11 @@ const poll = (fn,timeout=20000) => expect.poll(fn,{timeout,intervals:[50]});
    await host.evaluate(s=>{const d=__zdbg();for(const z of d.zs)z.dead=1;const a=Math.atan2(s.y2-s.y,s.x2-s.x),z=d.mkZ('brute',s.x2+Math.cos(a+.4)*46,s.y2+Math.sin(a+.4)*46,1,false);z.rise=1;z.sp=20;z.hp=z.max=5000;z.aggro=7;d.zs.push(z);window.__edz=z},spot);
    await guest.bringToFront();const gp=await guest.evaluate(()=>[__zdbg().P.x,__zdbg().P.y]);
    let ran=false,side=1;const t0=Date.now();while(Date.now()-t0<100000){/* kleine Schleife laufen, der Daumen bleibt auf dem Stick */
+    /* offene Nachfrage (z. B. Shemmo) zuerst beantworten */await guest.evaluate(()=>{const q=document.querySelector('#ask.on [data-b="no"]');if(q)q.click()});
     await touch('touchStart',195,640);await touch('touchMove',195+24*side,640);side=-side;
     for(let i=0;i<8&&!ran;i++){await guest.waitForTimeout(70);ran=await guest.evaluate(q=>{const d=__zdbg();return d.TH.a===1&&d.P.mv>.15&&Math.hypot(d.P.x-q[0],d.P.y-q[1])>3},gp)}
     await touch('touchEnd');await host.bringToFront();await host.waitForTimeout(250);const hit=await host.evaluate(()=>window.__edz.hp<5000);await guest.bringToFront();if(ran&&hit)break}
-   assert.equal(ran,true,'guest attacks by itself while walking');assert.equal(await host.evaluate(()=>window.__edz.hp<5000),true,'host sees the damage of the automatic attack');
+   assert.equal(ran,true,'guest attacks by itself while walking · '+await guest.evaluate(()=>{const d=__zdbg(),e=document.elementFromPoint(195,640);return JSON.stringify([e&&(e.id||e.className),d.TH.a,d.P.mv,d.P.dead,d.P.gz,d.zs.filter(z=>!z.dead).length,d.S().wd.n])}));assert.equal(await host.evaluate(()=>window.__edz.hp<5000),true,'host sees the damage of the automatic attack');
    await host.evaluate(()=>{for(const z of __zdbg().zs)z.dead=1});
    await guest.evaluate(s=>{const d=__zdbg();d.P.x=s.x;d.P.y=s.y;d.P.vx=d.P.vy=0},spot);
    await poll(()=>both(async()=>{await host.evaluate(()=>{for(const z of __zdbg().zs)z.dead=1});return host.evaluate(i=>__zdbg().world().dumps[i].cd>0,spot.i)}),40000).toBe(true);
@@ -1013,7 +1076,8 @@ const poll = (fn,timeout=20000) => expect.poll(fn,{timeout,intervals:[50]});
     else for(const c of cdps.splice(0)){try{await c.send('Page.setWebLifecycleState',{state:'active'}).catch(()=>{});await c.send('Debugger.resume').catch(()=>{});await c.send('Debugger.disable').catch(()=>{});await c.detach()}catch(e){}}};
    await frz(true);let g2;try{g2=await lobby('Featuregast2')}finally{await frz(false)}
    for(const p of [host,guest]){await p.bringToFront();await p.waitForTimeout(1500)}await g2.bringToFront();
-   await g2.locator('#netCode').fill(code);await g2.locator('#netJoinB').click();
+   await host.evaluate(()=>{__zdbg().me.opt.jask=1});await g2.locator('#netCode').fill(code);await g2.locator('#netJoinB').click();
+   /* Raumcode 01: der Host lässt den Nachzügler erst herein */await expect(host.locator('#askB')).toContainText('Featuregast2 möchte beitreten',{timeout:45000});await host.bringToFront();await host.evaluate(()=>document.querySelector('#askB .btn').click());await g2.bringToFront();
    await expect(g2.locator('#lobGo')).toHaveText('Ins laufende Spiel',{timeout:45000});await g2.locator('#lobGo').click();
    await expect(g2.locator('body')).toHaveClass(/ingame/,{timeout:45000});await g2.evaluate(()=>{__zdbg().P.hp=1e9});
    await host.bringToFront();await host.evaluate(()=>{const d=__zdbg();d.dbgSet('phase','day')});
@@ -1036,7 +1100,7 @@ const poll = (fn,timeout=20000) => expect.poll(fn,{timeout,intervals:[50]});
   {const {boxes6}=require('./hud6-check.cjs');const hp=await lobby('Featuregast'),pc=await lobby('PC-Gast');await hp.bringToFront();await hp.locator('#netHostB').click();await hp.locator('#slotP [data-s="new"]').click();const c2=await hp.locator('#netStat .code').textContent({timeout:30000});
    await pc.bringToFront();await pc.locator('#netCode').fill(c2);await pc.locator('#netJoinB').click();await expect(pc.locator('#lobGo')).toHaveText('Bereit',{timeout:45000});await pc.locator('#lobGo').click();await expect(hp.locator('#lobGo')).toHaveText(/alle bereit/,{timeout:45000});await hp.bringToFront();await hp.locator('#lobGo').click();
    for(const p of [hp,pc])await expect(p.locator('body')).toHaveClass(/ingame/,{timeout:45000});assert.deepEqual(await Promise.all([hp,pc].map(p=>p.evaluate(()=>[__zdbg().NET.host,document.body.classList.contains('pt'),document.body.classList.contains('ls')]))),[[true,true,false],[false,false,true]],'phone hosts upright, PC joins in landscape');
-   for(const p of [hp,pc]){await p.bringToFront();await poll(()=>p.evaluate(()=>{document.querySelector('[data-br="ok"]')?.click();return document.querySelectorAll('#team .t6').length}),30000).toBe(1);const has=new Set(),bad=[];for(let i=0;i<8;i++){await p.evaluate(()=>{const d=__zdbg();if(!d.M6.on)d.toast('Testmeldung im Streifen')});await p.waitForTimeout(250);const r=await p.evaluate(boxes6);r.has.forEach(q=>has.add(q));bad.push(...r.bad)}assert.deepEqual(bad,[],'no HUD overlap with swapped roles');for(const q of ['#wave','#team','#mm','#toasts .toast','#hpb','#wp5','#bMen','#bBag'])assert.ok(has.has(q),q+' visible')}
+   for(const p of [hp,pc]){await p.bringToFront();await poll(()=>p.evaluate(()=>{document.querySelector('[data-br="ok"]')?.click();return document.querySelectorAll('#team .t6').length}),30000).toBe(1);assert.equal(await p.evaluate(()=>document.querySelector('#team .t6').textContent.replace('✚','').trim()),'','one name only: above the figure, not in the HUD');const has=new Set(),bad=[];for(let i=0;i<8;i++){await p.evaluate(()=>{const d=__zdbg();if(!d.M6.on)d.toast('Testmeldung im Streifen')});await p.waitForTimeout(250);const r=await p.evaluate(boxes6);r.has.forEach(q=>has.add(q));bad.push(...r.bad)}assert.deepEqual(bad,[],'no HUD overlap with swapped roles');for(const q of ['#wave','#team','#mm','#toasts .toast','#hpb','#wp5','#bMen','#bBag'])assert.ok(has.has(q),q+' visible')}
    console.log('Desktop 01: host on the phone and guest on the PC both have a clean HUD 06.')}
   assert.deepEqual(errors,[]);
  } finally {

@@ -1,6 +1,8 @@
 # Entwicklungschronik
 Geprüfte Änderungen gehen seit 07.12.2026 automatisch live (main). Auswahl aus bisherigen Projektarbeiten; Git-Historie ist maßgeblich.
-## Moabit 3.0 (Beta)
+## Moabit 3.0
+- **Hauptspiel 3.0:** Die Beta ist das Hauptspiel; Spielstände aus altem Spiel und Beta ziehen automatisch um (der neuere gewinnt, der andere liegt in den Sicherungen), alte Versionen bekommen „Bitte neu laden“, beta/ leitet weiter.
+- **Tests:** Mehrspieler-Prüfung wartet auf echte Gast-Position, freie Sicht und beantwortete Nachfragen statt zufällig rot zu werden.
 - **Beta Paket 9:** Menü sofort sichtbar, Welt lädt im Hintergrund; zwei Kameras (Schräg/Nah), Wachen-Befehle Posten/Patrouille/Folgen, nur ein Name je Mitspieler, gemeinsamer Text für Tutorial und Hilfe.
 - **Beta Paket 8:** Tutorial für neue Spielstände, Grafik Niedrig/Hoch, Beute ausgewogener, Bosse bleiben in ihrem Viertel, neun Fehler aus der Durchsicht behoben.
 - **Beta Paket 7:** Raumcode im Startmenü, Einladungslink, Gruppenbonus nach Teamgröße, Extra-Beute beim gemeinsamen Befreien.
