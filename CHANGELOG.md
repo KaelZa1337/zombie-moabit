@@ -1,6 +1,7 @@
 # Entwicklungschronik
 Geprüfte Änderungen gehen seit 07.12.2026 automatisch live (main). Auswahl aus bisherigen Projektarbeiten; Git-Historie ist maßgeblich.
 ## Moabit 3.0
+- **HUD 08:** Vorräte oben links blenden in der Ruhe nicht mehr ab (vorher am PC fast unsichtbar), leere Werte bleiben lesbar; Host/Gast-Prüfschritt für die Leiste (Bilder: docs/bilder/hud/vorraete-vorher-nachher-*.jpg).
 - **Live 3.0:** Moabit 3.0 geht als Hauptspiel auf main; Meldungen am Tablet überlappen die Mauerzeile beim Drehen nicht mehr, CI-Browser-Tests laufen in vier Teilen statt ins Zeitlimit.
 - **Park 04:** Stadtpark mit geschwungenen Kieswegen und Kanten, größerem Teich mit Steinufer, Brücke und Seerosen unter dem Wasserfall, Alleen, Hecken, Blumenbeeten, Rondell, Pavillon, Brunnen, zwei Spielplätzen und vier Eingangstoren; Verwilderung nur noch dezent.
 - **Fehler & Klarheit:** Spieler, Wachen und Geschütze zielen nur mit freier Sicht; Generator sichtbar anwerfen (knien, Seil ziehen, Funken, Lichter gehen im Viertel an) statt unsichtbar zu werden; große U-Bahn-Treppenabgänge und Station mit Zug; „Waffenmarkt“ überall; Zombies klemmen auf dem Heimweg nicht mehr an Engstellen.

@@ -7,12 +7,13 @@ set -u
 cd "$(dirname "$0")/.."
 OUT=${FULL_CHECK_LOGS:-/tmp/zombie-full-check}; rm -rf "$OUT"; mkdir -p "$OUT"
 t0=$(date +%s)
+ZP=${ZPORT:-8765}; export ZPORT=$ZP
 node --check sw.js || exit 1
 node --test tests/live.test.cjs > "$OUT/live.log" 2>&1 || { tail -30 "$OUT/live.log"; echo "FAIL live.test"; exit 1; }
 started=0
-if ! curl -sf http://127.0.0.1:8765/ >/dev/null 2>&1; then
-  python3 -m http.server 8765 --bind 127.0.0.1 > "$OUT/http.log" 2>&1 & srv=$!; started=1
-  for i in $(seq 1 30); do curl -sf http://127.0.0.1:8765/ >/dev/null && break; sleep 1; done
+if ! curl -sf http://127.0.0.1:$ZP/ >/dev/null 2>&1; then
+  python3 -m http.server $ZP --bind 127.0.0.1 > "$OUT/http.log" 2>&1 & srv=$!; started=1
+  for i in $(seq 1 30); do curl -sf http://127.0.0.1:$ZP/ >/dev/null && break; sleep 1; done
 fi
 run(){ local n=$1; shift; local s=$(date +%s); { "$@" 2>&1; echo "rc=$?" >&2; } 2>"$OUT/$n.rcraw" | awk -v s="$s" '{printf "[%4ds] %s\n", systime()-s, $0; fflush()}' > "$OUT/$n.log"; local rc=$(grep -o '[0-9]*$' "$OUT/$n.rcraw" | tail -1); echo "$rc $(( $(date +%s)-s ))" > "$OUT/$n.rc"; }
 # Jede Chromium-Seite mit Software-WebGL braucht ~1 GB. Bei wenig Speicher zwei

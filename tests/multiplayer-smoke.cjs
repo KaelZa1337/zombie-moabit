@@ -1,3 +1,4 @@
+/* Port des lokalen Testservers: ZPORT erlaubt eine zweite Prüfung neben der laufenden Entwicklung */const URL0='http://127.0.0.1:'+(process.env.ZPORT||8765)+'/';
 const assert = require('node:assert/strict');
 const { chromium } = require('playwright');
 const { expect } = require('@playwright/test');
@@ -41,7 +42,7 @@ broker.on('publish',(packet,client)=>{
     localStorage.setItem('za_setup','1');
     localStorage.setItem('za_devopt',JSON.stringify({q:0}));
    },url);
-   await page.goto('http://127.0.0.1:8765/',{waitUntil:'domcontentloaded',timeout:120000});
+   await page.goto(URL0,{waitUntil:'domcontentloaded',timeout:120000});
    /* Vordergrund: im Hintergrund lädt der Tab auf langsamen Rechnern kaum weiter */await page.bringToFront();await page.locator('#goMulti').click({timeout:240000});
    await page.locator('#netName').fill(name);
    return page;

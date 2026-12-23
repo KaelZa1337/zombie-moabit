@@ -1,3 +1,4 @@
+/* Port des lokalen Testservers: ZPORT erlaubt eine zweite Prüfung neben der laufenden Entwicklung */const URL0='http://127.0.0.1:'+(process.env.ZPORT||8765)+'/';
 // Prüft, dass sichtbare Spielfunktionen auch im Mehrspieler beim Gast bzw. Host ankommen.
 // Lokaler MQTT-Broker, zwei Chromium-Kontexte; kein eigener Gameserver.
 const assert = require('node:assert/strict');
@@ -26,7 +27,7 @@ const poll = (fn,timeout=20000) => expect.poll(fn,{timeout:Math.max(timeout,6000
    const context=await browser.newContext(phone?{viewport:{width:390,height:844},isMobile:true,hasTouch:true}:{viewport:{width:800,height:500}});
    await context.route(/supabase\.co|stat\.fake\.invalid/,fakeStat);
    const page=await context.newPage();
-   page.on('pageerror',e=>errors.push(name+': '+e.message+' @ '+String(e.stack||'').split('\n').slice(1,3).join(' | ').replace(/http:\/\/127\.0\.0\.1:8765\//g,'')));
+   page.on('pageerror',e=>errors.push(name+': '+e.message+' @ '+String(e.stack||'').split('\n').slice(1,3).join(' | ').split(URL0).join('')));
    await page.addInitScript(endpoint=>{
     window.__MQB=[endpoint];window.__STAT={url:'https://stat.fake.invalid'};
     localStorage.setItem('za_help','1');
@@ -35,7 +36,7 @@ const poll = (fn,timeout=20000) => expect.poll(fn,{timeout:Math.max(timeout,6000
     /* Automatik aus, solange einzelne Aktionen gezielt geprüft werden; der Ein-Daumen-Schritt schaltet sie beim Gast ein */
     localStorage.setItem('za_devopt',JSON.stringify({q:0,aatk:0,aloot:0,aeat:0}));
    },url);
-   await page.goto('http://127.0.0.1:8765/',{waitUntil:'commit',timeout:120000});
+   await page.goto(URL0,{waitUntil:'commit',timeout:120000});
    await page.locator('#goMulti').click({timeout:120000});
    await page.locator('#netName').fill(name);
    return page;
@@ -827,6 +828,10 @@ const poll = (fn,timeout=20000) => expect.poll(fn,{timeout:Math.max(timeout,6000
    for(const p of [guest,host])await st(p,3,'Mauer gefallen – Nord');
    // HUD 06: Alarm, Meldung und Mitspielerzeile gleichzeitig – beim Gast wie beim Host ohne Überschneidung; ein Treffer beim Gast kennt die Richtung des Angreifers.
    {const {boxes6}=require('./hud6-check.cjs');for(const p of [guest,host]){await p.bringToFront();const pt=await p.evaluate(()=>document.body.classList.contains('pt'));assert.equal(pt,p===guest,'guest on the phone plays upright, host on the PC gets the landscape layout');assert.ok(await p.evaluate(()=>document.body.classList.contains('h6')));/* Desktop 01: beide haben HUD 06, je in ihrer Anordnung */const has=new Set();let bad=[];for(let i=0;i<14;i++){await p.evaluate(i=>{const d=__zdbg();if(i<8&&!d.M6.on)d.toast('Testmeldung im Streifen')},i);await p.waitForTimeout(300);const r=await p.evaluate(boxes6);r.has.forEach(q=>has.add(q));bad=bad.concat(r.bad);assert.ok(r.msgs<=1,'one message at a time')}assert.deepEqual(bad,[],'no HUD overlap in multiplayer');for(const q of ['#wave','#team','#mm','#toasts .toast','#alC','#hpb','#wp5'])assert.ok(has.has(q),q+' visible')}
+   /* HUD 08: Vorräte oben links bei Host und Gast – sieben Werte, das Base-Lager ist geteilt, eine Änderung des Hosts leuchtet beim Gast als +3 auf; die Leiste blendet nie ab */
+   {for(const p of [host,guest]){await p.bringToFront();const r=await p.evaluate(()=>{const e=document.querySelector('#res7'),b=e.getBoundingClientRect();return{n:e.querySelectorAll('span').length,t:[...e.querySelectorAll('span')].map(x=>x.title).join(),left:b.left<innerWidth*.5&&b.top<innerHeight*.12&&b.width>150,op:+getComputedStyle(e).opacity*+getComputedStyle(e.parentElement).opacity}});assert.deepEqual(r,{n:7,t:'Geld,Holz,Metall,Nahrung,Wasser,Medizin,Munition',left:true,op:1},'supplies bar top left on '+(p===host?'host':'guest'))}
+    const w0=await guest.evaluate(()=>__zdbg().base.res.wood|0);await host.evaluate(()=>__zdbg().op(B=>{B.res.wood=(B.res.wood|0)+3}));
+    await poll(()=>guest.evaluate(()=>{const e=document.querySelector('#res7 span[title="Holz"]');return e.className+e.textContent}),20000).toBe('pl7+3');await poll(()=>guest.evaluate(()=>__zdbg().base.res.wood|0),20000).toBe(w0+3);console.log('HUD 08: supplies bar top left on host and guest, the host adds 3 wood and the guest sees +3.')}
     await guest.bringToFront();const n0=await guest.evaluate(()=>{window.__h6=[];window.__h6I=setInterval(()=>{for(const q of __zdbg().HD6)__h6.push([q.x,q.y])},20);return[__zdbg().P.x,__zdbg().P.y]});await host.evaluate(q=>{const d=__zdbg();for(const c of d.NET.conns)d.netHurt(c.peer,1,0,q[0]+90,q[1]-40)},n0);await poll(()=>guest.evaluate(q=>__h6.some(p=>Math.hypot(p[0]-q[0]-90,p[1]-q[1]+40)<3),n0),15000).toBe(true);await guest.evaluate(()=>clearInterval(__h6I));console.log('HUD 06: guest phone and host PC show alarm, message and team row without overlap; the guest knows where a hit came from.')}
    await host.evaluate(()=>{clearInterval(__alI);const d=__zdbg();d.dbgSet('toSpawn',50);for(const z of __zdbg().zs)z.dead=1;d.dbgSet('wallHp',d.wallMax(d.base.b.wall));window.__alI=setInterval(()=>{for(const z of __zdbg().zs)z.dead=1},50)});
    for(const p of [guest,host]){await st(p,0,'');await poll(()=>p.evaluate(()=>__alT.some(t=>/^Base gesichert/.test(t))),15000).toBe(true)}

@@ -1,3 +1,4 @@
+/* Port des lokalen Testservers: ZPORT erlaubt eine zweite Prüfung neben der laufenden Entwicklung */const URL0='http://127.0.0.1:'+(process.env.ZPORT||8765)+'/';
 const {test,expect}=require('@playwright/test');
 // Statistik 01: echte Supabase-Aufrufe sind in Tests gesperrt (Abbruch = "nicht erreichbar"); das Spiel muss trotzdem normal laufen.
 const STATRX=/supabase\.co|stat\.fake\.invalid/,statHits=[];
@@ -7,7 +8,7 @@ for(const mobile of [false,true])test('menu and save slot smoke '+(mobile?'mobil
  await context.route(STATRX,r=>r.abort());
  const page=await context.newPage(),errors=[];
  page.on('pageerror',e=>errors.push(e.message));
- await page.goto('http://127.0.0.1:8765/',{waitUntil:'domcontentloaded'});
+ await page.goto(URL0,{waitUntil:'domcontentloaded'});
  await expect(page.locator('#help')).toHaveClass(/on/,{timeout:120000});
  await page.locator('#helpX').click();
  await expect(page.locator('#help')).not.toHaveClass(/on/);
@@ -26,7 +27,7 @@ test('portable save import export and reload',async({page})=>{
  await page.addInitScript(()=>{window.__STAT={url:'https://stat.fake.invalid'}});/* keepalive-Anfragen beim Schließen umgehen das Routing: nie die echte Adresse */
  const errors=[];
  page.on('pageerror',e=>errors.push(e.message));
- await page.goto('http://127.0.0.1:8765/',{waitUntil:'domcontentloaded'});
+ await page.goto(URL0,{waitUntil:'domcontentloaded'});
  await expect(page.locator('#help')).toHaveClass(/on/,{timeout:120000});
  await page.locator('#helpX').click();
  await expect(page.locator('#help')).not.toHaveClass(/on/);
@@ -98,7 +99,7 @@ test('native save and legacy migration survive an offline reload',async({page,co
   localStorage.setItem('za_base_solo',JSON.stringify({res:{wood:39},wave:4}));
   localStorage.setItem('za_me',JSON.stringify({lvl:3}));
  });
- const url='http://127.0.0.1:8765/';
+ const url=URL0;
  await page.goto(url,{waitUntil:'domcontentloaded'});
  await page.locator('#goSolo').click({timeout:120000});
  const legacy=page.locator('#slotP .slotb').filter({hasText:'Welle 4'});
@@ -120,7 +121,7 @@ test('native save and legacy migration survive an offline reload',async({page,co
 });
 
 test('a stale slot menu asks before replacement and preserves a deleted save in its backup',async({page,context})=>{
- const url='http://127.0.0.1:8765/';
+ const url=URL0;
  await page.addInitScript(()=>{
   localStorage.setItem('za_help','1');
   localStorage.setItem('za_slots',JSON.stringify([{id:'first',mode:'solo',wave:4,lvl:3,t:1}]));
@@ -164,7 +165,7 @@ test('a stale slot menu asks before replacement and preserves a deleted save in 
 test('only one tab can play the same solo save at a time',async({page,context})=>{
  const viewport={width:800,height:500};
  await page.setViewportSize(viewport);
- const url='http://127.0.0.1:8765/';
+ const url=URL0;
  await page.addInitScript(()=>{
   localStorage.setItem('za_help','1');
   localStorage.setItem('za_devopt',JSON.stringify({q:0}));
@@ -223,7 +224,7 @@ test('the game starts even when the web font host never answers',async({browser}
  await context.route(STATRX,r=>r.abort());
  const page=await context.newPage(),errors=[];
  page.on('pageerror',e=>errors.push(e.message));
- await page.goto('http://127.0.0.1:8765/',{waitUntil:'domcontentloaded',timeout:60000});
+ await page.goto(URL0,{waitUntil:'domcontentloaded',timeout:60000});
  await expect(page.locator('#goSolo')).toBeEnabled({timeout:60000});
  expect(errors).toEqual([]);
  await context.close();
@@ -231,7 +232,7 @@ test('the game starts even when the web font host never answers',async({browser}
 
 test('houses keep their shape after the streets were widened, stand on paved ground and cannot be walked through',async({page})=>{
  await page.addInitScript(()=>localStorage.setItem('za_dbg','1'));
- await page.goto('http://127.0.0.1:8765/',{waitUntil:'domcontentloaded'});
+ await page.goto(URL0,{waitUntil:'domcontentloaded'});
  await expect(page.locator('#goSolo')).toBeEnabled({timeout:120000});
  const r=await page.evaluate(()=>{const M=__zdbg().MAP,O=window.__MAP;
   const mw=p=>{let best=1e9;const n=p.length/2;for(let i=0;i<n;i++){const ax=p[2*i],ay=p[2*i+1],bx=p[(2*i+2)%p.length],by=p[(2*i+3)%p.length],L=Math.hypot(bx-ax,by-ay);if(L<1)continue;const nx=-(by-ay)/L,ny=(bx-ax)/L;let lo=1e9,hi=-1e9;for(let k=0;k<n;k++){const v=p[2*k]*nx+p[2*k+1]*ny;lo=Math.min(lo,v);hi=Math.max(hi,v)}best=Math.min(best,hi-lo)}return best};
@@ -250,7 +251,7 @@ test('houses keep their shape after the streets were widened, stand on paved gro
 test('a night wave reaches the base: no zombie stays stuck behind dumpsters or obstacles',async({page})=>{
  test.setTimeout(330000);const errors=[];page.on('pageerror',e=>errors.push(e.message));
  await page.addInitScript(()=>{window.__vtOff=1;localStorage.setItem('za_help','1');localStorage.setItem('za_setup','1');localStorage.setItem('za_dbg','1')});
- await page.goto('http://127.0.0.1:8765/',{waitUntil:'domcontentloaded'});
+ await page.goto(URL0,{waitUntil:'domcontentloaded'});
  await page.locator('#goSolo').click({timeout:120000});await page.locator('#slotP [data-s="new"]').click({timeout:30000});
  await page.waitForFunction(()=>document.body.classList.contains('ingame'),null,{timeout:60000});await page.waitForTimeout(1500);
  // Zombies 06: Welle direkt hinter Müllcontainern (von der Base aus gesehen) und ringsum verteilt; Mauer und Kern unzerstörbar
@@ -277,7 +278,7 @@ test('a night wave reaches the base: no zombie stays stuck behind dumpsters or o
 test('Herr S. only names houses whose main crate is still full; a full shelf does not count',async({page})=>{
  const errors=[];page.on('pageerror',e=>errors.push(e.message));
  await page.addInitScript(()=>{window.__vtOff=1;localStorage.setItem('za_help','1');localStorage.setItem('za_setup','1');localStorage.setItem('za_dbg','1')});
- await page.goto('http://127.0.0.1:8765/',{waitUntil:'domcontentloaded'});
+ await page.goto(URL0,{waitUntil:'domcontentloaded'});
  await page.locator('#goSolo').click({timeout:120000});await page.locator('#slotP [data-s="new"]').click({timeout:30000});
  await page.waitForFunction(()=>document.body.classList.contains('ingame'),null,{timeout:60000});await page.waitForTimeout(1000);
  const r=await page.evaluate(()=>{const d=__zdbg(),W=d.world();
@@ -300,7 +301,7 @@ async function phoneGame(browser,viewport,pc){
  const context=await browser.newContext(pc?{viewport}:{viewport,isMobile:true,hasTouch:true,deviceScaleFactor:1});await context.route(STATRX,r=>r.abort());
  const page=await context.newPage(),errors=[];page.on('pageerror',e=>errors.push(e.message));
  await page.addInitScript(()=>{window.__vtOff=1;localStorage.setItem('za_help','1');localStorage.setItem('za_setup','1');localStorage.setItem('za_dbg','1')});if(pc)/* HUD und Bedienung, nicht Grafik: niedrige Stufe, damit die Spielzeit ohne Grafikkarte vorankommt */await page.addInitScript(()=>{if(!localStorage.getItem('za_devopt'))localStorage.setItem('za_devopt','{"q":0}')});
- await page.goto('http://127.0.0.1:8765/',{waitUntil:'domcontentloaded'});
+ await page.goto(URL0,{waitUntil:'domcontentloaded'});
  await page.locator('#goSolo').click({timeout:120000});await page.locator('#slotP [data-s="new"]').click({timeout:30000});
  await page.waitForFunction(()=>document.body.classList.contains('ingame'),null,{timeout:60000});await page.waitForTimeout(2500);
  if(await page.locator('#stOk').isVisible())await page.locator('#stOk').click();
@@ -334,7 +335,7 @@ test('phones play upright: HUD keeps the joystick half free on three sizes, menu
   await page.locator('#goalT').click();await expect(page.locator('#tabs .on')).toHaveAttribute('data-t','goal');await page.evaluate(()=>document.querySelector('#closeX').click());await page.waitForTimeout(400)}
  await page.setViewportSize({width:844,height:390});await expect(page.locator('#rot')).toBeVisible();await expect(page.locator('#rot')).toContainText('Handy hochkant halten');
  expect(g.errors).toEqual([]);await g.context.close();
- const t=await browser.newContext({viewport:{width:820,height:1180},isMobile:true,hasTouch:true});await t.route(STATRX,r=>r.abort());const tp=await t.newPage();await tp.goto('http://127.0.0.1:8765/',{waitUntil:'domcontentloaded'});
+ const t=await browser.newContext({viewport:{width:820,height:1180},isMobile:true,hasTouch:true});await t.route(STATRX,r=>r.abort());const tp=await t.newPage();await tp.goto(URL0,{waitUntil:'domcontentloaded'});
  await expect(tp.locator('body')).toHaveClass(/\bpt\b/,{timeout:60000});await expect(tp.locator('#rot')).toBeHidden();
  await tp.setViewportSize({width:1180,height:820});await expect(tp.locator('body')).not.toHaveClass(/\bpt\b/);await expect(tp.locator('#rot')).toBeHidden();await t.close();
 });
@@ -396,7 +397,7 @@ test('hud 06: no overlap on three phones, an upright tablet and three desktop si
  for(const sizes of [[[360,640],[390,844],[430,932]],[[820,1180]],[[1280,720],[1366,768],[1920,1080]]]){const pc=sizes[0][0]===1280,g=await phoneGame(browser,{width:sizes[0][0],height:sizes[0][1]},pc),{page}=g;
   // Tag und Ruhe: Zonen stimmen, nach 5 s ohne Gefahr blendet das HUD ab
   if(sizes.length>1){await page.evaluate(()=>{window.__c=setInterval(()=>{const d=__zdbg();for(const z of d.zs)z.dead=1;d.P.hp=d.S().maxHp;d.dbgSet('hrdT',1e9)},60)});await expect.poll(()=>page.evaluate(()=>document.body.classList.contains('calm6')&&+getComputedStyle(document.querySelector('#vit')).opacity<.65),{timeout:180000}).toBe(true);
-   const r=await page.evaluate(boxes6);expect(r.bad).toEqual([]);await page.evaluate(()=>clearInterval(__c))}
+   const r=await page.evaluate(boxes6);expect(r.bad).toEqual([]);/* HUD 08: die Vorräte bleiben in der Ruhe voll sichtbar */expect(await page.evaluate(()=>{const e=document.querySelector('#res7');return +getComputedStyle(e).opacity*+getComputedStyle(e.parentElement).opacity})).toBe(1);await page.evaluate(()=>clearInterval(__c))}
   // HUD 07: Welle und Zeit direkt links neben der Karte auf gleicher Höhe, Vorräte links, Ziel direkt darunter; Änderungen stehen kurz als +3 / −2 da
   {await page.evaluate(()=>{const d=__zdbg(),r=d.base.res;document.querySelector('[data-br="ok"]')?.click();d.me.cash=123456;d.base.wave=25;r.wood=8888;r.metal=8888;r.food=888;r.med=88});await page.waitForTimeout(4500);
    const q=()=>page.evaluate(()=>{const R=s=>document.querySelector(s).getBoundingClientRect(),m=document.querySelector('#mm'),a=R('#res7'),w=R('#wave'),g=R('#goalT');return{gap:m.offsetLeft-w.right,dy:Math.abs(w.top-m.offsetTop),resL:a.left<w.left&&a.right<=w.left,goal:g.top-a.bottom,n:document.querySelectorAll('#res7 span').length,t:[...document.querySelectorAll('#res7 span')].map(e=>e.title+e.textContent)}}),v=await q();
@@ -575,7 +576,7 @@ test('report a problem: form from menu and settings, kept offline and sent later
  const context=await browser.newContext({viewport:{width:360,height:640},isMobile:true,hasTouch:true});
  await context.route(STATRX,r=>{const q=r.request();if(!q.url().endsWith('/rest/v1/meldungen')||!up)return r.abort();if(q.method()==='POST')got.push(q.postDataJSON());return r.fulfill({status:201,headers:hd,body:''})});
  const page=await context.newPage();await page.addInitScript(()=>{for(const k of ['za_help','za_setup','za_dbg'])localStorage.setItem(k,'1');localStorage.setItem('za_name','Kalle');window.__STAT={url:'https://stat.fake.invalid'}});
- await page.goto('http://127.0.0.1:8765/',{waitUntil:'domcontentloaded'});await expect(page.locator('#goSolo')).toBeEnabled({timeout:120000});
+ await page.goto(URL0,{waitUntil:'domcontentloaded'});await expect(page.locator('#goSolo')).toBeEnabled({timeout:120000});
  // Hauptmenü, ohne Netz: Meldung bleibt im Gerät
  await page.locator('#goRm').click();await page.locator('#rmS').click();await expect(page.locator('#rmE')).toContainText('beschreibe');
  await page.locator('#rm [data-k="Grafik"]').click();await page.locator('#rmT').fill('Der Himmel flackert');await page.evaluate(()=>console.warn('Shader langsam bei a.b@example.org'));await page.locator('#rmS').click();
@@ -663,7 +664,7 @@ test('grafik 09: cascade and footbridge, fractal trees with cut-out leaves, crac
  test.setTimeout(240000);
  for(const full of [false,true]){const o=full?{viewport:{width:640,height:360}}:{viewport:{width:390,height:844},isMobile:true,hasTouch:true},context=await browser.newContext(o),page=await context.newPage(),errors=[];await context.route(/supabase\.co/,r=>r.abort());page.on('pageerror',e=>errors.push(e.message));page.on('console',m=>{if(/THREE\.WebGLProgram|GL_INVALID|Shader Error|incomplete/i.test(m.text()))errors.push(m.text().slice(0,400))});
   await page.addInitScript(f=>{for(const k of ['za_help','za_setup','za_dbg'])localStorage.setItem(k,'1');if(f)localStorage.setItem('za_fx9','1');localStorage.setItem('za_devopt',JSON.stringify(f?{q:2,film:1,sh:2}:{q:0}))},full);
-  await page.goto('http://127.0.0.1:8765/',{waitUntil:'domcontentloaded'});await page.locator('#goSolo').click({timeout:60000});await page.locator('#slotP [data-s="new"]').click();await page.waitForFunction(()=>document.body.classList.contains('ingame'),null,{timeout:60000});
+  await page.goto(URL0,{waitUntil:'domcontentloaded'});await page.locator('#goSolo').click({timeout:60000});await page.locator('#slotP [data-s="new"]').click();await page.waitForFunction(()=>document.body.classList.contains('ingame'),null,{timeout:60000});
   await page.evaluate(()=>{setInterval(()=>{const d=__zdbg();d.P.hp=1e6;d.dbgSet('hrdT',1e9);for(const z of d.zs)z.dead=1;if(window.__at){d.P.x=__at[0];d.P.y=__at[1];window._y=-2}},40)});
   // Ort: Wasser und Fels sperren, der Steg ist begehbar und für Zombies erreichbar; wer im Wasser steht, kommt ans Ufer
   const w=await page.evaluate(()=>{const d=__zdbg(),k=d.C9.dk,c=Math.cos(k.a),n=Math.sin(k.a),walk=[];for(let u=-k.hl-14;u<=k.hl+14;u+=4)walk.push(d.freeC(k.x+c*u,k.y+n*u,10));const p=d.C9.pts[24],o={x:p.x,y:p.y};return{walk:walk.every(Boolean),wet:d.C9.pts.filter(q=>!d.C9.inDeck(q.x,q.y,5)).every(q=>d.blk(q.x,q.y)),rail:d.blk(k.x-n*k.hw,k.y+c*k.hw),out:d.c9Out(o)&&d.freeC(o.x,o.y,9),base:d.C9.pts.concat(d.C9.rocks).every(q=>Math.max(Math.abs(q.x-d.BX),Math.abs(q.y-d.BY))>d.world().BHM+24&&!d.blds.some(b=>q.x>b.x-6&&q.x<b.x+b.w+6&&q.y>b.y-6&&q.y<b.y+b.h+6)),trees:d.g5N.tree9,c9:d.g5N.c9}});
@@ -728,7 +729,7 @@ test('haltung 01: riders sit on the saddle with hands on the bar and feet on tur
 test('leistung 01: a phone starts on Mittel without the costly effects, Kino-Look brings them back, the dog window opens from the backpack',async({browser})=>{
  test.setTimeout(180000);const context=await browser.newContext({viewport:{width:412,height:839},isMobile:true,hasTouch:true}),page=await context.newPage(),errors=[];await context.route(/supabase\.co/,r=>r.abort());page.on('pageerror',e=>errors.push(e.message));
  await page.addInitScript(()=>{for(const k of ['za_help','za_setup','za_dbg','za_fx9'])localStorage.setItem(k,'1');localStorage.setItem('za_devopt',JSON.stringify({sh:2}))});
- await page.goto('http://127.0.0.1:8765/',{waitUntil:'domcontentloaded'});await page.locator('#goSolo').click({timeout:60000});await page.locator('#slotP [data-s="new"]').click();await page.waitForFunction(()=>document.body.classList.contains('ingame'),null,{timeout:60000});await page.waitForTimeout(2500);if(await page.locator('#stOk').isVisible())await page.locator('#stOk').click();
+ await page.goto(URL0,{waitUntil:'domcontentloaded'});await page.locator('#goSolo').click({timeout:60000});await page.locator('#slotP [data-s="new"]').click();await page.waitForFunction(()=>document.body.classList.contains('ingame'),null,{timeout:60000});await page.waitForTimeout(2500);if(await page.locator('#stOk').isVisible())await page.locator('#stOk').click();
  const g=()=>page.evaluate(()=>{const d=__zdbg(),s=d.W3;return{lv:d.G9L(),px:d.PX9(),map:s.shQ&&s.shQ.m,bump:!!s.facM.bumpMap,chain:!!d.Q9}});
  await expect.poll(g,{timeout:30000}).toEqual({lv:0,px:0,map:1024,bump:false,chain:false});
  await page.evaluate(()=>{__zdbg().me.opt={...(__zdbg().me.opt||{}),q:1,film:1}});await expect.poll(g,{timeout:60000}).toMatchObject({lv:1,px:1,map:2048,bump:true,chain:true});
@@ -809,7 +810,7 @@ test('mehrspieler 03: room code in the start menu and invite link lead into the 
  test.setTimeout(180000);
  for(const [vp,hash] of [[{width:360,height:640},''],[{width:1366,height:768},'#raum=abcd12']]){
   const c=await browser.newContext({viewport:vp}),page=await c.newPage();await page.route(/supabase\.co|stat\.fake|hivemq|emqx|mosquitto/,r=>r.abort());
-  await page.goto('http://127.0.0.1:8765/'+hash);await page.waitForFunction(()=>document.querySelector('#join3'));
+  await page.goto(URL0+hash);await page.waitForFunction(()=>document.querySelector('#join3'));
   if(!hash){await page.evaluate(()=>{for(const b of document.querySelectorAll('button'))if(b.textContent.trim()==='✕'&&b.offsetParent)b.click()});
    const r=await page.evaluate(()=>{const q=s=>document.querySelector(s).getBoundingClientRect(),a=q('#join3'),L=['#goSolo','#goMulti','#goHelp','#goRm'].map(q);return{in:a.left>=0&&a.right<=innerWidth&&a.height<70,over:L.some(b=>a.left<b.right&&b.left<a.right&&a.top<b.bottom&&b.top<a.bottom)}});expect(r).toEqual({in:true,over:false});
    await page.evaluate(()=>{document.querySelector('#jc3').value='abcd12';document.querySelector('#join3').requestSubmit()})}
@@ -820,7 +821,7 @@ test('mehrspieler 03: room code in the start menu and invite link lead into the 
 for(const [file,wood,wave,bak] of [['alt-live',41,3,[]],['alt-beta',77,6,[41]]])test('umzug 3.0: '+file+' save loads in the new main game and nothing is lost',async({browser})=>{
  const g=await browser.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true,serviceWorkers:'block'});await g.route(STATRX,r=>r.abort());const page=await g.newPage(),errors=[];page.on('pageerror',e=>errors.push(e.message));
  await page.addInitScript(o=>{if(!localStorage.getItem('za_v3')&&!sessionStorage.getItem('s'))for(const [k,v] of Object.entries(o))localStorage.setItem(k,v);sessionStorage.setItem('s','1');localStorage.setItem('za_dbg','1')},require('./fixtures/'+file+'.json'));
- await page.goto('http://127.0.0.1:8765/',{waitUntil:'commit'});await page.locator('#goSolo').click({timeout:90000});await expect(page.locator('#slotP .slotb:not(.newb)')).toHaveCount(1);await expect(page.locator('#slotP .bkb')).toHaveCount(bak.length);
+ await page.goto(URL0,{waitUntil:'commit'});await page.locator('#goSolo').click({timeout:90000});await expect(page.locator('#slotP .slotb:not(.newb)')).toHaveCount(1);await expect(page.locator('#slotP .bkb')).toHaveCount(bak.length);
  const beta=()=>page.evaluate(()=>Object.keys(localStorage).filter(k=>k.startsWith('beta:')).length);if(bak.length)expect(await beta()).toBeGreaterThan(0);
  await page.locator('#slotP .slotb').first().click();await expect(page.locator('body')).toHaveClass(/ingame/,{timeout:60000});
  expect(await page.evaluate(()=>{const d=__zdbg();return[d.base.res.wood,d.base.wave,d.me.cash,d.me.inv.some(i=>i.id.startsWith('fix'))]})).toEqual([wood,wave,wood*2,true]);
@@ -828,7 +829,7 @@ for(const [file,wood,wave,bak] of [['alt-live',41,3,[]],['alt-beta',77,6,[41]]])
  await page.evaluate(()=>{Object.defineProperty(document,'hidden',{value:true,configurable:true});document.dispatchEvent(new Event('visibilitychange',{bubbles:true}))});await expect.poll(beta).toBe(0);
  expect(errors).toEqual([]);await g.close();
 });
-test('umzug 3.0: old beta links lead to the main game and keep the room code',async({page})=>{await page.goto('http://127.0.0.1:8765/beta/?x=1#ABCDE',{waitUntil:'commit'});await page.waitForURL('http://127.0.0.1:8765/?x=1#ABCDE',{timeout:20000,waitUntil:'commit'})});
+test('umzug 3.0: old beta links lead to the main game and keep the room code',async({page})=>{await page.goto(URL0+'beta/?x=1#ABCDE',{waitUntil:'commit'});await page.waitForURL(URL0+'?x=1#ABCDE',{timeout:20000,waitUntil:'commit'})});
 
 // Kamera 05: dreht beim längeren Laufen langsam in Laufrichtung, nie beim Umdrehen, im Stehen, im Kampf oder kurz nach dem Wischen. Gemessen in Spielzeit.
 for(const pc of [false,true])test('kamera 05 '+(pc?'PC':'phone')+': follows the running direction slowly, not when turning round, standing, fighting or after a swipe; three steps in the options',async({browser},info)=>{
