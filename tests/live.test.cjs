@@ -539,10 +539,10 @@ test('animations 03: hit zones, articulated deaths and crawling zombies after le
 });
 test('graphics 02: sun shadows around the player, shadow catcher over ground decals, muted colour grading',()=>{
  assert.match(h,/R3\.shadowMap\.enabled=true;R3\.shadowMap\.type=BATLOW\?T3\.PCFShadowMap:T3\.PCFSoftShadowMap[\s\S]{0,80}?;R3\.shadowMap\.autoUpdate=false/,'graphics 08: soft shadow edges, battery mode keeps PCF');
- assert.match(h,/if\(sk>\.02&&\(!\(st\.frame%cfg\.n\)\|\|st\.shX!==tx\|\|st\.shY!==ty\)\)\{R3\.shadowMap\.needsUpdate=true/,'shadow map every second frame on low and medium');
+ assert.match(h,/if\(sk>\.02&&\(COARSE\|\|!\(st\.frame%cfg\.n\)\|\|st\.shX!==tx\|\|st\.shY!==ty\)\)\{R3\.shadowMap\.needsUpdate=true/,'PC: shadow map every second frame on low and medium');assert.match(h,/if\(COARSE\)\{const n0=performance\.now\(\);if\(st\.shT!=null&&n0-st\.shT<\(KL\.lv>2\?200:66\)-5/,'phones: fixed pace, not on every move');
  assert.match(h,/const shOn=OPT\('sh'\)&&\(!SWR\|\|OPT\('sh'\)===2\),sk=started&&shOn\?clamp\(/,'no shadow pass in menu, lobby or without a graphics card');
  assert.match(h,/function shadowUpd\(st\)\{if\(!started\|\|!\(OPT\('sh'\)&&\(!SWR\|\|OPT\('sh'\)===2\)\)\)\{[^}]*return\}/,'nothing to do without shadows');
- assert.match(h,/const SWR=\(\(\)=>\{try\{[^\n]*swiftshader\|llvmpipe/);assert.match(h,/else\{camS\.yaw\+=dt\*\.05;[^\n]{0,160}if\(!SWR\|\|rN\+\+%4===0\)render3\(\)\}/,'menu background renders only every 4th frame without a graphics card');assert.match(h,/\['tog','sh','Schatten',/,'shadows can be switched off');
+ assert.match(h,/const SWR=\(\(\)=>\{try\{[^\n]*swiftshader\|llvmpipe/);assert.match(h,/else\{camS\.yaw\+=dt\*\.05;[^\n]{0,160}if\(draw&&\(!SWR\|\|slow\|\|rN\+\+%4===0\)\)render3\(\)\}/,'menu background renders only every 4th frame without a graphics card');assert.match(h,/\['tog','sh','Schatten',/,'shadows can be switched off');
  assert.match(h,/sun\.castShadow=true;sun\.shadow\.bias=-\.0006;/);
  assert.match(h,/const SHQ=\[\{m:1024,R:230,all:0,n:2\},\{m:2048,R:420,all:1,n:2\},\{m:2048,R:560,all:1,n:1\}\]/,'phone quality: figures only, small map');
  assert.match(h,/lootRings3\(st\);shadowUpd\(st\);/);
@@ -701,7 +701,7 @@ test('tech 01: faster load, solo pause, battery saver, no unused code',()=>{
  assert.match(h,/if\(started\)\{if\(!soloPause\(\)&&!\(INTRO3\.on&&mode!=='multi'\)\)update\(slow3\(dt\)\)/,'S20 the world stops');
  assert.match(h,/if\(d>0&&base&&base\.nightAt\)base\.nightAt\+=d/,'S20 night is postponed by the pause');
  assert.match(h,/BATLOW=!b\.charging&&b\.level<\.2\?1:0/,'R18 low battery detected');
- assert.match(h,/OPT=k=>\{if\(k==='cam'\)return camN\(\);if\(k==='film'&&WBO\)return 0;if\(k==='q'\)return Math\.min\(OPT0\(k\)\|0,COARSE\?1:2\);if\(k==='hand'\)return H2\(\)\?1:0;if\(k==='eco'&&BATLOW\)return 1;if\(\(k==='film'\|\|k==='sh'\)&&BATLOW\)return 0;return OPT0\(k\)\};/,'R18 battery saver also drops film grain and shadows');
+ assert.match(h,/OPT=k=>\{if\(k==='cam'\)return camN\(\);if\(k==='film'&&WBO\)return 0;if\(k==='q'\)return Math\.min\(OPT0\(k\)\|0,COARSE\?1:2\);if\(k==='hand'\)return H2\(\)\?1:0;if\(k==='fps'\)return BATLOW\?30:FPL\.includes\(DEVOPT\.fps\)\?DEVOPT\.fps:COARSE\|\|OPT0\('eco'\)\?30:60;if\(\(k==='film'\|\|k==='sh'\)&&BATLOW\)return 0;return OPT0\(k\)\};/,'R18 battery saver also drops film grain and shadows');
  for(const f of ['drawBox','drawBoat','faceTex','drawBShadow','cLeaf'])assert.doesNotMatch(h,new RegExp('function '+f+'\\('),'R26 unused '+f+' removed');
  assert.equal(fs.existsSync('docs/ERGEBNISBERICHT-2026-12-05.md'),false,'R24 old report merged');
 });
@@ -806,7 +806,7 @@ test('packen 01: walkers can grab a player, hits or distance free them, everyone
 
 test('handy 01 / partikel 02: lighter plants on low quality, round soft particles and splat decals', () => {
  assert.match(h,/LV=OPT\('q'\)>=2\?GB\.ico:OPT\('q'\)===1\?GB\.dod:GB\.ico0/,'coarser bush leaves on Mittel/Niedrig');
- assert.match(h,/vd=\(COARSE\?\[\.66,\.8,\.95\]:\[\.8,1,1\]\)\[OPT\('q'\)\|0\]\*\(BATLOW\?\.8:1\)/,'shorter view range on Niedrig and in battery mode');
+ assert.match(h,/vd=\(COARSE\?\[\.58,\.78,\.95\]:\[\.8,1,1\]\)\[OPT\('q'\)\|0\]\*\(BATLOW\?\.8:1\)/,'shorter view range on Niedrig and in battery mode');
  assert.match(h,/st\.pts=new T3\.Points\([^;]*new T3\.ShaderMaterial/,'particles use the round shader');
  assert.match(h,/gl_PointCoord-\.5;float d=length\(c\)\*2\.;if\(d>1\.\)discard/,'particles are round, not squares');
  assert.match(h,/st\.splTex/,'puddles use soft splat textures');
@@ -1034,7 +1034,7 @@ test('oberfläche 05: compass in minimap, collapsible goal, near labels, one goa
  assert.match(h,/data-a="optv:0">Einfach<\/button><button class="\$\{adv\?'on':''\}" data-a="optv:1">Erweitert/,'E15');assert.match(h,/if\(a==='optv'\)\{/);
  assert.match(h,/hw:hrdW&&!hrdC\?\[Math\.round\(hrdW\.x\),Math\.round\(hrdW\.y\)\]:0,/,'V3 sent to guests');assert.match(h,/if\(hrdT<=45&&!hrdPre&&!evBusy\(\)\)\{hrdPre=hordeRoute\(plPos\(\)\);/,'V3 warned ahead');assert.match(h,/const pts=hrdPre\|\|hordeRoute\(plPos\(\)\);/,'same route as announced');
  assert.match(h,/rote Rauchsäule und flackernde Fackel/,'V4');
- const opt=h.slice(h.indexOf('function optsH(){'),h.indexOf('/* ---------- Ersteinrichtung'));for(const k of ['snd','mus','eco','aim','stat','stickFix','vib','dmgNum','kmp','autoRl','names','pblur','zeyes','goal'])assert.equal((opt.match(new RegExp("t\\('"+k+"',",'g'))||[]).length,1,k+' exactly once');
+ const opt=h.slice(h.indexOf('function optsH(){'),h.indexOf('/* ---------- Ersteinrichtung'));for(const k of ['snd','mus','aim','stat','stickFix','vib','dmgNum','kmp','autoRl','names','pblur','zeyes','goal'])assert.equal((opt.match(new RegExp("t\\('"+k+"',",'g'))||[]).length,1,k+' exactly once');assert.equal((opt.match(/data-a="fps:/g)||[]).length,1,'frame rate exactly once');
 });
 
 test('base 07: mood shown on residents, automatic party, defence explained, tiered achievements keep old unlocks',()=>{
@@ -1219,7 +1219,7 @@ test('Grafik 09: stages, soft shadows, light chain and the cascade are wired; lo
 
 test('leistung 01: costly effects are off on touch devices without Kino-Look, the watchdog lowers step by step',()=>{
  const a=h.indexOf('let G9X=0;'),src=h.slice(a,h.indexOf('const N9=',a))+h.slice(h.indexOf('let W9={t:0'),h.indexOf('// ---- Fassaden'));
- const mk=(COARSE,o,eco)=>vm.runInNewContext(src+';({lv:()=>[G9L(),PX9()],X:()=>G9X,run:(ms,s)=>{SMDT=ms/1000;for(let t=0;t<s*1000;t+=ms)g9Watch()}})',{COARSE,BATLOW:0,WBO:0,SWR:0,G9F:0,OPT:k=>k==='eco'?eco:o[k],SMDT:.016,started:true,document:{hidden:false},BENCH:{on:false}});
+ const mk=(COARSE,o,eco)=>vm.runInNewContext(src+';({lv:()=>[G9L(),PX9()],X:()=>G9X,run:(ms,s)=>{SMDT=ms/1000;for(let t=0;t<s*1000;t+=ms)g9Watch()}})',{COARSE,BATLOW:0,WBO:0,SWR:0,G9F:0,OPT:k=>k==='fps'?eco?30:60:o[k],SMDT:.016,started:true,document:{hidden:false},BENCH:{on:false}});
  assert.deepEqual([...mk(true,{q:1,film:0},1).lv()],[0,0],'phone default');assert.deepEqual([...mk(true,{q:1,film:1},1).lv()],[1,1],'phone with Kino-Look');assert.deepEqual([...mk(false,{q:1,film:1},0).lv()],[1,1],'PC default');
  const p=mk(false,{q:2,film:1},0);p.run(20,30);assert.equal(p.X(),0,'50 fps stays');p.run(30,12);assert.deepEqual([...p.lv()],[2,0],'below 40 fps: post chain first');p.run(30,12);assert.deepEqual([...p.lv()],[1,0]);p.run(30,30);assert.equal(p.X(),3,'then fine shadows, never further');
  const e=mk(true,{q:1,film:0},1);e.run(33.4,60);assert.equal(e.X(),0,'30 fps saver is not a stutter');e.run(45,14);assert.equal(e.X(),3,'nothing else to drop: straight to small shadows');
@@ -1500,7 +1500,8 @@ test('pruefung 01 block 2: sight line through thin walls, bites need a free line
  assert.match(h,/if\(keyWait\)\{e\.preventDefault\(\);e\.stopImmediatePropagation\(\);/);assert.match(h,/function closeAll\(\)\{keyWait=null;/);
  assert.match(h,/:openSheet\(lastTab\)\}/);assert.match(h,/if\(k===KB\('menu'\)&&started&&!e\.repeat\)toggleSheet\(\);/);
  assert.match(h,/LS\.del\('za_me_'\+q\.id\);LS\.del\('za_story_'\+q\.id\)\}/);
- {const a=h.indexOf('function loop(now){'),src=h.slice(a,h.indexOf('\n',a));assert.match(src,/^function loop\(now\)\{[^;]{0,60}requestAnimationFrame\(loop\);/,'the next frame is requested first, an error in one frame does not freeze the game');assert.equal((src.match(/requestAnimationFrame\(loop\)/g)||[]).length,1)}
+ {const a=h.indexOf('function loop(now){'),src=h.slice(a,h.indexOf('\n',a));assert.match(src,/^function loop\(now\)\{const due=bildAn\(now\);/,'the next frame is requested first, an error in one frame does not freeze the game');assert.equal((src.match(/requestAnimationFrame|bildAn\(/g)||[]).length,1);
+  const b=h.slice(h.indexOf('function bildAn(now){'),h.indexOf('\n',h.indexOf('function bildAn(now){')));for(const [bench,hidden,w,late] of [[1,0,0,0],[0,1,0,0],[0,0,0,0],[0,0,33,1]]){const q=[];const c={BENCH:{on:!!bench},document:{hidden:!!hidden},requestAnimationFrame:f=>q.push(f),setTimeout:f=>q.push('t'),loop(){},viewSlow:()=>0,started:true,mode:'solo',pauseT:0,OPT:()=>30,fN:w,fpsDue:()=>true};vm.runInNewContext(b+';bildAn(0)',c);assert.equal(q.length,1,'exactly one next frame in every case');assert.equal(q[0]==='t',!!late)}}
 });
 
 test('entscheidungen 01: shared base xp, night and health survive a reload, storage limit with warning, magazine back, builder discount, buildings block zombies, old host takes the group state',()=>{
@@ -1738,4 +1739,18 @@ test('welt 03: harbour containers in real size stacked up to three, cemetery wit
   assert.equal(c2.G.length,3)}
  assert.match(h,/function garage01\(st,G,b,box,sg,g\)/);assert.match(h,/function neonUpd\(st\)/);assert.match(h,/lab:\(s2\.g\?'Runter: ':'Runter: U '\)\+s2\.nm/);assert.match(h,/lab:s2\.g\?'Hoch: Ausfahrt':'Hoch: U '\+s2\.nm/);assert.match(h,/W:'Autowrack durchsuchen'/);
  assert.match(h,/function wash4\(st\)/);assert.match(h,/attribute vec3 wd;uniform float uWT;uniform float uWA;/,'laundry moves with the wind');assert.match(h,/g5N\.moss=n;wash4\(st\);/);assert.match(h,/W3N\.roof\+\+/);assert.match(h,/W3N\.wall\+\+/);
+});
+test('kühl 01: frame rate never above 60, slow menus, load guard steps down and back, far zombies think less often',()=>{
+ const due=h.slice(h.indexOf('let fN=0,rL=-1e9;'),h.indexOf('/* Millisekunden zwischen zwei 3D-Bildern'));
+ const rate=(F,hz)=>{const f=vm.runInNewContext(due+';fpsDue',{OPT:()=>F});let n=0;for(let i=0;i<hz*10;i++)if(f(1000+i*1000/hz+(i%3)*.4))n++;return n/10};
+ for(const [F,hz,x] of [[30,60,30],[30,120,30],[30,90,30],[45,60,45],[45,90,45],[60,60,60],[60,90,60],[60,120,60],[60,144,60]])assert.ok(Math.abs(rate(F,hz)-x)<=1,`${F} at ${hz} Hz gives ${rate(F,hz)}`);
+ const kl=h.slice(h.indexOf('const KL={lv:0'),h.indexOf('/* Leistungswächter: bleibt das Bild 8 s'));
+ const mk=(COARSE,F)=>{const c={COARSE,SWR:0,window:{},started:true,klHint:0,INTRO3:{},BENCH:{on:false},OPT:()=>F,GDYN:1,clamp:(v,a,b)=>Math.max(a,Math.min(b,v)),pcapUpd(){},resize3(){}};vm.runInNewContext(kl+';globalThis.K=KL;globalThis.run=(w,f,s,slow)=>{for(let t=0;t<s*1000;t+=f)klTick(w,f,slow)}',c);return c};
+ const a=mk(true,30);a.run(9,33.4,120);assert.equal(a.K.lv,0,'light load keeps full quality');a.run(26,34,9);assert.equal(a.K.lv,1);assert.equal(a.GDYN,.85);a.run(26,34,60);assert.equal(a.K.lv,4);assert.equal(a.GDYN,.7,'never below 0.7');a.run(9,33.4,40);assert.equal(a.K.lv,4);a.run(9,33.4,30);assert.equal(a.K.lv,3,'one step back after a calm minute');
+ const b=mk(true,30);b.run(40,100,60,100);assert.equal(b.K.lv,0,'menus do not count');const p=mk(false,60);p.run(40,50,60);assert.equal(p.K.lv,0,'PC unchanged');
+ const z=h.slice(h.indexOf('const ZT1=COARSE'),h.indexOf('function clientZs(dt){')),zt=vm.runInNewContext(z+';zTakt',{COARSE:true,Math});
+ const calls=(x,o={})=>{const q={x,y:0,rise:1,...o};let n=0,s=0;for(let i=0;i<300;i++){const d=zt(q,1/30,[{x:0,y:0}]);if(d){n++;s+=d}}return[n/10,s]};
+ assert.equal(calls(200)[0],30,'near: every frame');for(const [x,lo,hi] of [[600,7,10],[1200,4,5.1]]){const [n,s]=calls(x);assert.ok(n>=lo&&n<=hi,x+': '+n+'/s');assert.ok(Math.abs(s-10)<.3,'no time lost: '+s)}assert.equal(calls(1200,{aggro:3})[0],30,'a provoked zombie never waits');
+ assert.match(h,/if\(document\.hidden\)\{soloPause\(\);[^}]*return\}/,'no work in the background');assert.match(h,/if\(document\.hidden\)AC\.suspend\(\)\.catch\(\(\)=>\{\}\);else AC\.resume\(\)/,'sound off in the background');
+ assert.match(h,/za_kuehl/,'existing phones switch to 30 once');
 });

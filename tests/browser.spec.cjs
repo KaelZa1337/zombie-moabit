@@ -1223,3 +1223,21 @@ for(const pc of [false,true])test('einstieg 02 '+(pc?'PC':'phone')+': the introd
  await page.locator('[data-a="einf0"]').click();expect(await step()).toBe('walk');await expect(goal).toContainText(pc?'W A S D':'Daumen',{timeout:20000});
  expect(g.errors).toEqual([]);await g.context.close();
 });
+/* Kühl 01: Bildrate einstellbar, Menüs und Karte höchstens 10 Bilder je Sekunde, im Hintergrund Stille; alte Handys einmalig auf 30; weniger Zeichenaufrufe als vorher (Handy, Straße: 220 → 120) */
+for(const pc of [false,true])test('kühl 01 '+(pc?'PC':'phone')+': frame rate option, slow menus, nothing drawn in the background, hint for existing phones, draw call budget',async({browser},info)=>{
+ test.setTimeout(300000);const g=await phoneGame(browser,pc?{width:1366,height:768}:{width:390,height:844},pc),{page}=g,ev=(f,a)=>page.evaluate(f,a),clicks=s=>page.locator(s).click();
+ await ev(()=>{document.querySelector('[data-br="ok"]')?.click();const d=__zdbg();d.me.tut=99;d.me.tips.all=1;window.__n=0;const R=d.R3,o=R.render;R.render=function(){if(!R.getRenderTarget())__n++;return o.apply(this,arguments)}});await clean(page);
+ expect(await ev(()=>[JSON.parse(localStorage.getItem('za_devopt')||'{}').fps,localStorage.getItem('za_kuehl')])).toEqual(pc?[undefined,null]:[30,'1']);
+ if(!pc)await expect(page.locator('#toasts')).toContainText('30 Bilder pro Sekunde',{timeout:30000});
+ const rate=async ms=>{const a=await ev(()=>[__n,performance.now()]);await page.waitForTimeout(ms);const b=await ev(()=>[__n,performance.now()]);return(b[0]-a[0])/(b[1]-a[1])*1000};
+ expect(await rate(3000)).toBeLessThanOrEqual(pc?61:31);
+ await ev(()=>{openSheet('opt')});await expect(page.locator('#body [data-a^="fps:"]')).toHaveCount(3);expect(await rate(2500),'menu').toBeLessThanOrEqual(10.8);await page.locator('#body [data-a="fps:45"]').scrollIntoViewIfNeeded();await page.screenshot({path:info.outputPath('bildrate.png')});await clicks('#body [data-a="fps:45"]');expect(await ev(()=>[__zdbg().OPT('fps'),document.querySelector('[data-a="fps:45"]').classList.contains('on')])).toEqual([45,true]);
+ await ev(()=>{const d=__zdbg();setOptDev('fps',30);d.closeAll();document.querySelector('#scrim').classList.remove('on')});await page.waitForTimeout(400);expect(await rate(3000),'30 is a limit').toBeLessThanOrEqual(31);
+ await ev(()=>__zdbg().bigMapOpen());expect(await rate(2500),'map').toBeLessThanOrEqual(10.8);await clicks('#bmx');
+ await ev(()=>{Object.defineProperty(document,'hidden',{value:true,configurable:true});document.dispatchEvent(new Event('visibilitychange',{bubbles:true}))});await page.waitForTimeout(300);expect(await rate(1500),'background').toBe(0);
+ await ev(()=>{Object.defineProperty(document,'hidden',{value:false,configurable:true});document.dispatchEvent(new Event('visibilitychange',{bubbles:true}))});await expect.poll(()=>rate(1200),{timeout:30000}).toBeGreaterThan(0);
+ /* weiche Schatten statt Schattenkarte und Budget für Zeichenaufrufe auf der Straße */
+ await ev(()=>{const d=__zdbg();d.dbgSet('nightA',0);d.P.x=2100;d.P.y=2300;setOptDev('sh',2)});await page.waitForTimeout(2500);await clean(page);
+ const r=await ev(()=>new Promise(done=>{const d=__zdbg(),R=d.R3,o=R.render,L=[];R.render=function(){const v=o.apply(this,arguments);L.push(R.info.render.calls);if(L.length>4){R.render=o;done([Math.max(...L),!!(d.W3.blM&&d.W3.blM.visible&&d.W3.blM.count>0),d.KTL.length>50])}return v}}));
+ if(!pc){expect(r[1],'soft shadows').toBe(true);expect(r[2]).toBe(true);expect(r[0],'draw calls per frame').toBeLessThanOrEqual(135)}
+ expect(g.errors).toEqual([]);await g.context.close()});
