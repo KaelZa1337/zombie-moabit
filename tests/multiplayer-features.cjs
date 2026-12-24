@@ -574,10 +574,12 @@ const poll = (fn,timeout=20000) => expect.poll(fn,{timeout:Math.max(timeout,6000
   await guest.evaluate(()=>{const d=__zdbg();d.P.sit=null;d.me.eq.v=null});
   console.log('Host sees the guest look, combat vest details and sitting pose; guest dog bark counter '+bk0+'.');
   // 3as. Grafik 05: Rauchquellen, Polizeisperren, Moos/Efeu und kaputte Laternen sind bei Host und Gast gleich; ein Blitz erscheint auch beim Gast.
-  const g5=async pg=>pg.evaluate(()=>{const d=__zdbg(),s=d.W3;return JSON.stringify({sm:(s.smS||[]).map(q=>Math.round(q.x)+','+Math.round(q.y)),pol:d.g5N.pol,moss:d.g5N.moss,off:d.lamps.filter(l=>!l.on).map(l=>Math.round(l.x)).join(','),fade:!!document.querySelector('#inFade'),c9:[d.g5N.c9.x,d.g5N.c9.y,d.g5N.c9.L,d.g5N.tree9.lv,d.C9.rocks.map(q=>Math.round(q.x*10)+','+Math.round(q.y*10)).join(';'),d.blk(d.C9.pts[24].x,d.C9.pts[24].y),d.freeC(d.C9.dk.x,d.C9.dk.y,10),d.C9.rocks.length],tr:d.trees.map(t=>[Math.round(t.x),Math.round(t.y),t.kind,t.vr,t.dead,t.sc.toFixed(2)].join()).join(';')})});
+  const g5=async pg=>pg.evaluate(()=>{const d=__zdbg(),s=d.W3;return JSON.stringify({sm:(s.smS||[]).map(q=>Math.round(q.x)+','+Math.round(q.y)),pol:d.g5N.pol,moss:d.g5N.moss-d.W3N.wall,off:d.lamps.filter(l=>!l.on).map(l=>Math.round(l.x)).join(','),fade:!!document.querySelector('#inFade'),c9:[d.g5N.c9.x,d.g5N.c9.y,d.g5N.c9.L,d.g5N.tree9.lv,d.C9.rocks.map(q=>Math.round(q.x*10)+','+Math.round(q.y*10)).join(';'),d.blk(d.C9.pts[24].x,d.C9.pts[24].y),d.freeC(d.C9.dk.x,d.C9.dk.y,10),d.C9.rocks.length],tr:d.trees.map(t=>[Math.round(t.x),Math.round(t.y),t.kind,t.vr,t.dead,t.sc.toFixed(2)].join()).join(';')})});
   assert.equal(await host.evaluate(()=>__zdbg().g5N.c9.lp),4,'cascade with four lanterns exists at the host');
   const g5h=await g5(host);await guest.bringToFront();const g5g=await g5(guest);
   assert.equal(g5g,g5h,'same smoke, barricades, moss and lamps for host and guest');
+  /* Welt 03: das zusätzliche Moos am Mauerfuß ist reine Zier und am Handy begrenzt (130 statt 380 Stellen) */
+  for(const p of [host,guest]){const [w,c]=await p.evaluate(()=>[__zdbg().W3N.wall,matchMedia('(pointer:coarse)').matches]);assert.ok(w>50&&w<(c?160:410),`extra moss ${w} within the limit of the device`)}
   await guest.evaluate(()=>{const d=__zdbg();d.boltQ.push({t:d.gt,x:d.P.x+50,y:d.P.y-100})});
   await poll(()=>guest.evaluate(()=>__zdbg().g5N.bolt),20000).toBeGreaterThan(0);
   await host.bringToFront();
