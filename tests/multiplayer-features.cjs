@@ -411,8 +411,12 @@ const poll = (fn,timeout=20000) => expect.poll(fn,{timeout:Math.max(timeout,6000
   // 3x. Grafik 02: Sonnenschatten bei Host und Gast; die Figur des jeweils anderen Spielers wirft einen Schatten.
   // Ohne Grafikkarte (CI: SwiftShader) sind Schatten automatisch aus; Stufe 2 erzwingt sie für diese Prüfung.
   for(const pg of [host,guest])await pg.evaluate(()=>{const m=__zdbg().me;m.opt=m.opt||{};m.opt.sh=2});
+  // Kühl 01: Am Handy (Gast) auf „Niedrig“ keine Schattenkarte, sondern weiche Schatten unter jeder Figur in einem Aufruf; auf „Hoch“ wieder Sonnenschatten.
+  await guest.bringToFront();await poll(()=>guest.evaluate(()=>{const d=__zdbg(),b=d.W3.blM;return !d.shInfo().cs&&!!b&&b.visible&&b.material.opacity>.02&&b.count>=2}),20000).toBe(true);
+  await guest.evaluate(()=>setOptDev('q',1));
   for(const pg of [host,guest]){await pg.bringToFront();await poll(()=>pg.evaluate(()=>{const d=__zdbg(),i=d.shInfo(),c=d.W3.shC;let fc=0;for(const [k,f] of d.W3.figs)if(k!=='me')f.traverse(o=>{if(o.isMesh&&o.castShadow)fc++});return !!(i.en&&i.cs&&i.map&&c&&c.visible&&c.material.opacity>.02&&fc>10)}),20000).toBe(true)}
-  console.log('Host and guest render sun shadows, other players cast them.');
+  await guest.evaluate(()=>setOptDev('q',0));
+  console.log('Host and guest render sun shadows, other players cast them; the phone of the guest uses soft foot shadows on low quality.');
   // 3y. Animationen 04: ein schwer verletzter Host humpelt auch beim Gast (Gesundheit wird übertragen, Gangbild lokal berechnet).
   await host.evaluate(()=>{const d=__zdbg();d.P.hp=d.S().maxHp*.12;window.__hpT=setInterval(()=>{/* verletzt, aber nicht umgeworfen: am Boden stünde auch das Wetter still */const d=__zdbg();d.P.dead=0;d.P.hp=d.S().maxHp*.12},50)});
   await poll(()=>guest.evaluate(()=>{const d=__zdbg(),p=[...d.peers.values()].find(q=>!q.lob);return p&&p.hp!=null?+d.limpOf(p.hp).toFixed(2):0}),20000).toBeGreaterThan(.8);

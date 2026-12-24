@@ -1590,7 +1590,9 @@ test('pruefung 01 block 3: messages triggered by a guest reach everyone, guests 
   mk({on:false,host:false,hostConn:{open:false,send:m=>sent.push(['host',m])}},true)('C');assert.deepEqual(sent,[]);assert.deepEqual(shown,['A','B','C']);
   assert.match(h,/if\(m\.t==='tst'\)\{if\(typeof m\.m==='string'&&m\.m\)\{const tx=m\.m\.slice\(0,160\);toast\(tx,'gold'\);for\(const o of NET\.conns\)if\(o!==c&&o\.open\)o\.send\(\{t:'tst',m:tx\}\)\}return\}/)}
  assert.match(h,/function startNight\(\)\{if\(base\.camp&&base\.camp\.over\)return;phase='night';AL\.lost=0;[^;]*LEND=0;localWave=base\.wave;/,'a repeated wave does not reuse the old night end');
- assert.match(h,/if\(m\.s===1&&phase==='day'\)\{nightFx\(m\.w\|0\);[^;]*setTimeout\(\(\)=>\{[^;]*if\(bmNight\(\)\)\{toast\('BLUTMOND!/,'the guest sees the blood moon warning too, checked after the base arrived');
+ assert.match(h,/if\(m\.s===1&&phase==='day'\)\{nightFx\(m\.w\|0\);bmWarn\(\)\}/,'the guest sees the blood moon warning too');assert.match(h,/if\(m\.ph&&phase==='day'\)\{nightFx\(m\.lw\|0\);bmWarn\(\)\}/,'also when the zombie packet arrives before the wave message');
+ {const src=h.slice(h.indexOf('function bmNight(){'),h.indexOf('\n',h.indexOf('function bmWarn(){'))),T=[],Q=[],base={camp:{bm:0}};const o=vm.runInNewContext('let phase="night",localWave=5;'+src+';({bmWarn,ph:v=>{phase=v}})',{base,toast:m=>T.push(m),sfx(){},setTimeout:f=>Q.push(f)});
+  o.bmWarn();for(let i=0;i<6;i++)Q.shift()();assert.equal(T.length,0,'no blood moon yet');base.camp.bm=5;Q.shift()();assert.equal(T.length,1,'base arrived 6 s late: still warned');assert.equal(Q.length,0,'once');base.camp.bm=0;o.bmWarn();o.ph('day');Q.shift()();assert.equal(Q.length,0,'stops at dawn')}
  /* Besucher-Nachfrage beim Gast: wartet der Besucher beim Host nicht mehr oder ist er weg, geht das Fenster zu; ein offenes Fenster ohne Besucher lässt sich schließen */
  {const a=h.indexOf('function netApplyNpc(m){'),src=h.slice(a,h.indexOf('\nfunction clientNpcs(',a));
   const run=(list,askK,open)=>{const cls=new Set(open?['on']:[]),N={shemmo:{key:'shemmo',x:5,y:5,mode:'wait',sayT:0}};
@@ -1753,4 +1755,11 @@ test('kühl 01: frame rate never above 60, slow menus, load guard steps down and
  assert.equal(calls(200)[0],30,'near: every frame');for(const [x,lo,hi] of [[600,7,10],[1200,4,5.1]]){const [n,s]=calls(x);assert.ok(n>=lo&&n<=hi,x+': '+n+'/s');assert.ok(Math.abs(s-10)<.3,'no time lost: '+s)}assert.equal(calls(1200,{aggro:3})[0],30,'a provoked zombie never waits');
  assert.match(h,/if\(document\.hidden\)\{soloPause\(\);[^}]*return\}/,'no work in the background');assert.match(h,/if\(document\.hidden\)AC\.suspend\(\)\.catch\(\(\)=>\{\}\);else AC\.resume\(\)/,'sound off in the background');
  assert.match(h,/za_kuehl/,'existing phones switch to 30 once');
+});
+test('kuehl 01: a guest that was frozen does not take over the group, only real silence of the host counts',()=>{
+ const src=h.slice(h.indexOf('function mqWatch(now){'),h.indexOf('\n',h.indexOf('function mqWatch(now){'))),NET={wakeT:0,hostConn:{last:1000}},MQ={wt:1000,rx:1000,ws:{send(){},close(){}}};
+ const w=vm.runInNewContext(src+';mqWatch',{NET,MQ,mqAlive:()=>true,clearInterval(){},Uint8Array}),sil=now=>now-Math.max(NET.hostConn.last,NET.wakeT||0);
+ assert.equal(w(61000),true,'line counts as fine after waking up');assert.ok(sil(61000)<=15000,'60 s frozen: no takeover');
+ let now=61000;for(;now<79000;now+=2500){MQ.rx=now;w(now)}assert.ok(sil(now)>15000,'host stays silent while the guest is awake: takeover');
+ assert.match(h,/const mqOk=mqWatch\(now\);[\s\S]{0,300}const sil=now-Math\.max\(NET\.hostConn\.last,NET\.wakeT\|\|0\)/,'checked before the silence is measured');
 });

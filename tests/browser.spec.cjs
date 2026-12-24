@@ -344,13 +344,13 @@ for(const [W,H] of [[390,844],[360,640],[430,932]])test('camera phone '+W+': wit
  {const first=W===390,g=await phoneGame(browser,{width:W,height:H}),{page,touch}=g,X=W/2,Y=Math.round(H*.76);
  const o=await page.evaluate(()=>{const d=__zdbg();d.me.opt={...(d.me.opt||{}),aloot:0,cama:0};setInterval(()=>{for(const z of d.zs)if(!z.keep)z.dead=1;d.P.hp=1e6},40);for(let r=d.BH+220;r<1500;r+=30)for(let q=0;q<48;q++){const x=d.BX+Math.cos(q*.1309)*r,y=d.BY+Math.sin(q*.1309)*r;let ok=true;for(let a=0;a<12&&ok;a++)for(let k=20;k<=140&&ok;k+=20)if(!d.freeC(x+Math.cos(a*.5236)*k,y+Math.sin(a*.5236)*k,14)||d.dynC(x+Math.cos(a*.5236)*k,y+Math.sin(a*.5236)*k,14))ok=false;if(ok)return[x,y]}return null});expect(o).not.toBe(null);
  /* je Bild: Lage der Figur im Bild und Blickrichtung der Kamera */
- await page.evaluate(()=>{window.__f=[];const q=()=>{const d=__zdbg(),a=d.proj3(d.P.x,18,d.P.y),e=d.cam3.matrixWorld.elements;__f.push([a[0]/innerWidth,a[1]/innerHeight,-e[8],-e[9],-e[10]]);requestAnimationFrame(q)};q()});
+ await page.evaluate(()=>{window.__f=[];/* gemessen wird jedes gezeichnete Bild, direkt nach dem Zeichnen (Kühl 01: das Spiel zeichnet nicht mehr in jedem Bildtakt) */const R=__zdbg().R3,o=R.render;R.render=function(s,c){o.call(R,s,c);const d=__zdbg();if(c!==d.cam3)return;const a=d.proj3(d.P.x,18,d.P.y),e=c.matrixWorld.elements;__f.push([a[0]/innerWidth,a[1]/innerHeight,-e[8],-e[9],-e[10]])}});
  const put=()=>page.evaluate(o=>{const d=__zdbg();d.P.x=o[0];d.P.y=o[1];d.P.vx=d.P.vy=0},o);
  await put();await page.waitForTimeout(1500);await page.evaluate(()=>{__f.length=0});
  const walk=async(L,a)=>{for(const [sx,sy] of L){const dx=sx*Math.cos(a)-sy*Math.sin(a),dy=sx*Math.sin(a)+sy*Math.cos(a);await put();await touch('touchStart',X,Y);await touch('touchMove',X+sx*45,Y+sy*45);await expect.poll(()=>page.evaluate(o=>Math.hypot(__zdbg().P.x-o[0],__zdbg().P.y-o[1]),o),{intervals:[40]}).toBeGreaterThan(40);
   const r=await page.evaluate(o=>{const d=__zdbg();return[d.P.x-o[0],d.P.y-o[1],d.P.dir]},o);await touch('touchEnd');const L=Math.hypot(r[0],r[1]);expect((r[0]*dx+r[1]*dy)/L/Math.hypot(dx,dy),'runs where the stick points').toBeGreaterThan(.97);expect(Math.cos(r[2]-Math.atan2(dy,dx))).toBeGreaterThan(.97)}};
  const D8=[[0,-1],[.7,-.7],[1,0],[.7,.7],[0,1],[-.7,.7],[-1,0],[-.7,-.7]];await walk(first?D8:D8.filter((_,i)=>i%2===0),0);
- const f=await page.evaluate(()=>[0,1,2,3,4].map(k=>[Math.min(...__f.map(f=>f[k])),Math.max(...__f.map(f=>f[k]))]));
+ expect(await page.evaluate(()=>__f.length),'pictures measured').toBeGreaterThan(20);const f=await page.evaluate(()=>[0,1,2,3,4].map(k=>[Math.min(...__f.map(f=>f[k])),Math.max(...__f.map(f=>f[k]))]));
  expect(Math.max(Math.abs(f[2][0]),Math.abs(f[2][1])),'no sideways turn').toBeLessThan(.001);expect(f[4][1],'looks north').toBeLessThan(-.7);const pit=Math.asin(-f[3][0]);expect(pit).toBeGreaterThan(.55);expect(pit).toBeLessThan(.65);expect(f[3][1]-f[3][0],'same tilt all the time').toBeLessThan(.001);
  expect(f[0][0]).toBeGreaterThan(.3);expect(f[0][1]).toBeLessThan(.7);expect(f[1][0]).toBeGreaterThan(.38);expect(f[1][1]).toBeLessThan(.72);
  // sofort umdrehen: nach dem Richtungswechsel zeigt die Figur in höchstens 0,2 s Spielzeit zurück
@@ -731,7 +731,7 @@ test('leistung 01: a phone starts on Mittel without the costly effects, Kino-Loo
  await page.addInitScript(()=>{for(const k of ['za_help','za_setup','za_dbg','za_fx9'])localStorage.setItem(k,'1');localStorage.setItem('za_devopt',JSON.stringify({sh:2}))});
  await page.goto(URL0,{waitUntil:'domcontentloaded'});await page.locator('#goSolo').click({timeout:60000});await page.locator('#slotP [data-s="new"]').click();await page.waitForFunction(()=>document.body.classList.contains('ingame'),null,{timeout:60000});await page.waitForTimeout(2500);if(await page.locator('#stOk').isVisible())await page.locator('#stOk').click();
  const g=()=>page.evaluate(()=>{const d=__zdbg(),s=d.W3;return{lv:d.G9L(),px:d.PX9(),map:s.shQ&&s.shQ.m,bump:!!s.facM.bumpMap,chain:!!d.Q9}});
- await expect.poll(g,{timeout:30000}).toEqual({lv:0,px:0,map:1024,bump:false,chain:false});
+ /* Kühl 01: auf „Niedrig“ keine Schattenkarte, dafür weiche Schatten unter den Figuren */await expect.poll(g,{timeout:30000}).toEqual({lv:0,px:0,map:undefined,bump:false,chain:false});await expect.poll(()=>page.evaluate(()=>{const d=__zdbg(),b=d.W3.blM;return!!b&&b.visible&&b.count>0&&!d.shInfo().cs}),{timeout:30000}).toBe(true);
  await page.evaluate(()=>{__zdbg().me.opt={...(__zdbg().me.opt||{}),q:1,film:1}});await expect.poll(g,{timeout:60000}).toMatchObject({lv:1,px:1,map:2048,bump:true,chain:true});
  await page.evaluate(()=>__zdbg().g9Down());await expect.poll(g).toMatchObject({lv:1,px:0});await page.evaluate(()=>{__zdbg().me.opt.film=0});
  await page.locator('#bBag').tap();await page.locator('[data-a="dog5"]').tap();await expect(page.locator('#dogP.on #dogN')).toBeVisible();await page.locator('#dogOk').tap();
