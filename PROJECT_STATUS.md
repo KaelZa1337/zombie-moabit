@@ -29,6 +29,7 @@ Offen: Test auf echten Handys (FPS, Wärme).
 
 Prüfung 01: Morgenbericht im Mehrspieler listet jeden Spieler mit eigenen Kills (Summe, „Base“ getrennt, je Gerät gezählt). Fehlerliste mit Schwere, Nachstellbarkeit, offenen Punkten und zwölf Entscheidungen für den Projektinhaber in docs/PRUEFUNG-01.md. Dateigröße index.html 2,13 MB.
 Volle Prüfung vor dem Merge lokal grün (Browser 57/57, Mehrspieler-Smoke, Mehrspieler-Funktionstest). CI: seit mehreren Ständen rot durch langsame CI-Rechner (ragdoll 01 PC läuft ins Zeitlimit, Welt/Sound 02 PC, Mehrspieler-Test an wechselnden Stellen); lokal ist die volle Prüfung grün. Wartegrenzen der beiden Browser-Tests wurden angehoben (Bedingungen unverändert), der Mehrspieler-Test bleibt unter CI-Last wackelig.
+Zweiter Teil des Tages: acht Pakete zusammengeführt und live, Prüfergebnis in docs/LIVE-STABILISIERUNG.md.
 Offen: Test auf echten Handys (Wärme, Akku, Touch, Ton, Mobilfunk-Abbrüche). „Kühl 01 – Handy-Hitze“ war nicht beauftragt und ist nicht begonnen.
 ## Sitzung 22.12.2026
 Zweiter Teil: Kamera 04/05 (feste Schrägkamera, nur von Hand drehbar; ersetzt Kamera 03), Haltung 01, Leistung 01, Aufräumen 01, Steuerung 03 (Einhändig/Zweihändig), Einstieg & Balance 01 (docs/BALANCE.md), Ragdoll 01 (Bewohner, Wachen und Rex können im Spiel nicht sterben oder umfallen, dort gibt es daher keinen Auslöser).
