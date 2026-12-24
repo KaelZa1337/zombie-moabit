@@ -1772,3 +1772,9 @@ test('sprint 01: double tap, button or joystick edge per device, never by accide
 test('hud 06: the free middle is measured again as soon as the hunger/infection line appears or disappears',()=>{
  assert.match(h,/if\(it\.style\.display!==v\)\{it\.style\.display=v;(\/\*[^*]*\*\/)?hudFit\(\)\}/);
 });
+
+test('kuehl 01: far zombies of the wave and on their way home keep 10 steps per second, so narrow gaps and doors are not missed',()=>{
+ const z=h.slice(h.indexOf('const ZT1=COARSE'),h.indexOf('function clientZs(dt){')),zt=vm.runInNewContext(z+';zTakt',{COARSE:false,Math}),L=[{x:0,y:0}];
+ const max=o=>{const q={x:1500,y:0,rise:1,...o};let m=0;for(let i=0;i<200;i++)m=Math.max(m,zt(q,.05,L));return m};
+ assert.ok(max({w:1})<=.151);assert.ok(max({rt:{}})<=.151);assert.ok(max({})>.17,'others stay at 5 per second');
+});

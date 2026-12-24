@@ -3465,7 +3465,7 @@ function updAcid(dt,CL){if(CL)return;for(const a of acid){a.x+=a.vx*dt;a.y+=a.vy
   else for(const q of plPos())if(!q.dead&&dist(a.x,a.y,q.x,q.y)<34){const dm=a.dmg*covF(q,a.ox,a.oy);if(q.c)netHurt(q.c,dm,0,a.ox,a.oy);else playerHurt(dm,0,a.ox,a.oy)}}
  acid=acid.filter(a=>a.life>0)}
 /* Kühl 01: Denken, Sichtlinien und Wegsuche nach Entfernung zum nächsten Spieler staffeln: nah jedes Bild, fern 10-, sehr fern 5-mal je Sekunde (mit aufgesparter Zeit) */
-const ZT1=COARSE?270400:640000,ZT2=COARSE?640000:1210000;function zTakt(z,dt,L){let d=1e12;for(const q of L){const a=(q.x-z.x)**2+(q.y-z.y)**2;if(a<d)d=a}const T=d<ZT1||z.grab>0||z.kbT>0||z.wu>0||z.aggro>0||z.rise<1?0:d<ZT2?.1:.2;z.tkA=(z.tkA??-Math.random()*T*.5)+dt;if(z.tkA<T||!(z.tkA>0))return 0;const q=Math.min(.2,z.tkA);z.tkA-=q;return q}
+const ZT1=COARSE?270400:640000,ZT2=COARSE?640000:1210000;function zTakt(z,dt,L){let d=1e12;for(const q of L){const a=(q.x-z.x)**2+(q.y-z.y)**2;if(a<d)d=a}const T=d<ZT1||z.grab>0||z.kbT>0||z.wu>0||z.aggro>0||z.rise<1?0:d<ZT2||z.w||z.rt?.1/* Welle und Heimweg: mit doppelt so großen Schritten verfehlten sie Engstellen und Türen */:.2;z.tkA=(z.tkA??-Math.random()*T*.5)+dt;if(z.tkA<T||!(z.tkA>0))return 0;const q=Math.min(.2,z.tkA);z.tkA-=q;return q}
 function clientZs(dt){for(const z of zs){if(z.nx==null){z.nx=z.x;z.ny=z.y}const ox=z.x,oy=z.y,k=Math.min(1,dt*10);z.x+=(z.nx-z.x)*k;z.y+=(z.ny-z.y)*k;z.wob+=Math.hypot(z.x-ox,z.y-oy)*.09+dt*.4;z.hit-=dt;z.lunge=Math.max(0,z.lunge-dt*3)}}
 let zsT=0;
 function netSendZs(){if(!(NET.on&&NET.host&&mode==='multi'))return;const now=performance.now();if(now-zsT<150)return;zsT=now;const ac=acid.map(a=>[Math.round(a.x),Math.round(a.y)]);
