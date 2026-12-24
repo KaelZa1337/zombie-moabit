@@ -1769,3 +1769,6 @@ test('sprint 01: double tap, button or joystick edge per device, never by accide
  assert.deepEqual([m({},false),m({},true),m({spm:2},false),m({spm:0},true),m({spm:'x'},false)],[0,1,2,0,0]);
  assert.match(h,/inp\.dspr=!!sprT&&COARSE&&SPM\(\)===0&&e\.timeStamp-sprT\.t<380&&Math\.hypot\(e\.clientX-sprT\.x,e\.clientY-sprT\.y\)<80/);assert.match(h,/inp\.dspr=false;tpUp\(e\);stickId=null;/,'letting go ends the sprint');
 });
+test('hud 06: the free middle is measured again as soon as the hunger/infection line appears or disappears',()=>{
+ assert.match(h,/if\(it\.style\.display!==v\)\{it\.style\.display=v;(\/\*[^*]*\*\/)?hudFit\(\)\}/);
+});

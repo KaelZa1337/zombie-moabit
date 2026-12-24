@@ -15,7 +15,8 @@ async function fakeStat(route){const req=route.request(),u=req.url();let b={};tr
  if(u.endsWith('/rest/v1/meldungen')){if(req.method()==='POST')MELD.push(b);return route.fulfill({status:201,headers:{'access-control-allow-origin':'*','access-control-allow-headers':'*'},body:''})}
  if(u.endsWith('/rest/v1/rpc/stat_forget'))STAT.delete(b.p_geraet);return route.fulfill({status:204,body:''})}
 /* Wartezeit ist nur eine Obergrenze: zwei Spiele ohne Grafikkarte laufen unter Last mit ~1 Bild je Sekunde. Die Bedingungen bleiben gleich. */
-const poll = (fn,timeout=20000) => expect.poll(fn,{timeout:Math.max(timeout,60000),intervals:[50]});
+/* CI-Rechner sind rund viermal langsamer: dort nur längere Obergrenzen, gleiche Bedingungen */const ZF=process.env.CI?3:1;
+const poll = (fn,timeout=20000) => expect.poll(fn,{timeout:Math.max(timeout,60000)*ZF,intervals:[50]});
 (async () => {
  await new Promise((resolve,reject)=>{server.once('listening',resolve);server.once('error',reject)});
  const url = 'ws://127.0.0.1:'+server.address().port+'/mqtt';
@@ -445,7 +446,7 @@ const poll = (fn,timeout=20000) => expect.poll(fn,{timeout:Math.max(timeout,6000
   /* nachrückende Zombies räumt der Host laufend weg */await poll(async()=>{await host.evaluate(id=>{const d=__zdbg(),g=[...d.peers.values()].find(p=>!p.lob);for(const q of d.zs)if(q.id!==id&&Math.hypot(q.x-g.x,q.y-g.y)<400)q.dead=1},dz);return guest.evaluate(id=>{const d=__zdbg(),z=d.zs.find(q=>q.id===id&&!q.dead),n=d.zs.filter(q=>q.id!==id&&!q.dead&&Math.hypot(q.x-d.P.x,q.y-d.P.y)<200).length;return z&&!n?'ok':JSON.stringify([!!z,n,d.zs.length,d.phase])},dz)},45000).toBe('ok');
   // Cooldown eines früheren Bisses zurücksetzen: der Gast läuft headless oft nur mit ~1–2 fps
   await guest.evaluate(()=>{const D=__zdbg().DOG;if(D){D.cd=0;if(D.st!=='h')D.st='f'}});
-  {/* langsame CI-Rechner: Gast (Hund) und Host abwechselnd im Vordergrund, damit beide Spielzeit bekommen */const t0=Date.now();let bit=0;while(Date.now()-t0<90000){await guest.bringToFront();await guest.waitForTimeout(900);await guest.evaluate(()=>{const D=__zdbg().DOG;if(D&&D.st!=='h'&&D.cd>0)D.cd=0});await host.bringToFront();await host.waitForTimeout(600);bit=await host.evaluate(()=>window.__dz.max-window.__dz.hp);if(bit>0)break}
+  {/* langsame CI-Rechner: Gast (Hund) und Host abwechselnd im Vordergrund, damit beide Spielzeit bekommen */const t0=Date.now();let bit=0;while(Date.now()-t0<90000*ZF){await guest.bringToFront();await guest.waitForTimeout(900);await guest.evaluate(()=>{const D=__zdbg().DOG;if(D&&D.st!=='h'&&D.cd>0)D.cd=0});await host.bringToFront();await host.waitForTimeout(600);bit=await host.evaluate(()=>window.__dz.max-window.__dz.hp);if(bit>0)break}
    if(!(bit>0))console.log('DIAG 3aa',await guest.evaluate(id=>{const d=__zdbg(),D=d.DOG,z=d.zs.find(q=>q.id===id);return JSON.stringify({D:D&&[Math.round(D.x),Math.round(D.y),D.st,D.cd,D.away],P:[Math.round(d.P.x),Math.round(d.P.y)],z:z&&[Math.round(z.x),Math.round(z.y),z.dead]})},dz));
    assert.ok(bit>0,'guest dog bite reaches the host zombie')}
   await host.evaluate(()=>{const d=__zdbg(),i=d.zs.indexOf(window.__dz);if(i>=0)d.zs.splice(i,1)});
@@ -572,7 +573,7 @@ const poll = (fn,timeout=20000) => expect.poll(fn,{timeout:Math.max(timeout,6000
   {/* Bellen: Zombie beim Host neben dem Gast-Hund (der Host steuert die Zombies), Gast und Host abwechselnd im Vordergrund */
    await host.evaluate(()=>{const d=__zdbg(),g=[...d.peers.values()].find(p=>!p.lob),dg=g&&g.dg;const bx=dg?dg[0]:g.x,by=dg?dg[1]:g.y;let sx=bx+90,sy=by;for(let k=0;k<16;k++){const a=k/16*Math.PI*2,x=bx+Math.cos(a)*90,y=by+Math.sin(a)*90;if(d.freeC(x,y,14)&&Math.max(Math.abs(x-d.BX),Math.abs(y-d.BY))>d.BH+60){sx=x;sy=y;break}}const z=d.mkZ('walker',sx,sy,1,false);z.rise=1;z.sp=0;z.hp=z.max=1e7;d.zs.push(z);window.__bz=z});
    await guest.evaluate(()=>{const D=__zdbg().DOG;if(D){D.away=0;D.bkT=0}});
-   const t0=Date.now();let ok=false;while(Date.now()-t0<60000){await guest.bringToFront();await guest.waitForTimeout(900);await host.bringToFront();await host.waitForTimeout(500);ok=await host.evaluate(b0=>{const g=[...__zdbg().peers.values()].find(p=>!p.lob);return !!g&&g.bk!=null&&g.bk!==b0},bk0);if(ok)break}
+   const t0=Date.now();let ok=false;while(Date.now()-t0<60000*ZF){await guest.bringToFront();await guest.waitForTimeout(900);await host.bringToFront();await host.waitForTimeout(500);ok=await host.evaluate(b0=>{const g=[...__zdbg().peers.values()].find(p=>!p.lob);return !!g&&g.bk!=null&&g.bk!==b0},bk0);if(ok)break}
    if(!ok)console.log('DIAG bark',await guest.evaluate(()=>{const d=__zdbg(),D=d.DOG;return JSON.stringify({D:D&&[Math.round(D.x),Math.round(D.y),D.away,D.bkT],bk:d.bkN,zs:d.zs.slice(0,6).map(z=>[Math.round(z.x),Math.round(z.y),!!z.bkd])})}));
    assert.ok(ok,'guest dog bark reaches the host');await host.evaluate(()=>{if(window.__bz)window.__bz.dead=1})}
   await guest.evaluate(()=>{const d=__zdbg();d.P.sit=null;d.me.eq.v=null});
@@ -596,7 +597,7 @@ const poll = (fn,timeout=20000) => expect.poll(fn,{timeout:Math.max(timeout,6000
   const b5g=await b5L(guest);await host.bringToFront();await host.waitForTimeout(800);assert.equal(await b5L(host),b5g,'same infirmary, dog yard and razor wire for host and guest');
   assert.ok(JSON.parse(b5g).m&&JSON.parse(b5g).g,'infirmary and dog yard have a place');
   await host.evaluate(()=>{const d=__zdbg();d.dbgSet('toSpawn',40);d.dbgSet('phase','night');d.wallHp=Math.round(d.base.b.wall*20)});
-  {const t0=Date.now();let ok=false;while(Date.now()-t0<45000){await host.bringToFront();await host.evaluate(()=>{const d=__zdbg();if(d.phase!=='night')d.dbgSet('phase','night')});await host.waitForTimeout(400);await guest.bringToFront();await guest.waitForTimeout(900);ok=await guest.evaluate(()=>__zdbg().b5N.rep>0);if(ok)break}
+  {const t0=Date.now();let ok=false;while(Date.now()-t0<45000*ZF){await host.bringToFront();await host.evaluate(()=>{const d=__zdbg();if(d.phase!=='night')d.dbgSet('phase','night')});await host.waitForTimeout(400);await guest.bringToFront();await guest.waitForTimeout(900);ok=await guest.evaluate(()=>__zdbg().b5N.rep>0);if(ok)break}
    assert.ok(ok,'guest sees a survivor repairing the wall at night')}
   await host.bringToFront();const ce0=await guest.evaluate(()=>__zdbg().b5N.cele);
   await host.evaluate(()=>{const d=__zdbg();d.dbgSet('toSpawn',0);d.endNight(true);d.op(B=>{B.nightAt=Date.now()+600000})});
@@ -605,7 +606,7 @@ const poll = (fn,timeout=20000) => expect.poll(fn,{timeout:Math.max(timeout,6000
   await guest.evaluate(()=>{const d=__zdbg(),a=d.dogArea();d.celebT=0;d.P.x=a.x;d.P.y=a.y;d.P.mv=0;const D=d.DOG;if(D){D.away=0;D.st='f';D.x=a.x+6;D.y=a.y;D.trT=0}for(const z of d.zs)z.dead=1});
   // Base 06: Training über das Hütten-Menü (kein Parcours mehr); der Host sieht die Sprünge vor der Hütte.
   assert.equal(await guest.evaluate(()=>{const d=__zdbg();d.dogPanel(true);const b=document.querySelector('#dogTr');const v=b&&b.style.display!=='none';b.click();return v}),true,'guest gets the training button at the hut');
-  {const t0=Date.now();let ok=false;while(Date.now()-t0<60000){await guest.bringToFront();await guest.evaluate(()=>{const d=__zdbg(),a=d.dogArea();d.P.x=a.x;d.P.y=a.y;if(d.DOG&&d.DOG.st!=='t'&&d.b5N.train<5){d.DOG.trX=-99;d.dogTrain()}});await guest.waitForTimeout(900);await host.bringToFront();await host.waitForTimeout(400);ok=await host.evaluate(()=>{const g=[...__zdbg().peers.values()].find(p=>!p.lob);return !!g&&g.dj>0});if(ok)break}
+  {const t0=Date.now();let ok=false;while(Date.now()-t0<60000*ZF){await guest.bringToFront();await guest.evaluate(()=>{const d=__zdbg(),a=d.dogArea();d.P.x=a.x;d.P.y=a.y;if(d.DOG&&d.DOG.st!=='t'&&d.b5N.train<5){d.DOG.trX=-99;d.dogTrain()}});await guest.waitForTimeout(900);await host.bringToFront();await host.waitForTimeout(400);ok=await host.evaluate(()=>{const g=[...__zdbg().peers.values()].find(p=>!p.lob);return !!g&&g.dj>0});if(ok)break}
    if(!ok)console.log('DIAG train',await guest.evaluate(()=>{const d=__zdbg(),D=d.DOG;return JSON.stringify({D:D&&[D.st,D.ti,D.trT,D.away],ph:d.phase,ib:Math.round(d.P.x-d.BX)+','+Math.round(d.P.y-d.BY)})}));
    assert.ok(ok,'host sees the guest dog training')}
   await guest.bringToFront();await guest.evaluate(()=>{const d=__zdbg();d.trapPv={k:'wire',t:d.gt+30}});
@@ -826,7 +827,7 @@ const poll = (fn,timeout=20000) => expect.poll(fn,{timeout:Math.max(timeout,6000
    await host.bringToFront();await host.evaluate(()=>__zdbg().tmSet(null));
    await guest.bringToFront();
    await guest.evaluate(()=>{const P=__zdbg().P;Object.defineProperty(P,'actK',{configurable:true,get(){return 'b'},set(){}})});
-   let ok=false;const t0=Date.now();while(Date.now()-t0<30000){await guest.bringToFront();await guest.waitForTimeout(700);await host.bringToFront();await host.waitForTimeout(400);ok=await host.evaluate(()=>[...__zdbg().peers.values()].some(p=>!p.lob&&p.ak==='loot'&&p.akL==='loot'));if(ok)break}
+   let ok=false;const t0=Date.now();while(Date.now()-t0<30000*ZF){await guest.bringToFront();await guest.waitForTimeout(700);await host.bringToFront();await host.waitForTimeout(400);ok=await host.evaluate(()=>[...__zdbg().peers.values()].some(p=>!p.lob&&p.ak==='loot'&&p.akL==='loot'));if(ok)break}
    await guest.evaluate(()=>{const P=__zdbg().P;delete P.actK;P.actK=null});
    assert.ok(ok,'host renders the guest looting animation');
    console.log('Army roadblocks match at host and guest; rescue barricade carries its door position; the host sees the guest loot.');}
@@ -835,7 +836,7 @@ const poll = (fn,timeout=20000) => expect.poll(fn,{timeout:Math.max(timeout,6000
   {await host.bringToFront();
    const ez=await host.evaluate(()=>{const d=__zdbg(),g=[...d.peers.values()].find(p=>!p.lob);let sx=g.x+70,sy=g.y;for(let k=0;k<16;k++){const a=k/16*Math.PI*2,x=g.x+Math.cos(a)*70,y=g.y+Math.sin(a)*70;if(d.freeC(x,y,12)){sx=x;sy=y;break}}const z=d.mkZ('walker',sx,sy,1,true);z.rise=1;z.sp=0;z.hp=z.max=1e7;d.zs.push(z);d.dbgSet('phase','night');return z.id});
    const glow=p=>p.evaluate(id=>{const d=__zdbg();for(const [,f] of d.W3.figs){const u=f.userData;if(u&&u.zG&&f.visible&&u.zG[0].visible)return 1}return 0},ez);
-   let ok=false;const t0=Date.now();while(Date.now()-t0<40000){await host.bringToFront();await host.evaluate(()=>{const d=__zdbg();if(d.phase!=='night')d.dbgSet('phase','night')});await host.waitForTimeout(500);await guest.bringToFront();await guest.waitForTimeout(900);ok=await glow(guest);if(ok)break}
+   let ok=false;const t0=Date.now();while(Date.now()-t0<40000*ZF){await host.bringToFront();await host.evaluate(()=>{const d=__zdbg();if(d.phase!=='night')d.dbgSet('phase','night')});await host.waitForTimeout(500);await guest.bringToFront();await guest.waitForTimeout(900);ok=await glow(guest);if(ok)break}
    assert.ok(ok,'guest sees glowing zombie eyes at night');
    await guest.evaluate(()=>{__zdbg().me.opt.zeyes=0});await guest.waitForTimeout(600);assert.equal(await glow(guest),0,'eye glow can be switched off');await guest.evaluate(()=>{__zdbg().me.opt.zeyes=1});
    const winter=await guest.evaluate(()=>!!(__zdbg().W3.fp&&__zdbg().W3.fp.dg));
@@ -849,7 +850,7 @@ const poll = (fn,timeout=20000) => expect.poll(fn,{timeout:Math.max(timeout,6000
    const lab=await guest.evaluate(()=>{const d=__zdbg(),a=d.dogArea();if(!a||!d.DOG)return 'nodog';const ax=a.w>=a.h,u=-Math.max(a.w,a.h)/2+23;d.P.x=ax?a.x+u:a.x;d.P.y=ax?a.y:a.y+u;const n=d.nearest();return n?n.lab:''});
    assert.match(lab,/einkleiden$/,'guest gets the dress-up action at the dog hut');
    await guest.evaluate(()=>{const d=__zdbg();d.me.dog.lv=Math.max(d.me.dog.lv|0,5);d.me.dog.g=[1,1,0,2,0]});
-   let ok=false;const t0=Date.now();while(Date.now()-t0<40000){await guest.bringToFront();await guest.waitForTimeout(800);await host.bringToFront();await host.waitForTimeout(500);ok=await host.evaluate(()=>{const d=__zdbg();for(const [id,p] of d.peers){if(p.lob||!p.dgg)continue;const f=d.W3.figs.get('dog'+id);if(!f||!f.userData.dr)continue;const u=f.userData.dr;return p.dgg.join(',')==='1,1,0,2,0'&&u.G.visible&&u.studs.visible&&u.bd.visible}return false});if(ok)break}
+   let ok=false;const t0=Date.now();while(Date.now()-t0<40000*ZF){await guest.bringToFront();await guest.waitForTimeout(800);await host.bringToFront();await host.waitForTimeout(500);ok=await host.evaluate(()=>{const d=__zdbg();for(const [id,p] of d.peers){if(p.lob||!p.dgg)continue;const f=d.W3.figs.get('dog'+id);if(!f||!f.userData.dr)continue;const u=f.userData.dr;return p.dgg.join(',')==='1,1,0,2,0'&&u.G.visible&&u.studs.visible&&u.bd.visible}return false});if(ok)break}
    assert.ok(ok,'host sees the dressed-up guest dog');
    await guest.evaluate(()=>{const d=__zdbg();d.P.x=d.BX;d.P.y=d.BY});
    console.log('Guest can dress Rex at the dog hut; host sees the studded collar, bandana and vest colour.');}
@@ -947,9 +948,9 @@ const poll = (fn,timeout=20000) => expect.poll(fn,{timeout:Math.max(timeout,6000
   console.log('Ausrüstung 02: guest wears the jacket in the single top slot and the host sees it.');
   // Oberfläche 05: Der Host kündigt eine Horde an (☠ mit Richtung) – der Gast sieht die Warnung; eine Versorgungskiste raucht bei beiden.
   {await host.bringToFront();await host.evaluate(()=>{const d=__zdbg();d.dbgSet('phase','day');if(d.base.wave<2)d.base.wave=2;d.hrdT=44});
-   {const t0=Date.now();while(Date.now()-t0<8000&&!await host.evaluate(()=>!!__zdbg().hrdW))await host.waitForTimeout(400);await host.evaluate(()=>{const d=__zdbg();if(!d.hrdW&&!d.hrdC)d.hordeWarn([Math.round(d.P.x+900),Math.round(d.P.y-700)])})}
+   {const t0=Date.now();while(Date.now()-t0<8000*ZF&&!await host.evaluate(()=>!!__zdbg().hrdW))await host.waitForTimeout(400);await host.evaluate(()=>{const d=__zdbg();if(!d.hrdW&&!d.hrdC)d.hordeWarn([Math.round(d.P.x+900),Math.round(d.P.y-700)])})}
    const hw0=await guest.evaluate(()=>__zdbg().hwN);
-   {const t0=Date.now();let ok=false;while(Date.now()-t0<30000&&!ok){await guest.bringToFront();await guest.waitForTimeout(700);ok=await guest.evaluate(n=>{const d=__zdbg();return !!d.hrdW&&d.hwN>n||!!d.hrdC},hw0);if(!ok){await host.bringToFront();await host.waitForTimeout(500)}}assert.ok(ok,'guest got the horde warning')}
+   {const t0=Date.now();let ok=false;while(Date.now()-t0<30000*ZF&&!ok){await guest.bringToFront();await guest.waitForTimeout(700);ok=await guest.evaluate(n=>{const d=__zdbg();return !!d.hrdW&&d.hwN>n||!!d.hrdC},hw0);if(!ok){await host.bringToFront();await host.waitForTimeout(500)}}assert.ok(ok,'guest got the horde warning')}
    await host.bringToFront();const sp=await host.evaluate(()=>{const d=__zdbg(),id='smk'+Date.now().toString(36),x=Math.round(d.P.x+60),y=Math.round(d.P.y);d.addSupply(id,x,y,d.gt-1);return {id,x,y}});
    await host.evaluate(q=>{const d=__zdbg();for(const c of d.NET.conns||[])try{c.open&&c.send({t:'sup',id:q.id,x:q.x,y:q.y})}catch(e){}},sp);
    const s0=await host.evaluate(()=>__zdbg().supSmN);await host.waitForTimeout(600);assert.ok(await host.evaluate(n=>__zdbg().supSmN>n,s0),'host sees the crate smoke');
@@ -964,7 +965,7 @@ const poll = (fn,timeout=20000) => expect.poll(fn,{timeout:Math.max(timeout,6000
    assert.equal(await host.evaluate(()=>__zdbg().moodIc()),'😟','host sees the bad mood');
    await host.evaluate(()=>__zdbg().op(B=>{B.pty=0}));
    await poll(()=>host.evaluate(()=>__zdbg().ptyN>0&&__zdbg().base.moral>=45),20000).toBe(true);
-   {const t0=Date.now();let ok=false;while(Date.now()-t0<30000&&!ok){await guest.bringToFront();await guest.waitForTimeout(700);ok=await guest.evaluate(n=>__zdbg().ptyN>n&&__zdbg().moodIc()==='😐',g0);if(!ok){await host.bringToFront();await host.waitForTimeout(500)}}assert.ok(ok,'guest celebrates the automatic party and sees the better mood')}
+   {const t0=Date.now();let ok=false;while(Date.now()-t0<30000*ZF&&!ok){await guest.bringToFront();await guest.waitForTimeout(700);ok=await guest.evaluate(n=>__zdbg().ptyN>n&&__zdbg().moodIc()==='😐',g0);if(!ok){await host.bringToFront();await host.waitForTimeout(500)}}assert.ok(ok,'guest celebrates the automatic party and sees the better mood')}
    assert.equal(await guest.evaluate(()=>!/data-a="party"/.test(document.body.innerHTML)),true,'no party button');
    assert.equal(await guest.evaluate(()=>(__zdbg().achH().match(/class="achr/g)||[]).length),14,'achievements grouped in 14 rows with Bronze/Silber/Gold')}
   console.log('Base 07: host starts the party by itself at low mood, the guest celebrates and sees the mood; achievements are tiered.');
@@ -1083,7 +1084,7 @@ await host.bringToFront();
    await poll(()=>both(()=>host.evaluate(s=>[...__zdbg().peers.values()].some(p=>!p.lob&&Math.hypot(p.x-s.x2,p.y-s.y2)<30),spot)),20000).toBe(true);
    await host.evaluate(s=>{const d=__zdbg();for(const z of d.zs)z.dead=1;const a=Math.atan2(s.y2-s.y,s.x2-s.x),z=d.mkZ('brute',s.x2+Math.cos(a+.4)*46,s.y2+Math.sin(a+.4)*46,1,false);z.rise=1;z.sp=20;z.hp=z.max=5000;z.aggro=7;d.zs.push(z);window.__edz=z},spot);
    await guest.bringToFront();const gp=await guest.evaluate(()=>[__zdbg().P.x,__zdbg().P.y]);
-   let ran=false,side=1;const t0=Date.now();while(Date.now()-t0<100000){/* kleine Schleife laufen, der Daumen bleibt auf dem Stick */
+   let ran=false,side=1;const t0=Date.now();while(Date.now()-t0<100000*ZF){/* kleine Schleife laufen, der Daumen bleibt auf dem Stick */
     /* offene Nachfrage (z. B. Shemmo) oder den Tagesbonus (ab Stufe 2, deckt den ganzen Schirm) zuerst beantworten */await guest.evaluate(()=>{const q=document.querySelector('#ask.on [data-b="no"]');if(q)q.click();const b=document.querySelector('#day5.on [data-d5]');if(b)b.click()});
     await touch('touchStart',195,640);await touch('touchMove',195+24*side,640);side=-side;
     for(let i=0;i<8&&!ran;i++){await guest.waitForTimeout(70);ran=await guest.evaluate(q=>{const d=__zdbg(),ask=document.querySelector('#ask.on [data-b="no"]');/* eine Nachfrage, die mitten im Laufen aufgeht, liegt über dem Stick: gleich beantworten */if(ask)ask.click();{const b=document.querySelector('#day5.on [data-d5]');if(b)b.click()}return d.TH.a===1&&d.P.mv>.15&&Math.hypot(d.P.x-q[0],d.P.y-q[1])>3},gp)}
@@ -1269,7 +1270,7 @@ await host.bringToFront();
    /* Entscheidungen 01: Erfahrung für einen Base-Kill (Wache) bekommen Host und beide Gäste; ein eigener Kill des Hosts gibt nur dem Host Erfahrung */
    {const xp=p=>p.evaluate(()=>{const m=__zdbg().me;return m.lvl*1e7+m.xp}),all=[host,guest,g2];
     await host.bringToFront();await host.evaluate(()=>{const d=__zdbg();d.dbgSet('phase','day');for(const z of d.zs)z.dead=1});for(const p of all)await p.evaluate(()=>{__zdbg().P.hp=1e9});
-    {const t0=Date.now();let n=0;while(Date.now()-t0<60000){for(const p of [g2,guest,host]){await p.bringToFront();await p.waitForTimeout(500)}n=await host.evaluate(()=>__zdbg().plPos().length);if(n===3)break}assert.equal(n,3,'the host counts three players present')}
+    {const t0=Date.now();let n=0;while(Date.now()-t0<60000*ZF){for(const p of [g2,guest,host]){await p.bringToFront();await p.waitForTimeout(500)}n=await host.evaluate(()=>__zdbg().plPos().length);if(n===3)break}assert.equal(n,3,'the host counts three players present')}
     const kill=how=>host.evaluate(how=>{const d=__zdbg();for(const z of d.zs)z.dead=1;const z=d.mkZ('brute',d.P.x+60,d.P.y,3,false);z.rise=1;z.hp=z.max=40;z.sp=0;d.zs.push(z);d.hurtZ(z,4000,how)},how);
     const x0=await Promise.all(all.map(xp));await kill('g');
     await poll(async()=>(await xp(host))>x0[0],45000).toBe(true);for(const [i,p] of [[1,guest],[2,g2]]){await p.bringToFront();await poll(async()=>(await xp(p))>x0[i],45000).toBe(true)}
@@ -1278,7 +1279,7 @@ await host.bringToFront();
     console.log('Entscheidungen 01: the experience of a base kill goes to host and both guests, an own kill only to the killer.')}
    await host.bringToFront();await host.evaluate(()=>{const d=__zdbg();d.dbgSet('phase','day')});
    const before=await host.evaluate(()=>{const d=__zdbg();return {wave:d.base.wave,wood:d.base.res.wood|0}});
-   {const t0=Date.now();let ok=false;while(Date.now()-t0<45000){for(const p of [g2,guest,host]){await p.bringToFront();await p.waitForTimeout(500)}ok=await g2.evaluate(()=>[...__zdbg().peers.values()].filter(p=>!p.lob&&Date.now()-(p.seen||0)<6000).length>=2);if(ok)break}assert.ok(ok,'second guest sees host and first guest')}
+   {const t0=Date.now();let ok=false;while(Date.now()-t0<45000*ZF){for(const p of [g2,guest,host]){await p.bringToFront();await p.waitForTimeout(500)}ok=await g2.evaluate(()=>[...__zdbg().peers.values()].filter(p=>!p.lob&&Date.now()-(p.seen||0)<6000).length>=2);if(ok)break}assert.ok(ok,'second guest sees host and first guest')}
    const hctx=host.context();await host.close({runBeforeUnload:true});
    const pages=[guest,g2];let nh=null;const t1=Date.now();
    while(Date.now()-t1<90000){for(const p of pages){await p.bringToFront();await p.waitForTimeout(700)}const st=await Promise.all(pages.map(p=>p.evaluate(()=>__zdbg().NET.host)));const k=st.indexOf(true);if(k>=0&&st.filter(Boolean).length===1){nh=k;break}}
@@ -1297,7 +1298,7 @@ await host.bringToFront();
     assert.equal(await back.evaluate(g=>(JSON.parse(localStorage.getItem('za_base_'+g)||'{}').wave|0),want.gid),before.wave,'the old host still has its old state');
     await back.locator('#netCode').fill(code);await back.locator('#netJoinB').click();await expect(back.locator('#lobGo')).toHaveText('Ins laufende Spiel',{timeout:60000});await back.locator('#lobGo').click();await expect(back.locator('body')).toHaveClass(/ingame/,{timeout:60000});
     const slot=()=>back.evaluate(g=>{const b=JSON.parse(localStorage.getItem('za_base_'+g)||'null'),k=JSON.parse(localStorage.getItem('za_live_backups_v1')||'[]');return[b?b.wave|0:0,b?b.hc|0:0,k.filter(q=>q.slot&&q.slot.id===g).map(q=>q.base&&q.base.wave|0)]},want.gid);
-    {const t0=Date.now();let r=null;while(Date.now()-t0<90000){for(const p of [newHost,back]){await p.bringToFront();await p.waitForTimeout(600)}r=await slot();if(r[0]===want.wave)break}
+    {const t0=Date.now();let r=null;while(Date.now()-t0<90000*ZF){for(const p of [newHost,back]){await p.bringToFront();await p.waitForTimeout(600)}r=await slot();if(r[0]===want.wave)break}
      if(r[0]!==want.wave)console.error('früherer Host:',JSON.stringify(await back.evaluate(()=>{const d=window.__zdbg&&__zdbg();return{stat:(document.querySelector('#netStat')||{}).textContent,lob:(document.querySelector('#lobGo')||{}).textContent,on:d&&d.NET.on,host:d&&d.NET.host,gid:d&&d.base&&d.base.gid,wave:d&&d.base&&d.base.wave,mode:document.body.className,slots:localStorage.getItem('za_slots')}})),'neuer Host:',JSON.stringify(await newHost.evaluate(()=>{const d=__zdbg();return{code:d.NET.code,conns:d.NET.conns.length,ask:(document.querySelector('#askB')||{}).textContent}})),'code',code);
      assert.deepEqual(r,[want.wave,1,[before.wave]],'the slot of the old host holds the group state, the old state is in the backups once')}
     console.log('Entscheidungen 01: the former host came back as a guest, its slot took the state of the group, the old state is kept as a backup.');await back.close()}
