@@ -23,8 +23,8 @@ cg=$(cat /sys/fs/cgroup/memory.max 2>/dev/null); [[ "$cg" =~ ^[0-9]+$ ]] && (( c
 if (( memgb >= 12 )); then
   # Browser-Suite in zwei unabhängigen Hälften (jeder Test startet eigene Browser-Kontexte), der kurze Smoke-Test nach der ersten Hälfte.
   echo "Speicher ${memgb} GB: drei Spuren"
-  ( run mp-smoke node tests/multiplayer-smoke.cjs; run browser1 npx playwright test tests/browser.spec.cjs --workers=1 --timeout=180000 --shard=1/2 --output="$OUT/pw1" ) & j1=$!
-  run browser2 npx playwright test tests/browser.spec.cjs --workers=1 --timeout=180000 --shard=2/2 --output="$OUT/pw2" & j2=$!
+  ( run mp-smoke node tests/multiplayer-smoke.cjs; run browser1 npx playwright test tests/browser.spec.cjs --workers=1 --timeout=180000 --fully-parallel --shard=1/2 --output="$OUT/pw1" ) & j1=$!
+  run browser2 npx playwright test tests/browser.spec.cjs --workers=1 --timeout=180000 --fully-parallel --shard=2/2 --output="$OUT/pw2" & j2=$!
   run mp-features node tests/multiplayer-features.cjs & j3=$!
   B="browser1 browser2"
 else
@@ -35,6 +35,8 @@ fi
 # Nur auf die Testspuren warten – ein vom Skript gestarteter HTTP-Server läuft weiter, bis er unten beendet wird.
 wait $j1 ${j2:-} $j3
 fail=0
+# Eine leere Hälfte wäre „grün“, ohne etwas geprüft zu haben
+for n in ${B:-browser}; do grep -q ' passed' "$OUT/$n.log" || { echo "WARN $n hat keinen Test ausgeführt"; echo "1 0" > "$OUT/$n.rc"; }; done
 # Parallel laufen die Browser auf kleinen Rechnern (2 Kerne) am Limit. Ein Fehlschlag wird deshalb einmal allein wiederholt;
 # beide Ergebnisse stehen im Bericht, damit echte Fehler sichtbar bleiben.
 for n in ${B:-browser} mp-smoke mp-features; do
