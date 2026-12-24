@@ -1206,7 +1206,7 @@ test('innenräume 01: bank, hardware store and mall storage have separate rooms,
 });
 test('hud 06: accent colours, static glow only, one message zone, hit direction travels to the guest, no overlap checks weakened',()=>{
  const css=h.slice(h.indexOf('/* HUD 06 (Auftrag'),h.indexOf('.acS button{'));assert.match(css,/--ac:#ff8a1f;--ah:#ffb35c/);assert.doesNotMatch(css,/filter:blur|animation:[^;]*infinite|backdrop-filter:blur/);assert.match(css,/body\.eco6\{--ag:transparent;--rg:transparent;--bg6:transparent\}/);
- assert.doesNotMatch(css,/body:not\(\.pt\) #bBag/,'no separate desktop HUD left');assert.match(css,/body\.ls #toasts\{top:var\(--st\)/);assert.match(h,/<body class=\"h6 ls\">/);assert.match(h,/const hw=Math\.min\(160,\(h\._w=/,'long labels stay inside the picture (up to 300 px wide on PC)');assert.match(h,/function netHurt\(id,dm,zb,ax,ay\)/);assert.match(h,/playerHurt\(clamp\(\+m\.dm\|\|0,0,999\),[^;]*Number\.isFinite\(m\.ax\)/);assert.match(h,/'seg','acc','Akzentfarbe',\['Orange','Cyan','Weiß'\]/);
+ assert.doesNotMatch(css,/body:not\(\.pt\) #bBag/,'no separate desktop HUD left');assert.match(css,/body\.ls #toasts\{top:calc\(var\(--st\) \+ var\(--kh\)\)/);assert.match(h,/<body class=\"h6 ls\">/);assert.match(h,/const hw=Math\.min\(160,\(h\._w=/,'long labels stay inside the picture (up to 300 px wide on PC)');assert.match(h,/function netHurt\(id,dm,zb,ax,ay\)/);assert.match(h,/playerHurt\(clamp\(\+m\.dm\|\|0,0,999\),[^;]*Number\.isFinite\(m\.ax\)/);assert.match(h,/'seg','acc','Akzentfarbe',\['Orange','Cyan','Weiß'\]/);
  // Warteschlange: Warnungen rücken vor, höchstens fünf warten, gleiche zählen mit
  const src=h.slice(h.indexOf('const M6={'),h.indexOf('function msg6Next(')),c={document:{},setTimeout:()=>1,clearTimeout(){},toastMs:()=>1,msg6End(){},msg6Next(){}};vm.runInNewContext(src+';this.M6=M6;this.f=msg6',c);c.M6.on={m:'x',n:1,el:{classList:{contains:()=>false}}};for(const m of ['a','b','b','c','d','e','f'])c.f(m);c.f('W','red');assert.equal(c.M6.q[0].m,'W');assert.equal(c.M6.q.length,5);assert.ok(c.M6.q.every(o=>o.n===1)||c.M6.q.find(o=>o.m==='b').n===2);
 });
@@ -1566,4 +1566,16 @@ test('figur 01: the body offset starts at zero in every picture, invalid numbers
  st.figs.get('me').userData.body.position.x=-300;c.figsChk(st);assert.equal(st.figs.get('me').userData.body.position.x,0);const n=rep.length;st.figs.get('me').userData.body.position.x=-300;c.figsChk(st);assert.equal(rep.length,n,'each cause is reported once');
  c.pChk();for(const k of ['x','dir','mv','hp','dead']){c.P[k]=NaN;c.pChk();assert.ok(Object.values(c.P).every(q=>q==null||Number.isFinite(q)),k)}assert.equal(c.P.x,5);assert.equal(c.P.hp,100);
  assert.ok(h.indexOf(' figsChk(st);\n')>0&&h.indexOf('function render3(){if(started)pChk();')>0);
+});
+test('orientierung 01: compass strip with base, goal, waypoint and team-mates, house badge and mate arrows on the minimap, names and base label on the big map',()=>{
+ assert.match(h,/<canvas id="cmpS"/);assert.doesNotMatch(h,/edge\(BX,BY/,'the base no longer uses the small edge arrow');assert.match(h,/hint5\(\);cmpDraw\(\);dangerMarks\(\)/);assert.match(h,/g\.strokeText\('BASE'/);
+ const a=h.indexOf('const CMP={'),b=h.indexOf('function cmpDraw(){'),src=h.slice(a,b);
+ const c=vm.createContext({Math,Array,P:{x:0,y:0},BX:0,BY:-2400,camS:{yaw:-Math.PI/2},isUG:x=>x>9e4,dist:(x,y,u,v)=>Math.hypot(x-u,y-v),A6:()=>['#f80'],me:{wp:[2400,0]},mode:'multi',peers:new Map(),OPT:()=>0,gt:0});
+ vm.runInContext(src+';CMP.w=340;CMP.ppr=340/(2*CMH);globalThis.q=()=>JSON.parse(JSON.stringify(cmpList()));globalThis.goal=g=>{CMG=g}',c);
+ for(let i=0;i<7;i++)c.peers.set('p'+i,{x:Math.cos(1+i*.3)*900,y:Math.sin(1+i*.3)*900,c:'#00f'});c.goal({x:-900,y:0});
+ let L=c.q(),B=L.find(o=>o.k==='base');assert.equal(B.x,170,'base straight ahead (north) sits in the middle');assert.equal(Math.round(B.m),1000);assert.ok(L.find(o=>o.k==='wp').x>300,'waypoint in the east on the right');assert.ok(L.find(o=>o.k==='ziel').x<40,'goal in the west on the left');
+ assert.equal(L.filter(o=>o.k==='mate').length,7,'eight players');for(const o of L)assert.ok(o.x>=12&&o.x<=328,'inside the strip: '+o.k+' '+o.x);
+ const E=L.filter(o=>o.e).map(o=>o.x).sort((p,q)=>p-q);for(let i=1;i<E.length;i++)assert.ok(E[i]-E[i-1]>=13.9,'marks at the edge line up side by side');
+ c.camS.yaw=Math.PI/2;L=c.q();B=L.find(o=>o.k==='base');assert.ok(B&&B.e&&(B.x===13||B.x===327),'base behind the player stays visible at the outer edge');
+ c.P.x=1e5;assert.equal(c.q().some(o=>o.k==='base'||o.k==='mate'),false,'underground only team-mates down there');
 });

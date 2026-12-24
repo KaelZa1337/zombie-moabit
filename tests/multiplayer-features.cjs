@@ -847,6 +847,9 @@ const poll = (fn,timeout=20000) => expect.poll(fn,{timeout:Math.max(timeout,6000
      await b.bringToFront();await poll(()=>oth(b,'rec'),20000).toBeGreaterThan(r0);assert.ok(await oth(b)<16,'the shooter stays at its place: '+await oth(b));await oth(b,'gift');await b.waitForTimeout(500);assert.ok(await oth(b)<16,'repaired');
      await a.evaluate(w=>{const d=__zdbg();d.me.eq.w=w;d.me.inv=d.me.inv.filter(i=>i.id!=='f1mp')},w0)}
     console.log('Figur 01: host and guest stay visible at their place for the other one while shooting; an invalid number in the figure of the other player is repaired.')}
+   /* Orientierung 01: beide sehen sich gegenseitig, die Base und die Entfernung in der Kompassleiste; am Boden meldet die Minikarte den Mitspieler weiter */
+   {for(const p of [host,guest]){await p.bringToFront();await poll(()=>p.evaluate(()=>{const d=__zdbg(),c=document.querySelector('#cmpS'),L=d.CMP.L;return c.getBoundingClientRect().width>200&&L.some(o=>o.k==='mate'&&o.c===[...d.peers.values()].find(q=>!q.lob).c)&&L.some(o=>o.k==='base'&&o.m>=0)}),20000).toBe(true)}
+    console.log('Orientierung 01: host and guest see each other and the base on the compass strip.')}
    /* Sound 04: Jeder hört die Waffe des anderen (eigener Klang je Waffe, über einen Ortskanal) und dessen Nachladen in drei Griffen */
    for(const [a,b,n] of [[host,guest,'guest'],[guest,host,'host']]){const bp=await b.evaluate(()=>{const P=__zdbg().P;return[P.x,P.y]});
     const st=await a.evaluate(q=>{const d=__zdbg(),P=d.P,o={x:P.x,y:P.y,w:d.me.eq.w,am:JSON.stringify(d.me.ammo)};d.me.inv.push({id:'s4g',k:'w',b:'shotgun',r:0,u:0});d.me.mags=d.me.mags||{};d.me.mags.s4g=1;d.me.eq.w='s4g';window.__s4=setInterval(()=>{P.x=q[0]+70;P.y=q[1];P.hp=d.S().maxHp},30);return o},bp);
