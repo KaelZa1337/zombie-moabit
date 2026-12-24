@@ -1288,6 +1288,28 @@ test('sound 05: no permanent noise, wind in gusts only, rain made of drops, limi
  L.length=0;const m0=made.length;o.doorSnd();assert.equal(o.SND5.door,1);assert.ok(L.length>=4);assert.ok(made.slice(m0).some(n=>n.k==='o'&&n.pw===o.glot()),'the creak uses the pulse wave');L.length=0;o.glassSnd(30,0);assert.equal(o.SND5.glass,1);assert.ok(L.filter(q=>q[0]==='t').length>=8,'many shards');
  const m1=made.length;o.bark5(.1);assert.ok(made.slice(m1).filter(n=>n.k==='f').length>=2,'two mouth resonances');
 });
+test('pruefung 01: the host counts the kills of the night per player, base kills apart, the same list for everyone',()=>{
+ const src=h.slice(h.indexOf('let NK={w:0,p:{},b:0}'),h.indexOf('// Team-Leiste links'));const sent=[],store={},conn=(peer,dk)=>({peer,dk,open:true,send(m){sent.push([peer,JSON.parse(JSON.stringify(m))])}}),NET={on:true,host:true,code:'ABCD',conns:[conn('a1','devkeyAAAA'),conn('b1','devkeyBBBB')]},peers=new Map([['a1',{u:'Anna',c:'#ff0000'}],['b1',{u:'Ben',c:'#00ff00'}]]),P={col:'#0000ff'};let html='',timer=null;
+ const el={style:{},addEventListener(){},set innerHTML(v){html=v},get innerHTML(){return html}};
+ const o=vm.runInNewContext('let phase="night",localWave=3,mode="multi",started=true,uid="Hugo";'+src+';({nkAdd,nkList,nkMerge,nkReset,nkUpd,rbAdd,rbShow,nk:()=>NK,rbx:()=>RBX,ph:v=>{phase=v},wave:v=>{localWave=v},dg:v=>{hitDg=v},setNK:v=>{NK=v}})',{NET,peers,P,me:{st:{}},names:{},devKey:()=>'devkeyHOST',LS:{get:k=>store[k]??null,set:(k,v)=>{store[k]=v}},netEv:m=>sent.push(['*',JSON.parse(JSON.stringify(m))]),netRelay(){},clamp:(v,a,b)=>Math.max(a,Math.min(b,v)),esc:x=>String(x),$:()=>el,document:{createElement:()=>el,body:{appendChild(){}}},setTimeout:f=>{timer=f;return 1},clearTimeout(){},Math,Number,Object,JSON});
+ o.nkReset(3);/* Host 2, Anna 3, Ben 1, dazu Wache, Falle und Rex */
+ o.nkAdd(null,true);o.nkAdd(null,1);for(let i=0;i<3;i++)o.nkAdd('a1','net');o.nkAdd('b1','net');o.nkAdd(null,'g');o.nkAdd(null,'t');o.nkAdd(null,'dog');o.nkAdd(null,0);
+ o.dg(1);o.nkAdd('b1','net');o.dg(0);/* Rex eines Gasts zählt als Base */
+ assert.equal(o.nk().b,5,'guards, traps, fire and dogs are base kills');let L=o.nkList();assert.deepEqual(L.l.map(q=>[q.u,q.k]),[['Anna',3],['Hugo',2],['Ben',1]],'sorted by kills');assert.equal(L.l.reduce((a,q)=>a+q.k,0),6);
+ /* am Tag wird nichts gezählt */o.ph('day');o.nkAdd('a1','net');o.ph('night');assert.equal(o.nkList().l[0].k,3);
+ /* Abbruch und Rückkehr: neue Verbindung, gleiches Gerät – die Kills bleiben; wer ohne Kill da ist, steht mit 0 in der Liste */
+ NET.conns=[conn('a2','devkeyAAAA'),conn('c1','devkeyCCCC')];peers.clear();peers.set('a2',{u:'Anna',c:'#ff0000'});peers.set('c1',{u:'Cem',c:'#ffff00'});o.nkAdd('a2','net');L=o.nkList();assert.deepEqual(L.l.map(q=>[q.u,q.k]),[['Anna',4],['Hugo',2],['Ben',1],['Cem',0]]);assert.equal(L.l.findIndex(q=>q.id===L.keys.a2),0);assert.equal(L.l.findIndex(q=>q.id===L.mine),1);assert.doesNotMatch(JSON.stringify(L),/devkey/,'device keys never leave the host');
+ /* alle 3 s geht die Zählung als Kopie an die Gäste und in den lokalen Speicher */
+ sent.length=0;o.nkUpd(5);assert.equal(sent.length,1);assert.equal(sent[0][1].t,'nk');assert.equal(store.za_nk.code,'ABCD');const copy=sent[0][1];
+ /* neuer Host / Neustart: aus der Kopie eines Gasts wird weitergezählt, niemand verliert etwas, nichts verdoppelt sich */
+ o.setNK({w:3,p:{},b:0});o.nkMerge(copy);o.nkMerge(copy);assert.deepEqual(o.nkList().l.map(q=>q.k),[4,2,1,0]);assert.equal(o.nk().b,5);o.nkMerge({w:2,p:{pzzz:{u:'X',c:'#ffffff',k:99}},b:50});assert.equal(o.nkList().l.length,4,'another wave is ignored');o.nkMerge({w:3,p:{'<img>':{u:'X',k:5}},b:-4});assert.equal(o.nkList().l.length,4);
+ /* Bericht: jeder bekommt dieselbe Liste, die eigene Zeile markiert; Summe der Gruppe 7, Base getrennt */
+ sent.length=0;o.rbAdd({u:'Hugo',c:'#0000ff',k:99,rv:1,dl:4,tm:0,w:3,ok:1});o.rbAdd({u:'Anna',c:'#ff0000',k:0,rv:2,dl:0,tm:0,w:3,ok:1});timer();const rb=sent.filter(q=>q[1].t==='rbx');assert.equal(rb.length,2);assert.deepEqual(rb[0][1].l,rb[1][1].l,'the same list for all');assert.deepEqual(rb[0][1].l.map(q=>[q.u,q.k,q.rv]),[['Anna',4,2],['Hugo',2,1],['Ben',1,0],['Cem',0,0]],'kills come from the host, not from the report of the player');assert.equal(rb.find(q=>q[0]==='a2')[1].me,0);assert.equal(rb.find(q=>q[0]==='c1')[1].me,3);assert.equal(rb[0][1].b,5);
+ assert.equal(o.rbx().sum,7);assert.equal(o.rbx().me,1);assert.match(html,/<tr class="me"><td><i style="background:#0000ff"><\/i>Hugo \(du\)<\/td><td>2<\/td>/);assert.match(html,/<tr class="sum"><td>Gruppe<\/td><td>7<\/td><td>3<\/td><td>4<\/td><\/tr><tr class="bs"><td>Base · Wachen, Geschütze, Rex<\/td><td>5<\/td>/);assert.equal(store.za_nk,null);
+ /* nächste Nacht: Zähler bei 0 */o.wave(4);o.nkReset(4);assert.deepEqual(o.nkList().l.map(q=>q.k),[0,0,0]);assert.equal(o.nk().b,0);
+ /* Gast: gleiche Darstellung, fremde Werte werden begrenzt */o.rbShow([{u:'A<b>',c:'red',k:1e9,rv:-3,dl:2},null,{u:'B',c:'#123456',k:2}],5,0,3,1);assert.equal(o.rbx().l.length,2);assert.equal(o.rbx().l[0].k,99999);assert.equal(o.rbx().l[0].rv,0);assert.match(html,/verloren/);
+ assert.match(h,/c\.send\(hitBy&&c\.peer===hitBy\?\{\.\.\.kd,ty:z\.type,xp,cash:z\.cash\}:kd\);nkAdd\(hitBy,fromP\)\}/);assert.match(h,/function nightFx\(w\)\{phase='night';localWave=w;if\(!isCl\(\)\)nkReset\(w\);/);assert.match(h,/if\(m\.t==='rbx'\)\{NKG=null;if\(started\)rbShow\(m\.l,m\.w,m\.ok,m\.b,m\.me\);return\}/);assert.match(h,/ky:\+Math\.sin\(a\)\.toFixed\(2\),dg:1\}\)/);
+});
 test('zombies 08: crowd rules, one path search per frame, the guest gets everything from the host',()=>{
  const src=h.slice(h.indexOf('const zPush='),h.indexOf('function zUnstuck(z')),P={x:0,y:0},zs=[],w={__zJam:1};const o=vm.runInNewContext('let jamT=0;const Z8={jam:0};'+src+';({zJam,Z8,t:v=>{gt=v}})',{P,zs,window:w,gt:1,Math,RAIDT:{},fallFx(){},dist:(a,b,c,d)=>Math.hypot(a-c,b-d)});
  const mk=(x,y,t='walker')=>{const z={x,y,r:12,type:t,rise:1,hu:true,hd:0,dir:0};zs.push(z);return z};mk(0,0);mk(22,0);mk(44,0);o.zJam(1);assert.equal(o.Z8.jam,0,'three are no crowd');const L=[mk(11,20),mk(33,20),mk(55,20)];for(let i=0;i<20;i++)o.zJam(1);const f=zs.filter(z=>z.fall>0);assert.ok(f.length>=1&&f.length<=3,'some fall, never the whole crowd: '+f.length);for(const z of zs)z.fall=0;const n=o.Z8.jam;for(let i=0;i<20;i++)o.zJam(1);assert.ok(o.Z8.jam-n<=6-f.length,'nobody is knocked over twice in a row');
@@ -1406,4 +1428,83 @@ test('Park 04, Animationen 05, HUD 07: feste Seeds für alle Spieler, keine Zufa
  assert.match(h,/UG=mkUG\(d\);park04\(d\);/);
  const c={};vm.runInNewContext('const '+h.slice(h.indexOf('n7=v=>'),h.indexOf(';',h.indexOf('n7=v=>')))+';this.f=n7',c);assert.deepEqual([0,999,9999,12345,2500000].map(c.f),['0','999','9999','12k','2.5M']);
  assert.match(h,/z\.slim=gt\+1\.5/,'zombies squeeze through narrow spots on their way home');
+});
+
+test('pruefung 01 block 1: a guest without connection stays a guest, the world runs on while the player is down, zombies die at 0 hp, single payouts, towers, guards, traps, tasks',()=>{
+ /* M1: Gast ohne Verbindung rechnet nicht als Host weiter */
+ const isCl=(NET,lost,mode='multi')=>vm.runInNewContext(h.match(/function isCl\(\)\{[^}]+\}/)[0]+';isCl()',{NET,mode,netLost:()=>lost});
+ assert.equal(isCl({on:true,host:false},false),true);assert.equal(isCl({on:false,host:false},true),true,'a guest who lost the host is still a guest');assert.equal(isCl({on:true,host:true},false),false);assert.equal(isCl({on:false,host:false},false),false,'solo');assert.equal(isCl({on:false,host:false},true,'solo'),false);
+ assert.match(h,/setInterval\(\(\)=>\{if\(isCl\(\)&&NET\.on&&started&&NET\.zsT/);assert.match(h,/\['nightAt','guards','names','traps','surv','sreq','unl','camp','sp','car'\]\.includes\(k\)\)B\[k\]=d\.set\[k\]/,'the host does not take the wave number from a guest');
+ /* Q1: liegt der Spieler am Boden oder fährt er mit, läuft die Welt weiter */
+ assert.match(h,/function idleUpd\(dt\)\{wxUpd\(dt\);survUpd\(dt\);campUpd\(dt\);tmUpd\(dt\);npcJobsUpd\(dt\);if\(\(bqT\+=dt\)>\.5\)\{bqT=0;bqUpd\(\)\}\}/);assert.match(h,/if\(P\.dead>0\|\|P\.rw\)idleUpd\(dt\);if\(P\.dead>0\)\{/);
+ assert.match(h,/\n  alarmUpd\(dt\);nkUpd\(dt\);coreHit-=dt;/,'alarm and night kills once per frame, also while down');{const a=h.indexOf('function extrasUpd(dt){'),src=h.slice(a,h.indexOf('\n',a));assert.doesNotMatch(src,/alarmUpd|nkUpd/,'the base alarm no longer runs twice per frame')}
+ /* N1: Draht, Graben und Brenner töten */
+ assert.match(h,/wireStep\(z,dt\);[^\n]{0,160}if\(z\.hp<=0&&!z\.dead&&!isCl\(\)\)\{hurtZ\(z,\.01,'t'\);if\(z\.dead\)continue\}/);
+ /* M3: Gast am Boden gilt beim Host nicht als lebendig */
+ assert.doesNotMatch(h,/hp:\+s\.hp\|\|1/);assert.equal((h.match(/hp:Number\.isFinite\(\+s\.hp\)\?clamp\(\+s\.hp,0,1\):1/g)||[]).length,2);
+ /* W6: tags zahlt nur survPay */
+ assert.match(h,/bewT=60;[^\n]{0,60}if\(phase==='day'\)return;const sv=base\.surv\|\|\[\];/);
+ /* Q4: Türme im Bau zählen für Platz und Preis */
+ {const a=h.indexOf('turN=()=>'),src=h.slice(a,h.indexOf(',mktRate=',a)),base={tur:[1,0,0,0],bq:{},b:{hq:1}},o=vm.runInNewContext('const '+src+';({turN,turCost})',{base,wk:()=>false});
+  assert.equal(o.turN(),1);assert.deepEqual({...o.turCost(1,0)},{wood:50,metal:70});base.bq.t1={to:1};assert.equal(o.turN(),2,'a tower under construction counts');assert.deepEqual({...o.turCost(2,0)},{wood:100,metal:140});base.bq.t2={to:1};assert.deepEqual({...o.turCost(3,0)},{wood:150,metal:210});
+  assert.match(h,/if\(!l&&turN\(\)>=turSlots\(\)\)return\{ok:false,txt:`Erst Hauptquartier/)}
+ /* Q5: Rekrutieren zählt wie die Prüfung (treue Wachen nicht) */
+ assert.match(h,/B\.res\.food-=c\.food;if\(B\.guards\.filter\(g=>!g\.loyal\)\.length<5\)B\.guards\.push\(\{n:name,lv:1\}\)/);assert.match(h,/b\.guards\.slice\(0,7\)\.filter\(/);
+ /* W3: Fallen-Umzug der alten Weltgröße nur einmal je Spielstand */
+ assert.match(h,/if\(BX&&r&&!r\.wsM\)\{migrWS\(b\);r\.wsM=1\}/);assert.doesNotMatch(h,/if\(BX\)migrWS\(b\);/);
+ /* M5: „Bauen“ zählt beim Auftraggeber */
+ {const a=h.indexOf('function bqMine(k,to){'),src=h.slice(a,h.indexOf('\n',a)),me={bqo:{wall:2}},run=(mode)=>vm.runInNewContext(src+';[bqMine("wall",2),bqMine("wall",2),bqMine("t1",1)]',{me,mode});
+  assert.deepEqual([...run('multi')],[true,false,false],'in multiplayer only the player who ordered counts, once');me.bqo={};assert.deepEqual([...run('solo')],[true,true,true]);
+  assert.match(h,/\(me\.bqo=me\.bqo\|\|\{\}\)\[x\]=l\+1;/);assert.match(h,/\(me\.bqo=me\.bqo\|\|\{\}\)\['t'\+i\]=l\+1;/);assert.match(h,/ist fertig`\);if\(bqMine\(k,q\.to\)\)stat\('build'\);bqDone\(k,q\.to\)\}/);assert.match(h,/if\(lv>=bqSeen\[k\]\)\{if\(bqMine\(k,bqSeen\[k\]\)\)stat\('build'\);bqDone\(k,bqSeen\[k\]\)\}/)}
+ /* Q2 + M11: Abgabe am Lager zählt für „Bring N“, Zuwachs von Gästen wird addiert */
+ {const a=h.indexOf('function sqPut(B,put){'),src=h.slice(a,h.indexOf('\n',a)),B={sq:[{id:'a',k:'res',r:'wood',need:20,have:0,done:0},{id:'b',k:'res',r:'metal',need:5,have:0,done:0},{id:'c',k:'kill',need:15,have:3,done:0},{id:'d',k:'res',r:'wood',need:5,have:5,done:1}]};
+  const put=vm.runInNewContext(src+';sqPut',{});put(B,{wood:12,metal:0,food:9});assert.deepEqual(B.sq.map(q=>[q.have,q.done]),[[12,0],[0,0],[3,0],[5,1]]);put(B,{wood:30});assert.deepEqual([B.sq[0].have,B.sq[0].done],[20,1],'done when the amount is reached, never more');
+  assert.match(h,/b\.res\[r\]=\(b\.res\[r\]\|\|0\)\+put\[r\];sqPut\(b,put\)\}\);toast\('Ins Lager: '/);assert.match(h,/`Abgegeben: \$\{q\.have\|0\}\/\$\{q\.need\}/);
+  assert.match(h,/if\(d\.set\.sq\)\{[^\n]{0,80}const q=\{\};for\(const v of b\.sq\|\|\[\]\)\{const o=\(a\.sq\|\|\[\]\)\.find\(x=>x\.id===v\.id\),dh=o\?\(v\.have\|0\)-\(o\.have\|0\):0;if\(dh>0\)q\[v\.id\]=dh\}d\.sqd=q\}/);
+  assert.match(h,/const dh=d\.sqd\?clamp\(d\.sqd\[v\.id\]\|0,0,999\):0;u\.have=clamp\(dh>0\?\(u\.have\|0\)\+dh:Math\.max\(u\.have\|0,v\.have\|0\),0,u\.need\|0\)/)}
+ /* M4: verpasstes Nachtende wird beim Gast nachgeholt */
+ assert.match(h,/let LEND=0;function endNight\(ok\)\{if\(!isCl\(\)\)\{dawnStart\(localWave\);LEND=\[localWave\|0,ok\?1:0\]\}/);assert.match(h,/ph:phase==='night'\?1:0,le:LEND,lw:localWave,/);assert.match(h,/if\(Array\.isArray\(m\.le\)&&\(m\.le\[0\]\|0\)===localWave&&\(!m\.lw\|\|\(m\.lw\|0\)===localWave\)\)endNight\(!!m\.le\[1\]\);else\{phase='day';musicUpd\(\)\}/);
+ /* M8 + W2: Host-Übernahme lässt die gefallene Mauer liegen und sichert einen eigenen Stand gleicher Kennung */
+ assert.match(h,/if\(phase==='night'\)\{if\(!NET\.zsT\)wallHp=wallHp\|\|wallMax\(base\.b\.wall\);/);assert.match(h,/const ex=a\.find\(q=>q\.id===GID\),ob=LS\.get\('za_base_'\+GID\);if\(ex&&ob&&\(ob\.wave\|0\)!==\(base\.wave\|0\)\)backupSlot\(ex\)\}LS\.set\('za_base_'\+GID,base\)/);
+ /* Q6: Begleiter der Viertel-Bosse */
+ assert.match(h,/\{z\.dead=2;for\(const o of zs\)if\(o\.gp===v\.id&&!o\.dead&&minPl\(o\.x,o\.y,PL\)>900\)o\.dead=2\}/);assert.match(h,/for\(let i=zs\.filter\(o=>o\.gp===v\.id&&o!==b&&!o\.dead\)\.length;i<m;i\+\+\)\{/);
+ /* Q7: Doppelgebäude */
+ assert.match(h,/const BTW=\{housing:'barracks',barracks:'housing',market:'armory',armory:'market'\};/);assert.match(h,/const t=BTW\[k\];if\(base\.bq&&\(base\.bq\[k\]\|\|\(t&&base\.bq\[t\]\)\)\)return\{ok:false,txt:'Im Bau · '/);assert.match(h,/filter\(k=>!BLD\[k\]\.hid&&reasonB\(k,true\)\.ok\)/);assert.match(h,/\{if\(BLD\[k\]\.hid\)continue;const r=reasonB\(k,true\);/);
+ /* Q9–Q11, M12, W9: Texte und Zähler */
+ assert.match(h,/toast\(base\.camp\.won\?'Patient 0 ist zusammengebrochen! Vorräte geplündert\.':kl>0\?/);assert.match(h,/function winSeq\(w\)\{winT=gt;toast\(`Welle \$\{Math\.max\(GOALW,w\|0\)\} überstanden!/);assert.match(h,/if\(tutCalm\(\)\)\{toast\('Ruhephase: /);
+ /* Punkt 0, andere Auswertungen: Base-Kills sind im Mehrspieler bei keinem Spieler eigene Kills (Serie, Tagesaufgaben, Erfolge, Statistik); Beute und XP bleiben */
+ {const a=h.indexOf('function rewardKill(type,x,y,xp,cash,bk){'),src=h.slice(a,h.indexOf('\nfunction dropCloth(',a));assert.ok(a>0);const n={st:{},xp:0,cash:0,str:0,pu:0},me={kills:0,lvl:1};
+  const env={me,punch3:()=>n.pu++,streakKill:()=>n.str++,bmNight:()=>false,eqF:()=>0,Math:Object.assign(Object.create(Math),{random:()=>.99}),dropRes:(r,c)=>{if(r==='cash')n.cash+=c},stat:k=>{n.st[k]=(n.st[k]||0)+1},addXp:x=>{n.xp+=x},P:{x:0,y:0},base:{b:{},camp:{}},started:true},rk=new Function('E','with(E){'+src+';return rewardKill}')(new Proxy(env,{has:(t,k)=>typeof k==='string',get:(t,k)=>typeof k!=='string'?undefined:k in t?t[k]:k in globalThis?globalThis[k]:()=>0}));
+  rk('brute',0,0,50,20);assert.deepEqual([me.kills,n.str,n.st.kill,n.st.bigkill,n.xp,n.cash],[1,1,1,1,50,20]);rk('brute',0,0,50,20,true);assert.deepEqual([me.kills,n.str,n.st.kill,n.st.bigkill,n.xp,n.cash],[1,1,1,1,100,40],'a base kill gives loot and xp but is nobody\'s own kill');
+  assert.match(h,/if\(hitBy\)return;rewardKill\(z\.type,z\.x,z\.y,xp,z\.cash,mode==='multi'&&NET\.on&&!\(fromP===true\|\|fromP===1\)\)/);assert.match(h,/if\(hitBy&&hitDg\)kd\.bk=1;/);assert.match(h,/clamp\(m\.cash\|0,0,5000\),m\.bk===1\)\}/);assert.match(h,/hurtZ\(tg,dmg,'g',\(tg\.x-n\.x\)\/td,\(tg\.y-n\.y\)\/td\)/,'companions hit as guards, not as the player')}
+ assert.match(h,/\{me\.inv\.push\(it\);bookSee\(it\)\}me\.pg=\[\];/);assert.match(h,/u:uid\|\|'Spieler'\}\);stat\('gift'\);/);assert.match(h,/if\(!netOn\(\)\|\|netLost\(\)\)\{toast\('Keine Verbindung – nichts verschenkt\.','red'\);return\}/);assert.doesNotMatch(h,/capAdd\(b,'h2o'/);
+});
+
+test('pruefung 01 block 2: sight line through thin walls, bites need a free line, burner, crits, silent kills of guests, dismantling, raider bullets, pause banner, stuck keys, key binding, menu key, frame loop',()=>{
+ assert.match(h,/!\(c\.dk&&o\.dk&&o\.dk!==c\.dk\)&&Date\.now\(\)-\(op2\.seen\|\|0\)>2500/,'same name on another device is another player');assert.match(h,/#pauseB\{position:fixed;inset:0;z-index:20;pointer-events:auto;/,'pause banner takes the tap');assert.match(h,/#rbx tr\.bs td:first-child\{white-space:normal\}/);assert.match(h,/if\(o\.userData&&o\.userData\.ownTx&&o\.material\)\{o\.material\.map&&o\.material\.map\.dispose\(\);o\.material\.dispose\(\)\}/,'rebuilding the base frees its ground texture');assert.match(h,/dm\.renderOrder=1;dm\.userData\.ownTx=1;st\.baseG\.add\(dm\);/);assert.match(h,/const c=hostConn\(f\);if\(c\)\{if\(j\.k\)c\.dk=j\.k;c\.nu=j\.u\}/,'a latecomer admitted by the host keeps its device key');assert.match(h,/data-a="tool:crow" \$\{!T\.crow&&toolOk\('crow'\)\?'':'disabled'\}>Brecheisen bauen \$\{toolLab\('crow'\)\}/,'inventory shows the real tool price');assert.match(h,/data-a="tool:pick" \$\{toolOk\('pick'\)\?'':'disabled'\}>2 Dietriche \$\{toolLab\('pick'\)\}/);
+ {/* unlesbarer Spielstand: Rohtext bleibt erhalten */const st={za_base_x1:'{"res":kaputt',za_me_x1:'{}'};const f=new Function('localStorage',h.match(/function keepRaw\(k\)\{[^\n]*\n/)[0]+';return keepRaw');const kr=f({getItem:k=>st[k]??null,setItem:(k,v)=>{st[k]=v}});kr('za_base_x1');kr('za_me_x1');kr('za_base_fehlt');assert.equal(st.za_kaputt_base_x1,'{"res":kaputt');assert.equal(st.za_kaputt_me_x1,undefined);assert.equal(Object.keys(st).length,3);assert.match(h,/if\(!\(b&&b\.res\)\)keepRaw\('za_base_'\+id\);base=fixBase/);assert.match(h,/if\(!\(m0&&m0\.lvl\)\)keepRaw\('za_me_'\+id\);/)}
+ /* K2: eine 4 px dünne Wand unterbricht die Sichtlinie in jedem Winkel (vorher wurde sie bei 8-px-Schritten oft übersprungen) */
+ {const a=h.indexOf('function los(ax,ay,bx,by,w=0){'),src=h.slice(a,h.indexOf('\n',a)),los=vm.runInNewContext(src+';los',{blk:(x,y)=>x>=100&&x<104});let leak=0,n=0;
+  for(let y=-150;y<=150;y+=7)for(const x0 of [10,37,61.5,88]){n++;if(los(x0,3,200.5,y))leak++}assert.equal(leak,0,'no ray of '+n+' crosses the wall');assert.equal(los(10,0,90,40),true);
+  const old=vm.runInNewContext(src.replace('Math.ceil(d/3.5)','Math.ceil(d/8)')+';los',{blk:(x,y)=>x>=100&&x<104});let was=0;for(let y=-150;y<=150;y+=7)for(const x0 of [10,37,61.5,88])if(old(x0,3,200.5,y))was++;assert.ok(was>0,'the old step let rays through ('+was+')')}
+ /* K1: Biss nur mit freier Linie */
+ assert.match(h,/const zl=dp<z\.r\+P\.r\+16\?los\(z\.x,z\.y,T\.x,T\.y\):true;/);assert.match(h,/if\(dp<z\.r\+P\.r\+6&&zl&&!z\.under&&z\.atk<=0/);assert.match(h,/dp<z\.r\+P\.r\+16\)&&zl&&!z\.under\)\{sp=0;/);
+ /* K5: Brenner zündet auch Gäste an, kein Feuer bei Ausweichen/Schild/Tod */
+ {const a=h.indexOf('function burnOn(){'),src=h.slice(a,h.indexOf('\n',a)),P={dead:0,air:0,shT:0,burn:0},t=[];const f=vm.runInNewContext(src+';burnOn',{P,toast:m=>t.push(m)});f();assert.equal(P.burn,3);assert.equal(t.length,1);for(const k of ['dead','air','shT']){P.burn=0;P[k]=1;f();assert.equal(P.burn,0,k);P[k]=0}
+  assert.match(h,/if\(T\.c\)\{netHurt\(T\.c,dm,z\.type==='kriech'\?2:1,z\.x,z\.y\);if\(z\.type==='burner'\)netBurn\(T\.c\)\}else\{/);assert.match(h,/else if\(m\.t==='burn'\)\{if\(started\)burnOn\(\)\}/);assert.match(h,/if\(P\.dead>0\)return;P\.burn=0;P\.rw=null;P\.rh=0;stat\('death'\);/)}
+ /* K7, K4, K9–K11 */
+ assert.match(h,/const c=\(fromP===true\|\|fromP===1\)&&Math\.random\(\)<S\(\)\.crit;/,'traps, guards and the dog do not use the crit chance of the player');
+ assert.match(h,/\|\(q\.wbk\?1<<20:0\)\|\(q\.aggro>0\|\|q\.hu\?8192:0\)/);assert.match(h,/z\.winV=!!\(f&4096\);z\.aggro=f&8192\?1:0;/);assert.match(h,/d=Math\.max\(d\*4,isCl\(\)\?4999:z\.hp\+1\);/);
+ assert.match(h,/function hurtZ0\(z,d,fromP,kx,ky\)\{if\(z\.dead\)return;/);assert.match(h,/const nl=Math\.min\(5,g\.lv\+1\);/);assert.match(h,/ist jetzt Stufe \$\{nl\}!/);assert.match(h,/Math\.round\(turretDmg\(l\)\*1\.2\)\} Schaden/);
+ /* K3: Zerlegen wertet Schusswaffen ohne Munition nicht ab */
+ assert.match(h,/function iscore\(it,na\)\{/);assert.match(h,/if\(d\.ty==='r'&&!na\)\{const ak=ammoOf\(d\);/);assert.match(h,/iscore\(it,1\)<iscore\(cur,1\)/);
+ /* K6: Plünderer-Kugeln prüfen die ganze Strecke */
+ assert.match(h,/for\(let k=1,m=Math\.max\(1,Math\.ceil\(Math\.hypot\(b\.x-ox,b\.y-oy\)\/3\.5\)\);k<=m;k\+\+\)if\(!freeC\(ox\+\(b\.x-ox\)\*k\/m,oy\+\(b\.y-oy\)\*k\/m,0\)\)\{tw=\(k-1\)\/m;break\}/);
+ /* U1–U4, U6, U9, Spielschleife */
+ assert.doesNotMatch(h,/onclick="PAUSE=0"/);assert.match(h,/let PAUSE=0,pauseT=0;document\.getElementById\('pauseB'\)\.addEventListener\('click',\(\)=>\{PAUSE=0\}\);/);
+ assert.match(h,/addEventListener\('blur',\(\)=>\{T=null;camS\.drag=0;camS\.v=0;[^\n]{0,120}inp\.keys=\{\};inp\.atk=inp\.mA=inp\.act=false\}\)/);
+ assert.match(h,/if\(keyWait\)\{e\.preventDefault\(\);e\.stopImmediatePropagation\(\);/);assert.match(h,/function closeAll\(\)\{keyWait=null;/);
+ assert.match(h,/:openSheet\(lastTab\)\}/);assert.match(h,/if\(k===KB\('menu'\)&&started&&!e\.repeat\)toggleSheet\(\);/);
+ assert.match(h,/LS\.del\('za_me_'\+q\.id\);LS\.del\('za_story_'\+q\.id\)\}/);
+ {const a=h.indexOf('function loop(now){'),src=h.slice(a,h.indexOf('\n',a));assert.match(src,/^function loop\(now\)\{[^;]{0,60}requestAnimationFrame\(loop\);/,'the next frame is requested first, an error in one frame does not freeze the game');assert.equal((src.match(/requestAnimationFrame\(loop\)/g)||[]).length,1)}
 });

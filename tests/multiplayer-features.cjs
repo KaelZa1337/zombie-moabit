@@ -1120,6 +1120,48 @@ await host.bringToFront();
    /* Raumcode 01: der Host lässt den Nachzügler erst herein */await expect(host.locator('#askB')).toContainText('Featuregast2 möchte beitreten',{timeout:45000});await host.bringToFront();await host.evaluate(()=>document.querySelector('#askB .btn').click());await g2.bringToFront();
    await expect(g2.locator('#lobGo')).toHaveText('Ins laufende Spiel',{timeout:45000});await g2.locator('#lobGo').click();
    await expect(g2.locator('body')).toHaveClass(/ingame/,{timeout:45000});await g2.evaluate(()=>{__zdbg().P.hp=1e9});
+   /* Prüfung 01: Kills der Nacht je Spieler. Host 2, Gast A 3, Gast B 1, dazu ein Kill einer Wache – alle drei sehen dieselbe Liste, Summe 6, Base 1, eigene Zeile markiert */
+   {await poll(()=>host.evaluate(()=>{const d=__zdbg();return d.NET.conns.filter(c=>c.open&&typeof c.dk==='string'&&c.dk.length>=8).length}),45000).toBe(2);
+    await host.evaluate(()=>{const d=__zdbg();for(const z of d.zs)z.dead=1;d.dbgSet('toSpawn',5);d.dbgSet('phase','night');d.nkReset(-1);document.querySelector('#rbx')&&(document.querySelector('#rbx').style.display='none')});
+    for(const p of [guest,g2])await poll(()=>p.evaluate(()=>__zdbg().phase),45000).toBe('night');
+    const kill=async(pg,n,how)=>{for(let i=0;i<n;i++){await pg.bringToFront();const pos=await pg.evaluate(()=>{const P=__zdbg().P;P.hp=1e9;return[P.x,P.y]});
+      const id=await host.evaluate(q=>{const d=__zdbg(),z=d.mkZ('walker',q[0]+46,q[1],1,false);z.rise=1;z.hp=z.max=40;z.sp=0;d.zs.push(z);return z.id},pos);
+      if(pg!==host)await poll(()=>pg.evaluate(id=>__zdbg().zs.some(z=>z.id===id&&!z.dead),id),45000).toBe(true);
+      await pg.evaluate(o=>{const d=__zdbg(),z=d.zs.find(z=>z.id===o.id);d.hurtZ(z,4000,o.how)},{id,how:how===undefined?true:how});
+      await poll(()=>host.evaluate(id=>!__zdbg().zs.some(z=>z.id===id&&!z.dead),id),45000).toBe(true)}};
+    await kill(host,2);await kill(guest,3);await kill(g2,1);await kill(host,1,'g');
+    assert.deepEqual(await host.evaluate(()=>{const d=__zdbg(),L=d.nkList();return[L.l.map(q=>[q.u,q.k]),d.NK.b]}),[[['Featuregast',3],['Featurehost',2],['Featuregast2',1]],1],'the host counts per player, the guard kill belongs to the base');
+    /* Gäste halten eine Kopie der Zählung (für Host-Wechsel und Wiederverbinden), ohne Geräteschlüssel */
+    for(const p of [guest,g2]){await poll(()=>p.evaluate(()=>{const n=__zdbg().NKG;return n?Object.values(n.p).reduce((a,q)=>a+q.k,0)+'|'+n.b:''}),45000).toBe('6|1');assert.ok(await p.evaluate(()=>Object.keys(__zdbg().NKG.p).every(k=>/^p[0-9a-z]{1,8}$/.test(k))))}
+    await host.bringToFront();await host.evaluate(()=>__zdbg().endNight(true));
+    const want=[['Featuregast',3],['Featurehost',2],['Featuregast2',1]];
+    for(const [p,n,mi] of [[host,'host',1],[guest,'guest A',0],[g2,'guest B',2]]){await p.bringToFront();await poll(()=>p.evaluate(()=>{const r=__zdbg().RBX;return r?JSON.stringify([r.l.map(q=>[q.u,q.k]),r.sum,r.b,r.ok]):''}),60000).toBe(JSON.stringify([want,6,1,1]));
+     const v=await p.evaluate(()=>{const el=document.querySelector('#rbx'),r=el.getBoundingClientRect(),me=el.querySelector('tr.me');return{on:getComputedStyle(el).display!=='none',me:me?me.textContent:'',idx:__zdbg().RBX.me,sum:el.querySelector('tr.sum').textContent,bs:el.querySelector('tr.bs').textContent,fit:r.left>=0&&r.right<=innerWidth+1&&r.bottom<=innerHeight+1,rows:el.querySelectorAll('tr').length}});
+     assert.ok(v.on,n+': morning report is shown');assert.equal(v.idx,mi,n+': own row');assert.match(v.me,new RegExp('^'+want[mi][0]+' \\(du\\)'+want[mi][1]),n+': own row is marked');assert.match(v.sum,/^Gruppe6/);assert.match(v.bs,/^Base · Wachen, Geschütze, Rex1/);assert.ok(v.fit,n+': the report fits the screen');assert.equal(v.rows,6);
+     if(process.env.SHOT_RB)await p.screenshot({path:process.env.SHOT_RB+'-'+(p===guest?'handy':p===host?'pc':'gast2')+'.png'});await p.evaluate(()=>{document.querySelector('#rbx').style.display='none'})}
+    /* nächste Nacht: Zähler wieder bei 0 */
+    await host.bringToFront();await host.evaluate(()=>{const d=__zdbg();d.dbgSet('toSpawn',5);d.dbgSet('phase','night');d.nkReset(d.NK.w+1)});assert.deepEqual(await host.evaluate(()=>{const d=__zdbg(),L=d.nkList();return[L.l.map(q=>q.k),d.NK.b]}),[[0,0,0],0]);
+    console.log('Pruefung 01: host 2, guest A 3, guest B 1 kills - all three see the same list, group 6, base 1, own row marked; the counter starts at 0 next night.')}
+   /* Prüfung 01, Block 1: Gast am Boden, Gast ohne Verbindung, Bauauftrag eines Gasts */
+   {/* ein Gast am Boden gilt beim Host nicht mehr als lebendig (vorher blieb sein Lebensstand bei 1) */
+    await guest.bringToFront();await guest.evaluate(()=>{const d=__zdbg();d.P.hp=0;d.P.dead=25;d.P.dnS=1});
+    await poll(()=>host.evaluate(()=>{const d=__zdbg();return [...d.peers.values()].filter(p=>p.u==='Featuregast'&&p.hp===0).length+'|'+d.plPos().filter(p=>p.c&&p.dead).length}),45000).toBe('1|1');
+    await guest.evaluate(()=>{const d=__zdbg();d.P.dead=0;d.P.dnS=0;d.P.hp=d.S().maxHp;document.querySelector('#dead').style.display='none'});
+    await poll(()=>host.evaluate(()=>__zdbg().plPos().filter(p=>p.c&&p.dead).length),45000).toBe(0);
+    /* ein Gast ohne Verbindung bleibt Gast: er lässt keine eigene Welle laufen, beendet die Nacht nicht und schickt dem Host keine Welle */
+    await g2.bringToFront();await poll(()=>g2.evaluate(()=>__zdbg().phase),45000).toBe('night');
+    const lost=await g2.evaluate(()=>{const d=__zdbg(),w=d.base.wave;d.netClose(d.NET.hostConn);const l=d.netLost();d.tick(.5);return{lost:l,phase:d.phase,zs:d.zs.length,wave:d.base.wave-w,pend:(d.NET.pend||[]).some(p=>p.d&&p.d.set&&'wave' in p.d.set)}});
+    assert.deepEqual(lost,{lost:true,phase:'night',zs:0,wave:0,pend:false},'a guest who lost the host neither spawns a wave nor ends the night');
+    await poll(()=>g2.evaluate(()=>__zdbg().NET.on),60000).toBe(true);
+    /* „Bauen“ zählt bei dem, der den Auftrag gibt – auch beim Gast */
+    await host.evaluate(()=>{const d=__zdbg();d.dbgSet('phase','day');d.op(B=>{B.res.wood=B.res.metal=4000;B.bq={}})});
+    await guest.bringToFront();await poll(()=>guest.evaluate(()=>{const d=__zdbg();return d.phase==='day'&&d.base.res.wood>=4000}),45000).toBe(true);
+    const st0=await Promise.all([host,guest].map(p=>p.evaluate(()=>__zdbg().me.st.build|0)));
+    const bk=await guest.evaluate(()=>{const d=__zdbg();d.P.x=d.BX;d.P.y=d.BY+40;const k=d.buildable().find(k=>!/^t\d$/.test(k));if(k){d.doAction('up:'+k);d.bqUpd()}return k||''});assert.ok(bk,'the guest can order a building');
+    await poll(()=>host.evaluate(k=>{const d=__zdbg(),q=d.base.bq&&d.base.bq[k];if(!q)return false;d.op(B=>{if(B.bq[k])B.bq[k].e=Date.now()-1});d.bqUpd();return true},bk),45000).toBe(true);
+    await poll(()=>guest.evaluate(()=>{const d=__zdbg();d.bqUpd();return d.me.st.build|0}),45000).toBe(st0[1]+1);
+    assert.equal(await host.evaluate(()=>__zdbg().me.st.build|0),st0[0],'the build of the guest is not counted for the host');
+    console.log('Pruefung 01 Block 1: a downed guest is down for the host, a guest without connection stays a guest and reconnects, a build ordered by the guest counts for the guest.')}
    await host.bringToFront();await host.evaluate(()=>{const d=__zdbg();d.dbgSet('phase','day')});
    const before=await host.evaluate(()=>{const d=__zdbg();return {wave:d.base.wave,wood:d.base.res.wood|0}});
    {const t0=Date.now();let ok=false;while(Date.now()-t0<45000){for(const p of [g2,guest,host]){await p.bringToFront();await p.waitForTimeout(500)}ok=await g2.evaluate(()=>[...__zdbg().peers.values()].filter(p=>!p.lob&&Date.now()-(p.seen||0)<6000).length>=2);if(ok)break}assert.ok(ok,'second guest sees host and first guest')}
