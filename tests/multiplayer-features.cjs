@@ -421,7 +421,7 @@ const poll = (fn,timeout=20000) => expect.poll(fn,{timeout:Math.max(timeout,6000
   // 3z. Wetter 02: Nebel des Hosts kommt beim Gast an (Bild und Hinweis), danach wieder Normalwetter.
   // Der Nebelwert wird in der Spielschleife übernommen; Hintergrund-Tabs laufen gedrosselt, daher erst Host, dann Gast nach vorn.
   await host.bringToFront();await host.evaluate(()=>{__zdbg().WX.fgD=1});
-  await poll(()=>host.evaluate(()=>__zdbg().WX.fg),45000).toBe(1);
+  /* aus dem Verletzt-Schritt kann der Host noch am Boden liegen, dann steht das Wetter still */await poll(()=>host.evaluate(()=>{const d=__zdbg();if(d.P.dead>0)d.P.dead=0;d.P.hp=1e9;return d.WX.fg}),45000).toBe(1);
   await guest.bringToFront();
   await poll(()=>guest.evaluate(()=>__zdbg().WX.fg),20000).toBe(1);
   await poll(()=>guest.evaluate(()=>+__zdbg().WX.fog.toFixed(3)),25000).toBeGreaterThan(.05);
