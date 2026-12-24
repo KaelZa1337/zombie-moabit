@@ -9,6 +9,7 @@ Nachstellbar: **ja (Skript)** = im Browser am alten Stand nachgestellt, am neuen
 - Zeitraffer: 6 Durchläufe mit je 5 Tagen/Nächten (Bauen, Tod und Aufwachen in Nacht 2, verlorene Nacht 4, Speichern/Laden nach Nacht 3): PC Normal neu, Handy Leicht neu, Handy Schwer neu, PC Schwer alter Stand, Handy Normal alter Stand, PC Leicht alter Stand. Ergebnis: keine Konsolenfehler, keine negativen Werte, Welle zählt richtig, Mauer morgens repariert, keine Wellen-Zombies am Tag.
 - Speichern/Laden: gleicher Zustand. Einziger Unterschied ist gewollt: Beute, die noch am Boden lag, wird beim Laden ins Inventar gelegt (zählt wie Aufheben).
 - Mehrspieler: Host (PC) + Gast (Handy hochkant) + zweiter Gast in tests/multiplayer-features.cjs, dazu ein eigener Lauf Host + 2 Gäste für Punkt 0.
+- Volle Prüfung Block 1: Browser-Suite 57/57, Mehrspieler-Smoke und Funktionstests grün. Der Mehrspieler-Funktionstest fiel unter Parallellast einmal am Schritt „Zombies gehen im Morgengrauen ins Haus“ und allein einmal an „Deckung 01“ aus; beide liefen im nächsten Lauf durch (zeitkritische Schritte, keine Änderung nötig).
 
 ## Punkt 0 – Auswertung nach der Nacht im Mehrspieler
 | Fehler | Schwere | Nachstellbar | Status |
@@ -68,15 +69,17 @@ Bilder: docs/bilder/pruefung-01/ (vorher/nachher, Handy hochkant und PC, dazu 8 
 | U6 | Tod auf dem Dachweg machte das Aufwachen in der Base rückgängig | C | ja (Skript) | behoben |
 | U9 | Neues Spiel ließ Daten des verdrängten Stands liegen | C | Code | behoben |
 | U8 | Bodentextur der Base wurde bei jedem Umbau neu angelegt und nie freigegeben (Speicher wuchs) | B | ja (Skript: Texturen 53→63 nach 12 Umbauten, jetzt gleichbleibend) | behoben |
+| M9 | Meldungen, die ein Gast auslöst (Funkteil gefunden, Funkmast steht), sah nur dieser Gast; die Blutmond-Warnung sah nur der Host | C | ja (Test) | behoben (Block 2) |
+| K12 | Zwei Funde in derselben Millisekunde konnten dieselbe Kennung bekommen, der zweite ging verloren | C | ja (Test) | behoben (Block 2) |
+| – | Wiederholte Welle nach verlorener Nacht: Gast konnte das alte Nachtende noch einmal abrechnen | C | Code | behoben (Block 2) |
+| M13 | Besucher (Shemmo, Herr S. …) fragt einen Gast; läuft der Gast weg oder ist die Wartezeit um, blieb die Nachfrage beim Gast offen – am Handy über dem Stick; war der Besucher schon verschwunden, schloss kein Knopf sie mehr | B | ja (Skript, alter Stand: bleibt offen; neu: geht zu) | behoben (Block 2) |
 
 ## Offen
 | Nr. | Fehler | Schwere | Nachstellbar | Status |
 |---|---|---|---|---|
 | M2 | Gast-Änderungen können bei längerem Host-Aussetzer verloren gehen (20-s-Fenster) | B | Code | offen (Eingriff ins Netzprotokoll, eigener Auftrag) |
-| M9 | Einige Meldungen sieht nur der Host (Blutmond, Funkmast) | C | Code | offen |
 | K6b | Raketen fliegen durch dünne Wände | C | Code | offen |
 | K8 | Lautlos-Kill aus dem Ducken wirkt nie | C | Code | offen (Absicht unklar) |
-| K12 | Seltene Kennungs-Kollision bei Gegenständen | C | Code | offen |
 | W8 | Lagergrenze gilt auf einigen Wegen nicht (Händler, Zerlegen, Tagesbonus) | C | Code | offen, siehe Entscheidungen |
 | H1 | HUD: Trefferbogen berührt bei 1280×720 die Infektionszeile um 2 px (nur CI gesehen) | C | nein | offen |
 | CI | CI rot durch langsame Rechner (ragdoll PC, Welt/Sound 02 PC, Mehrspieler an wechselnden Stellen); lokal grün | – | – | Wartegrenzen angehoben, wird beobachtet |

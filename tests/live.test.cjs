@@ -1508,3 +1508,29 @@ test('pruefung 01 block 2: sight line through thin walls, bites need a free line
  assert.match(h,/LS\.del\('za_me_'\+q\.id\);LS\.del\('za_story_'\+q\.id\)\}/);
  {const a=h.indexOf('function loop(now){'),src=h.slice(a,h.indexOf('\n',a));assert.match(src,/^function loop\(now\)\{[^;]{0,60}requestAnimationFrame\(loop\);/,'the next frame is requested first, an error in one frame does not freeze the game');assert.equal((src.match(/requestAnimationFrame\(loop\)/g)||[]).length,1)}
 });
+
+test('pruefung 01 block 3: messages triggered by a guest reach everyone, guests get the blood moon warning, item ids are unique, a visitor question closes at the guest', () => {
+ /* Gast löst eine Meldung aus: geht an den Host, der zeigt sie und reicht sie an die anderen weiter (nicht zurück an den Absender) */
+ {const a=h.indexOf('function netToast(m){'),src=h.slice(a,h.indexOf('\n',a));const sent=[],shown=[];
+  const mk=(NET,cl)=>new Function('toast','NET','isCl',src+';return netToast')(m=>shown.push(m),NET,()=>cl);
+  mk({on:true,host:true,conns:[{open:true,send:m=>sent.push(['g1',m])},{open:false,send:m=>sent.push(['zu',m])}]},false)('A');
+  assert.deepEqual(sent,[['g1',{t:'tst',m:'A'}]]);sent.length=0;
+  mk({on:true,host:false,hostConn:{open:true,send:m=>sent.push(['host',m])}},true)('B');assert.deepEqual(sent,[['host',{t:'tst',m:'B'}]]);sent.length=0;
+  mk({on:false,host:false,hostConn:{open:false,send:m=>sent.push(['host',m])}},true)('C');assert.deepEqual(sent,[]);assert.deepEqual(shown,['A','B','C']);
+  assert.match(h,/if\(m\.t==='tst'\)\{if\(typeof m\.m==='string'&&m\.m\)\{const tx=m\.m\.slice\(0,160\);toast\(tx,'gold'\);for\(const o of NET\.conns\)if\(o!==c&&o\.open\)o\.send\(\{t:'tst',m:tx\}\)\}return\}/)}
+ assert.match(h,/function startNight\(\)\{if\(base\.camp&&base\.camp\.over\)return;phase='night';AL\.lost=0;[^;]*LEND=0;localWave=base\.wave;/,'a repeated wave does not reuse the old night end');
+ assert.match(h,/if\(m\.s===1&&phase==='day'\)\{nightFx\(m\.w\|0\);[^;]*setTimeout\(\(\)=>\{[^;]*if\(bmNight\(\)\)\{toast\('BLUTMOND!/,'the guest sees the blood moon warning too, checked after the base arrived');
+ /* Besucher-Nachfrage beim Gast: wartet der Besucher beim Host nicht mehr oder ist er weg, geht das Fenster zu; ein offenes Fenster ohne Besucher lässt sich schließen */
+ {const a=h.indexOf('function netApplyNpc(m){'),src=h.slice(a,h.indexOf('\nfunction clientNpcs(',a));
+  const run=(list,askK,open)=>{const cls=new Set(open?['on']:[]),N={shemmo:{key:'shemmo',x:5,y:5,mode:'wait',sayT:0}};
+   new Function('m','npcObj','setNpc','dist','$','askK',src+';netApplyNpc(m)')({l:list},k=>N[k]||null,(k,v)=>{N[k]=v},()=>0,()=>({classList:{contains:c=>cls.has(c),remove:c=>cls.delete(c)}}),askK);return cls.has('on')};
+  assert.equal(run([{k:'shemmo',x:5,y:5,m:'wait'}],'shemmo',1),true,'the visitor still waits: the question stays');
+  assert.equal(run([{k:'shemmo',x:5,y:5,m:'leave'}],'shemmo',1),false,'the visitor leaves: the question closes at the guest');
+  assert.equal(run([{k:'shemmo',x:5,y:5,m:'walk'}],'shemmo',1),false);
+  assert.equal(run([],'shemmo',1),false,'the visitor is gone: the question closes at the guest');
+  assert.equal(run([{k:'shemmo',x:5,y:5,m:'wait'}],'herrs',1),false,'another visitor waits, the asking one is gone');
+  assert.match(h,/const n=npcObj\(askK\);if\(!b\|\|b\.disabled\)return;if\(!n\)\{[^;]*\$\('#ask'\)\.classList\.remove\('on'\);return\}/,'an open question without visitor can be closed')}
+ /* zwei Funde in derselben Millisekunde und mit derselben Zufallszahl bekommen verschiedene Kennungen */
+ {const m=h.match(/newIt=\(k,b,r\)=>afxRoll\(\{id:[^\n]*?,k,b,r,u:0\}\);/);assert.ok(m);const newIt=new Function('afxRoll','ri','Date','let newIt;'+m[0]+';return newIt')(o=>o,()=>7,{now:()=>1234567});
+  const ids=new Set();for(let i=0;i<500;i++)ids.add(newIt('w','ak47',1).id);assert.equal(ids.size,500);for(const id of ids)assert.match(id,/^i[a-z0-9]+$/)}
+});

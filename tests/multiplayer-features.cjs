@@ -35,6 +35,8 @@ const poll = (fn,timeout=20000) => expect.poll(fn,{timeout:Math.max(timeout,6000
     window.__vtOff=1;/* Viertel- und Wochenbosse erst in ihren eigenen Schritten */localStorage.setItem('za_dbg','1');
     /* Automatik aus, solange einzelne Aktionen gezielt geprüft werden; der Ein-Daumen-Schritt schaltet sie beim Gast ein */
     localStorage.setItem('za_devopt',JSON.stringify({q:0,aatk:0,aloot:0,aeat:0}));
+    /* Tagesbonus-Fenster (geht ab Stufe 2 irgendwann tagsüber in der Base auf und deckt den ganzen Schirm samt HUD und Stick): gleich schließen, ohne abzuholen – kein Schritt prüft es, es störte je nach Zeitpunkt wechselnde Schritte */
+    setInterval(()=>{const e=document.querySelector('#day5.on');if(e)e.classList.remove('on')},300);
    },url);
    await page.goto(URL0,{waitUntil:'commit',timeout:120000});
    await page.locator('#goMulti').click({timeout:120000});
@@ -827,7 +829,7 @@ const poll = (fn,timeout=20000) => expect.poll(fn,{timeout:Math.max(timeout,6000
    await host.evaluate(()=>{clearInterval(__alI);__zdbg().dbgSet('wallHp',0);window.__alI=setInterval(()=>{const d=__zdbg();/* ein Zombie bleibt in der Base, damit die Stufe hält */for(const z of __zdbg().zs)if(z.w&&!z.dead){z.rise=1;z.x=d.BX+20;z.y=d.BY-d.BH+60}},50)});
    for(const p of [guest,host])await st(p,3,'Mauer gefallen – Nord');
    // HUD 06: Alarm, Meldung und Mitspielerzeile gleichzeitig – beim Gast wie beim Host ohne Überschneidung; ein Treffer beim Gast kennt die Richtung des Angreifers.
-   {const {boxes6}=require('./hud6-check.cjs');for(const p of [guest,host]){await p.bringToFront();const pt=await p.evaluate(()=>document.body.classList.contains('pt'));assert.equal(pt,p===guest,'guest on the phone plays upright, host on the PC gets the landscape layout');assert.ok(await p.evaluate(()=>document.body.classList.contains('h6')));/* Desktop 01: beide haben HUD 06, je in ihrer Anordnung */const has=new Set();let bad=[];for(let i=0;i<14;i++){await p.evaluate(i=>{const d=__zdbg();if(i<8&&!d.M6.on)d.toast('Testmeldung im Streifen')},i);await p.waitForTimeout(300);const r=await p.evaluate(boxes6);r.has.forEach(q=>has.add(q));bad=bad.concat(r.bad);assert.ok(r.msgs<=1,'one message at a time')}assert.deepEqual(bad,[],'no HUD overlap in multiplayer');for(const q of ['#wave','#team','#mm','#toasts .toast','#alC','#hpb','#wp5'])assert.ok(has.has(q),q+' visible')}
+   {const {boxes6}=require('./hud6-check.cjs');for(const p of [guest,host]){await p.bringToFront();const pt=await p.evaluate(()=>document.body.classList.contains('pt'));assert.equal(pt,p===guest,'guest on the phone plays upright, host on the PC gets the landscape layout');assert.ok(await p.evaluate(()=>document.body.classList.contains('h6')));/* Desktop 01: beide haben HUD 06, je in ihrer Anordnung */const has=new Set();let bad=[];for(let i=0;i<14||i<90&&!has.has('#alC');i++){/* langsame Rechner: weiter messen, bis die Alarmzeile nach den Testmeldungen wieder an der Reihe war */await p.evaluate(i=>{const d=__zdbg();if(i<8&&!d.M6.on)d.toast('Testmeldung im Streifen')},i);await p.waitForTimeout(300);const r=await p.evaluate(boxes6);r.has.forEach(q=>has.add(q));bad=bad.concat(r.bad);assert.ok(r.msgs<=1,'one message at a time')}assert.deepEqual(bad,[],'no HUD overlap in multiplayer');for(const q of ['#wave','#team','#mm','#toasts .toast','#alC','#hpb','#wp5'])assert.ok(has.has(q),q+' visible')}
    /* HUD 08: Vorräte oben links bei Host und Gast – sieben Werte, das Base-Lager ist geteilt, eine Änderung des Hosts leuchtet beim Gast als +3 auf; die Leiste blendet nie ab */
    {for(const p of [host,guest]){await p.bringToFront();const r=await p.evaluate(()=>{const e=document.querySelector('#res7'),b=e.getBoundingClientRect();return{n:e.querySelectorAll('span').length,t:[...e.querySelectorAll('span')].map(x=>x.title).join(),left:b.left<innerWidth*.5&&b.top<innerHeight*.12&&b.width>150,op:+getComputedStyle(e).opacity*+getComputedStyle(e.parentElement).opacity}});assert.deepEqual(r,{n:7,t:'Geld,Holz,Metall,Nahrung,Wasser,Medizin,Munition',left:true,op:1},'supplies bar top left on '+(p===host?'host':'guest'))}
     const w0=await guest.evaluate(()=>__zdbg().base.res.wood|0);await host.evaluate(()=>__zdbg().op(B=>{B.res.wood=(B.res.wood|0)+3}));
@@ -1016,9 +1018,9 @@ await host.bringToFront();
    await host.evaluate(s=>{const d=__zdbg();for(const z of d.zs)z.dead=1;const a=Math.atan2(s.y2-s.y,s.x2-s.x),z=d.mkZ('brute',s.x2+Math.cos(a+.4)*46,s.y2+Math.sin(a+.4)*46,1,false);z.rise=1;z.sp=20;z.hp=z.max=5000;z.aggro=7;d.zs.push(z);window.__edz=z},spot);
    await guest.bringToFront();const gp=await guest.evaluate(()=>[__zdbg().P.x,__zdbg().P.y]);
    let ran=false,side=1;const t0=Date.now();while(Date.now()-t0<100000){/* kleine Schleife laufen, der Daumen bleibt auf dem Stick */
-    /* offene Nachfrage (z. B. Shemmo) zuerst beantworten */await guest.evaluate(()=>{const q=document.querySelector('#ask.on [data-b="no"]');if(q)q.click()});
+    /* offene Nachfrage (z. B. Shemmo) oder den Tagesbonus (ab Stufe 2, deckt den ganzen Schirm) zuerst beantworten */await guest.evaluate(()=>{const q=document.querySelector('#ask.on [data-b="no"]');if(q)q.click();const b=document.querySelector('#day5.on [data-d5]');if(b)b.click()});
     await touch('touchStart',195,640);await touch('touchMove',195+24*side,640);side=-side;
-    for(let i=0;i<8&&!ran;i++){await guest.waitForTimeout(70);ran=await guest.evaluate(q=>{const d=__zdbg(),ask=document.querySelector('#ask.on [data-b="no"]');/* eine Nachfrage, die mitten im Laufen aufgeht, liegt über dem Stick: gleich beantworten */if(ask)ask.click();return d.TH.a===1&&d.P.mv>.15&&Math.hypot(d.P.x-q[0],d.P.y-q[1])>3},gp)}
+    for(let i=0;i<8&&!ran;i++){await guest.waitForTimeout(70);ran=await guest.evaluate(q=>{const d=__zdbg(),ask=document.querySelector('#ask.on [data-b="no"]');/* eine Nachfrage, die mitten im Laufen aufgeht, liegt über dem Stick: gleich beantworten */if(ask)ask.click();{const b=document.querySelector('#day5.on [data-d5]');if(b)b.click()}return d.TH.a===1&&d.P.mv>.15&&Math.hypot(d.P.x-q[0],d.P.y-q[1])>3},gp)}
     await touch('touchEnd');await host.bringToFront();await host.waitForTimeout(250);const hit=await host.evaluate(()=>window.__edz.hp<5000);await guest.bringToFront();if(ran&&hit)break}
    assert.equal(ran,true,'guest attacks by itself while walking · '+await guest.evaluate(()=>{const d=__zdbg(),e=document.elementFromPoint(195,640);return JSON.stringify([e&&(e.id||e.className),d.TH.a,d.P.mv,d.P.dead,d.P.gz,d.zs.filter(z=>!z.dead).length,d.S().wd.n])}));assert.equal(await host.evaluate(()=>window.__edz.hp<5000),true,'host sees the damage of the automatic attack');
    await host.evaluate(()=>{for(const z of __zdbg().zs)z.dead=1});
@@ -1060,13 +1062,14 @@ await host.bringToFront();
     assert.equal(await guest.evaluate(()=>__zdbg().camS.yaw),gy,'running does not turn the camera');assert.equal(await host.evaluate(()=>__zdbg().camS.yaw),hy,'the host keeps their own view');await guest.evaluate(()=>{__zdbg().camS.yaw=-Math.PI/2});
     /* Mitdrehen beim längeren Laufen: nur die eigene Kamera, der Host behält seine */await guest.bringToFront();const tw=await guest.evaluate(o=>new Promise(res=>{const d=__zdbg(),y0=d.camS.yaw,g0=d.gt;setOptDev('cama',2);d.camS.man=-9;d.inp.mx=1;d.inp.my=0;const f=()=>{const d=__zdbg();if(Math.hypot(d.P.x-o[0],d.P.y-o[1])>70){d.P.x=o[0];d.P.y=o[1]}d.inp.mx=1;if(d.gt-g0<3)requestAnimationFrame(f);else{d.inp.mx=0;const v=d.camS.yaw-y0;d.camS.yaw=-Math.PI/2;setOptDev('cama',1);res(v)}};f()}),[spot.x2,spot.y2]);assert.ok(Math.abs(tw)>.2,'camera follows the run of the guest: '+tw);assert.equal(await host.evaluate(()=>__zdbg().camS.yaw),hy,'the host camera does not follow the guest');await guest.evaluate(()=>clearInterval(window.__noAsk));console.log('Kamera 05: the guest turns the camera by swiping and runs where the stick points on screen; the host sees the true direction and keeps their own view.')}
    // Deckung 01: Gast bleibt hinter einem Auto stehen, drüben steht ein Spucker: er hockt sich hin, der Host sieht es und rechnet den Säureschaden kleiner als ohne Deckung.
-   {await guest.bringToFront();const cv=await host.evaluate(()=>{const d=__zdbg(),W=d.world();for(const z of d.zs)z.dead=1;let b=null;for(const c of W.cars){if(Math.max(Math.abs(c.x-d.BX),Math.abs(c.y-d.BY))<d.BHM+150)continue;const nx=-Math.sin(c.a),ny=Math.cos(c.a);for(const s of [1,-1]){if([26,60,100,150,190].every(k=>d.freeC(c.x+nx*s*k,c.y+ny*s*k,14))&&[24,50,80,110].every(k=>d.freeC(c.x-nx*s*k,c.y-ny*s*k,14))){b={x:c.x-nx*s*24,y:c.y-ny*s*24,a:Math.atan2(ny*s,nx*s)};break}}if(b)break}if(!b)return null;const z=d.mkZ('spitter',b.x+Math.cos(b.a)*150,b.y+Math.sin(b.a)*150,1,false);z.rise=1;z.sp=0;z.dmg=0;z.keep=1;z.aggro=7;z.hp=z.max=1e6;d.zs.push(z);window.__sp=z;const o=d.NET.conns.map(c=>[c,c.send.bind(c)]);window.__hu=[];for(const [c,s] of o)c.send=m=>{if(m&&m.t==='hurt')window.__hu.push(m.dm);return s(m)};return b});
+   {await guest.bringToFront();/* eine Bewohner-Nachfrage mitten im Schritt gehört nicht zur Prüfung */await guest.evaluate(()=>{clearInterval(window.__noAsk);window.__noAsk=setInterval(()=>{const q=document.querySelector('#ask.on [data-b="no"]');if(q)q.click()},200)});const cv=await host.evaluate(()=>{const d=__zdbg(),W=d.world();for(const z of d.zs)z.dead=1;let b=null;for(const c of W.cars){if(Math.max(Math.abs(c.x-d.BX),Math.abs(c.y-d.BY))<d.BHM+150)continue;const nx=-Math.sin(c.a),ny=Math.cos(c.a);for(const s of [1,-1]){if([26,60,100,150,190].every(k=>d.freeC(c.x+nx*s*k,c.y+ny*s*k,14))&&[24,50,80,110].every(k=>d.freeC(c.x-nx*s*k,c.y-ny*s*k,14))){b={x:c.x-nx*s*24,y:c.y-ny*s*24,a:Math.atan2(ny*s,nx*s)};break}}if(b)break}if(!b)return null;const z=d.mkZ('spitter',b.x+Math.cos(b.a)*150,b.y+Math.sin(b.a)*150,1,false);z.rise=1;z.sp=0;z.dmg=0;z.keep=1;z.aggro=7;z.hp=z.max=1e6;d.zs.push(z);window.__sp=z;const o=d.NET.conns.map(c=>[c,c.send.bind(c)]);window.__hu=[];for(const [c,s] of o)c.send=m=>{if(m&&m.t==='hurt')window.__hu.push(m.dm);return s(m)};return b});
     assert.ok(cv,'free car for cover');await guest.evaluate(b=>{const d=__zdbg();d.P.x=b.x;d.P.y=b.y;d.P.vx=d.P.vy=0;d.P.dir=window._y=b.a},cv);
-    await poll(()=>both(()=>host.evaluate(b=>[...__zdbg().peers.values()].some(p=>!p.lob&&p.cv&&Math.hypot(p.x-b.x,p.y-b.y)<14&&p.covV!=null),cv)),30000).toBe(true);
+    await poll(()=>both(()=>host.evaluate(b=>[...__zdbg().peers.values()].some(p=>!p.lob&&p.cv&&Math.hypot(p.x-b.x,p.y-b.y)<14&&p.covV!=null),cv)),30000).toBe(true).catch(async e=>{console.error('Deckung 01, Zustand des Gasts:',JSON.stringify(await guest.evaluate(()=>{const d=__zdbg();return{cov:d.P.cov,mv:d.P.mv,dead:d.P.dead,ask:!!document.querySelector('#ask.on'),menu:document.querySelector('#sheet').classList.contains('open'),zs:d.zs.filter(z=>!z.dead).map(z=>[z.type,Math.round(Math.hypot(z.x-d.P.x,z.y-d.P.y)),z.rise])}})));throw e});
     const acid=()=>host.evaluate(b=>{const d=__zdbg(),p=[...d.peers.values()].find(p=>!p.lob);window.__hu=[];d.dbgSet('acid',[{x:p.x,y:p.y,vx:0,vy:0,life:0,dmg:20,tw:'p',ox:p.x+Math.cos(b.a)*150,oy:p.y+Math.sin(b.a)*150}]);d.updAcid(.01,false);return window.__hu[0]},cv);
     const c1=await acid();await guest.evaluate(b=>{const d=__zdbg();d.P.x=b.x-Math.cos(b.a)*80;d.P.y=b.y-Math.sin(b.a)*80},cv);
     await poll(()=>both(()=>host.evaluate(b=>[...__zdbg().peers.values()].some(p=>!p.lob&&!p.cv&&Math.hypot(p.x-b.x,p.y-b.y)>60),cv)),20000).toBe(true);const c2=await acid();
     assert.ok(c1>0&&c1<c2*.5,'cover lowers the acid damage: '+c1+' / '+c2);await host.evaluate(()=>{for(const z of __zdbg().zs)z.dead=1});
+    await guest.evaluate(()=>clearInterval(window.__noAsk));
     console.log('Deckung 01: the guest ducks behind a car, the host sees it and lets spitter acid hurt less ('+c1+' instead of '+c2+').')}
    // Treffer 03: Host erschießt mit Schrot von vorn, der Gast danach einen von hinten; beide sehen dieselbe Sterbe-Pose am selben Endpunkt.
    {const mk=(o,dir)=>host.evaluate(([s,o,dir])=>{const d=__zdbg();for(const z of d.zs)z.dead=1;const p=[...d.peers.values()].find(p=>!p.lob);let q=null;for(let k=0;k<64&&!q;k++){const a=k*.39,r=70+k*3,x=p.x+Math.cos(a)*r,y=p.y+Math.sin(a)*r;if([0,20,40,55].every(e=>d.freeC(x+e,y,12)))q=[x,y]}const z=d.mkZ('walker',q[0],q[1],1,false);z.rise=1;z.sp=0;z.dmg=0;z.hp=z.max=50;Object.defineProperty(z,'dir',{get:()=>dir,set(){}});d.zs.push(z);window.__dz=z;return z.id},[spot,o,dir]);
@@ -1125,11 +1128,15 @@ await host.bringToFront();
     await host.evaluate(()=>{const d=__zdbg();for(const z of d.zs)z.dead=1;d.dbgSet('toSpawn',5);d.dbgSet('phase','night');d.nkReset(-1);document.querySelector('#rbx')&&(document.querySelector('#rbx').style.display='none')});
     for(const p of [guest,g2])await poll(()=>p.evaluate(()=>__zdbg().phase),45000).toBe('night');
     const kill=async(pg,n,how)=>{for(let i=0;i<n;i++){await pg.bringToFront();const pos=await pg.evaluate(()=>{const P=__zdbg().P;P.hp=1e9;return[P.x,P.y]});
-      const id=await host.evaluate(q=>{const d=__zdbg(),z=d.mkZ('walker',q[0]+46,q[1],1,false);z.rise=1;z.hp=z.max=40;z.sp=0;d.zs.push(z);return z.id},pos);
+      const id=await host.evaluate(q=>{const d=__zdbg(),z=d.mkZ('walker',q[0]+46,q[1],1,false);z.rise=1;z.hp=z.max=400;z.sp=0;z.__t=1;d.zs.push(z);return z.id},pos);
       if(pg!==host)await poll(()=>pg.evaluate(id=>__zdbg().zs.some(z=>z.id===id&&!z.dead),id),45000).toBe(true);
       await pg.evaluate(o=>{const d=__zdbg(),z=d.zs.find(z=>z.id===o.id);d.hurtZ(z,4000,o.how)},{id,how:how===undefined?true:how});
       await poll(()=>host.evaluate(id=>!__zdbg().zs.some(z=>z.id===id&&!z.dead),id),45000).toBe(true)}};
+    /* nur die Test-Zombies zählen: Streuner räumt der Host sofort weg (ohne Kill), der Auto-Angriff aus früheren Schritten ist solange aus */
+    for(const p of [host,guest,g2])await p.evaluate(()=>{const o=__zdbg().me.opt||{};window.__aa=[o.aatk,o.aatk2];setOptDev('aatk',0);setOptDev('aatk2',0)});
+    await host.evaluate(()=>{clearInterval(window.__nkI);window.__nkI=setInterval(()=>{for(const z of __zdbg().zs)if(!z.__t&&!z.dead)z.dead=1},40);for(const z of __zdbg().zs)z.dead=1;__zdbg().nkReset(-1)});
     await kill(host,2);await kill(guest,3);await kill(g2,1);await kill(host,1,'g');
+    await host.evaluate(()=>clearInterval(window.__nkI));for(const p of [host,guest,g2])await p.evaluate(()=>{setOptDev('aatk',window.__aa[0]);setOptDev('aatk2',window.__aa[1])});
     assert.deepEqual(await host.evaluate(()=>{const d=__zdbg(),L=d.nkList();return[L.l.map(q=>[q.u,q.k]),d.NK.b]}),[[['Featuregast',3],['Featurehost',2],['Featuregast2',1]],1],'the host counts per player, the guard kill belongs to the base');
     /* Gäste halten eine Kopie der Zählung (für Host-Wechsel und Wiederverbinden), ohne Geräteschlüssel */
     for(const p of [guest,g2]){await poll(()=>p.evaluate(()=>{const n=__zdbg().NKG;return n?Object.values(n.p).reduce((a,q)=>a+q.k,0)+'|'+n.b:''}),45000).toBe('6|1');assert.ok(await p.evaluate(()=>Object.keys(__zdbg().NKG.p).every(k=>/^p[0-9a-z]{1,8}$/.test(k))))}
@@ -1150,7 +1157,7 @@ await host.bringToFront();
     await poll(()=>host.evaluate(()=>__zdbg().plPos().filter(p=>p.c&&p.dead).length),45000).toBe(0);
     /* ein Gast ohne Verbindung bleibt Gast: er lässt keine eigene Welle laufen, beendet die Nacht nicht und schickt dem Host keine Welle */
     await g2.bringToFront();await poll(()=>g2.evaluate(()=>__zdbg().phase),45000).toBe('night');
-    const lost=await g2.evaluate(()=>{const d=__zdbg(),w=d.base.wave;d.netClose(d.NET.hostConn);const l=d.netLost();d.tick(.5);return{lost:l,phase:d.phase,zs:d.zs.length,wave:d.base.wave-w,pend:(d.NET.pend||[]).some(p=>p.d&&p.d.set&&'wave' in p.d.set)}});
+    const lost=await g2.evaluate(()=>{const d=__zdbg(),w=d.base.wave;d.netClose(d.NET.hostConn);const l=d.netLost();d.tick(.5);/* frisch lesen: Liste und Phase werden beim Abbruch neu angelegt */const e=__zdbg();return{lost:l,phase:e.phase,zs:e.zs.length,wave:e.base.wave-w,pend:(e.NET.pend||[]).some(p=>p.d&&p.d.set&&'wave' in p.d.set)}});
     assert.deepEqual(lost,{lost:true,phase:'night',zs:0,wave:0,pend:false},'a guest who lost the host neither spawns a wave nor ends the night');
     await poll(()=>g2.evaluate(()=>__zdbg().NET.on),60000).toBe(true);
     /* „Bauen“ zählt bei dem, der den Auftrag gibt – auch beim Gast */
@@ -1162,6 +1169,36 @@ await host.bringToFront();
     await poll(()=>guest.evaluate(()=>{const d=__zdbg();d.bqUpd();return d.me.st.build|0}),45000).toBe(st0[1]+1);
     assert.equal(await host.evaluate(()=>__zdbg().me.st.build|0),st0[0],'the build of the guest is not counted for the host');
     console.log('Pruefung 01 Block 1: a downed guest is down for the host, a guest without connection stays a guest and reconnects, a build ordered by the guest counts for the guest.')}
+   /* Prüfung 01, Block 3: eine Meldung, die ein Gast auslöst (Funkmast), sehen Host und zweiter Gast; die Blutmond-Warnung des Hosts sehen auch die Gäste */
+   {const rec=(p,re)=>p.evaluate(re=>{window.__ms=0;clearInterval(window.__msI);const R=new RegExp(re);window.__msI=setInterval(()=>{const d=__zdbg();if([(d.M6.on&&d.M6.on.m)||'',...d.M6.q.map(o=>o.m)].some(m=>R.test(m)))window.__ms=1},60)},re),seen=p=>p.evaluate(()=>window.__ms);
+    for(const p of [host,guest,g2])await rec(p,'^Funkmast steht!');
+    await host.evaluate(()=>{const d=__zdbg();d.dbgSet('phase','day');for(const z of d.zs)z.dead=1;d.op(B=>{B.res.metal=Math.max(B.res.metal,400);B.res.wood=Math.max(B.res.wood,400);B.camp.radio=Object.assign(B.camp.radio||{},{a:1,b:1,c:1,built:0})})});
+    await guest.bringToFront();await poll(()=>guest.evaluate(()=>{const r=__zdbg().base.camp.radio;return !!(r&&r.a&&r.b&&r.c&&!r.built)}),45000).toBe(true);
+    await guest.evaluate(()=>{const d=__zdbg();d.P.x=d.BX;d.P.y=d.BY+40;d.me.cash=Math.max(d.me.cash,500);d.doAction('radio')});
+    await poll(()=>host.evaluate(()=>!!__zdbg().base.camp.radio.built),45000).toBe(true);
+    for(const p of [guest,host,g2]){await p.bringToFront();await poll(()=>seen(p),45000).toBe(1)}
+    for(const p of [host,guest,g2])await rec(p,'^BLUTMOND!');
+    await host.bringToFront();await host.evaluate(()=>{const d=__zdbg();d.dbgSet('hrdT',1e9);d.op(B=>{B.wave=Math.max(B.wave,4);B.camp.bm=B.wave});d.startNight();d.dbgSet('toSpawn',5);for(const z of d.zs)z.dead=1});
+    for(const p of [host,guest,g2]){await p.bringToFront();await poll(()=>seen(p),45000).toBe(1)}
+    await host.bringToFront();await host.evaluate(()=>{const d=__zdbg();for(const z of d.zs)z.dead=1;d.op(B=>{B.camp.bm=0;B.nightAt=Date.now()+9e6})});for(const p of [host,guest,g2])await p.evaluate(()=>clearInterval(window.__msI));
+    console.log('Pruefung 01 Block 3: the radio mast message of the guest reaches host and second guest; the guests get the blood moon warning.')}
+   /* Prüfung 01, Block 2: ein Besucher fragt den Gast; läuft der Gast weg oder verschwindet der Besucher, geht die Nachfrage auch beim Gast zu (lag sonst am Handy dauerhaft über dem Stick) */
+   {const both=async f=>{await host.bringToFront();await host.waitForTimeout(250);await guest.bringToFront();await guest.waitForTimeout(350);return f()};
+    await g2.evaluate(()=>{const d=__zdbg();d.P.hp=1e9;d.P.x=d.BX+30;d.P.y=d.BY});
+    const sp=await host.evaluate(()=>{const d=__zdbg();d.dbgSet('phase','day');d.dbgSet('hrdT',1e9);for(const z of d.zs)z.dead=1;d.setNpc('shemmo',null);d.P.hp=1e9;d.P.x=d.BX;d.P.y=d.BY;
+     for(let k=0;k<160;k++){const a=k*.5,r=d.BH+260+k*5,c=Math.cos(a),n=Math.sin(a),x=d.BX+c*r,y=d.BY+n*r,sx=x+c*200,sy=y+n*200,wx=x-n*430,wy=y+c*430;if(d.freeC(x,y,14)&&d.freeC(sx,sy,14)&&d.freeC(wx,wy,14)&&d.losF(x,y,sx,sy,10))return{x,y,sx,sy,wx,wy}}return null});
+    assert.ok(sp,'free spot for the visitor');
+    const ask=()=>guest.evaluate(()=>!!document.querySelector('#ask.on')),at=async(x,y)=>{await guest.evaluate(q=>{const d=__zdbg();d.P.hp=1e9;d.me.cash=Math.max(d.me.cash,500);d.P.x=q[0];d.P.y=q[1];d.P.vx=d.P.vy=0},[x,y]);await poll(()=>both(()=>host.evaluate(q=>[...__zdbg().peers.values()].some(p=>!p.lob&&Math.hypot(p.x-q[0],p.y-q[1])<30),[x,y])),45000).toBe(true)},
+     come=()=>host.evaluate(s=>{const d=__zdbg();for(const z of d.zs)z.dead=1;d.setNpc('shemmo',{key:'shemmo',x:s.sx,y:s.sy,r:14,dir:0,wob:0,wh:0,mt:0,mv:0,mode:'come',tx:s.sx,ty:s.sy,t:0,say:'',sayT:0,sayCD:2,hits:0,hit:0,atk:0,askCD:0})},sp);
+    await at(sp.x,sp.y);await come();await poll(()=>both(ask),45000).toBe(true);
+    assert.equal(await host.evaluate(()=>__zdbg().npcObj('shemmo').mode),'wait','the visitor waits for the answer of the guest');
+    await at(sp.wx,sp.wy);await poll(()=>both(()=>host.evaluate(()=>{const n=__zdbg().npcObj('shemmo');return !n||n.mode!=='wait'})),45000).toBe(true);
+    await poll(()=>both(ask),45000).toBe(false);
+    await host.evaluate(()=>__zdbg().setNpc('shemmo',null));await at(sp.x,sp.y);await come();await poll(()=>both(ask),45000).toBe(true);
+    await host.evaluate(()=>__zdbg().setNpc('shemmo',null));await poll(()=>both(ask),45000).toBe(false);
+    assert.equal(await host.evaluate(()=>!!document.querySelector('#ask.on')),false,'the host never had the question');
+    await guest.evaluate(()=>{const d=__zdbg();d.P.x=d.BX-30;d.P.y=d.BY});
+    console.log('Pruefung 01 Block 2: a visitor question closes at the guest when the guest walks away or the visitor is gone.')}
    await host.bringToFront();await host.evaluate(()=>{const d=__zdbg();d.dbgSet('phase','day')});
    const before=await host.evaluate(()=>{const d=__zdbg();return {wave:d.base.wave,wood:d.base.res.wood|0}});
    {const t0=Date.now();let ok=false;while(Date.now()-t0<45000){for(const p of [g2,guest,host]){await p.bringToFront();await p.waitForTimeout(500)}ok=await g2.evaluate(()=>[...__zdbg().peers.values()].filter(p=>!p.lob&&Date.now()-(p.seen||0)<6000).length>=2);if(ok)break}assert.ok(ok,'second guest sees host and first guest')}

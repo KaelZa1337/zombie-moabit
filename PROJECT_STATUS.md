@@ -1,5 +1,5 @@
 # Projektstatus / Codex-Übergabe
-Stand 23.12.2026. Repository KaelZa1337/zombie-moabit, Entwicklungsbranch develop/live-stabilisierung; main wird nach bestandenen Prüfungen automatisch nachgezogen (Live-Seite).
+Stand 24.12.2026. Repository KaelZa1337/zombie-moabit, Entwicklungsbranch develop/live-stabilisierung; main wird nach bestandenen Prüfungen automatisch nachgezogen (Live-Seite).
 ## Moabit 3.0 ist das Hauptspiel (23.12.2026)
 Die Beta der Nacht (docs/archiv/BETA-NACHT.md) hat das alte Spiel ersetzt. Je Spielstand gewinnt beim ersten Start der neuere aus altem Spiel und Beta, der andere liegt in den automatischen Sicherungen; die alten Schlüssel verschwinden erst nach dem ersten geglückten Laden. Alte und neue Versionen spielen nicht zusammen (Netzversion 80, Hinweis „Bitte neu laden“). Statistik und Meldungen senden wieder solo/mp, der SQL-Befehl für `modus=beta` entfällt.
 Rückweg: Commit `66a964d`. Der Tag `v2-final` ließ sich aus der Cloud-Sitzung nicht pushen (403) und muss vom Projektinhaber gesetzt werden.
@@ -17,6 +17,18 @@ Die Bildzeiten sind Mediane mit Software-Rendering ohne Grafikkarte; sie taugen 
 Base 08, um höchstens 10 verschoben: Hauptquartier (220,-215), Waffenmarkt wie geplant, Unterkünfte Wachen (-222,-226), Werkstatt (225,-55), Lagerhaus (225,55), Unterkünfte (-60,215), Gemüsebeete (230,225), Spielerzimmer (-134,225).
 Fehler & Klarheit: Die Figur verschwand am Generator, weil ihre Blickrichtung ungültig wurde. Im Menüvergleich mit dem alten Spiel fehlte in Hauptquartier und Waffenmarkt nichts. Die Zielhilfe zielt auch nicht über die heile Base-Mauer. Im HUD sind Geld, Wasser und Munition der eigene Bestand, Holz, Metall, Nahrung und Medizin das Base-Lager.
 Offen: Test auf echten Handys (FPS, Wärme).
+## Sitzung 24.12.2026 (Nachtauftrag)
+| Paket | Stand | Bilder / Belege |
+|---|---|---|
+| Ressourcenanzeige (HUD 08) | fertig, live | docs/bilder/hud/ |
+| Animationen 06 (Menschen) | fertig, live | docs/bilder/animationen/ |
+| Sound 04 + 05 (Rauschen weg, Waffen/Wetter/Stimmen realistischer) | fertig, live | docs/SOUND.md (Hörliste); Ruhepegel vorher −33 dBFS, jetzt digitale Stille bei Musik aus; 10 Minuten Dauerlauf ohne wachsende Knoten |
+| Prüfung 01 (Bugs, Glitches, Spiellogik) | Block 1 live, siehe docs/PRUEFUNG-01.md | docs/bilder/pruefung-01/ |
+| Sprint am Handy, Einstieg & Erklärung neu, Welt 03 (Branch wip/welt-03), HUD & Karte, Kampf, Base lebt, Mehrspieler bis 8, Neue Inhalte, Vereinfachen | nicht begonnen (laut Nachtauftrag zurückgestellt) | – |
+
+Prüfung 01: Morgenbericht im Mehrspieler listet jeden Spieler mit eigenen Kills (Summe, „Base“ getrennt, je Gerät gezählt). Fehlerliste mit Schwere, Nachstellbarkeit, offenen Punkten und zwölf Entscheidungen für den Projektinhaber in docs/PRUEFUNG-01.md. Dateigröße index.html 2,13 MB.
+CI: seit mehreren Ständen rot durch langsame CI-Rechner (ragdoll 01 PC läuft ins Zeitlimit, Welt/Sound 02 PC, Mehrspieler-Test an wechselnden Stellen); lokal ist die volle Prüfung grün. Wartegrenzen der beiden Browser-Tests wurden angehoben (Bedingungen unverändert), der Mehrspieler-Test bleibt unter CI-Last wackelig.
+Offen: Test auf echten Handys (Wärme, Akku, Touch, Ton, Mobilfunk-Abbrüche). „Kühl 01 – Handy-Hitze“ war nicht beauftragt und ist nicht begonnen.
 ## Sitzung 22.12.2026
 Zweiter Teil: Kamera 04/05 (feste Schrägkamera, nur von Hand drehbar; ersetzt Kamera 03), Haltung 01, Leistung 01, Aufräumen 01, Steuerung 03 (Einhändig/Zweihändig), Einstieg & Balance 01 (docs/BALANCE.md), Ragdoll 01 (Bewohner, Wachen und Rex können im Spiel nicht sterben oder umfallen, dort gibt es daher keinen Auslöser).
 Offen: Test auf echten Handys (Wärme, FPS, Griffgefühl zweihändig). Die alte Tutorial-Aufgabenreihe (TUT) ist seit v58 abgeschaltet und noch im Code; Entscheidung des Projektinhabers, ob sie zurückkommt oder entfernt wird.
