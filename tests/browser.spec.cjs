@@ -625,11 +625,17 @@ test('one thumb: floating stick, sprint, auto attack while running, weapon choic
  test.setTimeout(300000);
  const g=await phoneGame(browser,{width:390,height:844}),{page,touch}=g,X=230,Y=620;
  await clean(page);
- // Stick erscheint unter dem Daumen, ganz außen = Sprint, Loslassen = weg
+ // Stick erscheint unter dem Daumen, Loslassen = weg. Sprint 01: ganz außen bleibt Gehen, Doppeltipp und halten = Sprint mit Ring; Knopf und Joystickrand sind wählbar
  await touch('touchStart',X,Y);const kb=await page.locator('#knobBase').boundingBox();expect(Math.abs(kb.x+kb.width/2-X)).toBeLessThan(3);expect(Math.abs(kb.y+kb.height/2-Y)).toBeLessThan(3);
  await touch('touchMove',X,Y+25);await expect.poll(()=>page.evaluate(()=>{const d=__zdbg();return d.P.mv>.3&&!d.P.spr})).toBe(true);
- await touch('touchMove',X,Y+75);await expect.poll(()=>page.evaluate(()=>!!__zdbg().P.spr)).toBe(true);
- await touch('touchEnd');await expect(page.locator('#knobBase')).toBeHidden();
+ await touch('touchMove',X,Y+75);await page.evaluate(()=>{window.__sp=0;window.__si9=setInterval(()=>{if(__zdbg().P.spr)__sp++},20)});await page.waitForTimeout(1500);expect(await page.evaluate(()=>{clearInterval(__si9);return[__sp,__zdbg().P.mv>.5]}),'the edge does not sprint').toEqual([0,true]);
+ await touch('touchEnd');await expect(page.locator('#knobBase')).toBeHidden();await page.waitForTimeout(500);
+ {const dbl=()=>Promise.all([touch('touchStart',X,Y),touch('touchEnd'),touch('touchStart',X,Y+4)]),ring=()=>page.evaluate(()=>[!!__zdbg().P.spr,document.querySelector('#knobBase').classList.contains('spr'),+getComputedStyle(document.querySelector('#knobBase'),'::after').opacity>.3]);
+  await dbl();await touch('touchMove',X,Y+40);await expect.poll(ring,{timeout:15000}).toEqual([true,true,true]);await page.screenshot({path:test.info().outputPath('sprint-ring.png')});await touch('touchEnd');await expect.poll(ring).toEqual([false,false,false]);
+  await page.waitForTimeout(600);await touch('touchStart',X,Y);await touch('touchMove',X,Y+40);await page.waitForTimeout(500);expect((await ring())[0],'one touch only walks').toBe(false);await touch('touchEnd');
+  await page.evaluate(()=>setOptDev('spm',1));const b=await page.locator('#bSpr').boundingBox();expect(b.x+b.width).toBeLessThanOrEqual(390);expect(await page.evaluate(()=>['#bAtk','#bAct','#bSwp'].every(q=>getComputedStyle(document.querySelector(q)).display==='none'))).toBe(true);const T=(t,p)=>g.cdp.send('Input.dispatchTouchEvent',{type:t,touchPoints:p.map(([x,y,id])=>({x,y,id}))}),B=[b.x+b.width/2,b.y+b.height/2];
+  await T('touchStart',[[150,Y,1]]);await T('touchMove',[[150,Y+40,1]]);await page.waitForTimeout(400);expect((await ring())[0]).toBe(false);await T('touchStart',[[150,Y+40,1],[...B,2]]);await expect.poll(ring,{timeout:15000}).toEqual([true,true,true]);await page.screenshot({path:test.info().outputPath('sprint-knopf.png')});await T('touchEnd',[]);
+  await page.evaluate(()=>setOptDev('spm',2));await expect(page.locator('#bSpr')).toBeHidden();await touch('touchStart',X,Y);await touch('touchMove',X,Y+75);await expect.poll(async()=>(await ring())[0],{timeout:15000}).toBe(true);await touch('touchEnd');await page.evaluate(()=>setOptDev('spm',0))}
  // Freie Stelle an einem Baum: Loslassen fällt ihn, Bewegen bricht ab, der Fortschritt bleibt
  await page.evaluate(()=>{const d=__zdbg(),T=d.trees.filter(t=>!(t.cd>0)&&Math.max(Math.abs(t.x-d.BX),Math.abs(t.y-d.BY))>d.BH+120).sort((a,b)=>Math.hypot(a.x-d.BX,a.y-d.BY)-Math.hypot(b.x-d.BX,b.y-d.BY));
   for(const t of T){const x=t.x+30,y=t.y;if(!d.freeC(x,y,16))continue;d.P.x=x;d.P.y=y;d.P.vx=d.P.vy=0;const n=d.nearest();if(n&&n.o===t){window.__t=t;t.hp=9;break}}for(const z of d.zs)z.dead=1});

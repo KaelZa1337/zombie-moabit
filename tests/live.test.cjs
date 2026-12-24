@@ -701,7 +701,7 @@ test('tech 01: faster load, solo pause, battery saver, no unused code',()=>{
  assert.match(h,/if\(started\)\{if\(!soloPause\(\)&&!\(INTRO3\.on&&mode!=='multi'\)\)update\(slow3\(dt\)\)/,'S20 the world stops');
  assert.match(h,/if\(d>0&&base&&base\.nightAt\)base\.nightAt\+=d/,'S20 night is postponed by the pause');
  assert.match(h,/BATLOW=!b\.charging&&b\.level<\.2\?1:0/,'R18 low battery detected');
- assert.match(h,/OPT=k=>\{if\(k==='cam'\)return camN\(\);if\(k==='film'&&WBO\)return 0;if\(k==='q'\)return Math\.min\(OPT0\(k\)\|0,COARSE\?1:2\);if\(k==='hand'\)return H2\(\)\?1:0;if\(k==='fps'\)return BATLOW\?30:FPL\.includes\(DEVOPT\.fps\)\?DEVOPT\.fps:COARSE\|\|OPT0\('eco'\)\?30:60;if\(\(k==='film'\|\|k==='sh'\)&&BATLOW\)return 0;return OPT0\(k\)\};/,'R18 battery saver also drops film grain and shadows');
+ assert.match(h,/OPT=k=>\{if\(k==='cam'\)return camN\(\);if\(k==='film'&&WBO\)return 0;if\(k==='q'\)return Math\.min\(OPT0\(k\)\|0,COARSE\?1:2\);if\(k==='hand'\)return H2\(\)\?1:0;if\(k==='spm'\)return SPM\(\);if\(k==='fps'\)return BATLOW\?30:FPL\.includes\(DEVOPT\.fps\)\?DEVOPT\.fps:COARSE\|\|OPT0\('eco'\)\?30:60;if\(\(k==='film'\|\|k==='sh'\)&&BATLOW\)return 0;return OPT0\(k\)\};/,'R18 battery saver also drops film grain and shadows');
  for(const f of ['drawBox','drawBoat','faceTex','drawBShadow','cLeaf'])assert.doesNotMatch(h,new RegExp('function '+f+'\\('),'R26 unused '+f+' removed');
  assert.equal(fs.existsSync('docs/ERGEBNISBERICHT-2026-12-05.md'),false,'R24 old report merged');
 });
@@ -1009,7 +1009,7 @@ test('schwierigkeit 01: per save, host decides, changes zombie strength and aim 
 test('bewegung & kampf 07: sprint with stamina and noise, knife combo, Zähigkeit',()=>{
  assert.match(h,/vit:\{n:'Zähigkeit',d:'\+12 Max-HP'/,'renamed, same values and key');assert.doesNotMatch(h,/n:'Ausdauer',d:'\+12/);
  assert.match(h,/const sp=st\.spd\*\(P\.spr\?1\.45:\.85\)\*/,'walk 15 % slower, sprint faster');assert.match(h,/P\.sta=Math\.max\(0,P\.sta-dt\*18\)/);assert.match(h,/makeNoise\(P\.x,P\.y,240,1\)/,'sprinting is loud');
- assert.match(h,/K\[KB\('sprint'\)\]\|\|\(H2\(\)\?inp\.spr:COARSE&&joy>=\.96\)/,'shift on PC, joystick edge on phones, button in two-handed mode');assert.match(h,/sprint:'shift'[,}]/);
+ assert.match(h,/K\[KB\('sprint'\)\]\|\|COARSE&&\(inp\.spr\|\|\(SPM\(\)===0\?inp\.dspr:SPM\(\)===2&&joy>=\.96\)\)/,'shift on PC; phones: double tap and hold, button, or (only when chosen) the joystick edge');assert.match(h,/sprint:'shift'[,}]/);
  assert.ok(128*.85>102,'walking still outpaces an average runner');assert.ok(128*1.45>122*1.1,'sprint escapes even the fastest biker');
  assert.match(h,/P\.cmb=kn&&gt-\(P\.cmbT\?\?-9\)<st\.rate\+\.55\?\(P\.cmb%3\)\+1:1;/,'pause resets the combo');assert.match(h,/meleeSwing\(\{\.\.\.st,dmg:st\.dmg\*1\.8\},wd,1\.5\)/,'third hit stronger');
  assert.match(h,/spr:P\.spr\?1:0,k3:P\.cmb===3&&P\.swing>0\?1:0,/,'sent to others');assert.equal((h.match(/spr:s\.spr===1,k3:s\.k3===1,/g)||[]).length,2,'both receivers read it');assert.match(h,/const WU=o\.k3\?K\.wu3:K\.wup,TH=o\.k3\?K\.th3:K\.thr;/,'own animation')});
@@ -1682,11 +1682,12 @@ test('einstieg 02: playable introduction in six chapters with own progress, skip
  for(const [coarse,h2] of [[false,false],[true,false],[true,true]]){
   const toasts=[],c={Math,COARSE:coarse,TX9:{chop:'Fäll Bäume',scrap:'Schlachte ein Auto aus, gibt Metall',deliver:'Bring die Beute in die Base',build:'Bau etwas',loot:'Plündere ein Gebäude (gelb umrandet)'},document:{body:{classList:{contains:k=>k==='h2'&&h2}}},started:true,me:{tut:0,tut0:{},st:{},cash:0,tutG:1},xp:0,saved:0,toast:(m,cls)=>toasts.push([m,cls]),sfx:()=>{},saveMe:()=>{c.saved++},addXp:n=>{c.xp+=n}};
   c.stat=(k,n=1)=>{c.me.st[k]=(c.me.st[k]||0)+n;c.api.einfCheck()};
-  vm.runInNewContext(src+';this.api={EINF,EKAP,EF,einfTxt,einfHold,einfHit,einfProg,einfDone,einfCheck,einfRestart}',c);const A=c.api,me=c.me;
+  /* Sprint 01: echter Wortlaut aus dem Spiel */c.SPM=()=>h2?1:0;c.KB=()=>'shift';c.keyLab=()=>'Umschalt';const sp=h.match(/\nconst sprTx=[^\n]*\n/);assert.ok(sp);
+  vm.runInNewContext(sp[0]+src+';this.api={EINF,EKAP,EF,einfTxt,einfHold,einfHit,einfProg,einfDone,einfCheck,einfRestart}',c);const A=c.api,me=c.me;
   assert.equal(A.EKAP.length,6);assert.deepEqual([...A.EKAP],['Bewegen','Looten','Kämpfen','Die Base','Ziele','Die Nacht']);
   assert.deepEqual(Array.from(A.EINF,q=>q[0]),['walk','cam','sprint','chop','scrap','loot','find3','kill','combo','cover','deliver','bq','bew','goals','map','p0','wave']);
   {let k=0;for(const q of A.EINF){assert.ok(q[4]===k||q[4]===k+1,'chapters in order');k=q[4];const t=A.einfTxt(q);assert.equal(typeof t,'string');assert.ok(t.length>=8&&t.length<=46,'short step text: '+t);assert.ok(q[1]>=1&&q[3]>=10,'each step has a small goal and a reward')}assert.equal(k,5)}
-  assert.match(A.einfTxt(A.EINF[0]),coarse?h2?/Stick/:/Daumen/:/W A S D/,'the first step names the controls of this device');assert.match(A.einfTxt(A.EINF[2]),coarse?h2?/Sprint-Knopf/:/außen/:/Umschalt/);assert.match(A.einfTxt(A.EINF[1]),coarse?/wischen/:/Q \/ E/);
+  assert.match(A.einfTxt(A.EINF[0]),coarse?h2?/Stick/:/Daumen/:/W A S D/,'the first step names the controls of this device');assert.match(A.einfTxt(A.EINF[2]),coarse?h2?/Sprint-Knopf/:/doppelt tippen und halten/:/Umschalt/);assert.match(A.einfTxt(A.EINF[1]),coarse?/wischen/:/Q \/ E/);
   /* Zähler nur für den laufenden Schritt, Fortschritt je Spieler */
   A.einfHit('cam');assert.equal(me.st.cam,undefined,'a counter of a later step does not run ahead');assert.equal(A.einfHold(),true);
   c.stat('walk');c.stat('walk');assert.equal(me.tut,0);assert.equal(A.einfProg(),2);c.stat('walk');assert.equal(me.tut,1,'three seconds of walking finish the first step');assert.equal(me.cash,10);assert.match(toasts.at(-1)[0],/^Geschafft! \+\$10$/);assert.equal(toasts.at(-1)[1],'gold');
@@ -1699,7 +1700,7 @@ test('einstieg 02: playable introduction in six chapters with own progress, skip
   /* wiederholen: zählt ab jetzt neu */
   A.einfRestart();assert.equal(me.tut,0);assert.equal(me.tut0.walk,3);assert.equal(me.tutG,0);assert.equal(A.EF.i,-1);assert.equal(A.einfProg(),0);c.stat('walk',3);assert.equal(me.tut,1)}
  /* Tipps: ein Satz mit Symbol, jeder nur einmal */
- {const TIPS=vm.runInNewContext(h.slice(h.indexOf('const TIPS={'),h.indexOf('/* Einstieg 01 (Auftrag Projektinhaber 22.12.2026)'))+';TIPS',{}),K=Object.keys(TIPS);assert.ok(K.length>=24);
+ {const TIPS=vm.runInNewContext(h.slice(h.indexOf('const TIPS={'),h.indexOf('/* Einstieg 01 (Auftrag Projektinhaber 22.12.2026)'))+';TIPS',{sprTx:p=>p+'doppelt tippen und halten',COARSE:true}),K=Object.keys(TIPS);assert.ok(K.length>=24);
   for(const k of K){const [ic,t]=TIPS[k];assert.ok(ic.length>=1&&ic.length<=3,'symbol '+k);assert.ok(t.length>=30&&t.length<=88,'short tip '+k+': '+t.length);assert.match(t,/[.!]$/);assert.equal((t.match(/[.!?](\s|$)/g)||[]).length,1,'one sentence: '+t)}
   for(const k of ['loot','rar','fight','base','bew','day','vt','p0','night','gold','ammo','spit','scream','brute','skill','down','bm','wall'])assert.ok(TIPS[k],k);
   const t=K.map(k=>TIPS[k][1]).join(' ');for(const w of [/Grau, Grün, Blau, Lila, Gold/,/Funkmast/,/Generator/,/3 Leben/,/Spucker/,/Schreier/,/Brocken/,/Heilkräuter/,/Infiziert/,/Tagesaufgaben/])assert.match(t,w);
@@ -1762,4 +1763,9 @@ test('kuehl 01: a guest that was frozen does not take over the group, only real 
  assert.equal(w(61000),true,'line counts as fine after waking up');assert.ok(sil(61000)<=15000,'60 s frozen: no takeover');
  let now=61000;for(;now<79000;now+=2500){MQ.rx=now;w(now)}assert.ok(sil(now)>15000,'host stays silent while the guest is awake: takeover');
  assert.match(h,/const mqOk=mqWatch\(now\);[\s\S]{0,300}const sil=now-Math\.max\(NET\.hostConn\.last,NET\.wakeT\|\|0\)/,'checked before the silence is measured');
+});
+test('sprint 01: double tap, button or joystick edge per device, never by accident at the edge',()=>{
+ const a=h.indexOf('const SPM=()=>'),src=h.slice(a,h.indexOf(',SPMN=',a))+';SPM';const m=(o,h2)=>vm.runInNewContext(src,{DEVOPT:o,H2:()=>h2})();
+ assert.deepEqual([m({},false),m({},true),m({spm:2},false),m({spm:0},true),m({spm:'x'},false)],[0,1,2,0,0]);
+ assert.match(h,/inp\.dspr=!!sprT&&COARSE&&SPM\(\)===0&&e\.timeStamp-sprT\.t<380&&Math\.hypot\(e\.clientX-sprT\.x,e\.clientY-sprT\.y\)<80/);assert.match(h,/inp\.dspr=false;tpUp\(e\);stickId=null;/,'letting go ends the sprint');
 });

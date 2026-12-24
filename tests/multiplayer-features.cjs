@@ -932,6 +932,13 @@ const poll = (fn,timeout=20000) => expect.poll(fn,{timeout:Math.max(timeout,6000
   try{await poll(()=>host.evaluate(()=>[...__zdbg().peers.values()].some(p=>!p.lob&&p.k3)),20000).toBe(true)}finally{await guest.evaluate(q=>{window.__swFix=null;const P=__zdbg().P;P.cmb=0;P.x=q[0];P.y=q[1];P.dir=q[2];P.vx=P.vy=0},gpos7)}
   await guest.waitForTimeout(1200);
   console.log('Bewegung & Kampf 07: host sees the guest sprint and the third combo hit.');
+  // Sprint 01: Am Handy des Gasts sprintet der Joystickrand nicht mehr; Doppeltipp und halten schon, und der Host sieht es.
+  {await guest.bringToFront();const q=await guest.evaluate(()=>{const P=__zdbg().P;P.sta=100;P.staX=0;return[P.x,P.y,P.dir]}),cdp=await guest.context().newCDPSession(guest),t=(type,p)=>cdp.send('Input.dispatchTouchEvent',{type,touchPoints:p?[{x:p[0],y:p[1],id:1}]:[]}),X=230,Y=600,spr=()=>host.evaluate(()=>[...__zdbg().peers.values()].some(p=>!p.lob&&p.spr));
+   await t('touchStart',[X,Y]);await t('touchMove',[X,Y+80]);await poll(()=>guest.evaluate(()=>__zdbg().P.mv>.5),30000).toBe(true);await guest.waitForTimeout(700);assert.deepEqual(await guest.evaluate(()=>[!!__zdbg().P.spr,__zdbg().inp.dspr]),[false,false],'the joystick edge only walks');await t('touchEnd');
+   await poll(()=>guest.evaluate(()=>__zdbg().P.mv<.1),30000).toBe(true);await Promise.all([t('touchStart',[X,Y]),t('touchEnd'),t('touchStart',[X+3,Y])]);await t('touchMove',[X,Y+40]);
+   try{await poll(()=>guest.evaluate(()=>[!!__zdbg().P.spr,document.querySelector('#knobBase').classList.contains('spr')].join()),30000).toBe('true,true');await poll(spr,30000).toBe(true)}finally{await t('touchEnd')}
+   await poll(spr,30000).toBe(false);await guest.evaluate(q=>{const P=__zdbg().P;P.x=q[0];P.y=q[1];P.dir=q[2];P.vx=P.vy=0;P.sta=100},q);await cdp.detach();
+   console.log('Sprint 01: the guest sprints on the phone by double tap and hold, not at the joystick edge; the host sees it.')}
   // Ausrüstung 02 (E3): Ein Oberteil-Platz – die Jacke liegt im Platz „Oberteil“ und der Host sieht sie am Gast.
   {const old=await guest.evaluate(()=>{const d=__zdbg(),me=d.me,o=me.eq.b;const it={id:'mpjk7',k:'a',b:'moto',r:0,u:0};me.inv.push(it);me.eq.b=it.id;return o||null});
    try{assert.ok(await guest.evaluate(()=>!('j' in (__zdbg().me.eq||{}))),'no separate jacket slot');

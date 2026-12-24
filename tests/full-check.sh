@@ -15,7 +15,8 @@ if ! curl -sf http://127.0.0.1:$ZP/ >/dev/null 2>&1; then
   python3 -m http.server $ZP --bind 127.0.0.1 > "$OUT/http.log" 2>&1 & srv=$!; started=1
   for i in $(seq 1 30); do curl -sf http://127.0.0.1:$ZP/ >/dev/null && break; sleep 1; done
 fi
-run(){ local n=$1; shift; local s=$(date +%s); { "$@" 2>&1; echo "rc=$?" >&2; } 2>"$OUT/$n.rcraw" | awk -v s="$s" '{printf "[%4ds] %s\n", systime()-s, $0; fflush()}' > "$OUT/$n.log"; local rc=$(grep -o '[0-9]*$' "$OUT/$n.rcraw" | tail -1); echo "$rc $(( $(date +%s)-s ))" > "$OUT/$n.rc"; }
+AWKI=; awk -W version 2>&1 | grep -q mawk && AWKI='-W interactive' # mawk hielte die Logs sonst bis zum Ende zurück
+run(){ local n=$1; shift; local s=$(date +%s); { "$@" 2>&1; echo "rc=$?" >&2; } 2>"$OUT/$n.rcraw" | awk $AWKI -v s="$s" '{printf "[%4ds] %s\n", systime()-s, $0; fflush()}' > "$OUT/$n.log"; local rc=$(grep -o '[0-9]*$' "$OUT/$n.rcraw" | tail -1); echo "$rc $(( $(date +%s)-s ))" > "$OUT/$n.rc"; }
 # Jede Chromium-Seite mit Software-WebGL braucht ~1 GB. Bei wenig Speicher zwei
 # Spuren (Browser-Suite, dann Smoke | Feature-Test), sonst alle drei gleichzeitig.
 memgb=$(( $(awk '/MemAvailable/{print $2}' /proc/meminfo) / 1048576 ))
