@@ -1553,3 +1553,17 @@ test('weissbild 01: every pass drops invalid values, divisions are guarded, the 
  /* Einstiegsflug: der Nebel steht fest, bevor daraus die Sichtweite berechnet wird */
  const f=h.indexOf('if(INTRO3.on){scn.fog.near='),r=h.indexOf('const fr=Math.min(2400,scn.fog.far+');assert.ok(f>0&&r>f);assert.doesNotMatch(h,/function rend3\(\)\{if\(INTRO3\.on\)/);
 });
+test('figur 01: the body offset starts at zero in every picture, invalid numbers and shifted bodies are repaired for every figure and reported once',()=>{
+ const a=h.indexOf('function animHum(f,o)'),z=h.indexOf('if(o.zombie){const w=Math.sin(o.wob||0)*.15',a);assert.ok(a>0&&z>a);assert.match(h.slice(a,z),/u\.body\.position\.x=0;u\.body\.position\.y=/,'reset before any pose');
+ const i=h.indexOf('const FGN={'),j=h.indexOf('function fig(key,mk){',i),src=h.slice(i,j),rep=[];
+ const v=(x,y,z)=>({x,y,z,set(a,b,c){this.x=a;this.y=b;this.z=c},copy(o){Object.assign(this,o.w===undefined?{x:o.x,y:o.y,z:o.z}:{x:o.x,y:o.y,z:o.z,w:o.w})},clone(){return{...this}}}),ob=()=>({isObject3D:true,position:v(0,0,0),quaternion:{...v(0,0,0),w:1},scale:v(1,1,1),rotation:{set(){}}});
+ const c={P:{x:5,y:6,dir:0,mv:0,moveT:0,dead:0,hp:50},cam:{x:5,y:6},gt:3,SMDT:.016,document:{hidden:false},S:()=>({maxHp:100,w:{b:'pistol'}}),rmErr:r=>rep.push(r[0])};vm.runInNewContext(src+';Object.assign(this,{FGN,figRest,figBad,figFix,figsChk,pChk})',c);
+ const mk=k=>{const f=ob(),b=ob(),head=ob();f.visible=true;f.position.set(50,0,60);f.userData={body:b,head,key:k,seen:1};c.figRest(f);return f},st={frame:1,figs:new Map(['me','p1','z4','dogme','sv0'].map(k=>[k,mk(k)]))};
+ c.figsChk(st);assert.equal(c.FGN.n,0);
+ for(const f of st.figs.values()){f.userData.body.position.x=NaN;f.position.x=NaN;f.userData.hY=NaN;f.userData.r6={ac:NaN}}c.figsChk(st);assert.equal(c.FGN.n,5);
+ for(const f of st.figs.values()){assert.equal(c.figBad(f),'');assert.equal(f.position.x,50,'last valid place');assert.equal(f.userData.r6,null);assert.equal(f.userData.hY,0)}
+ assert.deepEqual(rep.map(r=>r.match(/\((.*)\)/)[1]),['Spieler','Mitspieler','Zombie','Rex','Bewohner']);
+ st.figs.get('me').userData.body.position.x=-300;c.figsChk(st);assert.equal(st.figs.get('me').userData.body.position.x,0);const n=rep.length;st.figs.get('me').userData.body.position.x=-300;c.figsChk(st);assert.equal(rep.length,n,'each cause is reported once');
+ c.pChk();for(const k of ['x','dir','mv','hp','dead']){c.P[k]=NaN;c.pChk();assert.ok(Object.values(c.P).every(q=>q==null||Number.isFinite(q)),k)}assert.equal(c.P.x,5);assert.equal(c.P.hp,100);
+ assert.ok(h.indexOf(' figsChk(st);\n')>0&&h.indexOf('function render3(){if(started)pChk();')>0);
+});

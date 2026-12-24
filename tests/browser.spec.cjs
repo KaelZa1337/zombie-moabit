@@ -1068,3 +1068,33 @@ for(const pc of [true,false])test('weissbild 01 '+(pc?'PC':'phone')+': real firs
  await page.waitForTimeout(6000);fine(await pic('einfuehrung',.15,.8),'game');expect(await page.evaluate(()=>localStorage.getItem('za_wbaus'))).toBeNull();
  expect(errors).toEqual([]);await context.close();
 });
+/* Figur 01: Rückstoß, Treffer und Erschöpfung haben den Körper mit Schusswaffe Bild für Bild aus dem Bild geschoben; dazu die Sicherung gegen ungültige Zahlen für alle Figuren */
+for(const pc of [false,true])test('figur 01 '+(pc?'PC':'phone')+': the own figure stays at its place while shooting, switching weapons, being hit, in cover, sprinting, sitting, reviving and after a tab change; an invalid number is repaired in the next picture for every kind of figure',async({browser})=>{
+ test.setTimeout(420000);const g=await phoneGame(browser,pc?{width:700,height:500}:{width:390,height:844},pc),{page}=g;
+ const R=await page.evaluate(async()=>{const d=__zdbg(),P=d.P,out={};document.querySelector('#story button')?.click();d.me.opt={...(d.me.opt||{}),aloot:0,aatk:0,aeat:0};d.me.tut=99;window.__iv=setInterval(()=>{const d=__zdbg();document.querySelector('#story button')?.click();for(const z of d.zs)if(!z.keep)z.dead=1;if(!window.__die){d.P.hp=Math.max(d.P.hp,d.S().maxHp*.3)}d.P.sta=100;d.base.nightAt=Date.now()+2e5;d.dbgSet('hrdT',1e9)},40);
+  const fr=()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))),me=()=>d.W3.figs.get('me'),V=me().position.clone(),off=()=>{const f=me();if(!f||!f.visible||!f.parent)return 999;f.updateMatrixWorld(true);const u=f.userData;u.head.getWorldPosition(V);const a=Math.hypot(V.x-P.x,V.z-P.y);u.body.getWorldPosition(V);const r=Math.max(a,Math.hypot(V.x-P.x,V.z-P.y));return r===r?r:998};
+  for(const [id,b] of [['f1g','pistol'],['f1r','ak47'],['f1s','shotgun'],['f1k','knife']])if(d.WPN[b])d.me.inv.push({id,k:'w',b,r:0,u:0});const guns=d.me.inv.filter(i=>/^f1/.test(i.id)).map(i=>i.id);
+  const shot=()=>{P.swCnt=(P.swCnt|0)+1;P.flash=.06;P.lastShot=__zdbg().gt};
+  /* 1. Dauerfeuer im Stand, dann erschöpft mit Waffe stehen */
+  d.me.eq.w='f1g';for(let i=0;i<6;i++)await fr();const r0=d.R6N.rec;let m=0;for(let i=0;i<40;i++){shot();for(let k=0;k<3;k++){await fr();m=Math.max(m,off())}}out.fire={off:m,n:d.R6N.rec-r0};
+  window.__exDbg=1;m=0;for(let i=0;i<40;i++){await fr();m=Math.max(m,off())}window.__exDbg=null;out.tired=m;
+  /* 2. Dauerlauf mit festem Zufall */
+  let s=7;const rnd=()=>(s=(s*16807)%2147483647)/2147483647;m=0;let bad=null;out.did={};const at=[P.x,P.y];
+  for(let i=0;i<260;i++){const q=Math.floor(rnd()*10);out.did[q]=(out.did[q]|0)+1;
+   if(q===0){P.hz=[i%3,i%2?1:-1,1];P.hitN=(P.hitN|0)+1;P.hitT=.2}else if(q===1)d.me.eq.w=guns[i%guns.length];else if(q===2){P.spr=1;window.__mvDbg=1}else if(q===3){P.spr=0;window.__mvDbg=null}else if(q===4)P.sit=!P.sit;else if(q===5)window.__exDbg=window.__exDbg==null?1:null;
+   else if(q===6){P.cov=P.cov?null:{x:P.x+20,y:P.y,a:0};P.covA=rnd()*6}else if(q===7&&i%3===0){window.__die=1;P.rgI=[0,26,0];P.dead=30;P.dnS=1;for(let k=0;k<8;k++){await fr();if(!me()||!me().visible)bad=bad||'liegend '+i}P.dead=0;P.dnS=0;P.hp=d.S().maxHp;window.__die=0;for(let k=0;k<30;k++)await fr()}
+   else if(q===8){document.dispatchEvent(new Event('visibilitychange'));dispatchEvent(new Event('blur'));dispatchEvent(new Event('focus'))}else{shot();P.dir=rnd()*6.28}
+   for(let k=0;k<3;k++){await fr();if(P.dead<=0&&!me().userData.rgB){const o=off();m=Math.max(m,o);if(o>30&&!bad)bad=i+'/'+q+'/'+o.toFixed(1)}}P.x=at[0];P.y=at[1]}
+  window.__mvDbg=window.__exDbg=null;P.spr=0;P.sit=false;P.cov=null;out.run={off:m,bad,guard:d.FGN.n,gp:d.FGN.p|0};
+  /* 3. ungültige Zahlen einspeisen: im nächsten Bild wieder da, bei jeder Art Figur */
+  const z=d.mkZ('walker',P.x+90,P.y,1,false);z.rise=1;z.sp=0;z.keep=1;z.hp=z.max=1e6;d.zs.push(z);for(let i=0;i<8;i++)await fr();
+  const keys=['me','z'+z.id,'dogme',[...d.W3.figs.keys()].find(k=>/^(sv|gb|eisten|herrs|shemmo|bar)/.test(k)&&d.W3.figs.get(k).visible)].filter(k=>k&&d.W3.figs.has(k));out.keys=keys;out.fix={};
+  const poison={r6:u=>{if(u.r6)u.r6.ac=u.r6.mv=u.r6.ex=u.r6.rc=NaN},blick:u=>{u.hY=NaN},gelenk:u=>{const b=u.body||u.rest[1].o;b.rotation.y=NaN;b.position.z=Infinity},ort:(u,f)=>{f.position.x=NaN;f.scale.x=NaN}};
+  for(const k of keys)for(const p in poison){const f=d.W3.figs.get(k);poison[p](f.userData,f);await fr();await fr();const h=d.W3.figs.get(k);const w=d.figBad(h);h.updateMatrixWorld(true);if(w||!h.visible||!Number.isFinite(h.matrixWorld.elements.reduce((a,b)=>a+b,0))||!Number.isFinite((h.userData.hY||0)))out.fix[k+'/'+p]=w||'unsichtbar'}
+  out.gn=d.FGN.n;for(const k of ['dir','mv','covV','dead','hp','x']){P[k]=NaN;await fr();await fr();if(!(Number.isFinite(P.x)&&Number.isFinite(P.dir)&&Number.isFinite(P.dead)&&P.hp>0&&off()<30))out.fix['P.'+k]=[P.x,P.dir,P.dead,P.hp,off()]}
+  /* weggeschobener Körper: zurück an seinen Platz */const f=me();f.userData.body.position.y=400;d.figsChk(d.W3);out.back=off();out.rep=[...d.RM.m.keys()].join(' ## ');clearInterval(__iv);return out});
+ expect(R.fire.n,JSON.stringify(R)).toBeGreaterThan(20);expect(R.fire.off).toBeLessThan(16);expect(R.tired).toBeLessThan(22);
+ expect(R.run.bad,JSON.stringify(R.run)).toBeNull();expect(R.run.guard,'the guard is not needed in normal play').toBe(0);expect(Object.keys(R.did).length).toBe(10);
+ expect(R.keys.length,R.keys.join()).toBeGreaterThanOrEqual(3);expect(R.fix).toEqual({});expect(R.gn).toBeGreaterThan(3);expect(R.back).toBeLessThan(16);expect(R.rep).toMatch(/Figur unsichtbar \(Spieler\): ungültige Zahl/);expect(R.rep).toContain('Auslöser');
+ expect(g.errors).toEqual([]);await g.context.close();
+});
