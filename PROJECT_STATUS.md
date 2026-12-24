@@ -24,7 +24,8 @@ Offen: Test auf echten Handys (FPS, Wärme).
 | Animationen 06 (Menschen) | fertig, live | docs/bilder/animationen/ |
 | Sound 04 + 05 (Rauschen weg, Waffen/Wetter/Stimmen realistischer) | fertig, live | docs/SOUND.md (Hörliste); Ruhepegel vorher −33 dBFS, jetzt digitale Stille bei Musik aus; 10 Minuten Dauerlauf ohne wachsende Knoten |
 | Prüfung 01 (Bugs, Glitches, Spiellogik) | Block 1 und 2 live (`5c31c36`, Cache zombie-moabit-30-109): behoben 4 A, 24 B, 18 C; offen 1 B, 4 C; siehe docs/PRUEFUNG-01.md | docs/bilder/pruefung-01/ |
-| Sprint am Handy, Einstieg & Erklärung neu, Welt 03 (Branch wip/welt-03), HUD & Karte, Kampf, Base lebt, Mehrspieler bis 8, Neue Inhalte, Vereinfachen | nicht begonnen (laut Nachtauftrag zurückgestellt) | – |
+| Weißbild 01, Entscheidungen 01, Figur 01, Orientierung 01, Komfort 01, Sound 06, Einstieg 02, Welt 03 | fertig, live (Cache zombie-moabit-30-111) | docs/bilder/ (je Paket ein Ordner; Sound 06 ohne Bilder) |
+| Sprint am Handy, Kampf, Base lebt, Mehrspieler bis 8, Neue Inhalte, Vereinfachen | nicht begonnen (laut Nachtauftrag zurückgestellt) | – |
 
 Prüfung 01: Morgenbericht im Mehrspieler listet jeden Spieler mit eigenen Kills (Summe, „Base“ getrennt, je Gerät gezählt). Fehlerliste mit Schwere, Nachstellbarkeit, offenen Punkten und zwölf Entscheidungen für den Projektinhaber in docs/PRUEFUNG-01.md. Dateigröße index.html 2,13 MB.
 Volle Prüfung vor dem Merge lokal grün (Browser 57/57, Mehrspieler-Smoke, Mehrspieler-Funktionstest). CI: seit mehreren Ständen rot durch langsame CI-Rechner (ragdoll 01 PC läuft ins Zeitlimit, Welt/Sound 02 PC, Mehrspieler-Test an wechselnden Stellen); lokal ist die volle Prüfung grün. Wartegrenzen der beiden Browser-Tests wurden angehoben (Bedingungen unverändert), der Mehrspieler-Test bleibt unter CI-Last wackelig.

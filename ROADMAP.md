@@ -10,7 +10,8 @@ Stand 16.12.2026. Reihenfolge als Richtschnur (Details in AGENTS.md: sichtbare V
 - [x] Fehler & Klarheit, Park 04, Base 08 nach Layout des Projektinhabers.
 - [x] Ressourcenanzeige, Animationen 06, Sound 04 + 05 (24.12.2026).
 - [x] Prüfung 01: Gesamtprüfung auf Bugs, Glitches und Spiellogik (docs/PRUEFUNG-01.md); offene Punkte und Entscheidungen dort.
-- [ ] Zurückgestellt: Sprint am Handy, Einstieg & Erklärung neu, Welt 03, HUD & Karte, Kampf, Base lebt, Mehrspieler bis 8, Neue Inhalte, Vereinfachen.
+- [x] Weißbild 01, Entscheidungen 01, Figur 01, Orientierung 01 (Kompass, Karte), Komfort 01, Sound 06, Einstieg 02, Welt 03 (24.12.2026).
+- [ ] Zurückgestellt: Sprint am Handy, Kampf, Base lebt, Mehrspieler bis 8, Neue Inhalte, Vereinfachen.
 - [ ] Test auf echten Handys (FPS, Wärme).
 ## P0 Stabilisierung – in Arbeit
 - [x] Importierten Spielstand nach Reload starten. Absturz aus #47571662107 lokal reproduziert und behoben.
