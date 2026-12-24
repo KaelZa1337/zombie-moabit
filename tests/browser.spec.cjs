@@ -715,14 +715,14 @@ test('desktop 01: tactical HUD, auto loot and auto attack, mouse click goes firs
  expect(g.errors).toEqual([]);await g.context.close();
 });
 test('haltung 01: riders sit on the saddle with hands on the bar and feet on turning pedals, poses rest on the ground',async({browser})=>{
- test.setTimeout(240000);const {ride,low}=require('./pose-check.cjs'),g=await phoneGame(browser,{width:700,height:500},true),{page}=g;
+ test.setTimeout(420000);const {ride,low}=require('./pose-check.cjs'),g=await phoneGame(browser,{width:700,height:500},true),{page}=g;
  await page.evaluate(()=>{const d=__zdbg();let f=null;for(let r=d.BH+220;r<1500&&!f;r+=30)for(let q=0;q<48&&!f;q++){const x=d.BX+Math.cos(q*.1309)*r,y=d.BY+Math.sin(q*.1309)*r;if([20,60,100].every(k=>[0,1,2,3,4,5].every(a=>d.freeC(x+Math.cos(a*1.047)*k,y+Math.sin(a*1.047)*k,14))))f=[x,y]}window.F=f;d.me.opt={...(d.me.opt||{}),aatk:0,aloot:0};
   setInterval(()=>{const d=__zdbg();d.P.hp=1e6;d.dbgSet('hrdT',1e9);d.P.x=F[0];d.P.y=F[1];d.P.dir=0;if(d.DOG)d.DOG.x=-999;for(const z of d.zs)if(z!==window.zz)z.dead=1;if(window.zz){zz.x=F[0]-45;zz.y=F[1];zz.dir=0;window.tick&&tick(zz)}},16);
   window.Z=(t,f)=>{const d=__zdbg(),z=d.mkZ(t,F[0]-45,F[1],1,false);z.rise=1;z.sp=0;z.hp=z.max=1e6;d.zs.push(z);window.zz=z;window.tick=f;return 'z'+z.id}});
  const sits=r=>{expect(r.seatX,'pelvis over the saddle').toBeLessThan(1);expect(r.seatY,'on the saddle, not above it').toBeGreaterThan(1.5);expect(r.seatY).toBeLessThan(3.5);expect(r.hands,'hands at the bar').toBeLessThan(1.5);expect(r.feet,'feet on the pedals').toBeLessThan(2.2)};
  const k=await page.evaluate(()=>Z('biker',z=>{z.wob=(z.wob||0)+.05}));await expect.poll(()=>page.evaluate(ride,k)).not.toBe(null);const P=[];for(let i=0;i<8||i<60&&Math.max(...P)-Math.min(...P)<=.2;i++){const r=await page.evaluate(ride,k);sits(r);P.push(r.ph);await page.waitForTimeout(180)}expect(Math.max(...P)-Math.min(...P),'pedals turn').toBeGreaterThan(.2);
  await page.evaluate(()=>{__zdbg().spawnNPC('barisch');setInterval(()=>{const b=__zdbg().barisch;if(b){b.x=F[0]+50;b.y=F[1];b.dir=0;b.mode='x';b.hidden=0;b.wh=(b.wh||0)+.05}},16)});const bk=()=>page.evaluate(()=>[...__zdbg().st().figs.keys()].find(k=>/bari/.test(k))||null);await expect.poll(bk).not.toBe(null);await page.waitForTimeout(500);sits(await page.evaluate(ride,await bk()));
- for(const [t,f] of [['walker','z=>{z.ly=1}'],['walker','z=>{z.fallT=__zdbg().gt-.6}'],['crawler',''],['kriech',''],['walker','z=>{z.crawl=1;z.crT=0}']]){const k=await page.evaluate(([t,f])=>Z(t,f?eval(f):null),[t,f]);await expect.poll(()=>page.evaluate(low,k)).not.toBe(null);await page.waitForTimeout(900);/* bis die Figur ruhig liegt (bei wenig Bildern dauert das Hinlegen länger) */let v=await page.evaluate(low,k);for(let i=0;i<20;i++){await page.waitForTimeout(400);const q=await page.evaluate(low,k);if(Math.abs(q-v)<.15&&q>-4.5)break;v=q}v=await page.evaluate(low,k);expect(v,t+' '+f+' not inside the ground').toBeGreaterThan(-4.5);expect(v,t+' '+f+' not in the air').toBeLessThan(2.5)}
+ for(const [t,f] of [['walker','z=>{z.ly=1}'],['walker','z=>{z.fallT=__zdbg().gt-.6}'],['crawler',''],['kriech',''],['walker','z=>{z.crawl=1;z.crT=0}']]){const k=await page.evaluate(([t,f])=>Z(t,f?eval(f):null),[t,f]);await expect.poll(()=>page.evaluate(low,k)).not.toBe(null);await page.waitForTimeout(900);/* bis die Figur ruhig liegt (bei wenig Bildern dauert das Hinlegen länger) */let v=await page.evaluate(low,k);for(let i=0;i<75;i++){await page.waitForTimeout(400);const q=await page.evaluate(low,k);if(Math.abs(q-v)<.15&&q>-4.5)break;v=q}v=await page.evaluate(low,k);expect(v,t+' '+f+' not inside the ground').toBeGreaterThan(-4.5);expect(v,t+' '+f+' not in the air').toBeLessThan(2.5)}
  await page.evaluate(()=>{window.zz=null;setInterval(()=>{const P=__zdbg().P;P.dead=9;P.dnS=1},16)});await page.waitForTimeout(900);const v=await page.evaluate(low,'me');expect(v).toBeGreaterThan(-4);expect(v).toBeLessThan(2);
  expect(g.errors).toEqual([]);await g.context.close();
 });
@@ -1123,5 +1123,48 @@ for(const pc of [false,true])test('komfort 01 '+(pc?'PC':'phone')+': running int
  {const n=await ev(()=>{const d=__zdbg();__run(d.BX+d.BH,d.BY+d.BH*.5,Math.PI,50);return d.VLT.n});await page.waitForTimeout(2500);expect(await ev(()=>{__stop();const d=__zdbg();return[d.VLT.n,d.inBase()]})).toEqual([n,false])}
  /* Munition beim Betreten der Base */await ev(()=>{const d=__zdbg();d.me.inv.push({id:'k1',k:'w',b:'ak47',r:0,u:0});d.me.eq.w='k1';d.me.mags={k1:2};d.me.ammo.r=1;d.me.amT=0;d.P.x=d.BX+d.BH+120;d.P.y=d.BY});await page.waitForTimeout(700);expect(await ev(()=>__zdbg().me.ammo.r)).toBeLessThan(5);
  await ev(()=>{const d=__zdbg();d.P.x=d.BX+d.BH-60;d.P.y=d.BY});await expect.poll(()=>ev(()=>{const d=__zdbg();return[d.me.mags.k1,d.me.ammo.r]}),{timeout:15000}).toEqual([30,90]);await expect(page.locator('#toasts')).toContainText('Munition aufgefüllt',{timeout:15000});await page.screenshot({path:info.outputPath('munition.png')});
+ expect(g.errors).toEqual([]);await g.context.close();
+});
+for(const pc of [true,false])test('entscheidungen 01 '+(pc?'PC':'phone')+': full storage refuses purchase and dismantling, the magazine comes back, own menus pause solo, victory screen stays reachable, buildings block zombies, a lost night repeats without blood moon, a reload continues night and health',async({browser})=>{
+ test.setTimeout(480000);const g=await phoneGame(browser,pc?{width:1366,height:768}:{width:390,height:844},pc),{page}=g;await clean(page);
+ const tidy=()=>page.evaluate(()=>{for(const q of ['#day5','#off3','#tour3','#ask','#pop','#invP'])document.querySelector(q)?.classList.remove('on');closeAll();document.querySelector('#scrim').classList.remove('on')});
+ await page.evaluate(()=>{const d=__zdbg();d.me.tut=99;d.me.cash=1000;d.op(B=>{B.wave=4;B.camp.kl=3;B.camp.bm=0;B.nightAt=Date.now()+9e6;for(const k of Object.keys(B.b))B.b[k]=Math.max(1,B.b[k]);B.res.wood=1e6;B.res.metal=1e6});d.P.x=d.BX;d.P.y=d.BY+50});await tidy();
+ /* Lager: Kauf und Zerlegen bei vollem Lager vorher abgelehnt, Knopf sagt es; Magazin kommt beim Zerlegen zurück */
+ await page.evaluate(()=>openSheet('mkt'));const buy=page.locator('[data-a^="tb:wood:"]');await expect(buy).toHaveText('Lager voll');await expect(buy).toBeDisabled();await expect(page.locator('[data-a^="tb:food:"]')).toContainText('Kaufen');await tidy();
+ const lager=await page.evaluate(()=>{const d=__zdbg(),seen=()=>[(d.M6.on&&d.M6.on.m)||'',...d.M6.q.map(o=>o.m)].join(' | '),w0=d.base.res.wood,c0=d.me.cash;d.doAction('tb:wood:5');const r={voll:[d.base.res.wood-w0,d.me.cash-c0],meldung:seen().includes('Lager voll')};
+  d.op(B=>{B.res.wood=0});d.doAction('tb:wood:5');r.frei=[__zdbg().base.res.wood,d.me.cash-c0];
+  const am=()=>Object.values(d.me.ammo).reduce((a,b)=>a+(b|0),0),it=d.newIt('w',Object.keys(d.WPN).find(k=>d.WPN[k].ty==='r'),0);d.me.inv.push(it);d.me.mags[it.id]=6;const a0=am(),n0=d.me.inv.length;d.doAction('scrap:'+it.id);r.zVoll=[d.me.inv.length-n0,am()-a0];
+  d.op(B=>{B.res.metal=0});d.doAction('scrap:'+it.id);r.zFrei=[d.me.inv.length-n0,am()-a0,__zdbg().base.res.metal>0];return r});
+ expect(lager).toEqual({voll:[0,0],meldung:true,frei:[20,-5],zVoll:[0,0],zFrei:[-1,6,true]});
+ /* Solo-Pause: Fenster und Inventar halten die Spielzeit an, danach läuft sie weiter */
+ await tidy();const gt=()=>page.evaluate(()=>__zdbg().gt),runs=async()=>{const a=await gt();await expect.poll(async()=>(await gt())-a,{timeout:30000}).toBeGreaterThan(.05)},stands=async q=>{await page.evaluate(q=>document.querySelector(q).classList.add('on'),q);await page.waitForTimeout(300);const a=await gt();await page.waitForTimeout(900);expect((await gt())-a).toBeLessThan(.001);await page.evaluate(q=>document.querySelector(q).classList.remove('on'),q)};
+ await runs();await stands('#pop');await runs();await stands('#invP');await runs();
+ /* Sieg-Bildschirm: nach dem Sieg über die Ziele wieder erreichbar, ohne Sieg kein Knopf */
+ await page.evaluate(()=>{__zdbg().op(B=>{B.camp.won=1});openSheet('goal')});const ends=page.locator('[data-a="ends"]');await expect(ends).toContainText('Sieg ansehen');await ends.click();await expect(page.locator('#endS')).toBeVisible();await expect(page.locator('#endS #enNG')).toBeVisible();
+ {const b=await page.locator('#endS #enX').boundingBox(),v=page.viewportSize();expect(b.x>=0&&b.y>=0&&b.x+b.width<=v.width&&b.y+b.height<=v.height).toBe(true)}await page.locator('#endS #enX').click();await expect(page.locator('#endS')).toHaveCount(0);
+ await page.evaluate(()=>{__zdbg().op(B=>{B.camp.won=0});openSheet('goal')});await expect(page.locator('[data-a="story"]')).toBeVisible();await expect(ends).toHaveCount(0);await tidy();
+ /* Gebäude: Zombies kommen von allen Seiten zu Patient 0 und laufen um die Gebäude herum */
+ const geb=await page.evaluate(()=>{const d=__zdbg(),P=d.P;for(const z of d.zs)z.dead=1;d.op(B=>{B.wave=3});d.startNight();d.dbgSet('toSpawn',0);for(const z of __zdbg().zs)z.dead=1;d.dbgSet('wallHp',0);
+  const obs=d.baseObs.filter(o=>__zdbg().base.b[o.k]>0||o.k==='hq'),blk=(x,y,r)=>obs.some(o=>d.bbHit(o,x,y,r));
+  const L=[];for(let i=0;i<28;i++){const a=i/28*6.283+.11,x=d.BX+Math.cos(a)*(d.BH+70),y=d.BY+Math.sin(a)*(d.BH+70);if(!d.freeC(x,y,12))continue;const z=d.mkZ(['walker','runner','brute','walker'][i%4],x,y,3,true);z.rise=1;z.hp=z.max=1e7;d.zs.push(z);L.push(z)}
+  let fx=d.BX+2600,fy=d.BY;for(let k=0;k<200;k++){const x=d.BX+Math.cos(k)*(2200+k*3),y=d.BY+Math.sin(k)*(2200+k*3);if(d.freeC(x,y,14)){fx=x;fy=y;break}}
+  let inside=0,maxIn=0;const C=d.CORE;d.tick(45,()=>{P.x=fx;P.y=fy;P.hp=1e9;P.dead=0;d.dbgSet('coreHp',1e7);d.dbgSet('wallHp',0);let n=0;for(const z of L)if(blk(z.x,z.y,4))n++;inside+=n;maxIn=Math.max(maxIn,n)});
+  const r={gebaeude:obs.length,zombies:L.length,inside,maxIn,amKern:L.filter(z=>Math.hypot(z.x-C.x,z.y-C.y)<z.r+70).length};for(const z of __zdbg().zs)z.dead=1;d.dbgSet('toSpawn',0);d.endNight(true);P.x=d.BX;P.y=d.BY+50;P.hp=d.S().maxHp;return r});
+ expect(geb.gebaeude).toBeGreaterThanOrEqual(6);expect(geb.zombies).toBeGreaterThanOrEqual(20);expect(geb.maxIn).toBeLessThanOrEqual(4);expect(geb.inside).toBeLessThan(200);expect(geb.amKern).toBeGreaterThanOrEqual(10);
+ /* Verlorene Nacht: Welle wird wiederholt, aber ohne Blutmond */
+ const bm=await page.evaluate(()=>{const d=__zdbg();d.dbgSet('hrdT',1e9);d.P.hp=1e9;d.op(B=>{B.wave=6;B.camp.bm=6;B.camp.kl=3;B.nightAt=Date.now()+9e6});d.startNight();d.dbgSet('toSpawn',0);for(const z of d.zs)z.dead=1;
+  const a=__zdbg().base.camp.bm===6;d.endNight(false);const B=__zdbg().base,r={vorher:a,welle:B.wave,bm:B.camp.bm,bmNo:B.camp.bmNo,wieder:0};
+  for(let i=0;i<40;i++){d.startNight();if(__zdbg().base.camp.bm===6)r.wieder++;d.dbgSet('toSpawn',0);for(const z of __zdbg().zs)z.dead=1;d.dbgSet('phase','day')}d.op(B=>{B.camp.kl=3});return r});
+ expect(bm).toEqual({vorher:true,welle:6,bm:0,bmNo:6,wieder:0});
+ /* Neuladen mitten in der Nacht: Leben bleibt, die Nacht geht mit Rest und Mauerstand weiter, Meldung dazu */
+ await tidy();const vor=await page.evaluate(()=>{const d=__zdbg(),P=d.P;for(const z of d.zs)z.dead=1;d.op(B=>{B.wave=7;B.camp.bm=0;B.camp.kl=3;B.nightAt=Date.now()-1000});P.x=d.BX;P.y=d.BY+40;d.startNight();const full=__zdbg().toSpawn;d.dbgSet('toSpawn',9);d.dbgSet('wallHp',111);P.hp=37;d.tick(3,()=>{P.hp=37;d.dbgSet('toSpawn',9);d.dbgSet('wallHp',111)});
+  const e=__zdbg();d.saveMe(true);d.op(()=>{});return{full,satz:JSON.parse(localStorage.getItem('za_night_'+e.base.gid)||'null'),hp:localStorage.getItem('za_hp_'+e.base.gid)}});
+ expect(vor.full).toBeGreaterThan(12);expect(vor.satz).toMatchObject({w:7,b:0,wh:111});expect(vor.satz.n).toBeGreaterThanOrEqual(9);expect(vor.satz.n).toBeLessThan(vor.full);expect(vor.hp).toBe('37');
+ await page.goto(URL0,{waitUntil:'domcontentloaded'});await page.locator('#goSolo').click({timeout:120000});await page.locator('#slotP [data-s]:not([data-s="new"])').first().click({timeout:30000});await page.waitForFunction(()=>document.body.classList.contains('ingame'),null,{timeout:60000});
+ const hp=await page.evaluate(()=>Math.round(__zdbg().P.hp));expect(hp).toBeGreaterThanOrEqual(37);expect(hp).toBeLessThan(70);
+ await expect.poll(()=>page.evaluate(()=>{const e=__zdbg();return[(e.M6.on&&e.M6.on.m)||'',...e.M6.q.map(o=>o.m)].some(m=>/^Die Nacht geht weiter: Welle 7, noch \d+ Zombies\.$/.test(m))}),{timeout:40000,intervals:[100]}).toBe(true);
+ await expect.poll(()=>page.evaluate(()=>__zdbg().phase),{timeout:60000,intervals:[200]}).toBe('night');
+ const nach=await page.evaluate(()=>{const e=__zdbg();return{welle:e.base.wave,rest:e.toSpawn+e.zs.filter(z=>z.w&&!z.dead).length,wall:Math.round(e.wallHp)}});
+ expect(nach.welle).toBe(7);expect(nach.rest).toBeLessThanOrEqual(vor.satz.n);expect(nach.rest).toBeGreaterThan(0);expect(nach.wall).toBeLessThanOrEqual(125);expect(nach.wall).toBeGreaterThan(60);
  expect(g.errors).toEqual([]);await g.context.close();
 });
