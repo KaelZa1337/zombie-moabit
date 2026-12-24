@@ -60,6 +60,22 @@ const poll = (fn,timeout=20000) => expect.poll(fn,{timeout:Math.max(timeout,6000
   await expect(guest.locator('body')).toHaveClass(/ingame/,{timeout:45000});
   await poll(()=>host.evaluate(()=>[...__zdbg().peers.values()].some(p=>!p.lob&&p.x>0)),45000).toBe(true);
   for(const p of [host,guest])await p.evaluate(()=>{__zdbg().P.hp=1e9});
+  /* Einstieg 02: Host und Gast beginnen die Einführung beim ersten Schritt, jeder mit eigenem Fortschritt; der Host läuft weiter, während der Gast Schritte macht und Tipps bekommt; der Host sieht, dass der Gast noch in der Einführung ist (Ruhephase), bis der Gast sie überspringt; wiederholen startet nur beim Gast neu */
+  {const ef=p=>p.evaluate(()=>{const d=__zdbg(),q=d.EINF[d.me.tut];return[d.me.tut,q?q[0]:null,document.querySelector('#goalT').textContent]}),tu=()=>host.evaluate(()=>[...__zdbg().peers.values()].filter(p=>!p.lob).map(p=>p.tu|0).join(','));
+   for(const p of [host,guest]){const r=await ef(p);assert.deepEqual(r.slice(0,2),[0,'walk'],'a new player starts with the first step');assert.match(r[2],p===guest?/Daumen/:/W A S D/,'the step names the controls of the own device')}
+   await guest.bringToFront();await poll(tu,30000).toBe('1');
+   const g0=await host.evaluate(()=>__zdbg().gt),c0=await guest.evaluate(()=>__zdbg().me.cash);
+   await guest.evaluate(()=>{__zdbg().stat('walk',3)});assert.deepEqual((await ef(guest)).slice(0,2),[1,'cam']);assert.equal(await guest.evaluate(()=>__zdbg().me.cash),c0+10,'the guest got the reward of its step');
+   assert.equal(await guest.evaluate(()=>__zdbg().tip('gold')),1);assert.equal(await guest.evaluate(()=>__zdbg().tip('gold')),0,'a tip comes only once');await poll(()=>guest.evaluate(()=>{const d=__zdbg();return[(d.M6.on&&d.M6.on.m)||'',...d.M6.q.map(o=>o.m)].filter(m=>/^🏆 Gold ist die seltenste Stufe/.test(m)).length}),20000).toBe(1);
+   await host.bringToFront();assert.deepEqual((await ef(host)).slice(0,2),[0,'walk'],'the progress of the guest is not the progress of the host');await poll(async()=>(await host.evaluate(()=>__zdbg().gt))-g0>1,30000).toBe(true);
+   assert.equal(await host.evaluate(()=>{const d=__zdbg();return[(d.M6.on&&d.M6.on.m)||'',...d.M6.q.map(o=>o.m)].some(m=>/Gold ist die seltenste/.test(m))}),false,'the tip of the guest is not shown at the host');
+   /* überspringen: im Menü des Gasts, der Host sieht das Ende der Einführung */
+   await guest.bringToFront();await guest.evaluate(()=>openSheet('goal'));await expect(guest.locator('#einfC')).toContainText('Einführung 1/6 · Bewegen');await guest.locator('[data-a="tut5"]').click();assert.equal(await guest.evaluate(()=>__zdbg().me.tut),99);await expect(guest.locator('#einfC')).toHaveCount(0);await expect(guest.locator('#tipL summary')).toHaveText(/^Tipps & Tricks \(\d+\/2\d gesehen\)$/);await expect(guest.locator('#tipL .tpl:not(.un)',{hasText:'Gold ist die seltenste Stufe'})).toHaveCount(1);
+   await poll(tu,30000).toBe('0');
+   /* wiederholen: nur beim Gast, zählt ab jetzt neu */
+   await guest.locator('[data-a="einf0"]').click();assert.deepEqual((await ef(guest)).slice(0,2),[0,'walk']);await host.bringToFront();assert.deepEqual((await ef(host)).slice(0,2),[0,'walk']);await guest.bringToFront();await poll(tu,30000).toBe('1');
+   await guest.evaluate(()=>{const d=__zdbg();d.doAction('tut5');d.closeAll();document.querySelector('#scrim').classList.remove('on')});await poll(tu,30000).toBe('0');
+   console.log('Einstieg 02: host and guest have their own introduction progress, the host keeps running, tips come once, skipping and repeating work for the guest alone.')}
   // Statistik 01: Host und Gast melden ihre Sitzung (Mehrspieler, gleicher Raum) und erscheinen beide als online.
   {const online=()=>[...STAT.values()].filter(o=>Date.now()-o.last<120000&&o.modus==='mp'&&o.raum===code&&o.sitzungen===1).map(o=>o.name).sort().join(',');
    await poll(online,20000).toBe('Featuregast,Featurehost');

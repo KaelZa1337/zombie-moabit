@@ -685,7 +685,7 @@ test('wall 08: five clearly different wall stages with own height and thickness,
 test('cleanup 01: bundled hints, submenu, goal chip bundles tutorial/rewards, short intro and story, calm warnings',()=>{
  assert.match(h,/if\(h&&h\.style\.display==='block'&&h\.textContent===m\)return\}/,'R1 no toast that repeats the action hint');
  assert.match(h,/<details class="card more" id="optMore"><summary><b>Hilfe & Zurücksetzen<\/b><\/summary>/,'R3 rare settings in a submenu');
- assert.match(h,/if\(TUT\[me\.tut\]\)return TUT\[me\.tut\]\[0\]==='vt'&&phase!=='night'\?vtGoal\(\):null;/,'R4 tutorial box is the goal while it runs');
+ assert.match(h,/if\(EINF\[me\.tut\]\)return null;/,'R4 the introduction step is the goal while it runs');
  assert.match(h,/return\{n:'🎁 '\+r\+' Belohnung'/,'R4 rewards shown in the goal chip');
  assert.match(h,/Math\.max\(300,1800-\(performance\.now\(\)-t0\)\)/,'R5 shorter intro');
  assert.match(h,/if\(a==='quit'\)\{if\(mode==='multi'&&!confirm\(/,'R22 no question when leaving solo (saved)');
@@ -871,7 +871,7 @@ test('ui 03: compass, waypoints for everyone, loading tips, rotating minimap, bu
  assert.match(h,/<div id="ldTip"><\/div>/,'loading tips');
  assert.match(h,/kmp:1,names:1/,'compass on');assert.doesNotMatch(h,/mmE\.style\.transform/,'minimap keeps north up (Kamera 04)');
  assert.match(h,/M6\.on\.n\+\+;M6\.on\.el\.textContent=m\+' ×'\+M6\.on\.n/,'bundled toasts');assert.match(h,/function toast\(m,cls=''\)\{m=String\(m\);[^\n]*msg6\(m,cls\)\}/,'every device uses the one-message queue');
- for(const C of [true,false]){const H=vm.runInNewContext(h.slice(h.indexOf('const TX9={'),h.indexOf('let helpI=0;function helpShow'))+';HELP',{COARSE:C});assert.equal(H.length,4,'four short help pages');const t=H.map(q=>q.join(' ')).join(' ');for(const w of [/Läufer/,/Wegpunkt/,/Deckung/,/Schwierigkeit/,/Welle 25/,/3 Leben/,/Heilkräuter/,/infizieren/])assert.match(t,w);if(C){assert.match(t,/Einhändig/);assert.match(t,/Zweihändig/);assert.match(t,/wischen dreht/);assert.doesNotMatch(t,/<kbd>/)}else{assert.match(t,/<kbd>F<\/kbd>/);assert.match(t,/Q \/ E/)}}
+ for(const C of [true,false]){const H=vm.runInNewContext(h.slice(h.indexOf('const TX9={'),h.indexOf('let helpI=0;function helpShow'))+';HELP',{COARSE:C});assert.equal(H.length,2,'two short help pages: what it is about and the controls (the rest is taught by the introduction and the tips)');const t=H.map(q=>q.join(' ')).join(' ');for(const w of [/Deckung/,/Schwierigkeit/,/Welle 25/,/3 Leben/])assert.match(t,w);if(C){assert.match(t,/Einhändig/);assert.match(t,/Zweihändig/);assert.match(t,/wischen dreht/);assert.doesNotMatch(t,/<kbd>/)}else{assert.match(t,/<kbd>F<\/kbd>/);assert.match(t,/Q \/ E/)}}
 });
 
 test('figuren 03: look editor, armour details, breath, sitting, barking, dog gear, head look', () => {
@@ -1124,7 +1124,7 @@ test('kamera 04/05 / hud 05: camera turns by hand (follow option off), screen di
  assert.match(h,/dot\(vOcW\.xz-uOcP\.xz,normalize\(uOcC\.xz-uOcP\.xz\)\)>1\./,'only houses between figure and camera are cut open');
  assert.match(h,/const ob=m\.onBeforeCompile,ck=m\.customProgramCacheKey\(\);/,'every material keeps its own shader program');
  assert.match(h,/new T3\.MeshLambertMaterial\(\{map:gt0\}\)/,'no pow(0,0) on the ground');assert.match(h,/rebuildBase\(\);occScan\(st\.baseG\)/,'base buildings get the view hole too');
- assert.match(h,/function jumpStart\(ok\)\{if\(COARSE&&!ok\|\|/);assert.match(h,/function goal5\(\)/);assert.match(h,/function toastMs\(m,cls\)\{return Math\.min\(3000/,'short toasts');
+ assert.match(h,/function jumpStart\(ok\)\{if\(COARSE&&!ok\|\|/);assert.match(h,/function goal5\(\)/);assert.match(h,/function toastMs\(m,cls\)\{return \/tip\/\.test\(cls\)\?5200:Math\.min\(3000/,'short toasts, tips stay a little longer');
 });
 
 test('base alarm: host decides stage and side, guests take it from the net, one layer without CSS animation', () => {
@@ -1137,7 +1137,7 @@ test('base alarm: host decides stage and side, guests take it from the net, one 
 });
 test('deckung 01: cover direction, reduced ranged damage only from beyond the cover, sliding stops at the edge',()=>{
  const src=h.slice(h.indexOf('let uiCov=false;const COV='),h.indexOf('/* Haltung: mit der Schulter'));
- const MW=100,MH=100,MC=4,c={Math,MW,MH,MC,COVM:new Uint8Array(MW*MH),BX:9e3,BY:9e3,BH:263,base:{traps:[]},baseDecor:[],wallSolid:()=>false,isUG:()=>false,isCl:()=>false,RAIDT:{},zs:[],me:{covH:1},toast:()=>{},inp:{},TH:{},dist:(a,b,x,y)=>Math.hypot(a-x,b-y),clamp:(v,a,b)=>Math.min(b,Math.max(a,v)),angD:(a,b)=>Math.abs(Math.atan2(Math.sin(a-b),Math.cos(a-b))),P:{x:200,y:220,mv:0,dead:0}};
+ const MW=100,MH=100,MC=4,c={Math,MW,MH,MC,COVM:new Uint8Array(MW*MH),BX:9e3,BY:9e3,BH:263,base:{traps:[]},baseDecor:[],wallSolid:()=>false,isUG:()=>false,isCl:()=>false,RAIDT:{},zs:[],me:{covH:1},toast:()=>{},einfHit:()=>{},inp:{},TH:{},dist:(a,b,x,y)=>Math.hypot(a-x,b-y),clamp:(v,a,b)=>Math.min(b,Math.max(a,v)),angD:(a,b)=>Math.abs(Math.atan2(Math.sin(a-b),Math.cos(a-b))),P:{x:200,y:220,mv:0,dead:0}};
  vm.runInNewContext(src+';this.api={COV,covBox,covAt,covF,covUpd,covSlide}',c);const A=c.api,P=c.P;A.covBox(200,196,0,42,18);
  const a=A.covAt(200,220);assert.ok(Math.abs(a+Math.PI/2)<.2,'cover lies north');assert.equal(A.covAt(200,280),null,'too far away');
  const q={x:200,y:220,cv:true};assert.equal(A.covF(q,200,50),.35);assert.equal(A.covF(q,200,380),1,'from behind: full damage');assert.equal(A.covF({...q,cv:false},200,50),1);assert.equal(A.covF({x:200,y:280,cv:true},200,50),1,'the host checks the place itself');
@@ -1609,4 +1609,46 @@ test('pruefung 01 block 3: messages triggered by a guest reach everyone, guests 
  /* zwei Funde in derselben Millisekunde und mit derselben Zufallszahl bekommen verschiedene Kennungen */
  {const m=h.match(/newIt=\(k,b,r\)=>afxRoll\(\{id:[^\n]*?,k,b,r,u:0\}\);/);assert.ok(m);const newIt=new Function('afxRoll','ri','Date','let newIt;'+m[0]+';return newIt')(o=>o,()=>7,{now:()=>1234567});
   const ids=new Set();for(let i=0;i<500;i++)ids.add(newIt('w','ak47',1).id);assert.equal(ids.size,500);for(const id of ids)assert.match(id,/^i[a-z0-9]+$/)}
+});
+
+test('einstieg 02: playable introduction in six chapters with own progress, skipping and repeating, one-sentence tips shown once, two help pages, old tutorial series gone',()=>{
+ assert.doesNotMatch(h,/\bTUT\b|TUTM|TUT0|tutProg\b|tutCheck\b|function tipShow|tipQ/,'the old tutorial series and the old tip window are gone');
+ const src=h.slice(h.indexOf("const EKAP=['Bewegen'"),h.indexOf('function einfAim(){'));
+ for(const [coarse,h2] of [[false,false],[true,false],[true,true]]){
+  const toasts=[],c={Math,COARSE:coarse,TX9:{chop:'Fäll Bäume',scrap:'Schlachte ein Auto aus, gibt Metall',deliver:'Bring die Beute in die Base',build:'Bau etwas',loot:'Plündere ein Gebäude (gelb umrandet)'},document:{body:{classList:{contains:k=>k==='h2'&&h2}}},started:true,me:{tut:0,tut0:{},st:{},cash:0,tutG:1},xp:0,saved:0,toast:(m,cls)=>toasts.push([m,cls]),sfx:()=>{},saveMe:()=>{c.saved++},addXp:n=>{c.xp+=n}};
+  c.stat=(k,n=1)=>{c.me.st[k]=(c.me.st[k]||0)+n;c.api.einfCheck()};
+  vm.runInNewContext(src+';this.api={EINF,EKAP,EF,einfTxt,einfHold,einfHit,einfProg,einfDone,einfCheck,einfRestart}',c);const A=c.api,me=c.me;
+  assert.equal(A.EKAP.length,6);assert.deepEqual([...A.EKAP],['Bewegen','Looten','Kämpfen','Die Base','Ziele','Die Nacht']);
+  assert.deepEqual(Array.from(A.EINF,q=>q[0]),['walk','cam','sprint','chop','scrap','loot','find3','kill','combo','cover','deliver','bq','bew','goals','map','p0','wave']);
+  {let k=0;for(const q of A.EINF){assert.ok(q[4]===k||q[4]===k+1,'chapters in order');k=q[4];const t=A.einfTxt(q);assert.equal(typeof t,'string');assert.ok(t.length>=8&&t.length<=46,'short step text: '+t);assert.ok(q[1]>=1&&q[3]>=10,'each step has a small goal and a reward')}assert.equal(k,5)}
+  assert.match(A.einfTxt(A.EINF[0]),coarse?h2?/Stick/:/Daumen/:/W A S D/,'the first step names the controls of this device');assert.match(A.einfTxt(A.EINF[2]),coarse?h2?/Sprint-Knopf/:/außen/:/Umschalt/);assert.match(A.einfTxt(A.EINF[1]),coarse?/wischen/:/Q \/ E/);
+  /* Zähler nur für den laufenden Schritt, Fortschritt je Spieler */
+  A.einfHit('cam');assert.equal(me.st.cam,undefined,'a counter of a later step does not run ahead');assert.equal(A.einfHold(),true);
+  c.stat('walk');c.stat('walk');assert.equal(me.tut,0);assert.equal(A.einfProg(),2);c.stat('walk');assert.equal(me.tut,1,'three seconds of walking finish the first step');assert.equal(me.cash,10);assert.match(toasts.at(-1)[0],/^Geschafft! \+\$10$/);assert.equal(toasts.at(-1)[1],'gold');
+  A.einfHit('cam');assert.equal(me.tut,2);A.einfDone(A.EINF[2],1);assert.equal(me.tut,3,'a skill step that does not come goes on by itself');assert.equal(me.cash,20,'without the reward');assert.match(toasts.at(-1)[0],/kommt mit der Zeit von allein\. Kapitel 2 von 6: Looten$/);
+  /* schon Erledigtes zählt: drei Schritte fallen in einem Zug */
+  me.st.scrap=1;me.st.loot=2;c.stat('chop');assert.equal(me.tut,6);assert.equal(A.EINF[me.tut][0],'find3');c.stat('find3');assert.match(toasts.at(-1)[0],/Kapitel 3 von 6: Kämpfen$/);
+  c.stat('kill',3);A.einfHit('combo');A.einfHit('cover');assert.equal(A.EINF[me.tut][0],'deliver');c.stat('deliver',12);c.stat('build');assert.equal(A.EINF[me.tut][0],'bq','a finished building is not needed, the order counts');A.einfHit('bq');A.einfHit('bew');A.einfHit('goals');A.einfHit('map');assert.equal(A.einfHold(),true);A.einfHit('p0');
+  assert.equal(A.EINF[me.tut][0],'wave');assert.equal(A.einfHold(),false,'the calm phase ends with the night chapter');c.stat('wave');assert.equal(me.tut,99);assert.match(toasts.at(-1)[0],/Einführung fertig/);assert.equal(A.einfProg(),0);assert.ok(c.saved>=10);
+  const sum=A.EINF.reduce((a,q)=>a+q[3],0);assert.equal(me.cash,sum-A.EINF[2][3]);
+  /* wiederholen: zählt ab jetzt neu */
+  A.einfRestart();assert.equal(me.tut,0);assert.equal(me.tut0.walk,3);assert.equal(me.tutG,0);assert.equal(A.EF.i,-1);assert.equal(A.einfProg(),0);c.stat('walk',3);assert.equal(me.tut,1)}
+ /* Tipps: ein Satz mit Symbol, jeder nur einmal */
+ {const TIPS=vm.runInNewContext(h.slice(h.indexOf('const TIPS={'),h.indexOf('/* Einstieg 01 (Auftrag Projektinhaber 22.12.2026)'))+';TIPS',{}),K=Object.keys(TIPS);assert.ok(K.length>=24);
+  for(const k of K){const [ic,t]=TIPS[k];assert.ok(ic.length>=1&&ic.length<=3,'symbol '+k);assert.ok(t.length>=30&&t.length<=88,'short tip '+k+': '+t.length);assert.match(t,/[.!]$/);assert.equal((t.match(/[.!?](\s|$)/g)||[]).length,1,'one sentence: '+t)}
+  for(const k of ['loot','rar','fight','base','bew','day','vt','p0','night','gold','ammo','spit','scream','brute','skill','down','bm','wall'])assert.ok(TIPS[k],k);
+  const t=K.map(k=>TIPS[k][1]).join(' ');for(const w of [/Grau, Grün, Blau, Lila, Gold/,/Funkmast/,/Generator/,/3 Leben/,/Spucker/,/Schreier/,/Brocken/,/Heilkräuter/,/Infiziert/,/Tagesaufgaben/])assert.match(t,w);
+  const m=h.match(/\nfunction tip\(k,again\)\{[^\n]*\n/);assert.ok(m);const out=[],me={},c={TIPS,me,started:true,saveMe:()=>{},toast:(a,b)=>out.push([a,b])};vm.runInNewContext(m[0]+';this.tip=tip',c);
+  assert.equal(c.tip('gold'),1);assert.equal(c.tip('gold'),0,'a tip comes only once');assert.equal(out.length,1);assert.equal(out[0][1],'tip');assert.equal(out[0][0],TIPS.gold[0]+' '+TIPS.gold[1]);assert.equal(c.tip('gold',1),1,'the introduction may show its step tip again');assert.equal(c.tip('nix'),0);{const c2={TIPS,me:{tips:{all:1}},started:true,saveMe:()=>{},toast:()=>{}};vm.runInNewContext(m[0]+';this.tip=tip',c2);assert.equal(c2.tip('ammo'),0,'experienced players');assert.equal(c2.tip('rar',1),1,'but the repeated introduction still explains its steps')}c.started=false;assert.equal(c.tip('ammo'),0);assert.equal(JSON.stringify(me.tips),'{"gold":1}')}
+ assert.match(h,/if\(EINF\[me\.tut\]\|\|gt-\(EF\.tl\?\?-99\)<20\)return;\n if\(phase==='night'&&T\('night'\)\)return;/,'during the introduction only urgent tips, afterwards at most one every 20 seconds');assert.match(h,/else if\(\/tip\/\.test\(M6\.on\.cls\)&&!\/tip\/\.test\(cls\)&&!M6\.on\.el\.classList\.contains\('out'\)\)\{const t=M6\.on;if\(!t\.re&&performance\.now\(\)-\(t\.t0\|\|0\)<2500\)M6\.q\.push\(\{m:t\.m,cls:t\.cls,n:1,re:1\}\);msg6End\(\)\}/,'a tip gives way to any other message');
+ assert.match(h,/function toastMs\(m,cls\)\{return \/tip\/\.test\(cls\)\?5200:/);assert.match(h,/x=>!\/red\|big2\|tip\/\.test\(x\.cls\)/,'a tip is not dropped from a full queue');assert.match(h,/\.toast\.tip\{/);
+ /* Menü: überspringen, wiederholen, Sammlung unter Hilfe */
+ assert.match(h,/if\(a==='tut5'\)\{me\.tut=99;saveMe\(true\);toast\('Einführung übersprungen\. Wiederholen: Menü → Ziele → Hilfe\.'\);renderSheet\(\);return\}if\(a==='einf0'\)\{einfRestart\(\);/);
+ assert.match(h,/<h3>Hilfe<\/h3><div class="acts"[^`]*data-a="einf0">Einführung \$\{EINF\[me\.tut\]\?'neu starten':'wiederholen'\}<\/button><button class="btn alt" data-a="help">Steuerung<\/button>/);assert.match(h,/<summary>Tipps & Tricks \(\$\{n\}\/\$\{K\.length\} gesehen\)<\/summary>/);
+ assert.match(h,/data-a="tut5" style="width:100%;margin-bottom:8px">Einführung überspringen<\/button>/);
+ /* Zielzeile mit Pfeil, Zählpunkte, Ruhephase, Mehrspieler-Kennzeichen, alte Spielstände */
+ assert.match(h,/const q=EINF\[me\.tut\];if\(q&&started\)\{const t=einfAim\(\);return\{n:einfTxt\(q\),/);assert.match(h,/einfUpd\(dt\);tutUpd\(dt\);/);
+ for(const r of [/P\.cmbN=\(P\.cmbN\|0\)\+1;einfHit\('combo'\);/,/COV\.n\+\+;einfHit\('cover'\);/,/if\(T2==='npc'\|\|T2==='goal'\)setTimeout\(\(\)=>einfHit\(T2==='npc'\?'bew':'goals'\),0\);/,/function bigMapOpen\(\)\{einfHit\('map'\);/,/if\(k==='find3'&&!me\.tutG\)\{me\.tutG=1;tutGift\(\)\}/,/zs\.push\(mkZ\('walker',x,y,1,false\)\);n\+\+/,/\[x\]=l\+1;\/\*[^*]*\*\/einfHit\('bq'\);/])assert.match(h,r);
+ assert.match(h,/\(einfHold\(\)\|\|\[\.\.\.peers\.values\(\)\]\.some\(p=>p\.tu&&!p\.lob\)\)&&gt-\(P\.t0\|\|0\)<\(mode==='solo'\?600:300\)\}/);assert.match(h,/tu:einfHold\(\)\?1:0/);
+ assert.match(h,/if\(!me\.t9\)\{if\(\(me\.tut\|0\)>0\|\|me\.lvl>=2\|\|me\.kills>0\)me\.tut=99;\/\*[^*]*\*\/if\(me\.lvl>=5\)me\.tips\.all=1;me\.t9=1\}/,'whoever has played before is not forced into the new introduction, experienced players get no beginner tips');
 });
