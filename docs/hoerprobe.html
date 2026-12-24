@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>Hörprobe · Zombie Moabit</title>
+<style>
+:root{color-scheme:dark}*{box-sizing:border-box}body{margin:0;background:#14161a;color:#e9e6df;font:16px/1.45 system-ui,sans-serif;padding:16px 16px 120px;max-width:860px;margin:auto}
+h1{font-size:22px;margin:4px 0}h2{font-size:17px;margin:26px 0 8px;color:#ffa94d}p{margin:6px 0;color:#b9b5ab}
+.r{display:flex;align-items:center;gap:8px;padding:8px 10px;margin:6px 0;background:#1e2127;border-radius:10px;border-left:4px solid transparent}.r.g{border-color:#40c057}.r.s{border-color:#fa5252}
+.r b{flex:1;min-width:0;font-weight:600}.r small{display:block;color:#8d897f;font-weight:400}button{font:inherit;color:inherit;border:0;border-radius:9px;background:#2d323b;min-height:44px;padding:0 13px;cursor:pointer}button:focus-visible{outline:2px solid #ffa94d}
+.p{background:#ff7a2f;color:#1a1006;font-weight:700}.on{background:#ff7a2f;color:#1a1006}.r.g .bg{background:#2b8a3e}.r.s .bs{background:#c92a2a}.st{display:flex;flex-wrap:wrap;gap:8px}
+#f{position:fixed;left:0;right:0;bottom:0;background:#0f1114ee;padding:10px 16px calc(10px + env(safe-area-inset-bottom));display:flex;gap:10px;align-items:center;justify-content:center}#f span{color:#b9b5ab;font-size:14px}textarea{width:100%;height:150px;background:#1e2127;color:inherit;border:1px solid #333;border-radius:10px;padding:10px;font:14px monospace}
+</style></head><body>
+<h1>Hörprobe</h1><p id="i">Antippen spielt den Klang, jedes Mal eine andere Aufnahme. Danach „gut“ oder „schlecht“ wählen und unten das Ergebnis kopieren.</p>
+<h2>Stimmungen</h2><p>Übergänge dauern 4 bis 8 Sekunden, lange Stille gehört dazu.</p><div id="m"></div><div id="l"></div>
+<h2>Ergebnis</h2><textarea id="t" readonly aria-label="Ergebnis"></textarea>
+<div id="f"><button class="p" id="c">Ergebnis kopieren</button><button id="x">Stopp</button><span id="n"></span></div>
+<script src="../sounds/stimmung.js"></script>
+<script>
+const G=[['Waffen',{w_pistol:'Pistole',w_mp5:'MP5',w_shotgun:'Schrotflinte',w_ak:'AK',w_rpg:'RPG',leer:'Leerklick',rl_raus:'Magazin raus',rl_rein:'Magazin rein',rl_schlitten:'Schlitten',rl_hebel:'Spannhebel',rl_patrone:'Patrone laden',rl_pumpe:'Pumpe',huelse:'Hülse fällt',schwung:'Messer / Axt schwingen'}],
+['Treffer',{t_klinge:'Klinge trifft',t_fleisch:'Körper',t_metall:'Metall',t_holz:'Holz',t_stein:'Stein',matsch:'Matsch',rumms:'Dumpfer Schlag',explosion:'Explosion',schutt:'Schutt rieselt',flamme:'Flamme',strom:'Strom',saeure:'Säure'}],
+['Schritte',{s_stein:'Stein',s_holz:'Holz',s_fliese:'Fliesen',s_kies:'Kies',s_gras:'Gras',s_wasser:'Wasser',s_schlurf:'Schlurfen'}],
+['Zombies',{z_moan_n:'Stöhnen',z_see_n:'Bemerken',z_att_n:'Angriff',z_die_n:'Tod',z_moan_r:'Läufer: Stöhnen',z_see_r:'Läufer: Bemerken',z_att_r:'Läufer: Angriff',z_die_r:'Läufer: Tod',z_moan_b:'Brocken: Stöhnen',z_see_b:'Brocken: Bemerken',z_att_b:'Brocken: Angriff',z_die_b:'Brocken: Tod',z_moan_k:'Kriecher: Stöhnen',z_see_k:'Kriecher: Bemerken',z_att_k:'Kriecher: Angriff',z_die_k:'Kriecher: Tod',z_moan_s:'Spucker: Stöhnen',z_see_s:'Spucker: Bemerken',z_att_s:'Spucker: Angriff',z_die_s:'Spucker: Tod',z_moan_c:'Schreier: Stöhnen',z_see_c:'Schreier: Bemerken',z_att_c:'Schreier: Angriff',z_die_c:'Schreier: Tod',schrei:'Ferner Schrei'}],
+['Rex und Spieler',{rex_bell:'Rex bellt',rex_knurr:'Rex knurrt',autsch:'Spieler getroffen',herz:'Herzschlag'}],
+['Dinge',{tuer_auf:'Tür auf',tuer_zu:'Tür zu',riegel:'Riegel',glas_bruch:'Glas bricht',glas_an:'Glas klirrt',hacken:'Holz hacken',hammer:'Hämmern',blech:'Blech',gen_zug:'Aggregat anziehen',gen_an:'Aggregat springt an',gen_lauf:'Aggregat läuft',greifen:'Aufheben',muenzen:'Münzen',klick:'Klick',fund:'Fund',erfolg:'Erfolg',horn:'Horn',sirene:'Sirene',hupe:'Autoalarm'}],
+['Umgebung',{regen:'Regen',tropfen_blech:'Tropfen auf Blech',tropfen:'Tropfen (U-Bahn)',donner:'Donner',wind:'Wind',kraehe:'Krähe',knarz:'Knarrendes Metall',feuer:'Feuer',gitarre:'Gitarre',glocke:'Glocke'}],
+['Instrumente',{m_cello1:'Cello tief',m_cello2:'Cello D',m_cello3:'Cello F',m_cello4:'Cello A',m_klavier1:'Klavier tief',m_klavier2:'Klavier F',m_klavier3:'Klavier A',m_klavier4:'Klavier hoch',m_trommel:'Große Trommel',m_pauke:'Pauke',m_tuba:'Tuba'}]],
+ST={tag:'Tag',base:'Base',nacht:'Nacht',bahn:'U-Bahn',gefahr:'Gefahr',boss:'Boss'},$=q=>document.getElementById(q);
+let ac=null,L=null,B={},mu=null,src=null,last={},W={};try{W=JSON.parse(localStorage.getItem('zm_hoer')||'{}')}catch(e){}
+const alle=()=>[...Object.entries(ST).map(([k,n])=>['st_'+k,'Stimmung '+n]),...G.flatMap(g=>Object.entries(g[1])).filter(([k])=>L&&L.k[k])];
+async function an(){if(!ac){ac=new (window.AudioContext||window.webkitAudioContext)();ac.o=ac.createGain();ac.o.gain.value=.8;ac.o.connect(ac.destination)}if(ac.state==='suspended')await ac.resume()}
+const lad={};function paket(f){return lad[f]||(lad[f]=(async()=>{const e=await new Promise(async(r,j)=>{ac.decodeAudioData(await(await fetch('../sounds/'+f+'.mp3')).arrayBuffer(),r,j)}),d=e.getChannelData(0),sr=e.sampleRate;for(const k in L.k){const q=L.k[k];if(q.f!==f)continue;B[k]=q.v.map(([t,n])=>{const a=Math.floor(t*sr),l=Math.min(Math.floor(n*sr),d.length-a),b=ac.createBuffer(1,l,sr);b.getChannelData(0).set(d.subarray(a,a+l));return b})}})())}
+function stopp(){if(src){try{src.stop()}catch(e){}src=null}if(mu)mu.set('still');document.querySelectorAll('.st .on').forEach(b=>b.classList.remove('on'))}
+async function spiel(k){await an();await paket(L.k[k].f);if(src)try{src.stop()}catch(e){}const v=B[k];let i=Math.floor(Math.random()*v.length);if(i===last[k]&&v.length>1)i=(i+1)%v.length;last[k]=i;src=ac.createBufferSource();src.buffer=v[i];src.connect(ac.o);src.start()}
+async function stim(k,b){const war=b.classList.contains('on');stopp();if(war)return;b.classList.add('on');await an();for(const f in L.f)await paket(f);if(!mu){mu=STIMMUNG({ac,out:ac.o,puf:k=>B[k]});setInterval(()=>mu.tick(),300)}if(b.classList.contains('on'))mu.set(k)}
+function zeile(k,n,sub,fn){const r=document.createElement('div');r.className='r '+(W[k]||'');r.innerHTML='<button class="p" aria-label="Abspielen">▶</button><b></b><button class="bg">gut</button><button class="bs">schlecht</button>';r.querySelector('b').append(n);if(sub){const s=document.createElement('small');s.textContent=sub;r.querySelector('b').append(s)}
+ r.querySelector('.p').onclick=e=>fn(k,e.currentTarget);const w=v=>()=>{W[k]=W[k]===v?'':v;r.className='r '+W[k];localStorage.setItem('zm_hoer',JSON.stringify(W));erg()};r.querySelector('.bg').onclick=w('g');r.querySelector('.bs').onclick=w('s');return r}
+function erg(){const a=alle(),t=v=>a.filter(([k])=>W[k]===v).map(([k,n])=>n+' ('+k+')');const g=t('g'),s=t('s');$('t').value='Hörprobe Zombie Moabit\nSchlecht ('+s.length+'): '+(s.join(', ')||'–')+'\nGut ('+g.length+'): '+(g.join(', ')||'–')+'\nNoch offen: '+(a.length-g.length-s.length);$('n').textContent=(g.length+s.length)+' von '+a.length}
+$('x').onclick=stopp;$('c').onclick=async()=>{try{await navigator.clipboard.writeText($('t').value)}catch(e){$('t').select();document.execCommand('copy')}$('c').textContent='Kopiert';setTimeout(()=>$('c').textContent='Ergebnis kopieren',1500)};
+(async()=>{L=await(await fetch('../sounds/liste.json')).json();const m=$('m');m.className='st0';for(const k in ST){const r=zeile('st_'+k,ST[k],'',(_,b)=>stim(k,b));r.querySelector('.p').parentNode.classList.add('st');m.append(r)}
+ for(const [t,q] of G){const h=Object.entries(q).filter(([k])=>L.k[k]);if(!h.length)continue;const e=document.createElement('h2');e.textContent=t;$('l').append(e);for(const [k,n] of h)$('l').append(zeile(k,n,L.k[k].v.length>1?L.k[k].v.length+' Aufnahmen':'1 Aufnahme',spiel))}erg()})();
+</script></body></html>
