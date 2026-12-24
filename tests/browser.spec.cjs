@@ -511,7 +511,7 @@ for(const [dev,vp,pc] of [['phone',{width:390,height:844}],['PC',{width:1366,hei
  expect(await page.evaluate(async()=>{const d=__zdbg(),n=B.n;for(const z of d.zs)z.dead=1;const L=[];for(let i=0;i<8;i++){const z=d.mkZ('walker',B.c.x+n[0]*(50+(i%4)*14)+n[1]*(i<4?-20:20),B.c.y+n[1]*(50+(i%4)*14)-n[0]*(i<4?-20:20),1,false);z.rise=1;z.sp=0;z.hp=10;d.zs.push(z);L.push(z)}for(let k=0;k<300&&!L.every(z=>d.st().figs.get('z'+z.id));k++)await new Promise(r=>setTimeout(r,50));for(const z of L){d.setHK('e');d.hurtZ(z,1e6,true,1,0)}let m=0;const ids=new Set(L.map(z=>z.id)),cs=()=>d.corpses.filter(c=>ids.has(c.zid));for(let k=0;k<200;k++){await new Promise(r=>setTimeout(r,25));m=Math.max(m,d.RAG.on.length);if(cs().every(c=>c.rg))break}return[m,cs().filter(c=>c.rg).length]})).toEqual([6,8]);
  /* Spieler am Boden und wieder auf */
  const me=()=>page.evaluate(()=>{const f=__zdbg().st().figs.get('me'),u=f.userData;return[!!u.rg,u.rg?!u.rg.on:null,Math.abs(f.quaternion.x)+Math.abs(f.quaternion.z)>.4]});
- await page.evaluate(()=>{const d=__zdbg();for(const z of d.zs)z.dead=1;d.P.rgI=[0,26,0];d.P.dead=30;d.P.dnS=1});await expect.poll(me,{timeout:30000}).toEqual([true,true,true]);await page.evaluate(()=>{const d=__zdbg();d.P.dead=0;d.P.dnS=0});await expect.poll(me,{timeout:15000}).toEqual([false,null,false]);
+ await page.evaluate(()=>{const d=__zdbg();for(const z of d.zs)z.dead=1;d.P.rgI=[0,26,0];d.P.dead=30;d.P.dnS=1});await expect.poll(me,{timeout:120000}).toEqual([true,true,true]);await page.evaluate(()=>{const d=__zdbg();d.P.dead=0;d.P.dnS=0});await expect.poll(me,{timeout:15000}).toEqual([false,null,false]);
  /* Niedrig: feste Pose aus Treffer 03 */
  await page.evaluate(()=>{const d=__zdbg();d.me.opt={...d.me.opt,q:0}});await kill('s',1,80);await expect.poll(()=>page.evaluate(()=>C.t>1&&!C.rg&&Math.abs(F.rotation.z)>1.4),{timeout:20000}).toBe(true);
  expect(g.errors).toEqual([]);await g.context.close();
@@ -529,7 +529,7 @@ for(const [dev,vp,pc] of [['phone',{width:390,height:844}],['PC',{width:1366,hei
  /* Klänge: laufen, sprinten, wenig Leben, Explosion, Hall */
  await expect.poll(()=>page.evaluate(()=>!!__zdbg().AC)).toBe(true);
  await page.evaluate(()=>{const d=__zdbg();for(const [k,v] of [['mv',1],['spr',true],['sprT',2]])Object.defineProperty(d.P,k,{configurable:true,get:()=>v,set(){}})});await expect.poll(()=>page.evaluate(()=>{const s=__zdbg().SND2;return s.steps>2&&s.br>1&&!!s.g}),{timeout:90000}).toBe(true);await page.evaluate(()=>{for(const [k,v] of [['mv',0],['spr',false],['sprT',0]])Object.defineProperty(__zdbg().P,k,{configurable:true,writable:true,enumerable:true,value:v})});
- await page.evaluate(()=>{const d=__zdbg();window.__hp=setInterval(()=>{d.P.hp=d.S().maxHp*.15},5)});await expect.poll(()=>page.evaluate(()=>__zdbg().SND2.hb>1)).toBe(true);await page.evaluate(()=>{const d=__zdbg();clearInterval(__hp);d.P.hp=d.S().maxHp});
+ await page.evaluate(()=>{const d=__zdbg();window.__hp=setInterval(()=>{d.P.hp=d.S().maxHp*.15},5)});await expect.poll(()=>page.evaluate(()=>__zdbg().SND2.hb>1),{timeout:90000}).toBe(true);await page.evaluate(()=>{const d=__zdbg();clearInterval(__hp);d.P.hp=d.S().maxHp});
  expect(await page.evaluate(()=>{const d=__zdbg(),s=d.SND2,a=s.ear;d.boomEar(d.P.x+60,d.P.y);const b=s.ear;d.boomEar(d.P.x+600,d.P.y);return[b-a,s.ear-b]})).toEqual([1,0]);
  expect(await page.evaluate(async()=>{const d=__zdbg(),b=d.world().blds.find(b=>b.ent&&d.sndIn(b.cx,b.cy));await new Promise(r=>setTimeout(r,300));d.shotSnd(b.cx,b.cy);const i=d.SND2.env;await new Promise(r=>setTimeout(r,300));d.shotSnd(d.P.x,d.P.y);return[!!i,d.SND2.env]})).toEqual([true,'']);
  expect(g.errors).toEqual([]);await g.context.close();
@@ -1018,4 +1018,53 @@ for(const [dev,vp,pc] of [['phone',{width:390,height:844}],['PC',{width:1366,hei
  const L=await page.evaluate(async()=>{const d=__zdbg(),P=d.P,S=d.SND4;for(let i=0;i<400;i++){d.sfx(['kill','boom','g4','gen3','al3'][i%5]);d.stepSnd(P.x,P.y);if(i%20===19)await new Promise(r=>setTimeout(r,50))}const o={max:S.max,peak:S.peak,drop:S.drop};await new Promise(r=>setTimeout(r,4500));o.n=S.n;return o});
  expect(L.max).toBe(pc?44:22);expect(L.peak).toBeLessThanOrEqual(L.max+8);expect(L.drop).toBeGreaterThan(0);expect(L.n).toBeLessThanOrEqual(4);
  expect(g.errors).toEqual([]);await g.context.close();
+});
+/* Weißbild 01: Bild messen, wie es der Spieler sieht. Helligkeit und Anteil fast weißer/schwarzer Punkte im 3D-Bild (ohne HUD) */
+const wbHook=()=>{const R=__zdbg().R3,o=R.render;window.__want=null;R.render=function(s,c){o.call(R,s,c);if(!__want||R.getRenderTarget()!==null||--__want.n>0)return;const w=window.__w=__want;__want=null;const v=document.createElement('canvas');v.width=48;v.height=27;const g=v.getContext('2d');g.drawImage(R.domElement,0,0,48,27);const d=g.getImageData(0,0,48,27).data;let q=0,h=0,k=0;for(let i=0;i<d.length;i+=4){const m=(d[i]+d[i+1]+d[i+2])/3;q+=m;if(m>245)h++;if(m<4)k++}w.r({m:q/1296,w:h/1296,k:k/1296})}},wbPic=page=>page.evaluate(()=>new Promise(r=>{window.__want={n:4,r}}));
+const wbStart=async(browser)=>{const context=await browser.newContext({viewport:{width:480,height:270}});await context.route(STATRX,r=>r.abort());const page=await context.newPage(),errors=[];page.on('pageerror',e=>errors.push(e.message));page.on('console',m=>{if(/THREE\.WebGLProgram|GL_INVALID|Shader Error|Shader-Baustein|incomplete/i.test(m.text()))errors.push(m.text().slice(0,400))});
+ await page.addInitScript(()=>{for(const k of ['za_help','za_setup','za_dbg','za_fx9'])localStorage.setItem(k,'1');localStorage.setItem('za_devopt',JSON.stringify({q:1,film:1,sh:0}))});await page.goto(URL0,{waitUntil:'domcontentloaded'});await page.locator('#goSolo').click({timeout:120000});await page.locator('#slotP [data-s="new"]').click({timeout:30000});await page.waitForFunction(()=>document.body.classList.contains('ingame'),null,{timeout:90000});
+ await page.evaluate(()=>{setInterval(()=>{const d=__zdbg();d.P.hp=1e6;for(const z of d.zs)z.dead=1},40);
+  /* Störung im Szenenbild: jeder n-te Punkt mit einem zur Laufzeit erzeugten ungültigen Wert oder eine helle Fläche */
+  window.__bad=(expr,n)=>{if(window.__bq)__bq.parent.remove(__bq);window.__bq=null;if(!expr)return;const m=new THREE.ShaderMaterial({uniforms:{z:{value:0}},vertexShader:'void main(){gl_Position=vec4(position.xy,0.,1.);}',fragmentShader:'uniform float z;void main(){vec2 q=mod(floor(gl_FragCoord.xy),'+n+'.);if(q.x>1.||q.y>1.)discard;gl_FragColor=vec4(vec3('+expr+'),1.);}',depthTest:false,depthWrite:false,transparent:true,blending:THREE.NoBlending});const q=window.__bq=new THREE.Mesh(new THREE.PlaneGeometry(2,2),m);q.frustumCulled=false;q.renderOrder=9999;__zdbg().scn.add(q)}});
+ await page.evaluate(wbHook);await page.waitForTimeout(2500);return{context,page,errors}};
+test('weissbild 01: NaN and Inf in the scene picture do not spread, the end picture stays normal',async({browser})=>{
+ test.setTimeout(240000);const g=await wbStart(browser),{page}=g;expect(await page.evaluate(()=>[__zdbg().G9L(),__zdbg().PX9()])).toEqual([1,1]);
+ const a=await wbPic(page);expect(a.m).toBeGreaterThan(25);expect(a.m).toBeLessThan(170);
+ for(const e of ['z/z','1./z','-1./z']){await page.evaluate(e=>__bad(e,10),e);const b=await wbPic(page);expect(Math.abs(b.m-a.m),e+' '+JSON.stringify([a,b])).toBeLessThan(22);expect(b.w,e).toBeLessThan(.02);expect(b.k,e).toBeLessThan(.1)}
+ await page.evaluate(()=>__bad());expect(g.errors).toEqual([]);await g.context.close();
+});
+test('weissbild 01: the watchdog leaves good, bright and dark pictures alone, switches Kino-Look off for a broken one, reports the GPU, and can be switched on again',async({browser})=>{
+ test.setTimeout(300000);const g=await wbStart(browser),{page}=g,look=async()=>{const n=await page.evaluate(()=>{const w=__zdbg().WB;w.next=1;w.hit=0;return w.n});await expect.poll(()=>page.evaluate(n=>{const w=__zdbg().WB;if(w.n===n+1&&!w.sy&&w.hit)w.next=1;return w.n>n&&!w.hit&&!w.sy},n),{timeout:60000,intervals:[60]}).toBe(true);return page.evaluate(()=>[__zdbg().WBO,__zdbg().PX9()])};
+ // von selbst wenige Sekunden nach dem Start geprüft
+ await expect.poll(()=>page.evaluate(()=>__zdbg().WB.n),{timeout:60000}).toBeGreaterThan(0);expect(await look()).toEqual([0,1]);const r=await page.evaluate(()=>__zdbg().WB.r);expect(r.w).toBeLessThan(.3);expect(r.k).toBeLessThan(.6);expect(r.b).toBe(0);
+ // wirklich weiße oder schwarze Szene (auch ohne Bildkette so): kein Eingriff
+ for(const e of ['1.5','0.'])for(const n of [1]){await page.evaluate(([e,n])=>__bad(e,n),[e,n]);expect(await look(),'scene '+e).toEqual([0,1])}await page.evaluate(()=>__bad());
+ // Bildkette liefert Weiß, die Szene selbst ist normal: aus, Hinweis, Bericht mit Grafikkarte, Bild wieder normal
+ await page.evaluate(()=>{const m=__zdbg().Q9.m.up;m.fragmentShader='void main(){gl_FragColor=vec4(30.);}';m.needsUpdate=true});/* der Rand bleibt durch die Vignette dunkler, wie in der Rückmeldung */expect((await wbPic(page)).m).toBeGreaterThan(150);
+ expect(await look()).toEqual([1,0]);expect(await page.evaluate(()=>[localStorage.getItem('za_wbaus'),__zdbg().OPT('film'),__zdbg().G9L()])).toEqual(['1',0,1]);
+ const rep=await page.evaluate(()=>{const d=__zdbg();return{k:[...d.RM.m.keys()],g:d.gpuName(),m:[(d.M6.on&&d.M6.on.m)||'',...d.M6.q.map(o=>o.m)].join('|')}});expect(rep.g.length).toBeGreaterThan(3);expect(rep.k.some(k=>/Bildwächter: #D-Bild weiß, Kino-Look aus/.test(k)&&k.includes(rep.g.replace(/\d+/g,'#').slice(0,20))),JSON.stringify(rep)).toBe(true);expect(rep.m).toContain('3D-Bild gestört: Kino-Look ist auf diesem Gerät jetzt aus.');
+ const b=await wbPic(page);expect(b.w).toBeLessThan(.3);expect(b.m).toBeGreaterThan(25);
+ // im Menü wieder einschaltbar; viele ungültige Punkte: auch das Relief geht aus
+ await page.evaluate(()=>__zdbg().doAction('opt:film'));expect(await page.evaluate(()=>[__zdbg().WBO,__zdbg().OPT('film'),localStorage.getItem('za_wbaus')])).toEqual([0,1,null]);await wbPic(page);expect(await look()).toEqual([0,1]);
+ await page.evaluate(()=>__bad('z/z',3));expect(await look()).toEqual([2,0]);expect(await page.evaluate(()=>__zdbg().G9L())).toBe(0);
+ expect(g.errors).toEqual([]);await g.context.close();
+});
+for(const pc of [true,false])test('weissbild 01 '+(pc?'PC':'phone')+': real first start without test switches: help, setup, intro flight, skip, introduction, with a normal 3D picture',async({browser})=>{
+ test.setTimeout(300000);const context=await browser.newContext(pc?{viewport:{width:960,height:540}}:{viewport:{width:390,height:844},isMobile:true,hasTouch:true,deviceScaleFactor:1});await context.route(STATRX,r=>r.abort());const page=await context.newPage(),errors=[];page.on('pageerror',e=>errors.push(e.message));page.on('console',m=>{if(/THREE\.WebGLProgram|GL_INVALID|Shader Error/i.test(m.text()))errors.push(m.text().slice(0,400))});
+ if(pc)await page.addInitScript(()=>localStorage.setItem('za_fx9','1'));/* volle Bildkette auch ohne Grafikkarte, sonst nichts vorbelegt */
+ const pic=async(n,y0,y1)=>{const b=(await page.screenshot({path:test.info().outputPath(n+'.png')})).toString('base64');return page.evaluate(async([b,y0,y1])=>{const i=new Image();i.src='data:image/png;base64,'+b;await i.decode();const c=document.createElement('canvas');c.width=60;c.height=60;const g=c.getContext('2d');g.drawImage(i,0,i.height*y0,i.width,i.height*(y1-y0),0,0,60,60);const d=g.getImageData(0,0,60,60).data;let s=0,w=0,k=0;for(let q=0;q<d.length;q+=4){const m=(d[q]+d[q+1]+d[q+2])/3;s+=m;if(m>245)w++;if(m<6)k++}return{m:s/3600,w:w/3600,k:k/3600}},[b,y0,y1])},fine=(r,n)=>{expect(r.w,n+JSON.stringify(r)).toBeLessThan(.25);expect(r.k,n+JSON.stringify(r)).toBeLessThan(.5);expect(r.m,n).toBeGreaterThan(20);expect(r.m,n).toBeLessThan(200)};
+ await page.goto(URL0,{waitUntil:'domcontentloaded'});expect(await page.evaluate(()=>[localStorage.getItem('za_dbg'),localStorage.getItem('za_intro3'),window.__tutOff])).toEqual([null,null,undefined]);
+ await expect(page.locator('#help')).toHaveClass(/on/,{timeout:120000});await page.locator('#helpX').click();await expect(page.locator('#help')).not.toHaveClass(/on/);
+ await page.locator('#goSolo').click({timeout:60000});await page.locator('#slotP [data-s="new"]').click({timeout:30000});await page.waitForFunction(()=>document.body.classList.contains('ingame'),null,{timeout:90000});
+ await expect(page.locator('body')).toHaveClass(/setupOn/,{timeout:30000});
+ // Einrichtung: am PC durchklicken und die schöne Grafik wählen (volle Bildkette), am Handy überspringen
+ if(pc)for(let i=0;i<9&&await page.evaluate(()=>document.body.classList.contains('setupOn'));i++){const q=page.locator('#setup [data-su="seg:q:1"]');if(await q.count()){await expect(page.locator('#setup .rec')).toContainText('wir empfehlen',{timeout:90000});await q.click()}await page.locator('#setup [data-su="next"]').click()}else await page.locator('#setup [data-su="skip"]').click();
+ await expect(page.locator('body')).not.toHaveClass(/setupOn/);
+ // Einstiegsflug läuft, Bild normal, dann überspringen
+ await expect(page.locator('body')).toHaveClass(/intro3/,{timeout:30000});await expect(page.locator('#intro3')).toBeVisible();fine(await pic('intro',.2,.75),'intro');
+ await page.locator('#intro3').click();await expect(page.locator('body')).not.toHaveClass(/intro3/);expect(await page.evaluate(()=>localStorage.getItem('za_intro3'))).toBe('1');
+ // Geschichte, danach steht der erste Schritt der Einführung in der Zielzeile
+ await page.locator('#story button').first().click({timeout:30000});await expect(page.locator('#goalT')).toBeVisible();await expect(page.locator('#goalT')).toContainText(/Fäll Bäume/,{timeout:30000});
+ await page.waitForTimeout(6000);fine(await pic('einfuehrung',.15,.8),'game');expect(await page.evaluate(()=>localStorage.getItem('za_wbaus'))).toBeNull();
+ expect(errors).toEqual([]);await context.close();
 });

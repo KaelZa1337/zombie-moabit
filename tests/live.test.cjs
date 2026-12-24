@@ -701,7 +701,7 @@ test('tech 01: faster load, solo pause, battery saver, no unused code',()=>{
  assert.match(h,/if\(started\)\{if\(!soloPause\(\)&&!\(INTRO3\.on&&mode!=='multi'\)\)update\(slow3\(dt\)\)/,'S20 the world stops');
  assert.match(h,/if\(d>0&&base&&base\.nightAt\)base\.nightAt\+=d/,'S20 night is postponed by the pause');
  assert.match(h,/BATLOW=!b\.charging&&b\.level<\.2\?1:0/,'R18 low battery detected');
- assert.match(h,/OPT=k=>\{if\(k==='cam'\)return camN\(\);if\(k==='q'\)return Math\.min\(OPT0\(k\)\|0,COARSE\?1:2\);if\(k==='hand'\)return H2\(\)\?1:0;if\(k==='eco'&&BATLOW\)return 1;if\(\(k==='film'\|\|k==='sh'\)&&BATLOW\)return 0;return OPT0\(k\)\};/,'R18 battery saver also drops film grain and shadows');
+ assert.match(h,/OPT=k=>\{if\(k==='cam'\)return camN\(\);if\(k==='film'&&WBO\)return 0;if\(k==='q'\)return Math\.min\(OPT0\(k\)\|0,COARSE\?1:2\);if\(k==='hand'\)return H2\(\)\?1:0;if\(k==='eco'&&BATLOW\)return 1;if\(\(k==='film'\|\|k==='sh'\)&&BATLOW\)return 0;return OPT0\(k\)\};/,'R18 battery saver also drops film grain and shadows');
  for(const f of ['drawBox','drawBoat','faceTex','drawBShadow','cLeaf'])assert.doesNotMatch(h,new RegExp('function '+f+'\\('),'R26 unused '+f+' removed');
  assert.equal(fs.existsSync('docs/ERGEBNISBERICHT-2026-12-05.md'),false,'R24 old report merged');
 });
@@ -1211,7 +1211,7 @@ test('hud 06: accent colours, static glow only, one message zone, hit direction 
  const src=h.slice(h.indexOf('const M6={'),h.indexOf('function msg6Next(')),c={document:{},setTimeout:()=>1,clearTimeout(){},toastMs:()=>1,msg6End(){},msg6Next(){}};vm.runInNewContext(src+';this.M6=M6;this.f=msg6',c);c.M6.on={m:'x',n:1,el:{classList:{contains:()=>false}}};for(const m of ['a','b','b','c','d','e','f'])c.f(m);c.f('W','red');assert.equal(c.M6.q[0].m,'W');assert.equal(c.M6.q.length,5);assert.ok(c.M6.q.every(o=>o.n===1)||c.M6.q.find(o=>o.m==='b').n===2);
 });
 test('Grafik 09: stages, soft shadows, light chain and the cascade are wired; low and battery stay on the cheap path',()=>{
- assert.match(h,/const G9L=\(\)=>BATLOW\|\|SWR&&!G9F\?0:/);assert.match(h,/PX9=\(\)=>G9L\(\)>0&&OPT\('film'\)/);
+ assert.match(h,/const G9L=\(\)=>BATLOW\|\|WBO>1\|\|SWR&&!G9F\?0:/);assert.match(h,/PX9=\(\)=>G9L\(\)>0&&OPT\('film'\)/);
  for(const f of ['c9Mask(m);','c9Paint(g);','creek9(st);','trees9(st);','plants9(st);','treeUpd9(st,ocT,ocN,cullR);','creekUpd9(st,nA,ci);','if(PP.ms)fx9(W3)','facCrack9(g,c.width'])assert.ok(h.includes(f),f);
  assert.match(h,/float pcss9\(/);assert.match(h,/sun\.shadow\.radius=l\?/);assert.match(h,/#ifdef G9GRID/);assert.match(h,/alphaTest:\.4/);assert.match(h,/2\.\*A\*sin\(nA\)/);
  assert.match(h,/st\.spG\.visible=!BATLOW/);assert.match(h,/haloM\.opacity=PX9\(\)\|\|BATLOW/);assert.match(h,/uG9\.value=BATLOW\?-1:G9L\(\)/);
@@ -1219,7 +1219,7 @@ test('Grafik 09: stages, soft shadows, light chain and the cascade are wired; lo
 
 test('leistung 01: costly effects are off on touch devices without Kino-Look, the watchdog lowers step by step',()=>{
  const a=h.indexOf('let G9X=0;'),src=h.slice(a,h.indexOf('const N9=',a))+h.slice(h.indexOf('let W9={t:0'),h.indexOf('// ---- Fassaden'));
- const mk=(COARSE,o,eco)=>vm.runInNewContext(src+';({lv:()=>[G9L(),PX9()],X:()=>G9X,run:(ms,s)=>{SMDT=ms/1000;for(let t=0;t<s*1000;t+=ms)g9Watch()}})',{COARSE,BATLOW:0,SWR:0,G9F:0,OPT:k=>k==='eco'?eco:o[k],SMDT:.016,started:true,document:{hidden:false},BENCH:{on:false}});
+ const mk=(COARSE,o,eco)=>vm.runInNewContext(src+';({lv:()=>[G9L(),PX9()],X:()=>G9X,run:(ms,s)=>{SMDT=ms/1000;for(let t=0;t<s*1000;t+=ms)g9Watch()}})',{COARSE,BATLOW:0,WBO:0,SWR:0,G9F:0,OPT:k=>k==='eco'?eco:o[k],SMDT:.016,started:true,document:{hidden:false},BENCH:{on:false}});
  assert.deepEqual([...mk(true,{q:1,film:0},1).lv()],[0,0],'phone default');assert.deepEqual([...mk(true,{q:1,film:1},1).lv()],[1,1],'phone with Kino-Look');assert.deepEqual([...mk(false,{q:1,film:1},0).lv()],[1,1],'PC default');
  const p=mk(false,{q:2,film:1},0);p.run(20,30);assert.equal(p.X(),0,'50 fps stays');p.run(30,12);assert.deepEqual([...p.lv()],[2,0],'below 40 fps: post chain first');p.run(30,12);assert.deepEqual([...p.lv()],[1,0]);p.run(30,30);assert.equal(p.X(),3,'then fine shadows, never further');
  const e=mk(true,{q:1,film:0},1);e.run(33.4,60);assert.equal(e.X(),0,'30 fps saver is not a stutter');e.run(45,14);assert.equal(e.X(),3,'nothing else to drop: straight to small shadows');
@@ -1533,4 +1533,23 @@ test('pruefung 01 block 3: messages triggered by a guest reach everyone, guests 
  /* zwei Funde in derselben Millisekunde und mit derselben Zufallszahl bekommen verschiedene Kennungen */
  {const m=h.match(/newIt=\(k,b,r\)=>afxRoll\(\{id:[^\n]*?,k,b,r,u:0\}\);/);assert.ok(m);const newIt=new Function('afxRoll','ri','Date','let newIt;'+m[0]+';return newIt')(o=>o,()=>7,{now:()=>1234567});
   const ids=new Set();for(let i=0;i<500;i++)ids.add(newIt('w','ak47',1).id);assert.equal(ids.size,500);for(const id of ids)assert.match(id,/^i[a-z0-9]+$/)}
+});
+test('weissbild 01: every pass drops invalid values, divisions are guarded, the watchdog judges real whiteouts only, the intro keeps fog and view distance together',()=>{
+ const g=(a,b)=>{const i=h.indexOf(a),j=h.indexOf(b,i);assert.ok(i>0&&j>i,a);return h.slice(i,j)};
+ const safe=g('const SAFE9=`','const FS9=');assert.match(safe,/floatBitsToUint\(v\)&0x7f800000u\)==0x7f800000u/);
+ const hl=g('HL9=DZ9+','BL9=DZ9+'),bl=g('BL9=DZ9+',"BP9=SAFE9+"),bp=g('BP9=SAFE9+',"UP9=SAFE9+"),up=g('UP9=SAFE9+','let Q9=null');
+ assert.match(hl,/gl_FragColor=vec4\(ok9\(vol,8\.\),bad9\(ao\)\?1\.:clamp\(ao,0\.,1\.\)\)/);assert.match(bl,/gl_FragColor=ok9\(s\/max\(W,1e-4\),8\.\)/);assert.match(bp,/return ok9\(texture2D\(tC,vu\+o\*px\)\.rgb,6\.\)/);assert.match(bp,/gl_FragColor=vec4\(ok9\(c,6\.\),1\.\)/);assert.match(up,/gl_FragColor=vec4\(ok9\(/);
+ assert.doesNotMatch(hl,/normalize\(/,'no unguarded normalize in the light pass');assert.match(hl,/float e=max\(length\(q\),1e-4\),f=max\(length\(w\),1e-4\)/);assert.match(h,/cn\*cf\/max\(cf-texture2D\(tD,u\)\.r\*\(cf-cn\),1e-4\)/);
+ assert.match(h,/vec3 r9=texture2D\(tC,vu\)\.rgb,c=ok9\(r9,32\.\)/,'the scene picture is cleaned before the end shader');assert.match(h,/gl_FragColor=vec4\(ok9\(c,1\.\),1\.\);\}`/);
+ for(const q of ['normalize( vNormal + vec3( 1e-6 ) )','g1 > 1e-30 ? g0 * inversesqrt( g1 ) : surf_norm','dot( m[ 2 ], m[ 2 ] ) ), vec3( 1e-8 ) )'])assert.ok(h.includes(q),q);
+ /* Urteil: nur fast ganz weiß, fast ganz schwarz oder viele ungültige Punkte */
+ const c={};vm.runInNewContext(g('const WB={n:0','function wbProbe()')+';this.S=wbShare;this.J=wbJudge',c);
+ const pic=f=>{const a=new Uint8Array(24*16*4);for(let i=0;i<384;i++)a.set(f(i),i*4);return a},j=f=>c.J(c.S(pic(f),250,3));
+ assert.equal(j(()=>[255,255,255,255]),'weiß');assert.equal(j(()=>[0,0,0,255]),'schwarz');assert.equal(j(i=>[120,110,90,i%4?255:0]),'ungültig');
+ assert.equal(j(i=>i<330?[255,255,255,255]:[180,170,160,255]),'','bright snow or fog with a figure in it');assert.equal(j(()=>[238,240,244,255]),'','thick bright fog');assert.equal(j(i=>i%20?[2,2,3,255]:[60,50,30,255]),'','dark night with a lamp');
+ /* Wächter: ohne Warten auf die Grafikkarte, Gegenprobe ohne Kette, Bericht mit GPU, wieder einschaltbar */
+ const t=g('function wbTick()','function rend3()');assert.match(t,/clientWaitSync\(WB\.sy,0,0\);if\(s===gl\.TIMEOUT_EXPIRED\)return/);assert.match(t,/WB\.n<3\?4e3:6e4/);assert.match(t,/const d=wbDirect\(\);if\(y==='weiß'\?d\.w<\.6:d\.k<\.7\)wbOff/);
+ const o=g('function wbOff(','function wbTick()');assert.match(o,/rmErr\(\[`Bildwächter: 3D-Bild \$\{why\}, Kino-Look aus · \$\{gpuName\(\)\}`/);assert.match(o,/localStorage\.setItem\('za_wbaus'/);assert.match(h,/if\(x==='film'&&WBO\)\{WBO=0;/);
+ /* Einstiegsflug: der Nebel steht fest, bevor daraus die Sichtweite berechnet wird */
+ const f=h.indexOf('if(INTRO3.on){scn.fog.near='),r=h.indexOf('const fr=Math.min(2400,scn.fog.far+');assert.ok(f>0&&r>f);assert.doesNotMatch(h,/function rend3\(\)\{if\(INTRO3\.on\)/);
 });
