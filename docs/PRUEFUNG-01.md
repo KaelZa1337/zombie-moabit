@@ -9,7 +9,9 @@ Nachstellbar: **ja (Skript)** = im Browser am alten Stand nachgestellt, am neuen
 - Zeitraffer: 6 Durchläufe mit je 5 Tagen/Nächten (Bauen, Tod und Aufwachen in Nacht 2, verlorene Nacht 4, Speichern/Laden nach Nacht 3): PC Normal neu, Handy Leicht neu, Handy Schwer neu, PC Schwer alter Stand, Handy Normal alter Stand, PC Leicht alter Stand. Ergebnis: keine Konsolenfehler, keine negativen Werte, Welle zählt richtig, Mauer morgens repariert, keine Wellen-Zombies am Tag.
 - Speichern/Laden: gleicher Zustand. Einziger Unterschied ist gewollt: Beute, die noch am Boden lag, wird beim Laden ins Inventar gelegt (zählt wie Aufheben).
 - Mehrspieler: Host (PC) + Gast (Handy hochkant) + zweiter Gast in tests/multiplayer-features.cjs, dazu ein eigener Lauf Host + 2 Gäste für Punkt 0.
-- Volle Prüfung Block 1: Browser-Suite 57/57, Mehrspieler-Smoke und Funktionstests grün. Der Mehrspieler-Funktionstest fiel unter Parallellast einmal am Schritt „Zombies gehen im Morgengrauen ins Haus“ und allein einmal an „Deckung 01“ aus; beide liefen im nächsten Lauf durch (zeitkritische Schritte, keine Änderung nötig).
+- Festhängen/Wände: 90 Zombies (5 Arten) an zufälligen Stellen 50 s im Zeitraffer auf den Spieler angesetzt, dazu Wachen und Rex in der Base. Ergebnis: niemand steht in einer Wand; scheinbar stehende Zombies waren Spucker auf Schussabstand oder dösende/abgehängte Streuner (gewollt).
+- Volle Prüfung (Block 1 und 2 zusammen, Stand 5c31c36): Browser-Suite 57/57, Mehrspieler-Smoke und Mehrspieler-Funktionstest im ersten Durchlauf grün. Vorher fiel der Mehrspieler-Funktionstest mehrfach an wechselnden Stellen aus; Ursachen waren ein echter Fehler (M13, behoben) und drei Schwächen des Tests selbst (Streuner und Auto-Angriff zählten im Kill-Schritt mit, das Tagesbonus-Fenster deckte den Stick ab, die Alarmzeile wurde zu kurz gemessen). Die Prüfbedingungen sind unverändert.
+- Live: main = develop/live-stabilisierung `5c31c36`, Cache `zombie-moabit-30-109`.
 
 ## Punkt 0 – Auswertung nach der Nacht im Mehrspieler
 | Fehler | Schwere | Nachstellbar | Status |

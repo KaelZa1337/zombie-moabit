@@ -23,11 +23,11 @@ Offen: Test auf echten Handys (FPS, Wärme).
 | Ressourcenanzeige (HUD 08) | fertig, live | docs/bilder/hud/ |
 | Animationen 06 (Menschen) | fertig, live | docs/bilder/animationen/ |
 | Sound 04 + 05 (Rauschen weg, Waffen/Wetter/Stimmen realistischer) | fertig, live | docs/SOUND.md (Hörliste); Ruhepegel vorher −33 dBFS, jetzt digitale Stille bei Musik aus; 10 Minuten Dauerlauf ohne wachsende Knoten |
-| Prüfung 01 (Bugs, Glitches, Spiellogik) | Block 1 live, siehe docs/PRUEFUNG-01.md | docs/bilder/pruefung-01/ |
+| Prüfung 01 (Bugs, Glitches, Spiellogik) | Block 1 und 2 live (`5c31c36`, Cache zombie-moabit-30-109): behoben 4 A, 24 B, 18 C; offen 1 B, 4 C; siehe docs/PRUEFUNG-01.md | docs/bilder/pruefung-01/ |
 | Sprint am Handy, Einstieg & Erklärung neu, Welt 03 (Branch wip/welt-03), HUD & Karte, Kampf, Base lebt, Mehrspieler bis 8, Neue Inhalte, Vereinfachen | nicht begonnen (laut Nachtauftrag zurückgestellt) | – |
 
 Prüfung 01: Morgenbericht im Mehrspieler listet jeden Spieler mit eigenen Kills (Summe, „Base“ getrennt, je Gerät gezählt). Fehlerliste mit Schwere, Nachstellbarkeit, offenen Punkten und zwölf Entscheidungen für den Projektinhaber in docs/PRUEFUNG-01.md. Dateigröße index.html 2,13 MB.
-CI: seit mehreren Ständen rot durch langsame CI-Rechner (ragdoll 01 PC läuft ins Zeitlimit, Welt/Sound 02 PC, Mehrspieler-Test an wechselnden Stellen); lokal ist die volle Prüfung grün. Wartegrenzen der beiden Browser-Tests wurden angehoben (Bedingungen unverändert), der Mehrspieler-Test bleibt unter CI-Last wackelig.
+Volle Prüfung vor dem Merge lokal grün (Browser 57/57, Mehrspieler-Smoke, Mehrspieler-Funktionstest). CI: seit mehreren Ständen rot durch langsame CI-Rechner (ragdoll 01 PC läuft ins Zeitlimit, Welt/Sound 02 PC, Mehrspieler-Test an wechselnden Stellen); lokal ist die volle Prüfung grün. Wartegrenzen der beiden Browser-Tests wurden angehoben (Bedingungen unverändert), der Mehrspieler-Test bleibt unter CI-Last wackelig.
 Offen: Test auf echten Handys (Wärme, Akku, Touch, Ton, Mobilfunk-Abbrüche). „Kühl 01 – Handy-Hitze“ war nicht beauftragt und ist nicht begonnen.
 ## Sitzung 22.12.2026
 Zweiter Teil: Kamera 04/05 (feste Schrägkamera, nur von Hand drehbar; ersetzt Kamera 03), Haltung 01, Leistung 01, Aufräumen 01, Steuerung 03 (Einhändig/Zweihändig), Einstieg & Balance 01 (docs/BALANCE.md), Ragdoll 01 (Bewohner, Wachen und Rex können im Spiel nicht sterben oder umfallen, dort gibt es daher keinen Auslöser).
