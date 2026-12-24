@@ -954,6 +954,41 @@ test('animationen 06: frame sequences from the side and at an angle – sway, st
  expect(R.die.dead,J).toBe(true);expect(R.die.kneel,'kneels first '+J).toBeGreaterThan(0);expect(R.idleY-R.die.lowKneel,'sinks to the knees '+J).toBeGreaterThan(3);
  expect(g.errors).toEqual([]);await g.context.close();
 });
+/* Sound 05: Der Ausgang wird wirklich mitgeschnitten (hinter dem Begrenzer). In Ruhe ist er still, Wind kommt nur in Böen, Regen ist leise,
+   viele laute Klänge zugleich übersteuern nicht, Leises bleibt unverändert, alle Stimmen enden wieder. */
+for(const [dev,vp,pc] of [['phone',{width:390,height:844}],['PC',{width:1366,height:768},true]])test('sound 05 '+dev+': silence at rest by day, night, indoors and in the base, quiet rain, limiter, released voices, door, glass, bark',async({browser})=>{
+ test.setTimeout(420000);const g=await phoneGame(browser,vp,pc),{page}=g;await page.mouse.click(vp.width/2,vp.height*.4);await expect.poll(()=>page.evaluate(()=>{const d=__zdbg();return!!d.AC&&!!d.LIM&&!!d.SND5.out&&d.AC.state})).toBe('running');await clean(page);
+ await page.evaluate(async()=>{const d=__zdbg(),AC=d.AC;window.__noNote=1;
+  const code=`class R extends AudioWorkletProcessor{constructor(){super();this.e=0;this.pk=0;this.n=0;this.port.onmessage=()=>{this.port.postMessage({e:this.e,pk:this.pk,n:this.n});this.e=this.pk=this.n=0}}process(i){const c=i[0][0];if(c){for(let k=0;k<c.length;k++){const v=c[k];this.e+=v*v;const a=v<0?-v:v;if(a>this.pk)this.pk=a}this.n+=c.length}return true}}registerProcessor('rec5',R)`;
+  await AC.audioWorklet.addModule(URL.createObjectURL(new Blob([code],{type:'application/javascript'})));const rec=new AudioWorkletNode(AC,'rec5'),z=AC.createGain();z.gain.value=0;d.SND5.out.connect(rec);rec.connect(z);z.connect(d.LIM);
+  const get=()=>new Promise(r=>{rec.port.onmessage=e=>r(e.data);rec.port.postMessage(0)});
+  window.__lvl=async(ms,fn)=>{await get();if(fn)fn();await new Promise(r=>setTimeout(r,ms));const q=await get(),rms=Math.sqrt(q.e/Math.max(1,q.n));return{db:rms>0?Math.round(200*Math.log10(rms))/10:-140,rms,pk:q.pk,n:q.n}};
+  window.__mus=v=>{const d=__zdbg();d.me.opt=d.me.opt||{};d.me.opt.mus=v;d.applyOpts()};const P=d.P;window.__at=[P.x,P.y];window.__rain=0;
+  window.__hold=setInterval(()=>{const d=__zdbg(),P=d.P;P.x=window.__at[0];P.y=window.__at[1];P.mv=0;P.hp=d.S().maxHp;P.sta=100;d.WX.rain=window.__rain;for(const z of d.zs)if(!z.dead&&!z.keep)z.dead=1},60)});
+ /* Böentakt für die Messung in eine Windpause schieben (Spielzeit läuft im Testbrowser langsam), dann warten, bis der Wind ganz verklungen ist */const lull=async()=>{await page.evaluate(()=>{const d=__zdbg();d.SND5.off=27.6-d.gt});await expect.poll(()=>page.evaluate(()=>{const S=__zdbg().SND5;return S.windG===0&&S.gust===0}),{timeout:150000,intervals:[300]}).toBe(true)},lvl=(ms)=>page.evaluate(ms=>window.__lvl(ms),ms),R={},/* Dauerrauschen wäre in jedem Fenster da: der leiseste von vier halben Sekunden zählt (ein einzelner ferner Schrei stört so nicht) */quiet=async()=>{await lull();return page.evaluate(async()=>{let m=null;for(let i=0;i<4;i++){const q=await window.__lvl(500);if(!m||q.db<m.db)m=q}return m})};
+ /* Musik aus: in der Base am Tag ist es still (unter −60 dBFS), ebenso draußen, nachts und im Haus */
+ await page.evaluate(()=>window.__mus(0));await page.waitForTimeout(5000);R.base=await quiet();expect(R.base.n).toBeGreaterThan(8000);expect(R.base.db,'base by day: '+JSON.stringify(R.base)).toBeLessThan(-60);
+ await page.evaluate(()=>{const d=__zdbg();let x=1774,y=1785-520;for(let k=0;k<400&&!d.freeC(x,y,14);k++){x+=9;if(k%40===39){x-=360;y-=14}}window.__at=[x,y]});await page.waitForTimeout(1500);expect(await page.evaluate(()=>__zdbg().inBase())).toBe(false);R.day=await quiet();expect(R.day.db,'street by day').toBeLessThan(-60);
+ await page.evaluate(()=>{const d=__zdbg();d.dbgSet('phase','night');d.dbgSet('toSpawn',5);d.applyOpts()});await page.waitForTimeout(2500);expect(await page.evaluate(()=>__zdbg().phase)).toBe('night');R.night=await quiet();expect(R.night.db,'street at night').toBeLessThan(-60);
+ await page.evaluate(()=>{const d=__zdbg(),b=d.world().blds.find(b=>b.ent&&d.sndIn(b.cx,b.cy));window.__at=[b.cx,b.cy]});await page.waitForTimeout(1500);expect(await page.evaluate(()=>!!__zdbg().sndIn(__zdbg().P.x,__zdbg().P.y))).toBe(true);R.inside=await quiet();expect(R.inside.db,'indoors').toBeLessThan(-60);
+ /* Musik an: hörbar, aber leise und ohne Spitzen (nachts mit Brummen) */
+ await page.evaluate(()=>window.__mus(1));await page.waitForTimeout(6000);R.music=await lvl(5000);expect(R.music.db).toBeGreaterThan(-75);expect(R.music.db,'music stays in the background: '+JSON.stringify(R.music)).toBeLessThan(-26);expect(R.music.pk).toBeLessThan(.4);
+ /* Wind: irgendwann kommt eine Böe, sie ist leise */
+ await page.evaluate(()=>{const d=__zdbg();window.__mus(0);d.dbgSet('phase','day');d.dbgSet('toSpawn',0);let x=1774,y=1785-520;for(let k=0;k<400&&!d.freeC(x,y,14);k++){x+=9;if(k%40===39){x-=360;y-=14}}window.__at=[x,y]});
+ await page.evaluate(()=>{const d=__zdbg();d.SND5.off=4-d.gt});await expect.poll(()=>page.evaluate(()=>__zdbg().SND5.windG),{timeout:120000,intervals:[250]}).toBeGreaterThan(.02);R.gust=await lvl(700);expect(R.gust.db).toBeGreaterThan(-90);expect(R.gust.db,'a gust is soft').toBeLessThan(-34);
+ /* Regen: Tropfen, leise; im Trockenen danach wieder still */
+ await page.evaluate(()=>{window.__rain=1});await page.waitForTimeout(2500);R.rain=await lvl(3000);expect(R.rain.db).toBeGreaterThan(-62);expect(R.rain.db,'rain is quiet: '+JSON.stringify(R.rain)).toBeLessThan(-30);expect(await page.evaluate(()=>__zdbg().RAINB.duration)).toBeGreaterThan(4);
+ await page.evaluate(()=>{window.__rain=0});await page.waitForTimeout(3000);R.dry=await quiet();expect(R.dry.db,'silent again after the rain').toBeLessThan(-60);
+ /* Begrenzer: 14 Schrotschüsse und zwei Explosionen zugleich übersteuern nicht; ein leiser Ton läuft unverändert durch */
+ R.loud=await page.evaluate(()=>window.__lvl(900,()=>{const d=__zdbg(),P=d.P;for(let i=0;i<14;i++)d.gunSnd('shotgun',P.x,P.y,1);d.sfx('boom');d.SFX.boom();d.SFX.ram()}));expect(R.loud.pk,'loud: '+JSON.stringify(R.loud)).toBeGreaterThan(.15);expect(R.loud.pk).toBeLessThan(.92);
+ await page.waitForTimeout(2500);R.soft=await page.evaluate(async()=>{const d=__zdbg(),AC=d.AC,o=AC.createOscillator(),g=AC.createGain();o.frequency.value=440;g.gain.value=.03;o.connect(g);g.connect(d.LIM);o.start();await new Promise(r=>setTimeout(r,500));const q=await window.__lvl(800);o.stop();g.disconnect();return q});expect(R.soft.rms/(.03/Math.SQRT2),'a quiet tone keeps its level: '+JSON.stringify(R.soft)).toBeGreaterThan(.85);expect(R.soft.rms/(.03/Math.SQRT2)).toBeLessThan(1.15);
+ /* Stimmen: Grenze wird gehalten und alle Stimmen enden wieder */
+ await page.waitForTimeout(3000);const S4=await page.evaluate(()=>{const S=__zdbg().SND4;return{n:S.n,peak:S.peak,max:S.max}});expect(S4.peak).toBeLessThanOrEqual(S4.max+8);expect(S4.n).toBe(0);
+ /* Tür (beim Betreten eines Hauses), Glas, Bellen */
+ const ev=await page.evaluate(async()=>{const d=__zdbg(),P=d.P,S=d.SND5,o={d0:S.door,g0:S.glass,b0:S.bark};d.doorSnd();o.dn=d.SND4.n;d.glassSnd(P.x+40,P.y);d.barkFx(P.x+50,P.y);o.d1=S.door;o.g1=S.glass;o.b1=S.bark;return o});expect(ev.d1).toBe(ev.d0+1);expect(ev.dn).toBeGreaterThan(2);expect(ev.g1).toBe(ev.g0+1);expect(ev.b1).toBe(ev.b0+1);
+ await page.evaluate(()=>clearInterval(window.__hold));console.log('sound 05 '+dev+': '+Object.entries(R).map(([k,v])=>k+' '+v.db+' dB').join(', '));
+ expect(g.errors).toEqual([]);await g.context.close();
+});
 for(const [dev,vp,pc] of [['phone',{width:390,height:844}],['PC',{width:1366,height:768},true]])test('sound 04 '+dev+': three volume sliders, voice cap, own sound per weapon near and far, reload, hits per material, zombie steps, wind, tin rain, scream, growl',async({browser})=>{
  test.setTimeout(420000);const g=await phoneGame(browser,vp,pc),{page}=g;await page.mouse.click(vp.width/2,vp.height*.4);await expect.poll(()=>page.evaluate(()=>{const d=__zdbg();return!!d.AC&&!!d.fxG&&!!d.voG&&!!d.muG&&d.SCH.length})).toBe(pc?10:6);await clean(page);
  /* Regler: Einstellungen zeigen Musik, Effekte, Stimmen; Effekte auf 40 % ändert nur den Effekt-Bus */
