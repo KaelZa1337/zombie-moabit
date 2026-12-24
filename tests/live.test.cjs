@@ -1381,3 +1381,28 @@ test('Park 04, Animationen 05, HUD 07: feste Seeds für alle Spieler, keine Zufa
  const c={};vm.runInNewContext('const '+h.slice(h.indexOf('n7=v=>'),h.indexOf(';',h.indexOf('n7=v=>')))+';this.f=n7',c);assert.deepEqual([0,999,9999,12345,2500000].map(c.f),['0','999','9999','12k','2.5M']);
  assert.match(h,/z\.slim=gt\+1\.5/,'zombies squeeze through narrow spots on their way home');
 });
+test('welt 03: harbour containers in real size stacked up to three, cemetery with graves, chapel, wall and fog, parking garage on two decks, laundry lines and moss',()=>{
+ const ln=k=>{const a=h.indexOf(k);assert.ok(a>0,k);return h.slice(a,h.indexOf('\n',a))};
+ const a=h.indexOf('const CTW=30'),src=ln('function mulberry(')+'\n'+ln('function inPoly(')+'\n'+h.slice(a,h.indexOf('/* ================= Park 04',a));
+ const c={window:{},TIN4:[]};vm.runInNewContext(src+';this.o={CONTS,FH,CTW,CTH,hafen02,friedhof01,inPoly}',c);const o=c.o;
+ const yard=[348,8,602,8,624,264,348,306],d={props:[['yard',yard],['cont',1,2,0,'#fff',1,1]],trees:[],land:[{c:'res',p:[850,1700,1200,1700,1200,2100,850,2100]}]};o.hafen02(d);
+ const ct=d.props.filter(q=>q[0]==='cont');assert.equal(ct.length,8,'the old containers are replaced');assert.equal(o.CONTS.length,8);
+ assert.ok(ct.every(q=>[72,132].includes(q[7])&&q[5]>=1&&q[5]<=3),'20- and 40-foot boxes, at most three high');assert.ok(ct.some(q=>q[5]===3)&&ct.some(q=>q[7]===72)&&ct.some(q=>q[7]===132));
+ assert.ok(o.CTH>28*1.25&&o.CTH<28*1.6,'2.6 m: clearly above a head (28 units)');assert.ok(72>46*1.3&&132>46*2.6,'6 m and 12 m against a 4.5 m car (46 units)');
+ const box=q=>{const v=Math.abs(Math.sin(q[3]))>.5,hw=(v?o.CTW:q[7])/2,hh=(v?q[7]:o.CTW)/2;return [q[1]-hw,q[2]-hh,q[1]+hw,q[2]+hh]},B=ct.map(box);
+ for(let i=0;i<B.length;i++){const b=B[i];for(const [x,y] of [[b[0],b[1]],[b[2],b[1]],[b[2],b[3]],[b[0],b[3]]])assert.ok(o.inPoly(x,y,yard),'container '+i+' stands inside the yard');for(let j=i+1;j<B.length;j++){const e=B[j];assert.ok(b[2]<=e[0]||e[2]<=b[0]||b[3]<=e[1]||e[3]<=b[1],'containers '+i+' and '+j+' do not overlap')}}
+ const rows=[...new Set(ct.filter(q=>Math.abs(Math.sin(q[3]))<.5).map(q=>q[2]))].sort((p,q)=>p-q);assert.ok(rows.some((y,i)=>i&&y-rows[i-1]-o.CTW>=40),'a lane between two rows is wide enough to walk and fight');
+ o.friedhof01(d);const gr=d.props.filter(q=>q[0]==='grave'),cem=d.props.find(q=>q[0]==='cem');assert.equal(o.FH.on,1);assert.ok(gr.length>=24,'four rows of graves, got '+gr.length);assert.equal(o.FH.g.length,gr.length);
+ assert.equal(d.props.filter(q=>q[0]==='chap').length,1);assert.equal(d.props.filter(q=>q[0]==='cemw').length,7,'wall with three gates');assert.equal(d.trees.filter(t=>t[3]==='oak').length,6,'old trees');
+ assert.ok(gr.every(q=>o.inPoly(q[1],q[2],cem[1])),'graves lie inside the wall');assert.ok(new Set(gr.map(q=>q[4])).size>=4,'different gravestones');
+ const d2={props:[],trees:[],land:[]};o.friedhof01(d2);assert.equal(o.FH.on,0);assert.equal(d2.props.length,0,'no cemetery without the park');
+ assert.doesNotMatch(h.slice(h.indexOf('function hafen02('),h.indexOf('\nlet cemT=')),/Math\.random/,'same world on every device');
+ assert.match(h,/function roamers\(\)\{ugRoam\(\);cemRise\(\);/,'graves give up their dead at night (host)');assert.match(h,/if\(!FH\.on\|\|isCl\(\)\|\|\(phase!=='night'&&!window\.__cemN\)/);assert.match(h,/cemFog\(st\);neonUpd\(st\);/);
+ /* Tiefgarage */{const a2=h.indexOf('function mkUG('),s2=h.slice(a2,h.indexOf('\nfunction buildWorld(',a2));const c2={WW:4000,UGW:900};vm.runInNewContext(s2+';this.U=mkUG({props:[["ub",100,700,1.5,"Birkenstraße"],["ub",100,3300,1.6,"Turmstraße"]]});this.G=GIN',c2);const U=c2.U,G=U.gar;
+  assert.equal(U.st.length,2);assert.equal(U.all.length,3);assert.equal(U.all[2].g,1);assert.equal(U.all[2].nm,'Tiefgarage');assert.equal(U.rects.length,9);assert.equal(G.rects.length,4,'two decks, ramp, exit');
+  assert.ok(G.x-6>U.X+U.HW+6,'no way through to the subway halls');assert.ok(G.x+G.w+6<=4000+900+8,'inside the underground strip');assert.ok(G.cars.length>=8&&G.loot.filter(q=>q[0]==='W').length>=4,'wrecks with loot');assert.ok(G.tubes.length>=8&&G.pil.length===8);
+  const inR=(x,y)=>G.rects.some(r=>x>r[0]&&x<r[0]+r[2]&&y>r[1]&&y<r[1]+r[3]);assert.ok(inR(...G.in)&&inR(...U.all[2].ex),'arrival and exit stand on a deck or ramp');assert.ok(G.cars.every(q=>inR(q[0],q[1]))&&G.loot.every(q=>q[0]!=='W'||inR(q[1],q[2])),'wrecks and their loot spots stand on the decks');
+  assert.equal(c2.G.length,3)}
+ assert.match(h,/function garage01\(st,G,b,box,sg,g\)/);assert.match(h,/function neonUpd\(st\)/);assert.match(h,/lab:\(s2\.g\?'Runter: ':'Runter: U '\)\+s2\.nm/);assert.match(h,/lab:s2\.g\?'Hoch: Ausfahrt':'Hoch: U '\+s2\.nm/);assert.match(h,/W:'Autowrack durchsuchen'/);
+ assert.match(h,/function wash4\(st\)/);assert.match(h,/attribute vec3 wd;uniform float uWT;uniform float uWA;/,'laundry moves with the wind');assert.match(h,/g5N\.moss=n;wash4\(st\);/);assert.match(h,/W3N\.roof\+\+/);assert.match(h,/W3N\.wall\+\+/);
+});

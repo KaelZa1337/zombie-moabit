@@ -984,3 +984,29 @@ for(const [dev,vp,pc] of [['phone',{width:390,height:844}],['PC',{width:1366,hei
  expect(L.max).toBe(pc?44:22);expect(L.peak).toBeLessThanOrEqual(L.max+8);expect(L.drop).toBeGreaterThan(0);expect(L.n).toBeLessThanOrEqual(4);
  expect(g.errors).toEqual([]);await g.context.close();
 });
+for(const [dev,vp,pc] of [['phone',{width:390,height:844}],['PC',{width:1366,height:768},true]])test('welt 03 '+dev+': harbour containers block and leave lanes, cemetery with fog and risers at night, parking garage down and up with flickering neon and wreck loot, laundry lines and moss',async({browser})=>{
+ test.setTimeout(420000);const g=await phoneGame(browser,vp,pc),{page}=g;await clean(page);
+ /* Westhafen: acht Container (20 und 40 Fuß, bis drei hoch), massiv, dazwischen eine Gasse, Beute an der Türseite */
+ const hf=await page.evaluate(()=>{const d=__zdbg(),C=d.CONTS,c=C[0],dm=d.world().dumps.filter(q=>q.k==='c'),o=dm[0],m=Math.hypot(o.x-o.cx,o.y-o.cy)+16,ux=(o.x-o.cx)/(m-16),uy=(o.y-o.cy)/(m-16);d.P.x=o.cx+ux*m;d.P.y=o.cy+uy*m;const n=d.nearest();
+  return{n:C.length,max:Math.max(...C.map(q=>q.n)),len:[...new Set(C.map(q=>q.L))].sort((a,b)=>a-b),solid:C.every(q=>!d.freeC(q.x,q.y,6)),lane:d.freeC(c.x,c.y+42,10),dumps:dm.length,lab:n&&n.lab,metal:d.matAt(c.x,c.y)}});
+ expect(hf).toEqual({n:8,max:3,len:[72,132],solid:true,lane:true,dumps:7,lab:'Container aufbrechen',metal:'metal'});
+ /* Friedhof: Kapelle und Mauer sind fest, Wege und Pforte frei; in der Nähe liegt Bodennebel; nachts steigen Zombies aus den Gräbern */
+ const fh=await page.evaluate(()=>{const d=__zdbg(),F=d.FH,p=d.fhP,f=(u,v,r)=>d.freeC(...p(u,v),r||6);[d.P.x,d.P.y]=p(-28,0);return{on:F.on,graves:F.g.length>=24,chapel:f(86,0),wall:f(-F.hl,40),gate:f(-F.hl,0),path:f(-60,0)&&f(-28,-40),cross:f(-28,0,10)}});
+ expect(fh).toEqual({on:1,graves:true,chapel:false,wall:false,gate:true,path:true,cross:true});
+ await expect.poll(()=>page.evaluate(()=>__zdbg().FHN.fog),{timeout:30000}).toBeGreaterThanOrEqual(pc?16:9);
+ expect(await page.evaluate(()=>{const d=__zdbg();d.cemRise();return d.FHN.rise})).toBe(0);/* am Tag bleibt es ruhig */
+ const rs=await page.evaluate(()=>{const d=__zdbg();window.__cemN=1;for(let i=0;i<400&&!d.FHN.rise;i++)d.cemRise();const z=__zdbg().zs.find(q=>q.cem&&!q.dead);window.__cemN=0;return z?[d.FHN.rise,z.rise===0||z.rise>0,Math.hypot(z.x-d.FH.c[0],z.y-d.FH.c[1])<140,Math.hypot(z.x-d.P.x,z.y-d.P.y)>=55]:null});
+ expect(rs).toEqual([1,true,true,true]);await clean(page);
+ /* Tiefgarage: Einfahrt oben, Ankunft auf Ebene −1, Neon flackert, Zombies zwischen den Wracks, Wrack durchsuchen, Ausfahrt nach oben */
+ const dn=await page.evaluate(()=>{const d=__zdbg(),s=d.UG.all.find(q=>q.g);d.P.x=s.up[0];d.P.y=s.up[1];const n=d.nearest(),lab=n&&n.lab;if(n&&n.o.t==='ube')d.doAct(n.o);const G=d.UG.gar;return[lab,d.P.x>G.x0,Math.hypot(d.P.x-G.in[0],d.P.y-G.in[1])<2,d.freeC(d.P.x,d.P.y,12),d.GARN.in]});
+ expect(dn).toEqual(['Runter: Tiefgarage',true,true,true,1]);await expect(page.locator('body')).toContainText('TIEFGARAGE · DUNKEL',{timeout:15000});
+ await expect.poll(()=>page.evaluate(()=>__zdbg().GARN.fl),{timeout:30000}).toBeGreaterThan(0);
+ await expect.poll(()=>page.evaluate(()=>{const d=__zdbg();return d.zs.filter(z=>!z.dead&&z.x>d.UG.gar.x0).length}),{timeout:30000}).toBeGreaterThan(0);await clean(page);
+ const wr=await page.evaluate(()=>{const d=__zdbg(),G=d.UG.gar,D=d.world().dumps,o=D.find(q=>q.k==='W'),n0=D.filter(q=>q.k==='W').length;d.P.x=o.x;d.P.y=o.y-4;const n=d.nearest(),lab=n&&n.lab;if(n&&n.o===o)d.doAct(o);return[n0>=4,lab,o.cd>0,d.UG.gar.cars.every(q=>!d.freeC(q[0],q[1],6)),d.freeC(G.x+178,G.y+215,12),d.freeC(G.x+75,G.y+215,6)]});
+ expect(wr).toEqual([true,'Autowrack durchsuchen',true,true,true,false]);/* Rampe zwischen den Decks frei, Trennwand fest */
+ const up=await page.evaluate(()=>{const d=__zdbg(),s=d.UG.all.find(q=>q.g);d.P.x=s.ex[0];d.P.y=s.ex[1]+10;const n=d.nearest(),lab=n&&n.lab;if(n&&n.o.t==='ubx')d.doAct(n.o);return[lab,d.P.x<d.UG.x0,Math.hypot(d.P.x-s.up[0],d.P.y-s.up[1])<90,d.freeC(d.P.x,d.P.y,12)]});
+ expect(up).toEqual(['Hoch: Ausfahrt',true,true,true]);
+ /* Wäscheleinen zwischen Häusern, Moos an Mauern und auf Dächern */
+ const w3=await page.evaluate(()=>{const W=__zdbg().W3N;return[W.wash,W.wall,W.roof,W.at.every(a=>a[2]>=25&&a[5]>=36)]});
+ expect(w3[0]).toBeGreaterThanOrEqual(pc?30:16);expect(w3[0]).toBeLessThanOrEqual(pc?56:24);expect(w3[1]).toBeGreaterThanOrEqual(pc?200:80);expect(w3[2]).toBeGreaterThan(40);expect(w3[3]).toBe(true);
+ expect(g.errors).toEqual([]);await g.context.close()});
