@@ -65,7 +65,7 @@ const poll = (fn,timeout=20000) => expect.poll(fn,{timeout:Math.max(timeout,6000
    for(const p of [host,guest]){const r=await ef(p);assert.deepEqual(r.slice(0,2),[0,'walk'],'a new player starts with the first step');assert.match(r[2],p===guest?/Daumen/:/W A S D/,'the step names the controls of the own device')}
    await guest.bringToFront();await poll(tu,30000).toBe('1');
    const g0=await host.evaluate(()=>__zdbg().gt),c0=await guest.evaluate(()=>__zdbg().me.cash);
-   await guest.evaluate(()=>{__zdbg().stat('walk',3)});assert.deepEqual((await ef(guest)).slice(0,2),[1,'cam']);assert.equal(await guest.evaluate(()=>__zdbg().me.cash),c0+10,'the guest got the reward of its step');
+   await guest.evaluate(()=>{stat('walk',3)});assert.deepEqual((await ef(guest)).slice(0,2),[1,'cam']);assert.equal(await guest.evaluate(()=>__zdbg().me.cash),c0+10,'the guest got the reward of its step');
    assert.equal(await guest.evaluate(()=>__zdbg().tip('gold')),1);assert.equal(await guest.evaluate(()=>__zdbg().tip('gold')),0,'a tip comes only once');await poll(()=>guest.evaluate(()=>{const d=__zdbg();return[(d.M6.on&&d.M6.on.m)||'',...d.M6.q.map(o=>o.m)].filter(m=>/^🏆 Gold ist die seltenste Stufe/.test(m)).length}),20000).toBe(1);
    await host.bringToFront();assert.deepEqual((await ef(host)).slice(0,2),[0,'walk'],'the progress of the guest is not the progress of the host');await poll(async()=>(await host.evaluate(()=>__zdbg().gt))-g0>1,30000).toBe(true);
    assert.equal(await host.evaluate(()=>{const d=__zdbg();return[(d.M6.on&&d.M6.on.m)||'',...d.M6.q.map(o=>o.m)].some(m=>/Gold ist die seltenste/.test(m))}),false,'the tip of the guest is not shown at the host');
@@ -1216,7 +1216,7 @@ await host.bringToFront();
     assert.equal(await host.evaluate(()=>__zdbg().me.st.build|0),st0[0],'the build of the guest is not counted for the host');
     console.log('Pruefung 01 Block 1: a downed guest is down for the host, a guest without connection stays a guest and reconnects, a build ordered by the guest counts for the guest.')}
    /* Prüfung 01, Block 3: eine Meldung, die ein Gast auslöst (Funkmast), sehen Host und zweiter Gast; die Blutmond-Warnung des Hosts sehen auch die Gäste */
-   {const rec=(p,re)=>p.evaluate(re=>{window.__ms=0;clearInterval(window.__msI);const R=new RegExp(re);window.__msI=setInterval(()=>{const d=__zdbg();if([(d.M6.on&&d.M6.on.m)||'',...d.M6.q.map(o=>o.m)].some(m=>R.test(m)))window.__ms=1},60)},re),seen=p=>p.evaluate(()=>window.__ms);
+   {const rec=(p,re)=>p.evaluate(re=>{window.__ms=0;clearInterval(window.__msI);const R=new RegExp(re);/* jede Meldung zählt, auch wenn die Seite im Hintergrund nur einmal je Sekunde nachsieht */if(!window.__t0){window.__t0=toast;window.toast=function(m,...a){if(window.__msR&&window.__msR.test(m))window.__ms=1;return window.__t0(m,...a)}}window.__msR=R;window.__msI=setInterval(()=>{const d=__zdbg();if([(d.M6.on&&d.M6.on.m)||'',...d.M6.q.map(o=>o.m)].some(m=>R.test(m)))window.__ms=1},60)},re),seen=p=>p.evaluate(()=>window.__ms);
     for(const p of [host,guest,g2])await rec(p,'^Funkmast steht!');
     await host.evaluate(()=>{const d=__zdbg();d.dbgSet('phase','day');for(const z of d.zs)z.dead=1;d.op(B=>{B.res.metal=Math.max(B.res.metal,400);B.res.wood=Math.max(B.res.wood,400);B.camp.radio=Object.assign(B.camp.radio||{},{a:1,b:1,c:1,built:0})})});
     await guest.bringToFront();await poll(()=>guest.evaluate(()=>{const r=__zdbg().base.camp.radio;return !!(r&&r.a&&r.b&&r.c&&!r.built)}),45000).toBe(true);
