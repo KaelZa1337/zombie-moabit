@@ -22,10 +22,10 @@ const poll = (fn,timeout=20000) => expect.poll(fn,{timeout:Math.max(timeout,6000
  const browser = await chromium.launch({executablePath: process.env.ZOMBIE_CHROMIUM_PATH, args: ['--enable-unsafe-swiftshader']});
  const errors=[];
  try {
-  async function lobby(name){
+  async function lobby(name,ctx){
    const phone=name==='Featuregast';/* Hochformat 01: der Gast spielt am hochkant gehaltenen Handy, der Host am PC */
-   const context=await browser.newContext(phone?{viewport:{width:390,height:844},isMobile:true,hasTouch:true}:{viewport:{width:800,height:500}});
-   await context.route(/supabase\.co|stat\.fake\.invalid/,fakeStat);
+   const context=ctx||await browser.newContext(phone?{viewport:{width:390,height:844},isMobile:true,hasTouch:true}:{viewport:{width:800,height:500}});
+   if(!ctx)await context.route(/supabase\.co|stat\.fake\.invalid/,fakeStat);
    const page=await context.newPage();
    page.on('pageerror',e=>errors.push(name+': '+e.message+' @ '+String(e.stack||'').split('\n').slice(1,3).join(' | ').split(URL0).join('')));
    await page.addInitScript(endpoint=>{
@@ -975,7 +975,7 @@ await host.bringToFront();
   // Viertel 01:
   {/* Boss am Funkmast ist für beide derselbe, der Gast schaltet den Strom an, das Viertel ist danach bei beiden frei */
    await host.bringToFront();await host.evaluate(()=>{window.__vtOff=0});const c0=await Promise.all([host,guest].map(p=>p.evaluate(()=>{const d=__zdbg(),q=d.vtSite(d.VT[1]);d.me.tut=99;d.dbgSet('hrdT',1e9);window.__vt=setInterval(()=>{d.P.hp=1e6;d.P.grabT=0;d.P.x=q.x+(d.NET.host?-24:20);d.P.y=q.y+34;for(const z of __zdbg().zs)if(d.NET.host&&!z.vt)z.dead=1},50);return[q.x,q.y]})));assert.deepEqual(c0[0],c0[1],'same mast position on every device');
-   await expect.poll(()=>host.evaluate(()=>__zdbg().zs.some(z=>z.vt==='v2'&&!z.dead)),{timeout:90000}).toBe(true);await guest.bringToFront();await expect.poll(()=>guest.evaluate(()=>__zdbg().zs.some(z=>z.type==='boss')),{timeout:60000}).toBe(true);
+   await expect.poll(()=>host.evaluate(()=>__zdbg().zs.some(z=>z.vt==='v2'&&!z.dead)),{timeout:240000}).toBe(true);await guest.bringToFront();await expect.poll(()=>guest.evaluate(()=>__zdbg().zs.some(z=>z.type==='boss')),{timeout:60000}).toBe(true);
    await host.bringToFront();await host.evaluate(()=>{const d=__zdbg();d.hurtZ(d.zs.find(z=>z.vt==='v2'),1e9,true,1,0)});
    await guest.bringToFront();await expect.poll(()=>guest.evaluate(()=>{const v=__zdbg().base.vt.v2;return v?v.b+'|'+v.r:''}),{timeout:60000}).toBe('1|0');
    /* Generator 01: Der Gast kniet sichtbar am Generator und zieht am Seil; der Host sieht Haltung, Funken und Rauch */
@@ -1177,6 +1177,7 @@ await host.bringToFront();
     await guest.evaluate(()=>{const d=__zdbg();d.P.x=d.BX;d.P.y=d.BY+40;d.me.cash=Math.max(d.me.cash,500);d.doAction('radio')});
     await poll(()=>host.evaluate(()=>!!__zdbg().base.camp.radio.built),45000).toBe(true);
     for(const p of [guest,host,g2]){await p.bringToFront();await poll(()=>seen(p),45000).toBe(1)}
+    /* erst wenn der Host die Funkmast-Änderung des Gasts bestätigt hat: sie enthält den ganzen Kampagnen-Stand und würde den Blutmond sonst wieder überschreiben */await guest.bringToFront();await poll(()=>guest.evaluate(()=>(__zdbg().NET.pend||[]).length),45000).toBe(0);
     for(const p of [host,guest,g2])await rec(p,'^BLUTMOND!');
     await host.bringToFront();await host.evaluate(()=>{const d=__zdbg();d.dbgSet('hrdT',1e9);d.op(B=>{B.wave=Math.max(B.wave,4);B.camp.bm=B.wave});d.startNight();d.dbgSet('toSpawn',5);for(const z of d.zs)z.dead=1});
     for(const p of [host,guest,g2]){await p.bringToFront();await poll(()=>seen(p),45000).toBe(1)}
@@ -1199,10 +1200,20 @@ await host.bringToFront();
     assert.equal(await host.evaluate(()=>!!document.querySelector('#ask.on')),false,'the host never had the question');
     await guest.evaluate(()=>{const d=__zdbg();d.P.x=d.BX-30;d.P.y=d.BY});
     console.log('Pruefung 01 Block 2: a visitor question closes at the guest when the guest walks away or the visitor is gone.')}
+   /* Entscheidungen 01: Erfahrung für einen Base-Kill (Wache) bekommen Host und beide Gäste; ein eigener Kill des Hosts gibt nur dem Host Erfahrung */
+   {const xp=p=>p.evaluate(()=>{const m=__zdbg().me;return m.lvl*1e7+m.xp}),all=[host,guest,g2];
+    await host.bringToFront();await host.evaluate(()=>{const d=__zdbg();d.dbgSet('phase','day');for(const z of d.zs)z.dead=1});for(const p of all)await p.evaluate(()=>{__zdbg().P.hp=1e9});
+    {const t0=Date.now();let n=0;while(Date.now()-t0<60000){for(const p of [g2,guest,host]){await p.bringToFront();await p.waitForTimeout(500)}n=await host.evaluate(()=>__zdbg().plPos().length);if(n===3)break}assert.equal(n,3,'the host counts three players present')}
+    const kill=how=>host.evaluate(how=>{const d=__zdbg();for(const z of d.zs)z.dead=1;const z=d.mkZ('brute',d.P.x+60,d.P.y,3,false);z.rise=1;z.hp=z.max=40;z.sp=0;d.zs.push(z);d.hurtZ(z,4000,how)},how);
+    const x0=await Promise.all(all.map(xp));await kill('g');
+    await poll(async()=>(await xp(host))>x0[0],45000).toBe(true);for(const [i,p] of [[1,guest],[2,g2]]){await p.bringToFront();await poll(async()=>(await xp(p))>x0[i],45000).toBe(true)}
+    const x1=await Promise.all(all.map(xp));await host.bringToFront();await kill(true);await poll(async()=>(await xp(host))>x1[0],45000).toBe(true);
+    for(const p of [guest,g2]){await p.bringToFront();await p.waitForTimeout(900)}assert.deepEqual([await xp(guest),await xp(g2)],[x1[1],x1[2]],'an own kill of the host gives the guests nothing');
+    console.log('Entscheidungen 01: the experience of a base kill goes to host and both guests, an own kill only to the killer.')}
    await host.bringToFront();await host.evaluate(()=>{const d=__zdbg();d.dbgSet('phase','day')});
    const before=await host.evaluate(()=>{const d=__zdbg();return {wave:d.base.wave,wood:d.base.res.wood|0}});
    {const t0=Date.now();let ok=false;while(Date.now()-t0<45000){for(const p of [g2,guest,host]){await p.bringToFront();await p.waitForTimeout(500)}ok=await g2.evaluate(()=>[...__zdbg().peers.values()].filter(p=>!p.lob&&Date.now()-(p.seen||0)<6000).length>=2);if(ok)break}assert.ok(ok,'second guest sees host and first guest')}
-   await host.close({runBeforeUnload:true});
+   const hctx=host.context();await host.close({runBeforeUnload:true});
    const pages=[guest,g2];let nh=null;const t1=Date.now();
    while(Date.now()-t1<90000){for(const p of pages){await p.bringToFront();await p.waitForTimeout(700)}const st=await Promise.all(pages.map(p=>p.evaluate(()=>__zdbg().NET.host)));const k=st.indexOf(true);if(k>=0&&st.filter(Boolean).length===1){nh=k;break}}
    assert.ok(nh!=null,'one guest became the new host');
@@ -1214,7 +1225,17 @@ await host.bringToFront();
    // Desktop 01: umgekehrte Rollen – Handy und PC haben nach dem Wechsel weiter ihr HUD 06 ohne Überschneidung, die Mitspielerzeile zeigt den anderen
    {const {boxes6}=require('./hud6-check.cjs');for(const p of pages){await p.bringToFront();assert.equal(await p.evaluate(()=>document.body.classList.contains('pt')),p===guest);await poll(()=>p.evaluate(boxes6).then(r=>r.has.includes('#team')&&r.has.includes('#hpb')),20000).toBe(true);for(let i=0;i<6;i++){assert.deepEqual((await p.evaluate(boxes6)).bad,[],'no HUD overlap after the host switch');await p.waitForTimeout(250)}}console.log('Desktop 01: new host plays on the '+(newHost===guest?'phone':'PC')+', the other one on the '+(newHost===guest?'PC':'phone')+', both HUDs clean.')}
    console.log('Host left: a guest became the new host, the second guest kept playing, wave and stock were kept.');
-   for(const p of pages)await p.context().close()}
+   /* Entscheidungen 01: der frühere Host kommt als Gast zurück – sein eigener Slot übernimmt den Stand der Gruppe, der alte Stand liegt in den Sicherungen */
+   {await newHost.bringToFront();const want=await newHost.evaluate(()=>{const d=__zdbg();d.me.opt.jask=0;d.dbgSet('phase','day');d.op(B=>{B.wave+=1;B.nightAt=Date.now()+9e6});const b=__zdbg().base;return{gid:b.gid,wave:b.wave}});
+    assert.equal(want.wave,before.wave+1);const back=await lobby('Featurehost',hctx);
+    assert.equal(await back.evaluate(g=>(JSON.parse(localStorage.getItem('za_base_'+g)||'{}').wave|0),want.gid),before.wave,'the old host still has its old state');
+    await back.locator('#netCode').fill(code);await back.locator('#netJoinB').click();await expect(back.locator('#lobGo')).toHaveText('Ins laufende Spiel',{timeout:60000});await back.locator('#lobGo').click();await expect(back.locator('body')).toHaveClass(/ingame/,{timeout:60000});
+    const slot=()=>back.evaluate(g=>{const b=JSON.parse(localStorage.getItem('za_base_'+g)||'null'),k=JSON.parse(localStorage.getItem('za_live_backups_v1')||'[]');return[b?b.wave|0:0,b?b.hc|0:0,k.filter(q=>q.slot&&q.slot.id===g).map(q=>q.base&&q.base.wave|0)]},want.gid);
+    {const t0=Date.now();let r=null;while(Date.now()-t0<90000){for(const p of [newHost,back]){await p.bringToFront();await p.waitForTimeout(600)}r=await slot();if(r[0]===want.wave)break}
+     if(r[0]!==want.wave)console.error('früherer Host:',JSON.stringify(await back.evaluate(()=>{const d=window.__zdbg&&__zdbg();return{stat:(document.querySelector('#netStat')||{}).textContent,lob:(document.querySelector('#lobGo')||{}).textContent,on:d&&d.NET.on,host:d&&d.NET.host,gid:d&&d.base&&d.base.gid,wave:d&&d.base&&d.base.wave,mode:document.body.className,slots:localStorage.getItem('za_slots')}})),'neuer Host:',JSON.stringify(await newHost.evaluate(()=>{const d=__zdbg();return{code:d.NET.code,conns:d.NET.conns.length,ask:(document.querySelector('#askB')||{}).textContent}})),'code',code);
+     assert.deepEqual(r,[want.wave,1,[before.wave]],'the slot of the old host holds the group state, the old state is in the backups once')}
+    console.log('Entscheidungen 01: the former host came back as a guest, its slot took the state of the group, the old state is kept as a backup.');await back.close()}
+   for(const p of pages)await p.context().close();await hctx.close()}
   // Desktop 01: umgekehrte Besetzung – Host am Handy hochkant, Gast am PC; beide sehen ihr HUD 06 mit Mitspielerzeile und Meldung ohne Überschneidung.
   {const {boxes6}=require('./hud6-check.cjs');const hp=await lobby('Featuregast'),pc=await lobby('PC-Gast');await hp.bringToFront();await hp.locator('#netHostB').click();await hp.locator('#slotP [data-s="new"]').click();const c2=await hp.locator('#netStat .code').textContent({timeout:30000});
    await pc.bringToFront();await pc.locator('#netCode').fill(c2);await pc.locator('#netJoinB').click();await expect(pc.locator('#lobGo')).toHaveText('Bereit',{timeout:45000});await pc.locator('#lobGo').click();await expect(hp.locator('#lobGo')).toHaveText(/alle bereit/,{timeout:45000});await hp.bringToFront();await hp.locator('#lobGo').click();

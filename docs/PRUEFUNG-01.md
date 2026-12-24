@@ -86,19 +86,25 @@ Bilder: docs/bilder/pruefung-01/ (vorher/nachher, Handy hochkant und PC, dazu 8 
 | H1 | HUD: Trefferbogen berührt bei 1280×720 die Infektionszeile um 2 px (nur CI gesehen) | C | nein | offen |
 | CI | CI rot durch langsame Rechner (ragdoll PC, Welt/Sound 02 PC, Mehrspieler an wechselnden Stellen); lokal grün | – | – | Wartegrenzen angehoben, wird beobachtet |
 
-## Entscheidung nötig (nicht geändert)
-1. Erfahrung für Base-Kills (Wachen, Geschütze, Rex) bekommt im Mehrspieler nur der Host. So lassen oder teilen?
-2. Solo: Base-Kills zählen als eigene Kills. So lassen?
-3. Wer mitten in der Nacht beitritt, bekommt die volle Wellenbelohnung.
-4. Neuladen mitten in der Nacht startet die Welle neu; Neuladen am Boden erspart den Rucksackverlust; Neuladen heilt voll.
-5. Autoalarm beim Ausschlachten ist seit Längerem ohne Wirkung. Wieder einschalten (lockt Zombies an)?
-6. Lagergrenze: Händler, Zerlegen, Tagesbonus und Viertel-Bonus dürfen übers Limit füllen.
-7. Solo-Pause gilt nur fürs große Menü; Bau-Countdown steht bei offenem Menü, Echtzeit-Uhren laufen weiter.
-8. Sieg-Bildschirm / Neues Spiel+ nur einmal erreichbar.
-9. Verlorene Nacht wiederholt Welle und Blutmond.
-10. Zombies laufen in der Base durch Gebäude; Explosionen wirken durch Wände; Raketen schaden dem Spieler nie.
-11. Geschütze/Fallen ohne Baumeister-Rabatt; Polizist −40 % auch gegen Kugeln; Magazin geht beim Zerlegen verloren.
-12. Nach Host-Wechsel bleibt der Stand des alten Hosts auf dessen Gerät alt.
+## Entscheidungen (Projektinhaber, 24.12.2026) → Paket „Entscheidungen 01“
+| Nr. | Frage | Entscheidung |
+|---|---|---|
+| 1 | Erfahrung für Base-Kills (Wachen, Geschütze, Rex) im Mehrspieler nur beim Host | an alle Spieler gleich verteilen |
+| 2 | Solo: Base-Kills zählen als eigene Kills | so lassen |
+| 3 | Beitritt mitten in der Nacht: volle Wellenbelohnung | so lassen |
+| 4 | Neuladen: Welle startet neu / am Boden kein Rucksackverlust / heilt voll | Welle läuft weiter, Leben bleibt gespeichert; Rucksack-Schlupfloch bleibt |
+| 5 | Autoalarm beim Ausschlachten ohne Wirkung | aus lassen, toten Code entfernen |
+| 6 | Lagergrenze gilt nicht bei Händler, Zerlegen, Tagesbonus, Viertel-Bonus | Kauf und Zerlegen bei vollem Lager vorher ablehnen (Warnung); Boni dürfen drüber |
+| 7 | Solo-Pause nur im großen Menü | Solo: bei jedem offenen Menü pausieren |
+| 8 | Sieg-Bildschirm / Neues Spiel+ nur einmal erreichbar | jederzeit wieder erreichbar |
+| 9 | Verlorene Nacht wiederholt Welle und Blutmond | Welle wiederholen, aber als normale Nacht |
+| 10 | Zombies laufen in der Base durch Gebäude; Explosionen durch Wände; Raketen ohne Eigenschaden | Gebäude blockieren Zombies; Rest bleibt |
+| 11 | Geschütze/Fallen ohne Baumeister-Rabatt; Polizist −40 % auch gegen Kugeln; Magazin weg beim Zerlegen | Rabatt auch für Geschütze/Fallen; Magazin kommt zurück; Polizist bleibt |
+| 12 | Alter Host behält nach Host-Wechsel den alten Stand | beim Wiederbeitritt neuen Stand übernehmen, alten als Sicherung behalten |
+
+Stand: alle zwölf umgesetzt im Paket „Entscheidungen 01“ (Cache zombie-moabit-30-110). Zu 7: Pause gilt für Menüs, die der Spieler selbst öffnet; Einblendungen, die von selbst kommen (Besucher-Nachfrage, Tagesbonus), halten das Spiel nicht an. Bilder: `docs/bilder/entscheidungen-01/`.
+
+Reihenfolge danach: Einstieg & Erklärung neu.
 
 ## Nicht prüfbar
 Echte Handys: Wärme, Akku, echte Touch-Gesten (einhändig/zweihändig nur simuliert), Ton auf Gerätelautsprechern, echtes Mobilfunknetz (Verbindungsabbrüche nur simuliert), Speicherwachstum über Stunden.

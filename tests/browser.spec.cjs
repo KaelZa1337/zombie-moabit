@@ -511,7 +511,7 @@ for(const [dev,vp,pc] of [['phone',{width:390,height:844}],['PC',{width:1366,hei
  expect(await page.evaluate(async()=>{const d=__zdbg(),n=B.n;for(const z of d.zs)z.dead=1;const L=[];for(let i=0;i<8;i++){const z=d.mkZ('walker',B.c.x+n[0]*(50+(i%4)*14)+n[1]*(i<4?-20:20),B.c.y+n[1]*(50+(i%4)*14)-n[0]*(i<4?-20:20),1,false);z.rise=1;z.sp=0;z.hp=10;d.zs.push(z);L.push(z)}for(let k=0;k<300&&!L.every(z=>d.st().figs.get('z'+z.id));k++)await new Promise(r=>setTimeout(r,50));for(const z of L){d.setHK('e');d.hurtZ(z,1e6,true,1,0)}let m=0;const ids=new Set(L.map(z=>z.id)),cs=()=>d.corpses.filter(c=>ids.has(c.zid));for(let k=0;k<200;k++){await new Promise(r=>setTimeout(r,25));m=Math.max(m,d.RAG.on.length);if(cs().every(c=>c.rg))break}return[m,cs().filter(c=>c.rg).length]})).toEqual([6,8]);
  /* Spieler am Boden und wieder auf */
  const me=()=>page.evaluate(()=>{const f=__zdbg().st().figs.get('me'),u=f.userData;return[!!u.rg,u.rg?!u.rg.on:null,Math.abs(f.quaternion.x)+Math.abs(f.quaternion.z)>.4]});
- await page.evaluate(()=>{const d=__zdbg();for(const z of d.zs)z.dead=1;d.P.rgI=[0,26,0];d.P.dead=30;d.P.dnS=1});await expect.poll(me,{timeout:30000}).toEqual([true,true,true]);await page.evaluate(()=>{const d=__zdbg();d.P.dead=0;d.P.dnS=0});await expect.poll(me,{timeout:15000}).toEqual([false,null,false]);
+ await page.evaluate(()=>{const d=__zdbg();for(const z of d.zs)z.dead=1;d.P.rgI=[0,26,0];d.P.dead=30;d.P.dnS=1});await expect.poll(me,{timeout:120000}).toEqual([true,true,true]);await page.evaluate(()=>{const d=__zdbg();d.P.dead=0;d.P.dnS=0});await expect.poll(me,{timeout:15000}).toEqual([false,null,false]);
  /* Niedrig: feste Pose aus Treffer 03 */
  await page.evaluate(()=>{const d=__zdbg();d.me.opt={...d.me.opt,q:0}});await kill('s',1,80);await expect.poll(()=>page.evaluate(()=>C.t>1&&!C.rg&&Math.abs(F.rotation.z)>1.4),{timeout:20000}).toBe(true);
  expect(g.errors).toEqual([]);await g.context.close();
@@ -529,7 +529,7 @@ for(const [dev,vp,pc] of [['phone',{width:390,height:844}],['PC',{width:1366,hei
  /* Klänge: laufen, sprinten, wenig Leben, Explosion, Hall */
  await expect.poll(()=>page.evaluate(()=>!!__zdbg().AC)).toBe(true);
  await page.evaluate(()=>{const d=__zdbg();for(const [k,v] of [['mv',1],['spr',true],['sprT',2]])Object.defineProperty(d.P,k,{configurable:true,get:()=>v,set(){}})});await expect.poll(()=>page.evaluate(()=>{const s=__zdbg().SND2;return s.steps>2&&s.br>1&&!!s.g}),{timeout:90000}).toBe(true);await page.evaluate(()=>{for(const [k,v] of [['mv',0],['spr',false],['sprT',0]])Object.defineProperty(__zdbg().P,k,{configurable:true,writable:true,enumerable:true,value:v})});
- await page.evaluate(()=>{const d=__zdbg();window.__hp=setInterval(()=>{d.P.hp=d.S().maxHp*.15},5)});await expect.poll(()=>page.evaluate(()=>__zdbg().SND2.hb>1)).toBe(true);await page.evaluate(()=>{const d=__zdbg();clearInterval(__hp);d.P.hp=d.S().maxHp});
+ await page.evaluate(()=>{const d=__zdbg();window.__hp=setInterval(()=>{d.P.hp=d.S().maxHp*.15},5)});await expect.poll(()=>page.evaluate(()=>__zdbg().SND2.hb>1),{timeout:90000}).toBe(true);await page.evaluate(()=>{const d=__zdbg();clearInterval(__hp);d.P.hp=d.S().maxHp});
  expect(await page.evaluate(()=>{const d=__zdbg(),s=d.SND2,a=s.ear;d.boomEar(d.P.x+60,d.P.y);const b=s.ear;d.boomEar(d.P.x+600,d.P.y);return[b-a,s.ear-b]})).toEqual([1,0]);
  expect(await page.evaluate(async()=>{const d=__zdbg(),b=d.world().blds.find(b=>b.ent&&d.sndIn(b.cx,b.cy));await new Promise(r=>setTimeout(r,300));d.shotSnd(b.cx,b.cy);const i=d.SND2.env;await new Promise(r=>setTimeout(r,300));d.shotSnd(d.P.x,d.P.y);return[!!i,d.SND2.env]})).toEqual([true,'']);
  expect(g.errors).toEqual([]);await g.context.close();
@@ -1017,5 +1017,49 @@ for(const [dev,vp,pc] of [['phone',{width:390,height:844}],['PC',{width:1366,hei
  /* Stimmenbegrenzung: Dauerfeuer bleibt unter der Grenze und klingt wieder ab */
  const L=await page.evaluate(async()=>{const d=__zdbg(),P=d.P,S=d.SND4;for(let i=0;i<400;i++){d.sfx(['kill','boom','g4','gen3','al3'][i%5]);d.stepSnd(P.x,P.y);if(i%20===19)await new Promise(r=>setTimeout(r,50))}const o={max:S.max,peak:S.peak,drop:S.drop};await new Promise(r=>setTimeout(r,4500));o.n=S.n;return o});
  expect(L.max).toBe(pc?44:22);expect(L.peak).toBeLessThanOrEqual(L.max+8);expect(L.drop).toBeGreaterThan(0);expect(L.n).toBeLessThanOrEqual(4);
+ expect(g.errors).toEqual([]);await g.context.close();
+});
+
+for(const pc of [true,false])test('entscheidungen 01 '+(pc?'PC':'phone')+': full storage refuses purchase and dismantling, the magazine comes back, own menus pause solo, victory screen stays reachable, buildings block zombies, a lost night repeats without blood moon, a reload continues night and health',async({browser})=>{
+ test.setTimeout(480000);const g=await phoneGame(browser,pc?{width:1366,height:768}:{width:390,height:844},pc),{page}=g;await clean(page);
+ const tidy=()=>page.evaluate(()=>{for(const q of ['#day5','#off3','#tour3','#ask','#pop','#invP'])document.querySelector(q)?.classList.remove('on');closeAll();document.querySelector('#scrim').classList.remove('on')});
+ await page.evaluate(()=>{const d=__zdbg();d.me.tut=99;d.me.cash=1000;d.op(B=>{B.wave=4;B.camp.kl=3;B.camp.bm=0;B.nightAt=Date.now()+9e6;for(const k of Object.keys(B.b))B.b[k]=Math.max(1,B.b[k]);B.res.wood=1e6;B.res.metal=1e6});d.P.x=d.BX;d.P.y=d.BY+50});await tidy();
+ /* Lager: Kauf und Zerlegen bei vollem Lager vorher abgelehnt, Knopf sagt es; Magazin kommt beim Zerlegen zurück */
+ await page.evaluate(()=>openSheet('mkt'));const buy=page.locator('[data-a^="tb:wood:"]');await expect(buy).toHaveText('Lager voll');await expect(buy).toBeDisabled();await expect(page.locator('[data-a^="tb:food:"]')).toContainText('Kaufen');await tidy();
+ const lager=await page.evaluate(()=>{const d=__zdbg(),seen=()=>[(d.M6.on&&d.M6.on.m)||'',...d.M6.q.map(o=>o.m)].join(' | '),w0=d.base.res.wood,c0=d.me.cash;d.doAction('tb:wood:5');const r={voll:[d.base.res.wood-w0,d.me.cash-c0],meldung:seen().includes('Lager voll')};
+  d.op(B=>{B.res.wood=0});d.doAction('tb:wood:5');r.frei=[__zdbg().base.res.wood,d.me.cash-c0];
+  const am=()=>Object.values(d.me.ammo).reduce((a,b)=>a+(b|0),0),it=d.newIt('w',Object.keys(d.WPN).find(k=>d.WPN[k].ty==='r'),0);d.me.inv.push(it);d.me.mags[it.id]=6;const a0=am(),n0=d.me.inv.length;d.doAction('scrap:'+it.id);r.zVoll=[d.me.inv.length-n0,am()-a0];
+  d.op(B=>{B.res.metal=0});d.doAction('scrap:'+it.id);r.zFrei=[d.me.inv.length-n0,am()-a0,__zdbg().base.res.metal>0];return r});
+ expect(lager).toEqual({voll:[0,0],meldung:true,frei:[20,-5],zVoll:[0,0],zFrei:[-1,6,true]});
+ /* Solo-Pause: Fenster und Inventar halten die Spielzeit an, danach läuft sie weiter */
+ await tidy();const gt=()=>page.evaluate(()=>__zdbg().gt),runs=async()=>{const a=await gt();await expect.poll(async()=>(await gt())-a,{timeout:30000}).toBeGreaterThan(.05)},stands=async q=>{await page.evaluate(q=>document.querySelector(q).classList.add('on'),q);await page.waitForTimeout(300);const a=await gt();await page.waitForTimeout(900);expect((await gt())-a).toBeLessThan(.001);await page.evaluate(q=>document.querySelector(q).classList.remove('on'),q)};
+ await runs();await stands('#pop');await runs();await stands('#invP');await runs();
+ /* Sieg-Bildschirm: nach dem Sieg über die Ziele wieder erreichbar, ohne Sieg kein Knopf */
+ await page.evaluate(()=>{__zdbg().op(B=>{B.camp.won=1});openSheet('goal')});const ends=page.locator('[data-a="ends"]');await expect(ends).toContainText('Sieg ansehen');await ends.click();await expect(page.locator('#endS')).toBeVisible();await expect(page.locator('#endS #enNG')).toBeVisible();
+ {const b=await page.locator('#endS #enX').boundingBox(),v=page.viewportSize();expect(b.x>=0&&b.y>=0&&b.x+b.width<=v.width&&b.y+b.height<=v.height).toBe(true)}await page.locator('#endS #enX').click();await expect(page.locator('#endS')).toHaveCount(0);
+ await page.evaluate(()=>{__zdbg().op(B=>{B.camp.won=0});openSheet('goal')});await expect(page.locator('[data-a="story"]')).toBeVisible();await expect(ends).toHaveCount(0);await tidy();
+ /* Gebäude: Zombies kommen von allen Seiten zu Patient 0 und laufen um die Gebäude herum */
+ const geb=await page.evaluate(()=>{const d=__zdbg(),P=d.P;for(const z of d.zs)z.dead=1;d.op(B=>{B.wave=3});d.startNight();d.dbgSet('toSpawn',0);for(const z of __zdbg().zs)z.dead=1;d.dbgSet('wallHp',0);
+  const obs=d.baseObs.filter(o=>__zdbg().base.b[o.k]>0||o.k==='hq'),blk=(x,y,r)=>obs.some(o=>d.bbHit(o,x,y,r));
+  const L=[];for(let i=0;i<28;i++){const a=i/28*6.283+.11,x=d.BX+Math.cos(a)*(d.BH+70),y=d.BY+Math.sin(a)*(d.BH+70);if(!d.freeC(x,y,12))continue;const z=d.mkZ(['walker','runner','brute','walker'][i%4],x,y,3,true);z.rise=1;z.hp=z.max=1e7;d.zs.push(z);L.push(z)}
+  let fx=d.BX+2600,fy=d.BY;for(let k=0;k<200;k++){const x=d.BX+Math.cos(k)*(2200+k*3),y=d.BY+Math.sin(k)*(2200+k*3);if(d.freeC(x,y,14)){fx=x;fy=y;break}}
+  let inside=0,maxIn=0;const C=d.CORE;d.tick(45,()=>{P.x=fx;P.y=fy;P.hp=1e9;P.dead=0;d.dbgSet('coreHp',1e7);d.dbgSet('wallHp',0);let n=0;for(const z of L)if(blk(z.x,z.y,4))n++;inside+=n;maxIn=Math.max(maxIn,n)});
+  const r={gebaeude:obs.length,zombies:L.length,inside,maxIn,amKern:L.filter(z=>Math.hypot(z.x-C.x,z.y-C.y)<z.r+70).length};for(const z of __zdbg().zs)z.dead=1;d.dbgSet('toSpawn',0);d.endNight(true);P.x=d.BX;P.y=d.BY+50;P.hp=d.S().maxHp;return r});
+ expect(geb.gebaeude).toBeGreaterThanOrEqual(6);expect(geb.zombies).toBeGreaterThanOrEqual(20);expect(geb.maxIn).toBeLessThanOrEqual(4);expect(geb.inside).toBeLessThan(200);expect(geb.amKern).toBeGreaterThanOrEqual(10);
+ /* Verlorene Nacht: Welle wird wiederholt, aber ohne Blutmond */
+ const bm=await page.evaluate(()=>{const d=__zdbg();d.dbgSet('hrdT',1e9);d.P.hp=1e9;d.op(B=>{B.wave=6;B.camp.bm=6;B.camp.kl=3;B.nightAt=Date.now()+9e6});d.startNight();d.dbgSet('toSpawn',0);for(const z of d.zs)z.dead=1;
+  const a=__zdbg().base.camp.bm===6;d.endNight(false);const B=__zdbg().base,r={vorher:a,welle:B.wave,bm:B.camp.bm,bmNo:B.camp.bmNo,wieder:0};
+  for(let i=0;i<40;i++){d.startNight();if(__zdbg().base.camp.bm===6)r.wieder++;d.dbgSet('toSpawn',0);for(const z of __zdbg().zs)z.dead=1;d.dbgSet('phase','day')}d.op(B=>{B.camp.kl=3});return r});
+ expect(bm).toEqual({vorher:true,welle:6,bm:0,bmNo:6,wieder:0});
+ /* Neuladen mitten in der Nacht: Leben bleibt, die Nacht geht mit Rest und Mauerstand weiter, Meldung dazu */
+ await tidy();const vor=await page.evaluate(()=>{const d=__zdbg(),P=d.P;for(const z of d.zs)z.dead=1;d.op(B=>{B.wave=7;B.camp.bm=0;B.camp.kl=3;B.nightAt=Date.now()-1000});P.x=d.BX;P.y=d.BY+40;d.startNight();const full=__zdbg().toSpawn;d.dbgSet('toSpawn',9);d.dbgSet('wallHp',111);P.hp=37;d.tick(3,()=>{P.hp=37;d.dbgSet('toSpawn',9);d.dbgSet('wallHp',111)});
+  const e=__zdbg();d.saveMe(true);d.op(()=>{});return{full,satz:JSON.parse(localStorage.getItem('za_night_'+e.base.gid)||'null'),hp:localStorage.getItem('za_hp_'+e.base.gid)}});
+ expect(vor.full).toBeGreaterThan(12);expect(vor.satz).toMatchObject({w:7,b:0,wh:111});expect(vor.satz.n).toBeGreaterThanOrEqual(9);expect(vor.satz.n).toBeLessThan(vor.full);expect(vor.hp).toBe('37');
+ await page.goto(URL0,{waitUntil:'domcontentloaded'});await page.locator('#goSolo').click({timeout:120000});await page.locator('#slotP [data-s]:not([data-s="new"])').first().click({timeout:30000});await page.waitForFunction(()=>document.body.classList.contains('ingame'),null,{timeout:60000});
+ const hp=await page.evaluate(()=>Math.round(__zdbg().P.hp));expect(hp).toBeGreaterThanOrEqual(37);expect(hp).toBeLessThan(70);
+ await expect.poll(()=>page.evaluate(()=>{const e=__zdbg();return[(e.M6.on&&e.M6.on.m)||'',...e.M6.q.map(o=>o.m)].some(m=>/^Die Nacht geht weiter: Welle 7, noch \d+ Zombies\.$/.test(m))}),{timeout:40000,intervals:[100]}).toBe(true);
+ await expect.poll(()=>page.evaluate(()=>__zdbg().phase),{timeout:60000,intervals:[200]}).toBe('night');
+ const nach=await page.evaluate(()=>{const e=__zdbg();return{welle:e.base.wave,rest:e.toSpawn+e.zs.filter(z=>z.w&&!z.dead).length,wall:Math.round(e.wallHp)}});
+ expect(nach.welle).toBe(7);expect(nach.rest).toBeLessThanOrEqual(vor.satz.n);expect(nach.rest).toBeGreaterThan(0);expect(nach.wall).toBeLessThanOrEqual(125);expect(nach.wall).toBeGreaterThan(60);
  expect(g.errors).toEqual([]);await g.context.close();
 });

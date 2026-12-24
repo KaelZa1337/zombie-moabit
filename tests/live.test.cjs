@@ -1308,7 +1308,7 @@ test('pruefung 01: the host counts the kills of the night per player, base kills
  assert.equal(o.rbx().sum,7);assert.equal(o.rbx().me,1);assert.match(html,/<tr class="me"><td><i style="background:#0000ff"><\/i>Hugo \(du\)<\/td><td>2<\/td>/);assert.match(html,/<tr class="sum"><td>Gruppe<\/td><td>7<\/td><td>3<\/td><td>4<\/td><\/tr><tr class="bs"><td>Base · Wachen, Geschütze, Rex<\/td><td>5<\/td>/);assert.equal(store.za_nk,null);
  /* nächste Nacht: Zähler bei 0 */o.wave(4);o.nkReset(4);assert.deepEqual(o.nkList().l.map(q=>q.k),[0,0,0]);assert.equal(o.nk().b,0);
  /* Gast: gleiche Darstellung, fremde Werte werden begrenzt */o.rbShow([{u:'A<b>',c:'red',k:1e9,rv:-3,dl:2},null,{u:'B',c:'#123456',k:2}],5,0,3,1);assert.equal(o.rbx().l.length,2);assert.equal(o.rbx().l[0].k,99999);assert.equal(o.rbx().l[0].rv,0);assert.match(html,/verloren/);
- assert.match(h,/c\.send\(hitBy&&c\.peer===hitBy\?\{\.\.\.kd,ty:z\.type,xp,cash:z\.cash\}:kd\);nkAdd\(hitBy,fromP\)\}/);assert.match(h,/function nightFx\(w\)\{phase='night';localWave=w;if\(!isCl\(\)\)nkReset\(w\);/);assert.match(h,/if\(m\.t==='rbx'\)\{NKG=null;if\(started\)rbShow\(m\.l,m\.w,m\.ok,m\.b,m\.me\);return\}/);assert.match(h,/ky:\+Math\.sin\(a\)\.toFixed\(2\),dg:1\}\)/);
+ assert.match(h,/c\.send\(hitBy&&c\.peer===hitBy\?\{\.\.\.kd,ty:z\.type,xp:xs,cash:z\.cash\}:bk\?\{\.\.\.kd,bx:xs\}:kd\);nkAdd\(hitBy,fromP\);/);assert.match(h,/function nightFx\(w\)\{phase='night';localWave=w;if\(!isCl\(\)\)nkReset\(w\);/);assert.match(h,/if\(m\.t==='rbx'\)\{NKG=null;if\(started\)rbShow\(m\.l,m\.w,m\.ok,m\.b,m\.me\);return\}/);assert.match(h,/ky:\+Math\.sin\(a\)\.toFixed\(2\),dg:1\}\)/);
 });
 test('zombies 08: crowd rules, one path search per frame, the guest gets everything from the host',()=>{
  const src=h.slice(h.indexOf('const zPush='),h.indexOf('function zUnstuck(z')),P={x:0,y:0},zs=[],w={__zJam:1};const o=vm.runInNewContext('let jamT=0;const Z8={jam:0};'+src+';({zJam,Z8,t:v=>{gt=v}})',{P,zs,window:w,gt:1,Math,RAIDT:{},fallFx(){},dist:(a,b,c,d)=>Math.hypot(a-c,b-d)});
@@ -1437,7 +1437,7 @@ test('pruefung 01 block 1: a guest without connection stays a guest, the world r
  assert.match(h,/setInterval\(\(\)=>\{if\(isCl\(\)&&NET\.on&&started&&NET\.zsT/);assert.match(h,/\['nightAt','guards','names','traps','surv','sreq','unl','camp','sp','car'\]\.includes\(k\)\)B\[k\]=d\.set\[k\]/,'the host does not take the wave number from a guest');
  /* Q1: liegt der Spieler am Boden oder fährt er mit, läuft die Welt weiter */
  assert.match(h,/function idleUpd\(dt\)\{wxUpd\(dt\);survUpd\(dt\);campUpd\(dt\);tmUpd\(dt\);npcJobsUpd\(dt\);if\(\(bqT\+=dt\)>\.5\)\{bqT=0;bqUpd\(\)\}\}/);assert.match(h,/if\(P\.dead>0\|\|P\.rw\)idleUpd\(dt\);if\(P\.dead>0\)\{/);
- assert.match(h,/\n  alarmUpd\(dt\);nkUpd\(dt\);coreHit-=dt;/,'alarm and night kills once per frame, also while down');{const a=h.indexOf('function extrasUpd(dt){'),src=h.slice(a,h.indexOf('\n',a));assert.doesNotMatch(src,/alarmUpd|nkUpd/,'the base alarm no longer runs twice per frame')}
+ assert.match(h,/\n  alarmUpd\(dt\);nkUpd\(dt\);ntSave\(dt\);hpSave\(dt\);coreHit-=dt;/,'alarm and night kills once per frame, also while down');{const a=h.indexOf('function extrasUpd(dt){'),src=h.slice(a,h.indexOf('\n',a));assert.doesNotMatch(src,/alarmUpd|nkUpd/,'the base alarm no longer runs twice per frame')}
  /* N1: Draht, Graben und Brenner töten */
  assert.match(h,/wireStep\(z,dt\);[^\n]{0,160}if\(z\.hp<=0&&!z\.dead&&!isCl\(\)\)\{hurtZ\(z,\.01,'t'\);if\(z\.dead\)continue\}/);
  /* M3: Gast am Boden gilt beim Host nicht als lebendig */
@@ -1445,7 +1445,7 @@ test('pruefung 01 block 1: a guest without connection stays a guest, the world r
  /* W6: tags zahlt nur survPay */
  assert.match(h,/bewT=60;[^\n]{0,60}if\(phase==='day'\)return;const sv=base\.surv\|\|\[\];/);
  /* Q4: Türme im Bau zählen für Platz und Preis */
- {const a=h.indexOf('turN=()=>'),src=h.slice(a,h.indexOf(',mktRate=',a)),base={tur:[1,0,0,0],bq:{},b:{hq:1}},o=vm.runInNewContext('const '+src+';({turN,turCost})',{base,wk:()=>false});
+ {const a=h.indexOf('turN=()=>'),src=h.slice(a,h.indexOf(',mktRate=',a)),base={tur:[1,0,0,0],bq:{},b:{hq:1}},o=vm.runInNewContext('const '+src+';({turN,turCost})',{base,wk:()=>false,skm:()=>0});
   assert.equal(o.turN(),1);assert.deepEqual({...o.turCost(1,0)},{wood:50,metal:70});base.bq.t1={to:1};assert.equal(o.turN(),2,'a tower under construction counts');assert.deepEqual({...o.turCost(2,0)},{wood:100,metal:140});base.bq.t2={to:1};assert.deepEqual({...o.turCost(3,0)},{wood:150,metal:210});
   assert.match(h,/if\(!l&&turN\(\)>=turSlots\(\)\)return\{ok:false,txt:`Erst Hauptquartier/)}
  /* Q5: Rekrutieren zählt wie die Prüfung (treue Wachen nicht) */
@@ -1463,7 +1463,7 @@ test('pruefung 01 block 1: a guest without connection stays a guest, the world r
   assert.match(h,/if\(d\.set\.sq\)\{[^\n]{0,80}const q=\{\};for\(const v of b\.sq\|\|\[\]\)\{const o=\(a\.sq\|\|\[\]\)\.find\(x=>x\.id===v\.id\),dh=o\?\(v\.have\|0\)-\(o\.have\|0\):0;if\(dh>0\)q\[v\.id\]=dh\}d\.sqd=q\}/);
   assert.match(h,/const dh=d\.sqd\?clamp\(d\.sqd\[v\.id\]\|0,0,999\):0;u\.have=clamp\(dh>0\?\(u\.have\|0\)\+dh:Math\.max\(u\.have\|0,v\.have\|0\),0,u\.need\|0\)/)}
  /* M4: verpasstes Nachtende wird beim Gast nachgeholt */
- assert.match(h,/let LEND=0;function endNight\(ok\)\{if\(!isCl\(\)\)\{dawnStart\(localWave\);LEND=\[localWave\|0,ok\?1:0\]\}/);assert.match(h,/ph:phase==='night'\?1:0,le:LEND,lw:localWave,/);assert.match(h,/if\(Array\.isArray\(m\.le\)&&\(m\.le\[0\]\|0\)===localWave&&\(!m\.lw\|\|\(m\.lw\|0\)===localWave\)\)endNight\(!!m\.le\[1\]\);else\{phase='day';musicUpd\(\)\}/);
+ assert.match(h,/let LEND=0;[\s\S]{0,1800}\nfunction endNight\(ok\)\{ntDrop\(\);if\(!isCl\(\)\)\{dawnStart\(localWave\);LEND=\[localWave\|0,ok\?1:0\]\}/);assert.match(h,/ph:phase==='night'\?1:0,le:LEND,lw:localWave,/);assert.match(h,/if\(Array\.isArray\(m\.le\)&&\(m\.le\[0\]\|0\)===localWave&&\(!m\.lw\|\|\(m\.lw\|0\)===localWave\)\)endNight\(!!m\.le\[1\]\);else\{phase='day';musicUpd\(\)\}/);
  /* M8 + W2: Host-Übernahme lässt die gefallene Mauer liegen und sichert einen eigenen Stand gleicher Kennung */
  assert.match(h,/if\(phase==='night'\)\{if\(!NET\.zsT\)wallHp=wallHp\|\|wallMax\(base\.b\.wall\);/);assert.match(h,/const ex=a\.find\(q=>q\.id===GID\),ob=LS\.get\('za_base_'\+GID\);if\(ex&&ob&&\(ob\.wave\|0\)!==\(base\.wave\|0\)\)backupSlot\(ex\)\}LS\.set\('za_base_'\+GID,base\)/);
  /* Q6: Begleiter der Viertel-Bosse */
@@ -1507,6 +1507,82 @@ test('pruefung 01 block 2: sight line through thin walls, bites need a free line
  assert.match(h,/:openSheet\(lastTab\)\}/);assert.match(h,/if\(k===KB\('menu'\)&&started&&!e\.repeat\)toggleSheet\(\);/);
  assert.match(h,/LS\.del\('za_me_'\+q\.id\);LS\.del\('za_story_'\+q\.id\)\}/);
  {const a=h.indexOf('function loop(now){'),src=h.slice(a,h.indexOf('\n',a));assert.match(src,/^function loop\(now\)\{[^;]{0,60}requestAnimationFrame\(loop\);/,'the next frame is requested first, an error in one frame does not freeze the game');assert.equal((src.match(/requestAnimationFrame\(loop\)/g)||[]).length,1)}
+});
+
+test('entscheidungen 01: shared base xp, night and health survive a reload, storage limit with warning, magazine back, builder discount, buildings block zombies, old host takes the group state',()=>{
+ const line=n=>{const a=h.indexOf(n);assert.ok(a>=0,n);return h.slice(a,h.indexOf('\n',a))};
+ /* 1 · Base-Kills: Erfahrung gleich auf alle, Gäste bekommen ihren Anteil mit der Kill-Meldung */
+ assert.match(h,/const bk=hitBy\?!!hitDg:!\(fromP===true\|\|fromP===1\),xs=bk\?Math\.max\(1,Math\.round\(xp\/Math\.max\(1,plPos\(\)\.length\)\)\):xp;/);
+ assert.match(h,/if\(bk\)\{if\(hitBy\)addXp\(xs\*\(bmNight\(\)\?2:1\)\);else rewardKill\(z\.type,z\.x,z\.y,xs,z\.cash,true\);return\}\}/);
+ assert.match(h,/if\(m\.bx>0&&!m\.ty&&started\)addXp\(clamp\(m\.bx\|0,0,5000\)\*\(bmNight\(\)\?2:1\)\);/);
+ /* 4 · Nacht und Leben überstehen das Neuladen */
+ {const store={},LS={get:k=>k in store?JSON.parse(store[k]):null,set:(k,v)=>{store[k]=JSON.stringify(v);return true}},localStorage={removeItem:k=>{delete store[k]},getItem:k=>k in store?store[k]:null,setItem:(k,v)=>{store[k]=String(v)}};
+  const src=['let NTR=null,ntT=0,hpT=0,hpL=-1;','function ntSave(dt){','function ntDrop(){','function ntLoad(){','function hpSave(dt){','function hpLoad(){'].map(line).join('\n');
+  const mk=st=>new Function('LS','localStorage','phase','isCl','GID','started','toSpawn','zs','localWave','wallHp','coreHp','base','P','S',src+';return{ntSave,ntDrop,ntLoad,hpSave,hpLoad}')(LS,localStorage,st.phase,()=>!!st.cl,st.GID,true,st.toSpawn,st.zs,st.w,st.wallHp,st.coreHp,st.base,st.P,()=>({maxHp:100}));
+  let g=mk({phase:'night',GID:'g1',toSpawn:7,zs:[{w:1},{w:1,dead:1},{w:0},{w:1,type:'boss'}],w:5,wallHp:123.4,coreHp:77.7,base:{wave:5},P:{hp:41.6,dead:0}});
+  g.ntSave(1);assert.equal(store.za_night_g1,undefined,'written every two seconds, not every frame');g.ntSave(1.1);
+  const r=JSON.parse(store.za_night_g1);assert.deepEqual([r.w,r.n,r.b,r.wh,r.ch],[5,8,1,123,78],'remaining = not yet spawned + living wave zombies, boss apart');
+  assert.deepEqual(g.ntLoad().n,8);g.hpSave(2.1);assert.equal(store.za_hp_g1,'42');assert.equal(g.hpLoad(),42,'health comes back as saved');
+  g=mk({phase:'night',GID:'g1',toSpawn:0,zs:[],w:6,base:{wave:6},P:{hp:0,dead:3}});g.hpSave(2.1);assert.equal(g.hpLoad(),100,'down at save time: full health as before');
+  assert.equal(g.ntLoad(),null,'a record of another wave is dropped');assert.equal(store.za_night_g1,undefined);
+  g=mk({phase:'night',cl:1,GID:'g1',toSpawn:3,zs:[],w:6,wallHp:1,coreHp:1,base:{wave:6},P:{hp:5,dead:0}});g.ntSave(3);assert.equal(store.za_night_g1,undefined,'guests do not keep the night');
+  g=mk({phase:'day',GID:'g1',toSpawn:3,zs:[],w:6,wallHp:1,coreHp:1,base:{wave:6},P:{hp:5,dead:0}});g.ntSave(3);assert.equal(store.za_night_g1,undefined)}
+ assert.match(h,/localWave=base\.wave;const nr=!isCl\(\)&&NTR&&NTR\.w===localWave\?NTR:null;NTR=null;const boss=localWave%5===0;/);
+ assert.match(h,/if\(nr\)\{[^;]*toSpawn=clamp\(nr\.n\|0,0,toSpawn\);wallHp=clamp\(\+nr\.wh\|\|0,0,wallHp\);coreHp=clamp\(\+nr\.ch\|\|1,1,coreHp\)\}nightFx\(localWave\);/,'the resumed night never has more zombies, wall or core than a fresh one');
+ assert.match(h,/ if\(boss&&\(!nr\|\|nr\.b\)\)\{/,'a boss that was already dead does not come back');
+ assert.match(h,/P\.hp=hpLoad\(\);if\(base\.nightAt<Date\.now\(\)\+20000&&[^{]*\{const nr=ntLoad\(\);if\(nr\)\{NTR=nr;op\(b=>\{b\.nightAt=Date\.now\(\)\+6000\}\);/);
+ assert.match(h,/function endNight\(ok\)\{ntDrop\(\);/);assert.equal((h.match(/P\.hp=hpLoad\(\)/g)||[]).length,3,'slot load, guest character and game start restore the health');
+ /* 5 · Autoalarm: toter Code entfernt, der Alarm durch Schüsse bleibt */
+ assert.doesNotMatch(h,/function carAlarm\(o\)|const ALARMS=|carAlarm\(o\)/);assert.match(h,/function carAlarm\(x,y\)\{let c=null,bd=60;/);
+ /* 6 + 11 · Lagergrenze mit Warnung, Magazin zurück */
+ {const msgs=[],me={mags:{a:7,b:0},ammo:{p:3}},base={res:{metal:95,chem:100,wood:90}};
+  const F=new Function('base','resCap','toast','RN','me','ammoOf','WPN',line('function storeFull(r,n){')+'\n'+line('function magBack(it){')+';return{storeFull,magBack}')(base,()=>100,m=>msgs.push(m),{metal:'Metall',chem:'Chemikalien',wood:'Holz'},me,w=>w&&w.r?'p':null,{pis:{r:1},bat:{}});
+  assert.equal(F.storeFull('metal'),false);assert.equal(F.storeFull('chem'),true,'full storage refuses dismantling');assert.match(msgs[0],/^Lager voll: Chemikalien 100\/100/);
+  assert.equal(F.storeFull('wood',20),true,'a purchase that does not fit is refused');assert.equal(F.storeFull('wood',10),false);
+  assert.equal(F.magBack({k:'w',id:'a',b:'pis'}),7);assert.equal(me.ammo.p,10,'loaded rounds return to the reserve');assert.equal(me.mags.a,undefined);
+  assert.equal(F.magBack({k:'w',id:'b',b:'bat'}),0);assert.equal(F.magBack({k:'a',id:'a',b:'x'}),0)}
+ assert.match(h,/if\(a==='tb'\)\{const n=\+y;if\(me\.cash<n\)return;if\(storeFull\(x,20\)\)return;me\.cash-=n;/,'checked before paying');
+ assert.match(h,/if\(storeFull\(sr\)\)return;const mg=magBack\(it\);me\.inv=me\.inv\.filter\(i=>i!==it\);me\.cash\+=c;let got=0;op\(B=>\{got=capAdd\(B,sr,sn\)\}\);/);
+ assert.match(h,/if\(mt>0&&storeFull\('metal'\)\|\|ch>0&&storeFull\('chem'\)\)return;let mg=0;for\(const it of L\)mg\+=magBack\(it\);/);
+ assert.match(h,/\$\{\(base\.res\[r\]\|\|0\)\+20>resCap\(r\)\?'Lager voll':'Kaufen '\+IC\.cash\+buy\}<\/button>/);
+ /* 7 · Solo-Pause bei jedem offenen Menü */
+ assert.match(h,/classList\.contains\('open'\)\|\|[^!]*!!document\.querySelector\('#invP\.on,#pop\.on'\)\);/);
+ /* 8 · Sieg-Bildschirm jederzeit */
+ assert.match(h,/\$\{C\.won\?`<button class="btn" data-a="ends"[^>]*>Sieg ansehen · Neues Spiel\+\$\{C\.ng\+1\}<\/button>`:''\}/);
+ assert.match(h,/if\(a==='ends'\)\{[^;]*if\(!base\.camp\.won\)return;closeAll\(\);\$\('#scrim'\)\.classList\.remove\('on'\);endScreen\(true\);return\}/);
+ /* 9 · verlorene Nacht: Welle noch einmal, Blutmond nicht */
+ assert.match(h,/base\.camp\.bm!==localWave&&base\.camp\.bmNo!==localWave&&!nr&&Math\.random\(\)<\.12\)/);
+ assert.match(h,/b\.camp\.bmNo=w;if\(b\.camp\.bm===w\)b\.camp\.bm=0;/);assert.match(h,/,bm:c\.bm\|0,bmNo:c\.bmNo\|0\}\}/);
+ /* 11 · Baumeister-Rabatt für Geschütztürme und Fallen */
+ {const f=sk=>new Function('wk','skm','turN',line('turCost=(i,l)=>{').replace(/,mktRate=.*$/,'')+';return turCost')(()=>false,()=>sk,()=>1);
+  assert.deepEqual(f(0)(0,0),{wood:50,metal:70});assert.deepEqual(f(5)(0,0),{wood:40,metal:55},'five builder points: 20 % off');assert.ok(f(5)(0,2).metal<f(0)(0,2).metal);
+  const T=sk=>new Function('TRAP','skm',line('function trapC(k){')+';return trapC')({mine:{c:{metal:35,weed:5},cash:40},wire:{c:{wood:10,metal:25}}},()=>sk);
+  assert.deepEqual(T(0)('mine'),{c:{metal:35,weed:5},cash:40});assert.deepEqual(T(5)('mine'),{c:{metal:28,weed:4},cash:32});assert.deepEqual(T(5)('wire'),{c:{wood:8,metal:20},cash:0})}
+ assert.match(h,/function trapOk\(k\)\{const T=\{\.\.\.TRAP\[k\],\.\.\.trapC\(k\)\},cheb=/);assert.match(h,/if\(a==='trap'\)\{const k=x,T=\{\.\.\.TRAP\[k\],\.\.\.trapC\(k\)\};/);
+ /* 10 · Gebäude in der Base blockieren Zombies: sie laufen außen herum und kommen an */
+ {const src=['function bbHit(o,x,y,r){','function baseBlk(x,y,r){','function bbNear(o,x,y){','function zMove(z,mx,my){'].map(n=>{const a=h.indexOf(n),b=n.startsWith('function zMove')?h.indexOf('\nfunction pushOut(',a):h.indexOf('\n',a);return h.slice(a,b)}).join('\n');
+  const run=(obs,bung,from,to)=>{const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),W={};
+   const F=new Function('clamp','BX','BY','BH','bungs','baseObs','base','moveEnt',src+';return{zMove,baseBlk}')(clamp,1000,1000,300,()=>bung,obs,{b:{hq:1,store:1,farm:0},bq:null},(e,dx,dy)=>{e.x+=dx;e.y+=dy;return true});
+   const z={x:from[0],y:from[1],r:16};let steps=0,inside=0,far=0;
+   for(;steps<1500;steps++){const dx=to[0]-z.x,dy=to[1]-z.y,d=Math.hypot(dx,dy);if(d<6)break;F.zMove(z,dx/d*2,dy/d*2);if(F.baseBlk(z.x,z.y,7.9))inside++;far=Math.max(far,Math.hypot(z.x-1000,z.y-1000))}
+   return{steps,inside,d:Math.hypot(to[0]-z.x,to[1]-z.y),far}};
+  const box=(cx,cy,fd,fw,a,k)=>({k,cx,cy,fd,fw,nx:Math.cos(a),ny:Math.sin(a),tx:-Math.sin(a),ty:Math.cos(a)});
+  for(const [a,dy] of [[0,0],[0,6],[.6,0],[1.2,-9],[2.4,3]]){const r=run([box(1000,1000,90,120,a,'store')],[],[820,1000+dy],[1180,1000]);
+   assert.equal(r.inside,0,'never inside the building (angle '+a+')');assert.ok(r.d<6&&r.steps<420,'arrives around the building: '+JSON.stringify(r))}
+  {const r=run([box(1000,1000,90,120,0,'farm')],[],[820,1000],[1180,1000]);assert.ok(r.steps<=181,'a building that is not built does not block: '+r.steps)}
+  {const r=run([],[{x:960,y:940,w:80,h:120}],[820,1003],[1180,1000]);assert.equal(r.inside,0);assert.ok(r.d<6&&r.steps<420,'around a bungalow: '+JSON.stringify(r))}
+  {const r=run([box(960,1000,60,100,0,'store'),box(1040,1000,60,100,0,'hq')],[],[820,1000],[1180,1004]);assert.equal(r.inside,0);assert.ok(r.d<6&&r.steps<520,'around two buildings in a row: '+JSON.stringify(r))}}
+ assert.match(h,/if\(!zMove\(z,dx\/d\*sp\*gait\*dt,dy\/d\*sp\*gait\*dt\)&&sp>0\)z\.stuck=\(z\.stuck\|\|0\)\+dt;else z\.stuck=0;/);
+ /* 12 · früherer Host übernimmt als Gast den Stand der Gruppe, der alte Stand wird einmal gesichert */
+ {const a=h.indexOf('function hostCopy(){'),src=h.slice(a,h.indexOf('\n',a));const store={za_base_g7:{res:{wood:1},wave:3},za_slots:[{id:'g7',mode:'multi',wave:3,t:1}]},bak=[];let now=1e6;
+  const mk=(cl,base,gid)=>new Function('isCl','GID','base','slotsGet','legacyMigrationFailed','LS','backupSlot','Date',src+';return hostCopy')(()=>cl,gid,base,()=>store.za_slots,false,{get:k=>store[k]||null,set:(k,v)=>{store[k]=JSON.parse(JSON.stringify(v));return true}},q=>{bak.push(JSON.parse(JSON.stringify(store['za_base_'+q.id])));return true},{now:()=>now});
+  const grp={gid:'g7',res:{wood:50},wave:9};let f=mk(true,grp,'g7');f();
+  assert.deepEqual(bak,[{res:{wood:1},wave:3}],'the old state goes to the backups first');assert.deepEqual([store.za_base_g7.wave,store.za_base_g7.hc,store.za_slots[0].wave],[9,1,9]);
+  grp.wave=10;f();assert.equal(store.za_base_g7.wave,9,'at most every 15 seconds');now+=16000;f();assert.equal(store.za_base_g7.wave,10);assert.equal(bak.length,1,'only one backup');
+  f=mk(true,grp,'g7');now+=16000;f();assert.equal(bak.length,1,'a copied state is not backed up again in the next session');
+  const s2={za_slots:[{id:'g8',mode:'multi'}]};Object.assign(store,s2);f=mk(true,{gid:'g8',res:{},wave:2},'g8');now+=16000;f();assert.equal(store.za_base_g8,undefined,'a plain guest without an own state stores nothing');
+  f=mk(false,{gid:'g7',res:{},wave:1},'g7');now+=16000;f();assert.equal(store.za_base_g7.wave,10,'the host itself is not touched')}
+ assert.match(h,/syncLocks\(\);if\(base\.gid&&base\.gid!==GID\)clientChar\(base\.gid\);hostCopy\(\);/);assert.match(h,/slotTouch\(\)\}catch\(e\)\{\}else if\(started\)hostCopy\(\)\},5000\);/,'also checked every five seconds while playing as a guest');assert.match(h,/base\.gid=id;base\.hc=undefined;/);
 });
 
 test('pruefung 01 block 3: messages triggered by a guest reach everyone, guests get the blood moon warning, item ids are unique, a visitor question closes at the guest', () => {
