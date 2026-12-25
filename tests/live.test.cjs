@@ -8,6 +8,7 @@ test('failed slot metadata write never deletes existing saves',()=>{let deleted=
 
 test('backup restoration rolls back every failed write and preserves old saves',()=>{for(const fail of ['za_base_new','za_me_new','za_story_new','za_slots',null]){const data=new Map([['za_slots',[{id:'old'}]],['za_base_old',{res:{wood:9}}]]);const c={legacyMigrationFailed:false,slotsGet:()=>data.get('za_slots'),storageFail:()=>{},localStorage:{getItem:k=>data.has(k)?data.get(k):null,setItem:(k,v)=>{if(k===fail)throw Error('quota');data.set(k,v)}},LS:{set:(k,v)=>{if(k===fail)return false;data.set(k,v);return true},del:k=>data.delete(k)}};const f=vm.runInNewContext(h.slice(h.indexOf('function restoreLiveBackup('),h.indexOf('function backupSlot('))+';restoreLiveBackup',c);assert.equal(f({slot:{id:'backup'},base:{res:{}},me:{lvl:1},story:'1'},'new'),fail===null);assert.equal(data.get('za_base_old').res.wood,9);assert.equal(data.get('za_slots').length,fail===null?2:1);for(const k of ['za_base_new','za_me_new','za_story_new'])assert.equal(data.has(k),fail===null)}});
 
+/* Talentbaum samt tpFix – normMe ruft ihn auf */const TPS=h.slice(h.indexOf('const SK={str:'),h.indexOf('const tpResetH='));
 test('portable save roundtrip and legacy base without version',()=>{const parse=vm.runInNewContext(h.slice(h.indexOf('function parsePortableSave('),h.indexOf('function portableSaveControls('))+';parsePortableSave');const p={format:'zombie-moabit-save',version:1,slot:{id:'old',mode:'solo'},base:{res:{wood:42},wave:7},me:{lvl:3,inv:[{id:'s1',k:'w',b:'knife'}]},story:'1'};const v=parse(JSON.stringify(p),'solo');assert.equal(v.base.res.wood,42);assert.equal(v.slot.wave,7);assert.equal(v.slot.id,undefined);assert.equal(v.story,'1');for(const bad of [{...p,version:2},{...p,me:{lvl:1,inv:[null]}},{...p,me:{...p.me,sk:null}},{...p,me:{...p.me,sk:{vit:'3'}}},{...p,base:{res:{wood:-1}}},{...p,slot:{mode:'multi'}}])assert.throws(()=>parse(JSON.stringify(bad),'solo'));assert.throws(()=>parse('{','solo'));assert.throws(()=>parse(' '.repeat(2000001),'solo'));assert.throws(()=>parse(JSON.stringify(p).replace('"wood":42','"__proto__":{}'),'solo'));});
 
 test('legacy migration retries without committing partial slot metadata',()=>{for(const key of ['za_base_gsoloold','za_me_gsoloold','za_slots']){const data=new Map([['za_base_solo',{res:{wood:8}}],['za_me',{lvl:4}]]);let fail=key;const c={LS:{get:k=>data.get(k),set:(k,v)=>{if(k===fail)return false;data.set(k,v);return true}}};const f=vm.runInNewContext(h.slice(h.indexOf('let legacyMigrationFailed='),h.indexOf('function slotTouch('))+';({get:slotsGet,failed:()=>legacyMigrationFailed})',c);f.get();assert.equal(f.failed(),true);assert.equal(data.has('za_slots'),false);assert.equal(data.get('za_base_solo').res.wood,8);fail=null;assert.equal(f.get().length,1);assert.equal(f.failed(),false);assert.equal(data.get('za_me_gsoloold').lvl,4);assert.equal(data.get('za_slots').length,1)}});
@@ -40,7 +41,7 @@ test('closed connections cannot dispatch late packets',()=>{const src=h.slice(h.
 test('character cleanup is suspended when migration fails',()=>{const src=h.slice(h.indexOf('const keys=[],savedSlots=slotsGet();'),h.indexOf("if(!m0)toast('Neuer Charakter"));let reads=0,deletes=0;const c={slotsGet:()=>{reads++;return []},legacyMigrationFailed:true,localStorage:{length:5,key:i=>'za_me_'+i},LS:{get:()=>({t:0}),del:()=>deletes++},gid:'current'};vm.runInNewContext(src,c);assert.equal(reads,1);assert.equal(deletes,0)});
 
 test('loaded characters default malformed skills and inventory fields',()=>{
- const source=h.slice(h.indexOf('function normMe('),h.indexOf('let base=fixBase(defBase())'));
+ const source=TPS+h.slice(h.indexOf('function normMe('),h.indexOf('let base=fixBase(defBase())'));
  const inv=[
   {id:'s1',k:'w',b:'knife'},
   {id:'s2',k:'w',b:'knife',r:2,u:7},
@@ -276,7 +277,7 @@ test('shock and fire traps run on the host and send their effects to guests',()=
 test('a wandering horde follows a road, is kept alive while travelling and leaves loot when wiped out',()=>{
  const src=h.slice(h.indexOf('/* Wandernde Horde'),h.indexOf('let dropN=0;function dropRes('));
  const toasts=[],sent=[],sup=[];let id=0;
- const c={isCl:()=>false,started:true,phase:'day',base:{wave:6},zs:[],rr:(a,b)=>(a+b)/2,ri:(a,b)=>a,Math,plPos:()=>[{x:0,y:0}],dist:(a,b,x,y)=>Math.hypot(a-x,b-y),freeC:()=>true,isUG:()=>false,BX:-5000,BY:-5000,BH:100,
+ const c={isCl:()=>false,started:true,phase:'day',base:{wave:6},zMay:()=>true,zs:[],rr:(a,b)=>(a+b)/2,ri:(a,b)=>a,Math,plPos:()=>[{x:0,y:0}],dist:(a,b,x,y)=>Math.hypot(a-x,b-y),freeC:()=>true,isUG:()=>false,BX:-5000,BY:-5000,BH:100,
   MAP:{roads:[{c:1,p:[1000,0,1500,0]},{c:1,p:[1500,0,1500,600]}]},gt:0,toast:(m)=>toasts.push(m),sfx:()=>{},netSend:m=>sent.push(m),addSupply:(...a)=>sup.push(a),
   mkZ:(type,x,y)=>({id:++id,type,x,y})};
  c.minPl=(x,y,PL)=>Math.min(...PL.map(q=>Math.hypot(q.x-x,q.y-y)));
@@ -465,7 +466,7 @@ test('merge 01: material, crowbar, stronger regen, merged buildings — old save
  assert.match(h,/chem:'Material',cloth:'Material'/);assert.match(h,/function dropRes\(r,n,x,y,net=true\)\{if\(r==='cloth'\)r='chem';/);
  assert.match(h,/if\(b&&b\.res&&b\.res\.cloth\)\{b\.res\.chem=\(\+b\.res\.chem\|\|0\)\+\(\+b\.res\.cloth\|\|0\);b\.res\.cloth=0\}/);assert.match(h,/if\(me\.bag\.cloth\)\{me\.bag\.chem=/);
  assert.doesNotMatch(h,/cr:\{metal:\d+,cloth:/);assert.doesNotMatch(h,/const WPN=\{bat:/);assert.match(h,/const OLDW=\{bat:'crowbar',/);assert.match(h,/WPN\.crowbar=\{n:'Brecheisen',t:1,ty:'m',d:17,r:\.5,ra:60,/);
- assert.match(h,/regen:1\.2\*sk\('reg'\)/);assert.match(h,/b\.b\.housing=b\.b\.barracks=h;b\.b\.market=b\.b\.armory=m/);assert.match(h,/Object\.keys\(BLD\)\.filter\(k=>\(!BLD\[k\]\.hid\|\|k==='armory'\)&&!\/\^tower\/\.test\(k\)\)/);
+ assert.match(h,/regen:3\*sk\('reg'\)/);assert.match(h,/b\.b\.housing=b\.b\.barracks=h;b\.b\.market=b\.b\.armory=m/);assert.match(h,/Object\.keys\(BLD\)\.filter\(k=>\(!BLD\[k\]\.hid\|\|k==='armory'\)&&!\/\^tower\/\.test\(k\)\)/);
 });
 test('base decor 02: base decoration heights follow the bigger figures',()=>{
  assert.match(h,/const BDK=1\.4;function mgK\(b,g,x,y,z,rx,ry,rz,sx,sy,sz,c\)\{return mgAdd\(b,g,x,y\*BDK,z,rx,ry,rz,sx,sy\*BDK,sz,c\)\}/);
@@ -883,7 +884,7 @@ test('figuren 03: look editor, armour details, breath, sitting, barking, dog gea
  assert.match(h,/function dogGear\(f,ld\)/,'dog gear');
  assert.match(h,/function headLook\(f,x,y,dir\)/,'head turns');
  assert.equal((h.match(/lk:lookOk\(s\.lk\),si:s\.si===1,bk:/g)||[]).length,2,'both transports read look, sitting, bark');
- assert.match(h,/data-a="look:s\$\{i\}"/,'look editor in settings');
+ assert.match(h,/data-a="look:\$\{'sh'\[k\]\}\$\{i\}"/);assert.match(h,/return roomH\(\)[^\n]*\n  lookH\(\)\+/,'look editor in settings');assert.match(h,/\$\{lkBtnH\(\)\}/,'and in the figure menu');
 });
 
 test('dog: sniffing never freezes a fetch or an attack', () => {
@@ -964,7 +965,20 @@ test('karte 04: fast travel points, lock reasons, map zoom', () => {
  const BM={z:1,x:0,y:0,dr:1},z0=h.indexOf('function bmZoom('),z1=h.indexOf('function bmGest(c)'),Z=vm.runInNewContext(h.slice(z0,h.indexOf('/* Zeichen der Schnellreisepunkte',z0))+';({bmZoom,bmXY})',{BM,clamp:(v,a,b)=>Math.max(a,Math.min(b,v)),WW:1000,WH:1000,requestAnimationFrame(){}});assert.ok(z1>z0);
  const c={getBoundingClientRect:()=>({left:0,top:0,width:100,height:100})},e={clientX:30,clientY:70},p0=Z.bmXY(c,e);Z.bmZoom(2,.3,.7);const p1=Z.bmXY(c,e);assert.ok(Math.abs(p0[0]-p1[0])<1e-6&&Math.abs(p0[1]-p1[1])<1e-6,'the point under the finger stays');
  Z.bmZoom(99);assert.equal(BM.z,5);Z.bmZoom(.001);assert.deepEqual([BM.z,BM.x,BM.y],[1,0,0]);
- assert.match(h,/function normMe\(\)\{if\(!me\.ftk\|\|typeof me\.ftk!=='object'/,'old saves get an empty list');
+ assert.match(h,/function normMe\(\)\{tpFix\(\);if\(!me\.ftk\|\|typeof me\.ftk!=='object'/,'old saves get an empty list');
+});
+
+test('figur 09: talents are few and returned in full, looks have hair, beard and glasses, zombie kinds come one by one', () => {
+ const run=me=>vm.runInNewContext(TPS+';tpFix();({me,tpAll,tpUsed,SK,TREE})',{me,clamp:(n,a,b)=>Math.max(a,Math.min(b,n))});
+ const a=run({lvl:30,sp:3,sk:{str:10,crit:5,hof:2}});assert.deepEqual(JSON.parse(JSON.stringify(a.me)),{lvl:30,sp:15,sk:{},tvN:1,tv:2},'an old save gets every point back');
+ assert.equal(run({lvl:1,sp:0,sk:{}}).me.tvN,undefined,'a new game sees no message');
+ const b=run({lvl:10,sp:9,sk:{str:3,vit:1},tv:2});assert.deepEqual([b.me.sp,b.tpUsed()],[1,4]);assert.deepEqual([1,2,3,4,9,30].map(b.tpAll),[0,1,1,2,4,15]);
+ const ids=b.TREE.flatMap(q=>q[1]);assert.deepEqual([...ids].sort(),Object.keys(b.SK).sort());assert.equal(ids.length,10);assert.ok(Object.values(b.SK).every(s=>s.m<=3));
+ /* gleich stark wie vorher: alter Höchstwert gegen neuen */for(const [k,old,step] of [['str',.8,.25],['vit',120,40],['pz',.32,.11],['reg',6,3],['col',.8,.25],['crit',.2,.08],['ber',.45,.3],['spd',.4,.13]])assert.ok(b.SK[k].m*step>=old*.93,k);
+ const l0=h.indexOf('const LKN='),lo=vm.runInNewContext(h.slice(l0,h.indexOf('const LKG=',l0))+';({lookOk,LKN})',{SKN:Array(6),HRC:Array(7),clamp:(n,a,b)=>Math.max(a,Math.min(b,n))});
+ const plain=v=>JSON.parse(JSON.stringify(v));assert.deepEqual(plain(lo.lookOk([2,3])),[2,3,0,0,0],'old looks stay valid');assert.deepEqual(plain(lo.lookOk([9,-1,99,2,1])),[5,0,6,2,1]);assert.equal(lo.lookOk('x'),null);
+ const z0=h.indexOf('const ZIN='),Z=vm.runInNewContext(h.slice(z0,h.indexOf(',zMay=',z0))+';ZIN',{}),w=Object.values(Z);assert.equal(new Set(w).size,w.length,'one new kind per wave');assert.equal(w.filter(v=>v<=3).length,2,'walker and two more until wave 3');
+ const sp=h.slice(h.indexOf('function spawnWave()'),h.indexOf('function plPos()'));for(const [k,v] of Object.entries(Z)){const m=sp.match(new RegExp("w>="+v+"&&[^;]{0,60}type='"+k+"'"));assert.ok(m,k+' from wave '+v)}
 });
 
 test('Rex 01 / Vereinfachen: Hund einkleiden, kurze frühe Bauzeiten, Spawn außer Sicht, ruhige Minikarte, eine Hunger-/Durst-Meldung, ein Weltereignis',()=>{
@@ -1023,7 +1037,7 @@ test('schwierigkeit 01: per save, host decides, changes zombie strength and aim 
  const q=fs.readFileSync('docs/supabase.sql','utf8');assert.match(q,/p_schwierigkeit text default 'normal'/);assert.match(q,/schwierigkeit = excluded\.schwierigkeit/)});
 
 test('bewegung & kampf 07: sprint with stamina and noise, knife combo, Zähigkeit',()=>{
- assert.match(h,/vit:\{n:'Zähigkeit',d:'\+12 Max-HP'/,'renamed, same values and key');assert.doesNotMatch(h,/n:'Ausdauer',d:'\+12/);
+ assert.match(h,/vit:\{n:'Zähigkeit',d:'\+40 Max-HP',m:3\}/,'same key, three steps with the old maximum');assert.doesNotMatch(h,/n:'Ausdauer',d:'\+12/);
  assert.match(h,/const sp=st\.spd\*\(P\.spr\?1\.45:\.85\)\*/,'walk 15 % slower, sprint faster');assert.match(h,/P\.sta=Math\.max\(0,P\.sta-dt\*18\)/);assert.match(h,/makeNoise\(P\.x,P\.y,240,1\)/,'sprinting is loud');
  assert.match(h,/K\[KB\('sprint'\)\]\|\|COARSE&&\(inp\.spr\|\|\(SPM\(\)===0\?inp\.dspr:SPM\(\)===2&&joy>=\.96\)\)/,'shift on PC; phones: double tap and hold, button, or (only when chosen) the joystick edge');assert.match(h,/sprint:'shift'[,}]/);
  assert.ok(128*.85>102,'walking still outpaces an average runner');assert.ok(128*1.45>122*1.1,'sprint escapes even the fastest biker');
@@ -1033,7 +1047,7 @@ test('bewegung & kampf 07: sprint with stamina and noise, knife combo, Zähigkei
 test('ausrüstung 02: Oberteil und Jacke sind ein Platz, alte Stände behalten Stärke',()=>{
  assert.match(h,/const SLOTS=\[\['w','Waffe'\],\['h','Helm'\],\['b','Oberteil'\],\['v','Weste'\],\['l','Hose'\]\]/);assert.doesNotMatch(h,/sl:'j'/);
  assert.match(h,/jacket:\{n:'Lederjacke',sl:'b',t:1,a:10,h:18,/);assert.match(h,/moto:\{n:'Motorradjacke',sl:'b',t:2,a:14,h:26,/);assert.match(h,/flannel:\{n:'Holzfällerhemd',sl:'b',t:1,a:10,h:18,/);
- const source=h.slice(h.indexOf('function normMe('),h.indexOf('let base=fixBase(defBase())'));
+ const source=TPS+h.slice(h.indexOf('function normMe('),h.indexOf('let base=fixBase(defBase())'));
  const ARM={tshirt:{sl:'b',a:1,h:0},flannel:{sl:'b',a:10,h:18},jacket:{sl:'b',a:10,h:18,jk:1},moto:{sl:'b',a:14,h:26,jk:1}},RAR=[{m:1},{m:1.15},{m:1.3},{m:1.5}];
  const run=(inv,eq)=>{const me={inv,eq};vm.runInNewContext(source+';normMe()',{me,afxFix:AFF,OLDW:{},WPN:{},ARM,RAR:NR,clamp:(n,a,b)=>Math.max(a,Math.min(b,n))});return me};const NR=[{m:.88},...RAR],nmu=it=>NR[it.r].m*(1+.12*(it.u|0));
  const mu=it=>RAR[it.r].m*(1+.12*(it.u|0)),old={tshirt:[1,0],flannel:[4,8],jacket:[6,10],moto:[10,18]};
@@ -1391,7 +1405,7 @@ test('dorf 01: offline yield is capped at eight hours, follows the jobs and surv
 });
 
 test('kreislauf 01: old saves are migrated through the default character, broken finds cannot stop the game',()=>{
- assert.match(h,/cash:60,rv3:0,pg:\[\]/,'the default must not mark old saves as migrated');const source=h.slice(h.indexOf('function normMe('),h.indexOf('let base=fixBase(defBase())'));
+ assert.match(h,/cash:60,rv3:0,pg:\[\]/,'the default must not mark old saves as migrated');const source=TPS+h.slice(h.indexOf('function normMe('),h.indexOf('let base=fixBase(defBase())'));
  const run=me=>{vm.runInNewContext(source+';normMe()',{me,afxFix:AFF,OLDW:{},WPN:{knife:{}},ARM:{},RAR:[{},{},{},{},{}],clamp:(n,a,b)=>Math.max(a,Math.min(b,n))});return me};
  const m=run({rv3:0,sk:{},inv:[{id:'a',k:'w',b:'knife',r:3,u:0},{id:'b',k:'w',b:'knife',r:2,u:0,q:1,x:[['weg',5],['dmg',99]]}],pg:[null,{id:'z',k:'w',b:'gibtsnicht',r:1},{id:'y',k:'w',b:'knife',r:2,q:1}]});
  assert.deepEqual([...m.inv.map(i=>i.r)],[4,2],'old gold stays gold, rolled items keep their grade');assert.equal(JSON.stringify(m.inv[1].x),'[["dmg",9]]');assert.deepEqual([...m.pg.map(i=>i.id)],['y']);assert.equal(m.rv3,2);
@@ -1580,7 +1594,7 @@ test('entscheidungen 01: shared base xp, night and health survive a reload, stor
  assert.match(h,/b\.camp\.bmNo=w;if\(b\.camp\.bm===w\)b\.camp\.bm=0;/);assert.match(h,/,bm:c\.bm\|0,bmNo:c\.bmNo\|0\}\}/);
  /* 11 · Baumeister-Rabatt für Geschütztürme und Fallen */
  {const f=sk=>new Function('wk','skm','turN',line('turCost=(i,l)=>{').replace(/,mktRate=.*$/,'')+';return turCost')(()=>false,()=>sk,()=>1);
-  assert.deepEqual(f(0)(0,0),{wood:50,metal:70});assert.deepEqual(f(5)(0,0),{wood:40,metal:55},'five builder points: 20 % off');assert.ok(f(5)(0,2).metal<f(0)(0,2).metal);
+  assert.deepEqual(f(0)(0,0),{wood:50,metal:70});assert.deepEqual(f(3)(0,0),{wood:40,metal:55},'three builder steps: 24 % off');assert.ok(f(3)(0,2).metal<f(0)(0,2).metal);
   const T=sk=>new Function('TRAP','skm',line('function trapC(k){')+';return trapC')({mine:{c:{metal:35,weed:5},cash:40},wire:{c:{wood:10,metal:25}}},()=>sk);
   assert.deepEqual(T(0)('mine'),{c:{metal:35,weed:5},cash:40});assert.deepEqual(T(5)('mine'),{c:{metal:28,weed:4},cash:32});assert.deepEqual(T(5)('wire'),{c:{wood:8,metal:20},cash:0})}
  assert.match(h,/function trapOk\(k\)\{const T=\{\.\.\.TRAP\[k\],\.\.\.trapC\(k\)\},cheb=/);assert.match(h,/if\(a==='trap'\)\{const k=x,T=\{\.\.\.TRAP\[k\],\.\.\.trapC\(k\)\};/);
