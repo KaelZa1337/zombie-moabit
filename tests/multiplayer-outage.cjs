@@ -29,9 +29,9 @@ async function until(fn,ms,what){const t0=Date.now();let v;while(Date.now()-t0<m
   const loot=p=>p.evaluate(()=>{const d=__zdbg(),c=d.cars.find(c=>!(c.cd>0)&&c.id);d.doAct(c);return[c.id,c.cd>0]}),cd=(p,id)=>p.evaluate(id=>{const c=__zdbg().cars.find(c=>c.id===id);return c.cd>0},id);
   const cost=await A.evaluate(()=>{const d=__zdbg(),b=JSON.parse(JSON.stringify(d.base.res));return b.wood});
   /* Teil 1: Host hört 40 s nichts */
-  await host.evaluate(()=>{const M=__zdbg().MQ;window.__on=M.onMsg;M.onMsg=()=>{}});
+  /* gezählt wird ab dem Verstummen: nach 30 s gibt der Host die Gäste auf, 15 s später übernähme einer – auf langsamen Rechnern dauerten Bauen und Seitenwechsel sonst bis dahin */await host.evaluate(()=>{const M=__zdbg().MQ;window.__on=M.onMsg;M.onMsg=()=>{}});const off=Date.now();
   assert.equal(await trap(A,0),1,'trap placed');assert.equal(await trap(B,1),1);await give(A,7);await give(B,5);const l1=await loot(A);assert.equal(l1[1],true);const w1=await st(A);
-  {const t0=Date.now();while(Date.now()-t0<40000)await front()}
+  {let d=0;while(Date.now()-off+d<40000){const a=Date.now();await front();d=Date.now()-a}await wait(Math.max(0,40000-(Date.now()-off)))}
   assert.equal((await st(host)).t,0,'the host knows nothing yet');assert.equal((await st(A)).t,1,'the guest keeps its own trap in view');
   await host.evaluate(()=>{__zdbg().MQ.onMsg=window.__on});
   await until(async()=>{await front();const s=await Promise.all(all.map(st));return s.every(q=>q.t===2&&JSON.stringify(q)===JSON.stringify(s[0]))&&await cd(host,l1[0])||s},60000,'nach der Störung überall derselbe Stand');

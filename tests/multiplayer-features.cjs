@@ -40,7 +40,7 @@ const poll = (fn,timeout=20000) => expect.poll(fn,{timeout:Math.max(timeout,6000
     setInterval(()=>{const e=document.querySelector('#day5.on');if(e)e.classList.remove('on')},300);
    },url);
    await page.goto(URL0,{waitUntil:'commit',timeout:120000});await page.bringToFront();/* sonst bekommt die Seite hinter den anderen keine Bilder, und Playwright wartet vergeblich darauf, dass der Knopf stillsteht */
-   await page.locator('#goMulti').click({timeout:120000});
+   /* mit zwei laufenden Spielen daneben brauchte ein Seitenstart auf der CI schon in grünen Läufen 93–122 s */await page.locator('#goMulti').click({timeout:process.env.CI?300000:120000});
    await page.locator('#netName').fill(name);
    return page;
   }
