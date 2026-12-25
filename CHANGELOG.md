@@ -1,6 +1,7 @@
 # Entwicklungschronik
 Geprüfte Änderungen gehen seit 07.12.2026 automatisch live (main). Auswahl aus bisherigen Projektarbeiten; Git-Historie ist maßgeblich.
 ## Moabit 3.0
+- **Fehler 04 (25.12.2026):** Mehrspieler: Was ein Gast baut, einzahlt oder plündert, bleibt gepuffert, bis der Host es bestätigt – auch über Aussetzer von einer Minute und einen Host-Wechsel, genau einmal gezählt. Lautlose kritische Treffer von Gästen töten wieder (der Host verwarf sie). Raketen platzen vor dünnen Wänden, herausgelockte Zombies gehen durch die Tür zurück ins Haus, der rote Trefferbogen hält Abstand zur Infektionszeile. Vier wackelige Testschritte mit benannter Ursache behoben.
 - Doku (25.12.2026): Skill moabit-pruefung für die Prüfung vor jedem Merge auf main, doppelte Regeln in AGENTS.md gekürzt; das Spiel ist unverändert.
 - Sprint 02 (25.12.2026): Der Doppeltipp zum Sprinten klappt auch, wenn Rex, eine Person oder ein Gebäude unter dem Daumen liegt; vorher öffnete schon der erste Tipp ein Fenster. Ein einzelner Tipp bedient weiterhin wie gewohnt.
 - CI 03 (25.12.2026): Am Handy geht kein Tipp mehr verloren, wenn kurz vorher ein anderer Finger losgelassen wurde (Waffe wechseln und Nachladen beim zweihändigen Spielen). Zwei Zufallsfehler in den Tests behoben.
