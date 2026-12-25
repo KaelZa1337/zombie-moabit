@@ -1,4 +1,4 @@
-const C='zombie-moabit-30-123',PREFIX='zombie-moabit-';
+const C='zombie-moabit-30-124',PREFIX='zombie-moabit-';
 self.addEventListener('install',e=>e.waitUntil(caches.open(C).then(c=>c.addAll(['./','./index.html','./manifest.webmanifest','./icon-192.png','./icon-512.png','./models/rig.js','./models/mann.bin','./models/mann2.bin','./models/frau.bin','./models/zwalk.bin','./models/zrun.bin','./models/zbrute.bin','./models/rex.bin','./models/weste.bin'].map(path=>new Request(new URL(path,self.registration.scope),{cache:'reload'})))).then(()=>self.skipWaiting())));
 /* Klänge (rund 3 MB) laden nebenher: sie halten weder die Installation noch das Spiel auf und sind danach offline da */
 async function klaenge(){try{const c=await caches.open(C),B=self.registration.scope+'sounds/',l=await fetch(B+'liste.json',{cache:'reload'});if(!l.ok)return;await c.put(B+'liste.json',l.clone());const f=Object.keys((await l.json()).f).map(n=>n+'.mp3');for(const n of['stimmung.js',...f])if(!await c.match(B+n))try{await c.add(new Request(B+n,{cache:'no-cache'}))}catch{}}catch{}}

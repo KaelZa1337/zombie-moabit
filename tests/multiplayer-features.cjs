@@ -579,6 +579,9 @@ const poll = (fn,timeout=20000) => expect.poll(fn,{timeout:Math.max(timeout,6000
    const t0=Date.now();let ok=false;while(Date.now()-t0<60000*ZF){await guest.bringToFront();await guest.waitForTimeout(900);await host.bringToFront();await host.waitForTimeout(500);ok=await host.evaluate(b0=>{const g=[...__zdbg().peers.values()].find(p=>!p.lob);return !!g&&g.bk!=null&&g.bk!==b0},bk0);if(ok)break}
    if(!ok)console.log('DIAG bark',await guest.evaluate(()=>{const d=__zdbg(),D=d.DOG;return JSON.stringify({D:D&&[Math.round(D.x),Math.round(D.y),D.away,D.bkT],bk:d.bkN,zs:d.zs.slice(0,6).map(z=>[Math.round(z.x),Math.round(z.y),!!z.bkd])})}));
    assert.ok(ok,'guest dog bark reaches the host');await host.evaluate(()=>{if(window.__bz)window.__bz.dead=1})}
+  // Mehrspieler 08: Der Gast steigt auf; beim Host leuchtet dessen Figur kurz auf, danach ist alles wieder weg.
+  {await host.evaluate(()=>{window.__lg=0;window.__lgI=setInterval(()=>{const d=__zdbg();for(const k of d.LVG.keys())if(k!=='me'&&d.lvGlowA(k)>.05)window.__lg++},30)});await guest.evaluate(()=>{const d=__zdbg();window.__sv=[d.me.xp,d.me.lvl,d.me.sp];d.addXp(d.need(d.me.lvl)*4)});
+   await poll(async()=>{await guest.bringToFront();await guest.waitForTimeout(500);await host.bringToFront();await host.waitForTimeout(500);return host.evaluate(()=>window.__lg)},30000).toBeGreaterThan(0);await poll(()=>host.evaluate(()=>__zdbg().LVG.size),20000).toBe(0);await host.evaluate(()=>clearInterval(window.__lgI));await guest.evaluate(()=>{const m=__zdbg().me;[m.xp,m.lvl,m.sp]=window.__sv});console.log('Mehrspieler 08: the host sees the guest light up on level-up.')}
   await guest.evaluate(()=>{const d=__zdbg();d.P.sit=null;d.me.eq.v=null});
   console.log('Host sees the guest look, combat vest details and sitting pose; guest dog bark counter '+bk0+'.');
   // 3as. Grafik 05: Rauchquellen, Polizeisperren, Moos/Efeu und kaputte Laternen sind bei Host und Gast gleich; ein Blitz erscheint auch beim Gast.

@@ -35,18 +35,20 @@ else
 fi
 # Nur auf die Testspuren warten – ein vom Skript gestarteter HTTP-Server läuft weiter, bis er unten beendet wird.
 wait $j1 ${j2:-} $j3
+# Acht Spieler in einem Raum: allein, weil acht Spielseiten den ganzen Rechner brauchen
+if (( memgb >= 12 )); then run mp-8 node tests/multiplayer-8.cjs; M8=mp-8; fi
 fail=0
 # Eine leere Hälfte wäre „grün“, ohne etwas geprüft zu haben
 for n in ${B:-browser}; do grep -q ' passed' "$OUT/$n.log" || { echo "WARN $n hat keinen Test ausgeführt"; echo "1 0" > "$OUT/$n.rc"; }; done
 # Parallel laufen die Browser auf kleinen Rechnern (2 Kerne) am Limit. Ein Fehlschlag wird deshalb einmal allein wiederholt;
 # beide Ergebnisse stehen im Bericht, damit echte Fehler sichtbar bleiben.
-for n in ${B:-browser} mp-smoke mp-outage mp-features; do
+for n in ${B:-browser} mp-smoke mp-outage mp-features ${M8:-}; do
   read rc sec < "$OUT/$n.rc"
   if [ "$rc" = 0 ]; then echo "OK   $n (${sec}s)"; continue; fi
   echo "WARN $n parallel fehlgeschlagen (${sec}s) – wiederhole allein. Log: $OUT/$n.log"; tail -8 "$OUT/$n.log"
   mv "$OUT/$n.log" "$OUT/$n.parallel.log"
   # Browser-Suite: nur die fehlgeschlagenen Tests noch einmal (Liste steht am Ende des Protokolls), nicht die ganze Hälfte
-  case $n in browser*) lines=$(sed -n 's/.*tests\/browser\.spec\.cjs:\([0-9]*\):.*›.*/\1/p' <(sed -n '/ [0-9]* failed/,$p' "$OUT/$n.parallel.log") | sort -un | sed 's/^/tests\/browser.spec.cjs:/'); run $n npx playwright test ${lines:-tests/browser.spec.cjs} --workers=1 --timeout=180000 --output="$OUT/pw1";; mp-smoke) run $n node tests/multiplayer-smoke.cjs;; mp-outage) run $n node tests/multiplayer-outage.cjs;; mp-features) run $n node tests/multiplayer-features.cjs;; esac
+  case $n in browser*) lines=$(sed -n 's/.*tests\/browser\.spec\.cjs:\([0-9]*\):.*›.*/\1/p' <(sed -n '/ [0-9]* failed/,$p' "$OUT/$n.parallel.log") | sort -un | sed 's/^/tests\/browser.spec.cjs:/'); run $n npx playwright test ${lines:-tests/browser.spec.cjs} --workers=1 --timeout=180000 --output="$OUT/pw1";; mp-smoke) run $n node tests/multiplayer-smoke.cjs;; mp-outage) run $n node tests/multiplayer-outage.cjs;; mp-8) run $n node tests/multiplayer-8.cjs;; mp-features) run $n node tests/multiplayer-features.cjs;; esac
   read rc sec < "$OUT/$n.rc"
   if [ "$rc" = 0 ]; then echo "OK   $n allein (${sec}s) – parallel war es zu eng"; else echo "FAIL $n auch allein (${sec}s) – Log: $OUT/$n.log"; tail -25 "$OUT/$n.log"; fail=1; fi
 done

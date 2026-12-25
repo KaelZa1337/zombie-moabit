@@ -80,7 +80,7 @@ broker.on('publish',(packet,client)=>{
    // Wird das Overlay laufend neu aufgebaut (Bereit-Zähler), ist der Knopf nie „stabil“: dann denselben Klick direkt im DOM auslösen.
    if(!done)assert.equal(await host.evaluate(()=>{const b=document.querySelector('#brief [data-br="go"]');if(b)b.click();return !!b||getComputedStyle(document.querySelector('#brief')).display==='none'}),true,'briefing can be closed')}
   await expect(guest.locator('#brief')).toBeHidden({timeout:45000*ZF});
-  await expect.poll(()=>publishers.get('pos')?.size||0,{timeout:45000*ZF}).toBe(2);
+  /* Mehrspieler 08: der Gast meldet seine Position einzeln (pos), der Host schickt alle gebündelt (pl) */await expect.poll(()=>['pos','pl'].map(k=>publishers.get(k)?.size||0).join(),{timeout:45000*ZF}).toBe('1,1');
   assert.equal(guestPositions.size,1);
   const oldGuestId=[...guestPositions][0];
   await new Promise(resolve=>broker.clients[oldGuestId].close(resolve));
