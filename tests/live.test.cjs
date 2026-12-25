@@ -1781,7 +1781,7 @@ test('kuehl 01: a guest that was frozen does not take over the group, only real 
 test('sprint 01: double tap, button or joystick edge per device, never by accident at the edge',()=>{
  const a=h.indexOf('const SPM=()=>'),src=h.slice(a,h.indexOf(',SPMN=',a))+';SPM';const m=(o,h2)=>vm.runInNewContext(src,{DEVOPT:o,H2:()=>h2})();
  assert.deepEqual([m({},false),m({},true),m({spm:2},false),m({spm:0},true),m({spm:'x'},false)],[0,1,2,0,0]);
- assert.match(h,/inp\.dspr=!!sprT&&COARSE&&SPM\(\)===0&&e\.timeStamp-sprT\.t<380&&Math\.hypot\(e\.clientX-sprT\.x,e\.clientY-sprT\.y\)<80/);assert.match(h,/inp\.dspr=false;tpUp\(e\);stickId=null;/,'letting go ends the sprint');
+ assert.match(h,/inp\.dspr=!!sprT&&COARSE&&SPM\(\)===0&&e\.timeStamp-sprT\.t<380&&Math\.hypot\(e\.clientX-sprT\.x,e\.clientY-sprT\.y\)<80/);assert.match(h,/inp\.dspr=false;tpUp\(e,!!sprT&&COARSE&&SPM\(\)===0\);stickId=null;/,'letting go ends the sprint; a tap on something waits for a possible second tap');assert.match(h,/if\(inp\.dspr\)\{tpS=null;clearTimeout\(tpL\);/,'the second tap cancels the first one');
 });
 test('hud 06: the free middle is measured again as soon as the hunger/infection line appears or disappears',()=>{
  assert.match(h,/if\(it\.style\.display!==v\)\{it\.style\.display=v;(\/\*[^*]*\*\/)?hudFit\(\)\}/);
