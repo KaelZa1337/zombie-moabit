@@ -1,6 +1,7 @@
 # Entwicklungschronik
 Geprüfte Änderungen gehen seit 07.12.2026 automatisch live (main). Auswahl aus bisherigen Projektarbeiten; Git-Historie ist maßgeblich.
 ## Moabit 3.0
+- Doku (25.12.2026): Skill moabit-pruefung für die Prüfung vor jedem Merge auf main, doppelte Regeln in AGENTS.md gekürzt; das Spiel ist unverändert.
 - Sprint 02 (25.12.2026): Der Doppeltipp zum Sprinten klappt auch, wenn Rex, eine Person oder ein Gebäude unter dem Daumen liegt; vorher öffnete schon der erste Tipp ein Fenster. Ein einzelner Tipp bedient weiterhin wie gewohnt.
 - CI 03 (25.12.2026): Am Handy geht kein Tipp mehr verloren, wenn kurz vorher ein anderer Finger losgelassen wurde (Waffe wechseln und Nachladen beim zweihändigen Spielen). Zwei Zufallsfehler in den Tests behoben.
 - Sound 08 (24.12.2026): Ruhige, düstere Stimmung: Stille gehört dazu, tags ferne Krähe und knarrendes Metall, nachts tiefer Ton, ferner Schrei und Glocke, in der U-Bahn Tropfen mit Hall, in der Base Feuer und abends Gitarre. Musik neu in Moll mit langen Pausen, Herzschlag bei Gefahr, schwerer Boss, höchstens zwei Zombie-Stimmen zugleich. Hörseite docs/hoerprobe.html zum Bewerten.
