@@ -600,6 +600,7 @@ const poll = (fn,timeout=20000) => expect.poll(fn,{timeout:Math.max(timeout,6000
   const b5g=await b5L(guest);await host.bringToFront();await host.waitForTimeout(800);assert.equal(await b5L(host),b5g,'same infirmary, dog yard and razor wire for host and guest');
   assert.ok(JSON.parse(b5g).m&&JSON.parse(b5g).g,'infirmary and dog yard have a place');
   await host.evaluate(()=>{const d=__zdbg();d.dbgSet('toSpawn',40);d.dbgSet('phase','night');d.wallHp=Math.round(d.base.b.wall*20)});
+  /* seit Base lebt 01 rechnet ein Gerät die Bewohner nur in der Nähe der Base: der Gast steht im Hof */await guest.evaluate(()=>{const d=__zdbg();d.P.x=d.BX;d.P.y=d.BY+75});
   /* die Mauer bleibt beschädigt, aber stehen: bricht sie, gehen seit Base lebt 01 alle in Deckung statt zu reparieren */{const t0=Date.now();let ok=false;while(Date.now()-t0<45000*ZF){await host.bringToFront();await host.evaluate(()=>{const d=__zdbg();if(d.phase!=='night')d.dbgSet('phase','night');d.wallHp=Math.round(d.base.b.wall*20);for(const z of d.zs)z.dead=1});await host.waitForTimeout(400);await guest.bringToFront();await guest.waitForTimeout(900);ok=await guest.evaluate(()=>__zdbg().b5N.rep>0);if(ok)break}
    assert.ok(ok,'guest sees a survivor repairing the wall at night')}
   await host.bringToFront();const ce0=await guest.evaluate(()=>__zdbg().b5N.cele);
