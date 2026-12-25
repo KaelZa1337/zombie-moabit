@@ -361,6 +361,7 @@ const poll = (fn,timeout=20000) => expect.poll(fn,{timeout:Math.max(timeout,6000
   await host.evaluate(()=>{const d=__zdbg(),i=d.zs.indexOf(window.__bz);if(i>=0)d.zs.splice(i,1)});
   console.log('Guest saw step dust from the host brute.');
   // 3r. Schnellzugriffe 01: Gast wechselt die Waffe und heilt sich; der Host sieht die neue Waffe und das höhere Leben.
+  /* Streuner räumt der Host in diesem Schritt weg: ein Treffer zwischen den beiden Messungen verfälschte sonst das Leben */await host.evaluate(()=>{window.__stz=setInterval(()=>{for(const z of __zdbg().zs)z.dead=1},40)});await host.waitForTimeout(600);
   const gw=await guest.evaluate(()=>{const d=__zdbg(),cur=d.item(d.me.eq.w),isR=cur&&d.idef(cur).ty==='r',b=isR?'crowbar':'pistol';d.me.inv.push({id:'qtest',k:'w',b,r:1,u:0});d.me.med=1;d.P.hp=d.S().maxHp*.3;return b});
   await poll(()=>guest.evaluate(()=>!!__zdbg().swapCand()),5000).toBe(true);
   const gw0=await guest.evaluate(()=>{const d=__zdbg(),c=d.item(d.me.eq.w);return c?d.idef(c).ty==='r':false});
@@ -374,7 +375,7 @@ const poll = (fn,timeout=20000) => expect.poll(fn,{timeout:Math.max(timeout,6000
   await guest.locator('#bBag').click();await guest.locator('#body [data-a="med"]').click();await guest.keyboard.press('Escape');
   assert.equal(await guest.evaluate(()=>__zdbg().me.med),0);
   await poll(()=>host.evaluate(()=>[...__zdbg().peers.values()].find(p=>!p.lob).hp),20000).toBeGreaterThan(hp0);
-  console.log('Guest used the quick bar (weapon swap, heal) and the host saw both.');
+  await host.evaluate(()=>clearInterval(window.__stz));console.log('Guest used the quick bar (weapon swap, heal) and the host saw both.');
   // 3s. Zielvorschau 01: Ein Zombie des Hosts direkt vor dem Gast wird beim Gast als Ziel der Zielhilfe markiert.
   await guest.evaluate(()=>setOptDev('aim',1));
   await host.evaluate(()=>{const d=__zdbg(),g=[...d.peers.values()].find(p=>!p.lob),z=d.mkZ('walker',g.x+Math.cos(g.d||0)*40,g.y+Math.sin(g.d||0)*40,1,true);z.rise=1;z.hp=z.max=1e7;z.sp=0;d.zs.push(z);window.__az=z});
