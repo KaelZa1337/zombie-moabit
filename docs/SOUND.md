@@ -1,6 +1,6 @@
 # Sound – Stand Sound 08 (24.12.2026)
 
-Alle Klänge sind echte Aufnahmen (Sound 07), künstlich erzeugte Klänge gibt es nicht mehr. Zusammen 2.9 MB in `sounds/` (Grenze 3 MB), mono, mp3.
+Alle Klänge sind echte Aufnahmen (Sound 07), künstlich erzeugte Klänge gibt es nicht mehr. Zusammen 2,89 MB in `sounds/` (Grenze 3 MB), mono, mp3.
 
 ## Lizenz
 Nur CC0/gemeinfrei, an der Quelle geprüft. Eine Nennung ist nicht nötig, hier trotzdem vollständig:
@@ -18,14 +18,19 @@ Nur CC0/gemeinfrei, an der Quelle geprüft. Eine Nennung ist nicht nötig, hier 
 | [Car Sound Effects Pack (Low Quality)](https://opengameart.org/content/car-sound-effects-pack-low-quality) | GGBotNet | CC0 1.0 |
 | [Catching fire](https://opengameart.org/content/catching-fire) | themightyglider | CC0 1.0 |
 | [Chunky Explosion](https://opengameart.org/content/chunky-explosion) | Joth | CC0 1.0 |
+| [Compressed Gas Leak SFX](https://opengameart.org/content/compressed-gas-leak-sfx) | 0new4y | CC0 1.0 |
 | [Crow caw](https://opengameart.org/content/crow-caw) | zeroisnotnull | CC0 1.0 |
 | [Crows singing](https://opengameart.org/content/crows-singing) | IgnasD | CC0 1.0 |
+| [Deep Bone Crack/Break SFX](https://opengameart.org/content/deep-bone-crackbreak-sfx) | Zane Little Music | CC0 1.0 |
 | [Dog Snarl Grunt Grumble](https://opengameart.org/content/dog-snarl-grunt-grumble) | qubodup | CC0 1.0 |
 | [Dog barking mono](https://opengameart.org/content/dog-barking-mono) | HaelDB | CC0 1.0 |
 | [Dripping water loop](https://opengameart.org/content/dripping-water-loop) | Independent.nu | CC0 1.0 |
 | [Electric Buzz](https://opengameart.org/content/electric-buzz) | themightyglider | CC0 1.0 |
 | [Electricity Sound Effects](https://opengameart.org/content/electricity-sound-effects-0) | BMacZero | CC0 1.0 |
 | [Equipment Clicks II](https://opengameart.org/content/equipment-clicks-ii) | LFA | CC0 1.0 |
+| [Fleshy Bone Break/Snap SFX](https://opengameart.org/content/fleshy-bone-breaksnap-sfx) | Zane Little Music | CC0 1.0 |
+| [Hollywood-style pistol silencer sound effect](https://opengameart.org/content/hollywood-style-pistol-silencer-sound-effect) | bart | CC0 1.0 |
+| [Silencers - By EmoPreben](https://opengameart.org/content/silencers-by-emopreben) | EmoPreben | CC0 1.0 |
 | [Exploration](https://opengameart.org/content/exploration-0) | johnclark | CC0 1.0 |
 | [Explosion](https://opengameart.org/content/explosion-0) | TinyWorlds | CC0 1.0 |
 | [Explosions](https://opengameart.org/content/explosions-4) | EZduzziteh | CC0 1.0 |
@@ -136,6 +141,9 @@ Klangname wie im Code (`smp('…')`) und in `sounds/liste.json`.
 | `s_stein` | Stein | footstep_concrete_000.mp3, footstep_concrete_001.mp3, footstep_concrete_002.mp3, footstep_concrete_003.mp3, footstep_concrete_004.mp3 | [Kenney Impact Sounds](https://kenney.nl/assets/impact-sounds) |
 | `s_wasser` | Wasser | sfx100v2_footstep_wet_01.ogg, sfx100v2_footstep_wet_02.ogg, sfx100v2_footstep_wet_03.ogg | [100 CC0 SFX #2](https://opengameart.org/content/100-cc0-sfx-2) |
 | `s_wasser` | Wasser | splash_09.ogg, splash_10.ogg | [40 CC0 water / splash / slime SFX](https://opengameart.org/content/40-cc0-water-splash-slime-sfx) |
+| `t_kopf` | Kopfschuss | Wet Break 9.wav, Wet Break 5.wav | [Fleshy Bone Break/Snap SFX](https://opengameart.org/content/fleshy-bone-breaksnap-sfx) |
+| `t_kopf` | Kopfschuss | Deep Break 9.wav | [Deep Bone Crack/Break SFX](https://opengameart.org/content/deep-bone-crackbreak-sfx) |
+| `zischen` | Platzer zischt | Compressed Gas Leak.ogg | [Compressed Gas Leak SFX](https://opengameart.org/content/compressed-gas-leak-sfx) |
 | `saeure` | Säure | slime_15.ogg, slime_09.ogg, slime_16.ogg, slime_04.ogg | [40 CC0 water / splash / slime SFX](https://opengameart.org/content/40-cc0-water-splash-slime-sfx) |
 | `schrei` | Ferner Schrei | scream_01.ogg, scream_02.ogg | [80 CC0 creature SFX](https://opengameart.org/content/80-cc0-creature-sfx) |
 | `schrei` | Ferner Schrei | scream_horror1_0.mp3 | [Horror scream1](https://opengameart.org/content/horror-scream1) |
@@ -156,6 +164,8 @@ Klangname wie im Code (`smp('…')`) und in `sounds/liste.json`.
 | `w_ak` | AK | C_34P.wav | [The Free Firearm Sound Library](https://opengameart.org/content/the-free-firearm-sound-library) |
 | `w_mp5` | MP5 | G_33P.wav, G_31P.wav | [The Free Firearm Sound Library](https://opengameart.org/content/the-free-firearm-sound-library) |
 | `w_pistol` | Pistole | X_31P.wav, A_34P.wav | [The Free Firearm Sound Library](https://opengameart.org/content/the-free-firearm-sound-library) |
+| `w_leise` | Pistole mit Schalldämpfer | silencer.wav | [Hollywood-style pistol silencer sound effect](https://opengameart.org/content/hollywood-style-pistol-silencer-sound-effect) |
+| `w_leise` | Pistole mit Schalldämpfer | Silencers - 4.wav, Silencers - 7.wav | [Silencers - By EmoPreben](https://opengameart.org/content/silencers-by-emopreben) |
 | `w_rpg` | RPG | launch.wav | [Rocket launch](https://opengameart.org/content/rocket-launch) |
 | `w_shotgun` | Schrotflinte | O_17P.wav, N_26P.wav | [The Free Firearm Sound Library](https://opengameart.org/content/the-free-firearm-sound-library) |
 | `wind` | Wind | wind1.wav, wind3.wav | [wind1](https://opengameart.org/content/wind1) |

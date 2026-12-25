@@ -1,6 +1,7 @@
 # Entwicklungschronik
 Geprüfte Änderungen gehen seit 07.12.2026 automatisch live (main). Auswahl aus bisherigen Projektarbeiten; Git-Historie ist maßgeblich.
 ## Moabit 3.0
+- Kampf 08: Kopfschüsse (doppelter Schaden, Boss und Brocken ×1,5, eigener Ton und Farbe; Chance steigt mit Nähe und ruhigem Stand), Schalldämpfer für Pistolen aus der Werkstatt ab Stufe 2 (sichtbar, leise, Zombies hören ihn 130 statt 420 weit, 15 % weniger Schaden, wieder abnehmbar), neuer Zombie „Platzer“ ab Welle 6 und in Vierteln ab Stufe 3 (zischt, leuchtet, sprengt Spieler, Zombies und Mauer), Hinweis „Munition knapp“ im letzten Magazin; Host rechnet, alle sehen alles. Netzstand 82.
 - **Fehler 04 (25.12.2026):** Mehrspieler: Was ein Gast baut, einzahlt oder plündert, bleibt gepuffert, bis der Host es bestätigt – auch über Aussetzer von einer Minute und einen Host-Wechsel, genau einmal gezählt. Lautlose kritische Treffer von Gästen töten wieder (der Host verwarf sie). Raketen platzen vor dünnen Wänden, herausgelockte Zombies gehen durch die Tür zurück ins Haus, der rote Trefferbogen hält Abstand zur Infektionszeile. Vier wackelige Testschritte mit benannter Ursache behoben.
 - Doku (25.12.2026): Skill moabit-pruefung für die Prüfung vor jedem Merge auf main, doppelte Regeln in AGENTS.md gekürzt; das Spiel ist unverändert.
 - Sprint 02 (25.12.2026): Der Doppeltipp zum Sprinten klappt auch, wenn Rex, eine Person oder ein Gebäude unter dem Daumen liegt; vorher öffnete schon der erste Tipp ein Fenster. Ein einzelner Tipp bedient weiterhin wie gewohnt.
