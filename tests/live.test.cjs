@@ -194,7 +194,7 @@ test('multiplayer zombie flags carry hit, notice and noise cues to guests once p
  g.hit=.05;c.gt=20.15;f.zNetIn(g,4|32,157);assert.equal(g.hit,.05,'a held flag does not retrigger');{const s={};f.zNetIn(s,4,157);s.hit=.02;c.gt=20.5;f.zNetIn(s,4,157);assert.equal(s.hit,.02);f.zNetIn(s,4,314);assert.equal(s.hit,.14,'under permanent fire a new direction is a new hit');assert.ok(s.hkx<-.99);c.gt=20.15}assert.equal(g.alT,20);
  f.zNetIn(g,0,0);c.gt=20.3;f.zNetIn(g,64,0);assert.equal(g.qT,20.3);
  const own={hkT:30};c.gt=30.1;f.zNetIn(own,4,0);assert.equal(own.hit,undefined,'own local hit is not shown twice');
- const pkt=h.slice(h.indexOf('function netSendZs('),h.indexOf('function netSendZs(')+900);assert.match(pkt,/zNetFx\(q\)/);
+ const pkt=h.slice(h.indexOf('function netSendZs('),h.indexOf('function netApplyZs('));assert.match(pkt,/zNetFx\(q\)/);
  assert.match(h,/rl:P\.rl>0&&P\.rlMax>0/);assert.equal((h.match(/rl:clamp\(\+s\.rl\|\|0,0,1\)/g)||[]).length,2);
 });
 
@@ -563,7 +563,7 @@ test('animations 04: injured players limp, on every client',()=>{
 test('weather 02: fog shortens view and zombie sight, the host decides it for every client',()=>{
  assert.match(h,/function wxFogT\(\)\{if\(WX\.fgD!=null\)return WX\.fgD;if\(wxTarget\(\)>0\)return 0;/,'no fog while raining');
  assert.match(h,/WX\.fg=NET\.on&&!NET\.host&&typeof NET\.wf==='number'\?NET\.wf:wxFogT\(\)/,'guests follow the host');
- assert.match(h,/wx:WX\.tg,wf:WX\.fg\}\)/);assert.match(h,/c\.send\(\{\.\.\.s,id:'host',wx:WX\.tg,wf:WX\.fg\}\)/);
+ assert.match(h,/wx:WX\.tg,wf:WX\.fg\}\)/);assert.match(h,/posAll\(\{\.\.\.s,id:'host',wx:WX\.tg,wf:WX\.fg\}\)/);
  assert.match(h,/scn\.fog\.near\*=1-\.75\*fk;scn\.fog\.far\*=1-\.58\*fk/,'fog comes closer');
  assert.match(h,/\*\(1-\.35\*WX\.fog\)\*\(z\.eat>0\|\|z\.dz>0\?\.45:1\)\*\(T\.hpF<\.35\?1\.5:1\)\*\(z\.sr>0\?1\.3:1\);[^\n]{0,60}const see=dp<seeR/,'zombies see less in fog');
  assert.match(h,/toast\('Nebel zieht auf: Zombies sehen dich später – du sie aber auch\.'\)/);
@@ -1025,7 +1025,7 @@ test('sound 03 and HUD 02: notice growl per type with shared voice cap, slim bar
 test('balance 01: normal is easier on wall and patient, first boss scales with players, brutes come in slowly',()=>{
  const D=vm.runInNewContext(h.slice(h.indexOf('const DIFF={'),h.indexOf('\n',h.indexOf('const DIFF={')))+';DIFF',{base:{}});
  assert.ok(D.leicht.hp<D.normal.hp&&D.normal.hp<D.schwer.hp);assert.ok(D.leicht.cnt<D.normal.cnt&&D.normal.cnt<D.schwer.cnt);assert.ok(D.leicht.dmg*D.leicht.bau<D.normal.dmg*D.normal.bau&&D.normal.dmg*D.normal.bau<D.schwer.dmg*D.schwer.bau,'damage to wall and patient rises with the level');
- const k=n=>vm.runInNewContext(h.match(/const bossK=[^\n]*/)[0]+';bossK()',{Math,plPos:()=>Array(n).fill(0)});assert.deepEqual([1,2,3,4].map(k),[.5,.75,1,1]);assert.match(h,/giant=1;[^\n]*else\{[^\n]*z\.hp\*=bossK\(\);z\.max=z\.hp\}/,'the final giant keeps full strength');
+ const k=n=>vm.runInNewContext(h.match(/const bossK=[^\n]*/)[0]+';bossK()',{Math,plPos:()=>Array(n).fill(0)});assert.deepEqual([1,2,3,4,8].map(k),[.5,.75,1,1,1.8]);assert.match(h,/giant=1;[^\n]*else\{[^\n]*z\.hp\*=bossK\(\);z\.max=z\.hp\}/,'the final giant keeps full strength');
  assert.match(h,/localWave\*localWave\*\.25\)\*difOf\(\)\.cnt\*\(1\+/);assert.equal((h.match(/difOf\(\)\.bau/g)||[]).length,6,'wall and patient: bites, acid and the burst of a Platzer');
  const b=w=>Math.min(.1+w*.012,.06+(w-4)*.035);assert.match(h,/r<Math\.min\(\.1\+w\*\.012,\.06\+\(w-4\)\*\.035\)/);assert.ok(b(4)<.07&&b(8)>=.19);
 });
@@ -1104,7 +1104,7 @@ test('zombies 06: startle, view cone, search, delayed herd with limited chain, h
  assert.match(h,/if\(z\.sn<=0\)\{z\.rsT=1\.4;z\.alT=gt;zGrowl\(/,'hiss then rush');
  assert.match(h,/z\.sr=rr\(5,10\);z\.nx=z\.lkx;z\.ny=z\.lky/,'search 5-10 s at the last known spot');
  assert.match(h,/q\.hfD=rr\(\.35,1\.1\);q\.hfG=\(src\.hfG\|0\)\+1/,'herd follows with a delay');assert.match(h,/if\(\(z\.hfG\|0\)<3\)zAlarm\(z,150/,'chain limited');
- assert.match(h,/zPs\(q\)\]\);/,'pose code sent to guests');assert.match(h,/z\.psV=ps[;}]/,'guests apply the pose code');
+ assert.match(h,/zPs\(q\)\]\)\}/,'pose code sent to guests');assert.match(h,/z\.psV=ps[;}]/,'guests apply the pose code');
  assert.match(h,/lo:LAMPOFF\?1:0/,'lamp state sent');assert.match(h,/if\(p\.lob\|\|p\.lo\|\|/,'peers without lamp draw no beam');
 });
 test('zombies 07: idle poses, dozing, door banging until it breaks for the day, limping, grabbing corpses away from entrances',()=>{
@@ -1375,12 +1375,29 @@ test('handel 01: double confirmation, nothing lost or doubled even when messages
  /* unehrliche Daten */const z=H.api.trOf({c:-5,r:{wood:1e9,gold:4},i:[{id:'x',k:'w',b:'toString'},{id:'y',k:'w',b:'ak',r:99,u:99}]});assert.equal(JSON.stringify(z),JSON.stringify({c:0,r:{wood:9999},i:[{id:'y',k:'w',b:'ak',r:2,u:10}]}));assert.equal(H.api.trdOk('x').length,0);
 });
 test('raumcode 01: host approves late guests, known players come back in, unsent actions are repeated once',()=>{
- const src=h.slice(h.indexOf('const JQ=new Map(),joinK'),h.indexOf('function joinHi()')).replace(/crypto\.getRandomValues\(new Uint8Array\(9\)\)/,'new Uint8Array(9)')+h.slice(h.indexOf('function joinGate('),h.indexOf('setInterval(()=>{for(const [f,j] of JQ)'));
- const st={},out=[],chips={},NET={code:'ABCDE'},x={NET,PV:80,toast:m=>out.push('toast'),GID:'g',TOP:'t/',started:true,ask:1,LS:{get:k=>st[k],set:(k,v)=>{st[k]=v}},OPT:()=>x.ask,mqPub:(t,m)=>out.push(m.t),hostConn:f=>'c'+f,sfx(){},esc:s=>s,askChip:(id,t,a,b,cb)=>{chips[id]=cb},askDrop:id=>{delete chips[id]},Date,Uint8Array};const o=vm.runInNewContext(src+';({joinGate,joinKeep,devKey,JQ})',x);
+ const src='const MAXPL=8;'+h.slice(h.indexOf('const roomFull='),h.indexOf('function joinGate('))+h.slice(h.indexOf('const JQ=new Map(),joinK'),h.indexOf('function joinHi()')).replace(/crypto\.getRandomValues\(new Uint8Array\(9\)\)/,'new Uint8Array(9)')+h.slice(h.indexOf('function joinGate('),h.indexOf('setInterval(()=>{for(const [f,j] of JQ)'));
+ const st={},out=[],chips={},NET={code:'ABCDE',conns:[]},x={NET,PV:80,toast:m=>out.push('toast'),GID:'g',TOP:'t/',started:true,ask:1,LS:{get:k=>st[k],set:(k,v)=>{st[k]=v}},OPT:()=>x.ask,mqPub:(t,m)=>out.push(m.t),hostConn:f=>'c'+f,sfx(){},esc:s=>s,askChip:(id,t,a,b,cb)=>{chips[id]=cb},askDrop:id=>{delete chips[id]},Date,Uint8Array};const o=vm.runInNewContext(src+';({joinGate,joinKeep,devKey,JQ})',x);
  assert.equal(o.joinGate('a',{t:'hi',pv:80,u:'X',k:'12345678'}),null);assert.deepEqual(out,['wait']);chips.ja(1);assert.equal(o.joinGate('a',{t:'pos'}),'ca');assert.equal(o.joinGate('b',{t:'pos'}),null);assert.equal(out.at(-1),'who');
  o.joinGate('b',{t:'hi',pv:80,u:'Y',k:'abcdefgh'});chips.jb(0);assert.equal(out.at(-1),'deny');o.joinKeep('knownkey1');assert.equal(o.joinGate('c',{t:'hi',pv:80,k:'knownkey1'}),'cc','has played here before');x.ask=0;assert.equal(o.joinGate('d',{t:'hi',pv:80}),'cd','open room');
  /* alte Spielversion: kein Beitritt, Hinweis an beide, der Host-Hinweis nur einmal */out.length=0;assert.equal(o.joinGate('e',{t:'hi',pv:70,u:'Alt'}),null);assert.equal(o.joinGate('e',{t:'hi',pv:70,u:'Alt'}),null);assert.deepEqual(out,['tst','toast','tst']);assert.match(h,/Andere Spielversion beim Host – Bitte neu laden\./);
+ /* Mehrspieler 08: der neunte Spieler wird mit einer Meldung abgewiesen */NET.conns=Array.from({length:7},()=>({open:true}));assert.equal(o.joinGate('n',{t:'hi',pv:80}),null);assert.equal(out.at(-1),'voll');NET.conns.pop();assert.equal(o.joinGate('n',{t:'hi',pv:80}),'cn');
  assert.match(h,/mqOk\)\{const cand/,'an offline guest never takes over the room');
+});
+
+test('mehrspieler 08: waves, loot and shared experience grow fairly up to eight players, nothing changes up to four',()=>{
+ const o=vm.runInNewContext(h.match(/const plMore=[^\n]*/)[0]+';({plMore,plShare,lootK})',{Math}),r=v=>Math.round(v*100)/100;
+ for(const n of [1,2,3,4]){assert.equal(r(o.plMore(n,.45,.22)),r(.45*(n-1)));assert.equal(r(o.plMore(n,.6,.3)),r(.6*(n-1)));assert.equal(o.plShare(n),n);assert.equal(o.lootK(n),1)}
+ for(const n of [5,6,7,8]){const w=1+o.plMore(n,.45,.22);assert.ok(w>1+o.plMore(n-1,.45,.22),'more zombies with every player');assert.ok(w/n<(1+o.plMore(n-1,.45,.22))/(n-1),'but fewer per head');assert.ok(o.lootK(n)<o.lootK(n-1)&&o.lootK(n)>=.5);assert.ok(o.plShare(n)<n)}
+ assert.equal(r(1+o.plMore(8,.45,.22)),3.23);
+});
+test('mehrspieler 08: positions leave the host in one message, distant or resting players less often',()=>{
+ const src=h.slice(h.indexOf('const MAXPL=8;'),h.indexOf('function netSendPos(st)')),out=[],NET={conns:[],code:'X'},o=vm.runInNewContext(src+';({MAXPL,posAll,posPick})',{NET,TOP:'t/',Date,Math,JSON,mqPub:(t,m)=>out.push([t,m])});
+ assert.equal(o.MAXPL,8);NET.conns=Array.from({length:7},(_,i)=>({open:true,send:()=>out.push('einzeln'),px:{id:'g'+i,x:i*10,y:0}}));o.posAll({id:'host',x:0,y:0});
+ assert.equal(out.length,1,'one message for the whole room');assert.equal(out[0][0],'t/X/a');assert.equal(out[0][1].t,'pl');assert.equal(out[0][1].l.length,8);
+ /* nichts bewegt sich: keine neue Nachricht, bis eine knappe Sekunde vorbei ist */o.posAll({id:'host',x:0,y:0});assert.equal(out.length,1);
+ /* ein ferner Spieler, der läuft, kommt nur jedes vierte Mal mit; ein naher immer */NET.plO={};NET.conns=NET.conns.slice(0,2);let far=0,near=0;for(let k=0;k<40;k++){NET.conns[0].px={id:'g0',x:k,y:0};NET.conns[1].px={id:'g1',x:9000+k,y:0};out.length=0;o.posAll({id:'host',x:0,y:0});for(const q of (out[0]||[0,{l:[]}])[1].l){if(q.id==='g0')near++;if(q.id==='g1')far++}}
+ assert.equal(near,40);assert.ok(far>=9&&far<=11,'far '+far);
+ /* ein einzelner Gast bekommt sie direkt */NET.conns=[{open:true,send:m=>out.push(m.t),px:{id:'g0',x:5,y:0}}];out.length=0;NET.plO={};o.posAll({id:'host',x:1,y:0});assert.deepEqual(out,['pl']);
 });
 
 /* ================= Moabit 3.0 ================= */
@@ -1551,7 +1568,7 @@ test('pruefung 01 block 2: sight line through thin walls, bites need a free line
 test('entscheidungen 01: shared base xp, night and health survive a reload, storage limit with warning, magazine back, builder discount, buildings block zombies, old host takes the group state',()=>{
  const line=n=>{const a=h.indexOf(n);assert.ok(a>=0,n);return h.slice(a,h.indexOf('\n',a))};
  /* 1 · Base-Kills: Erfahrung gleich auf alle, Gäste bekommen ihren Anteil mit der Kill-Meldung */
- assert.match(h,/const bk=hitBy\?!!hitDg:!\(fromP===true\|\|fromP===1\),xs=bk\?Math\.max\(1,Math\.round\(xp\/Math\.max\(1,plPos\(\)\.length\)\)\):xp;/);
+ assert.match(h,/const bk=hitBy\?!!hitDg:!\(fromP===true\|\|fromP===1\),xs=bk\?Math\.max\(1,Math\.round\(xp\/plShare\(plPos\(\)\.length\)\)\):xp;/);
  assert.match(h,/if\(bk\)\{if\(hitBy\)addXp\(xs\*\(bmNight\(\)\?2:1\)\);else rewardKill\(z\.type,z\.x,z\.y,xs,z\.cash,true\);return\}\}/);
  assert.match(h,/if\(m\.bx>0&&!m\.ty&&started\)addXp\(clamp\(m\.bx\|0,0,5000\)\*\(bmNight\(\)\?2:1\)\);/);
  /* 4 · Nacht und Leben überstehen das Neuladen */
