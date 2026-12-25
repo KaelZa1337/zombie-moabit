@@ -1298,6 +1298,25 @@ for(const pc of [false,true])test('kampf 08 '+(pc?'PC':'phone')+': headshots dou
  expect(g.errors).toEqual([]);await g.context.close();
 });
 /* Base lebt 01: Tagesablauf auf dem Wegenetz, Deckung bei Angriff, besetzte Wachtürme, Gewächshaus mit Garten */
+for(const pc of [false,true])test('karte 04 '+(pc?'PC':'phone')+': fast travel points are free and reachable, signs and map show locked ones with a reason, map zooms',async({browser})=>{
+ test.setTimeout(300000*ZF);const g=await phoneGame(browser,pc?{width:1366,height:768}:{width:390,height:844},pc),{page}=g,ev=(f,a)=>page.evaluate(f,a);
+ await ev(()=>{const d=__zdbg();d.dbgSet('hrdT',1e9);d.dbgSet('phase','day');d.me.tut=99;d.op(B=>{B.nightAt=Date.now()+3e6});window.__kz=setInterval(()=>{const q=__zdbg();for(const z of q.zs)if(!z.keep)z.dead=1;q.P.hp=1e6},40);d.closeAll()});
+ const L=await ev(()=>{const d=__zdbg();return d.ftAll().map(f=>({id:f.id,k:f.k,n:f.n,w:d.ftLock(f),x:f.x,y:f.y,solid:d.solidAt(f.x,f.y)}))});
+ expect(L.filter(f=>f.k==='b').length).toBe(1);expect(L.filter(f=>f.k==='u').length).toBe(2);expect(L.filter(f=>f.k==='v').length).toBe(8);expect(L.filter(f=>f.solid)).toEqual([]);
+ for(let i=0;i<L.length;i++)for(let j=0;j<i;j++)expect(Math.hypot(L[i].x-L[j].x,L[i].y-L[j].y),L[i].id+' '+L[j].id).toBeGreaterThan(110);
+ expect(L.find(f=>f.k==='u').w).toBe('erst hinlaufen');expect(L.find(f=>f.id==='v8').w).toBe('Viertel erst befreien');
+ /* Karte: Zeichen, Zoom mit Mausrad bzw. zwei Fingern, Schieben, Sperrgrund beim Antippen */
+ await ev(()=>{const d=__zdbg();d.bigMapOpen()});const box=await page.locator('#bmc').boundingBox();expect(await ev(()=>__zdbg().BM.z)).toBe(1);await page.screenshot({path:test.info().outputPath('karte.png')});
+ if(pc){await page.mouse.move(box.x+box.width*.3,box.y+box.height*.3);for(let i=0;i<5;i++){await page.mouse.wheel(0,-120);await page.waitForTimeout(80)}const x0=await ev(()=>__zdbg().BM.x);await page.mouse.down();await page.mouse.move(box.x+box.width*.15,box.y+box.height*.3,{steps:5});await page.mouse.up();expect(await ev(()=>__zdbg().BM.x),'dragging moves the map').toBeGreaterThan(x0)}
+ else{const cd=await page.context().newCDPSession(page),t=(ty,p)=>cd.send('Input.dispatchTouchEvent',{type:ty,touchPoints:p}),cx=box.x+box.width/2,cy=box.y+box.height/2;await t('touchStart',[{x:cx-20,y:cy,id:1},{x:cx+20,y:cy,id:2}]);for(let i=1;i<=8;i++){await t('touchMove',[{x:cx-20-i*6,y:cy,id:1},{x:cx+20+i*6,y:cy,id:2}]);await page.waitForTimeout(40)}await t('touchEnd',[])}
+ expect(await ev(()=>__zdbg().BM.z)).toBeGreaterThan(1.8);await page.waitForTimeout(400);await page.screenshot({path:test.info().outputPath('karte-zoom.png')});
+ const hit=await ev(()=>{const d=__zdbg();d.BM.z=1;d.BM.x=d.BM.y=0;d.bigMapDraw();const c=document.querySelector('#bmc'),r=c.getBoundingClientRect(),f=d.ftMap(c.width/d.WW,c.height/d.WH).find(q=>q.f.id==='v8');return[r.left+f.X/c.width*r.width,r.top+f.Y/c.height*r.height]});await page.waitForTimeout(300);await page.mouse.click(hit[0],hit[1]);
+ await expect.poll(()=>ev(()=>document.body.innerText.includes('Viertel erst befreien'))).toBe(true);await page.locator('#bmx').click();
+ /* U-Bahn freischalten, dann reisen: nicht mit Zombies in der Nähe, nicht in der Nacht */
+ const u=L.find(f=>f.k==='u');await ev(u=>{const d=__zdbg();d.P.x=u.x+40;d.P.y=u.y+20},u);await expect.poll(()=>ev(id=>__zdbg().me.ftk[id]|0,u.id),{timeout:20000*ZF}).toBe(1);await page.waitForTimeout(1500);await page.screenshot({path:test.info().outputPath('schild.png')});
+ expect(await ev(()=>{const d=__zdbg(),z=d.mkZ('walker',d.P.x+100,d.P.y,1,false);z.rise=1;z.keep=1;z.sp=0;d.zs.push(z);const a=d.ftBad();z.keep=0;z.dead=1;d.dbgSet('phase','night');const b=d.ftBad();d.dbgSet('phase','day');return[a.slice(0,18),b]})).toEqual(['Zombies in der Nähe','Schnellreise nicht während der Welle.']);
+ await ev(()=>{const d=__zdbg();for(const z of d.zs)z.dead=1;d.ftGo('base')});await expect.poll(()=>ev(()=>{const d=__zdbg(),b=d.ftAll()[0];return Math.hypot(d.P.x-b.x,d.P.y-b.y)<60}),{timeout:20000*ZF}).toBe(true);
+ await page.waitForTimeout(800);await page.screenshot({path:test.info().outputPath('base-tor.png')});expect(g.errors).toEqual([]);await g.context.close()});
 for(const pc of [false,true])test('base lebt 01 '+(pc?'PC':'phone')+': residents work, eat, meet and go home without crossing buildings, hide from an attack, guards and a resident man the towers',async({browser})=>{
  test.setTimeout(420000*ZF);const g=await phoneGame(browser,pc?{width:1366,height:768}:{width:390,height:844},pc),{page}=g;
  await page.evaluate(()=>{const d=__zdbg();d.dbgSet('hrdT',1e9);d.me.tut=99;d.op(B=>{Object.assign(B.b,{hq:4,kitchen:1,green:2,workshop:2,market:2,armory:2,housing:2,barracks:2,store:3,tower1:1,tower2:2,tower3:1});B.wl=4;B.moral=80;B.guards=[{n:'Kalle',lv:2}];B.surv=['store','green','workshop','market','hq','free','free','free','store','free'].map((j,i)=>({n:'B'+i,j}));B.nightAt=Date.now()+200000});d.P.x=d.BX+40;d.P.y=d.BY+8+100;
