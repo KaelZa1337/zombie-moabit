@@ -185,12 +185,12 @@ test('hit markers replace the same-frame hit with a kill marker and stay bounded
 
 test('multiplayer zombie flags carry hit, notice and noise cues to guests once per event',()=>{
  const start=h.indexOf('function zNetFx(');const src=h.slice(start,h.indexOf('function zMark('));
- const c={gt:10};const f=vm.runInNewContext(src+';({zNetFx,zNetIn})',c);
+ const c={gt:10,performance:{now:()=>c.gt*1000}};const f=vm.runInNewContext(src+';({zNetFx,zNetIn})',c);
  const host={hkT:9.9,alT:9.7,qT:-9};assert.equal(f.zNetFx(host),4|32);
  host.qT=9.8;assert.equal(f.zNetFx(host)&64,64);c.gt=11;assert.equal(f.zNetFx(host),0);
  const g={};c.gt=20;f.zNetIn(g,4|32,Math.round(Math.PI/2*100));
  assert.equal(g.hit,.14);assert.ok(Math.abs(g.hky-1)<.01);assert.equal(g.alT,20);assert.equal(g.qT,undefined);
- g.hit=.05;c.gt=20.15;f.zNetIn(g,4|32,157);assert.equal(g.hit,.05,'a held flag does not retrigger');assert.equal(g.alT,20);
+ g.hit=.05;c.gt=20.15;f.zNetIn(g,4|32,157);assert.equal(g.hit,.05,'a held flag does not retrigger');{const s={};f.zNetIn(s,4,157);s.hit=.02;c.gt=20.5;f.zNetIn(s,4,157);assert.equal(s.hit,.02);f.zNetIn(s,4,314);assert.equal(s.hit,.14,'under permanent fire a new direction is a new hit');assert.ok(s.hkx<-.99);c.gt=20.15}assert.equal(g.alT,20);
  f.zNetIn(g,0,0);c.gt=20.3;f.zNetIn(g,64,0);assert.equal(g.qT,20.3);
  const own={hkT:30};c.gt=30.1;f.zNetIn(own,4,0);assert.equal(own.hit,undefined,'own local hit is not shown twice');
  const pkt=h.slice(h.indexOf('function netSendZs('),h.indexOf('function netSendZs(')+900);assert.match(pkt,/zNetFx\(q\)/);
@@ -318,7 +318,7 @@ test('special places pick landmarks, get occupied by raiders and pay a bonus aft
  A.spotsWatch();assert.match(toasts.at(-1),/besetzt/);
  A.spotsUpd(1);assert.equal(B.sp.sp0.o,1,'still occupied while raiders live');
  for(const z of c.zs)z.dead=1;A.spotsUpd(1);assert.deepEqual(JSON.parse(JSON.stringify(B.sp.sp0)),{r:0,o:0,b:1});A.spotsWatch();assert.match(toasts.at(-1),/befreit/);
- assert.match(h,/b\.sp=b\.sp&&typeof b\.sp==='object'/);assert.match(h,/'camp','bq','sp'[\],]/);
+ assert.match(h,/b\.sp=b\.sp&&typeof b\.sp==='object'/);assert.match(h,/for\(const k of \['camp','sp','names'\]\)\{const v=objDiff/,'guests send changed fields of the places');
 });
 test('the trader caravan moves by clock along its route, waits at the base and leaves again',()=>{
  const src=h.slice(h.indexOf('/* Händlerkarawane'),h.indexOf('function mkZ('));
@@ -331,7 +331,7 @@ test('the trader caravan moves by clock along its route, waits at the base and l
  const back=A.caraPos(car,(20+180+2)*1000);assert.equal(back.ph,'leave');assert.equal(back.back,1);assert.equal(back.d,810);
  assert.equal(A.caraPos(car,A.caraEnd(car)+1),null,'gone after leaving');
  const of=A.caraOffers();assert.equal(of.length,2,'only items up to armory tier + 2, never tier 0');assert.ok(of.every(o=>o.r>=2&&o.p>0&&o.s===0));
- assert.match(h,/'camp','bq','sp','car'(,'furn')?(,'vt')?\]/);assert.match(h,/b\.car=b\.car&&typeof b\.car==='object'/);
+ assert.match(h,/for\(const k of \['sreq','gh','bq','car','furn','vt'\]\)/);assert.match(h,/b\.car=b\.car&&typeof b\.car==='object'/);
 });
 test('the event display lists horde, raiders, supplies, caravan and survivor with distance and priority',()=>{
  const src=h.slice(h.indexOf('/* Ereignisanzeige'),h.indexOf('function minimap('));
@@ -1356,7 +1356,7 @@ test('raumcode 01: host approves late guests, known players come back in, unsent
  assert.equal(o.joinGate('a',{t:'hi',pv:80,u:'X',k:'12345678'}),null);assert.deepEqual(out,['wait']);chips.ja(1);assert.equal(o.joinGate('a',{t:'pos'}),'ca');assert.equal(o.joinGate('b',{t:'pos'}),null);assert.equal(out.at(-1),'who');
  o.joinGate('b',{t:'hi',pv:80,u:'Y',k:'abcdefgh'});chips.jb(0);assert.equal(out.at(-1),'deny');o.joinKeep('knownkey1');assert.equal(o.joinGate('c',{t:'hi',pv:80,k:'knownkey1'}),'cc','has played here before');x.ask=0;assert.equal(o.joinGate('d',{t:'hi',pv:80}),'cd','open room');
  /* alte Spielversion: kein Beitritt, Hinweis an beide, der Host-Hinweis nur einmal */out.length=0;assert.equal(o.joinGate('e',{t:'hi',pv:70,u:'Alt'}),null);assert.equal(o.joinGate('e',{t:'hi',pv:70,u:'Alt'}),null);assert.deepEqual(out,['tst','toast','tst']);assert.match(h,/Andere Spielversion beim Host – Bitte neu laden\./);
- assert.match(h,/\(m\.q\|0\)<=\(\(NET\.ack\|\|\{\}\)\[c\.peer\]\|0\)\)\{netBroadcastBase\(\);return\}applyDiff/,'repeated action counts once');assert.match(h,/mqOk\)\{const cand/,'an offline guest never takes over the room');
+ assert.match(h,/mqOk\)\{const cand/,'an offline guest never takes over the room');
 });
 
 /* ================= Moabit 3.0 ================= */
@@ -1791,4 +1791,33 @@ test('kuehl 01: far zombies of the wave and on their way home keep 10 steps per 
  const z=h.slice(h.indexOf('const ZT1=COARSE'),h.indexOf('function clientZs(dt){')),zt=vm.runInNewContext(z+';zTakt',{COARSE:false,Math}),L=[{x:0,y:0}];
  const max=o=>{const q={x:1500,y:0,rise:1,...o};let m=0;for(let i=0;i<200;i++)m=Math.max(m,zt(q,.05,L));return m};
  assert.ok(max({w:1})<=.151);assert.ok(max({rt:{}})<=.151);assert.ok(max({})>.17,'others stay at 5 per second');
+});
+/* M2 (25.12.2026): Gast-Änderungen gehen nie verloren und zählen nie doppelt – auch bei Lücken, langem Ausfall und Host-Wechsel. */
+test('m2: guest changes stay buffered until the host confirms them, exactly once, across gaps, outages and a host change',()=>{
+ const src=h.slice(h.indexOf('const lsKey='),h.indexOf('function netBroadcastBase()'))+h.slice(h.indexOf('function netBack()'),h.indexOf('/* Beitritt ins laufende Spiel'));
+ let now=1e6;class D extends Date{static now(){return now}}
+ const mk=host=>{const st={},c={Date:D,console,setTimeout:f=>f(),clamp:(v,a,b)=>Math.max(a,Math.min(b,v)),FURN:{},GNAMES:['Ali','Bea','Cem'],GID:'g',LS:{get:k=>st[k]?JSON.parse(st[k]):null,set:(k,v)=>{st[k]=JSON.stringify(v)},del:k=>{delete st[k]}},st,
+   base:{res:{wood:100,metal:50},moral:60,wave:1,nightAt:5,fame:0,b:{hq:1,store:1},tur:[1,0,0,0],guards:[],traps:[],surv:[],unl:[],camp:{kl:3,radio:{a:0,b:0}},sp:{},names:{},log:[],bq:{}},NET:{host,me:host||'g1',pq:0},isCl:()=>!host,fixBase:b=>b,sent:0,netBroadcastBase(){c.sent++}};
+  vm.runInNewContext(src+';Object.assign(this,{gqAdd,gqBase,gqIn,gqOwn,gqLoad,netBack,diffBase})',c);return c};
+ const cp=o=>JSON.parse(JSON.stringify(o)),H=mk('h1'),A=mk(),B=mk();let drop=false,to=H;const wire=(G,id)=>{G.NET.hostConn={open:true,send:m=>{if(!drop&&m.t==='diff')to.gqIn(cp(m),{peer:id})}}};wire(A,'pa');wire(B,'pb');
+ const op=(G,fn)=>{const b=cp(G.base);fn(G.base);G.gqAdd(G.diffBase(b,G.base),fn)},pull=G=>{G.base=cp(to.base);G.gqBase(to.NET.me)};
+ op(A,b=>{b.res.wood-=10});pull(A);assert.equal(H.base.res.wood,90);assert.equal(A.NET.pend.length,0);
+ op(A,()=>{});assert.equal(A.NET.q,1,'nothing changed, nothing sent');
+ /* Lücke: Nr. 2 geht verloren, Nr. 3 kommt an – der Host wartet auf 2 */
+ drop=true;op(A,b=>{b.res.metal+=5});drop=false;op(A,b=>{b.traps.push({id:'t1',k:'spike'})});assert.equal(H.base.traps.length,0,'no change is applied over a gap');now+=3000;pull(A);assert.deepEqual([H.base.res.metal,H.base.traps.length],[55,1]);pull(A);assert.equal(A.NET.pend.length,0);
+ /* 60 s Ausfall: beide Gäste bauen weiter, nichts verfällt, nichts überschreibt sich */
+ drop=true;for(let i=0;i<30;i++){op(A,b=>{b.res.wood+=2});now+=2000}op(A,b=>{b.traps.push({id:'t2',k:'spike'})});op(B,b=>{b.traps.push({id:'t3',k:'wire'});b.res.wood-=1});op(A,b=>{b.guards.push({n:'Ali',lv:1})});op(B,b=>{b.guards.push({n:'Ali',lv:1})});op(A,b=>{b.camp.radio.a=1});op(B,b=>{b.camp.radio.b=1});
+ assert.equal(JSON.parse(A.st.za_gq_g).l.length,33,'kept on the device too');pull(A);assert.equal(A.base.res.wood,150,'the guest keeps seeing its own changes');
+ drop=false;now+=5000;for(let k=0;k<3;k++){pull(A);pull(B);now+=3000}
+ assert.equal(H.base.res.wood,149);assert.deepEqual(H.base.traps.map(t=>t.id),['t1','t2','t3']);assert.deepEqual(cp(H.base.guards).map(g=>g.n),['Ali','Bea'],'two guards with the same free name stay two guards');assert.deepEqual(cp(H.base.camp.radio),{a:1,b:1});assert.ok(!A.st.za_gq_g);
+ /* Host-Wechsel: B übernimmt mit einem Stand, in dem eine schon bestätigte Änderung von A noch fehlt */
+ pull(B);op(A,b=>{b.res.metal+=7});pull(A);assert.equal(A.NET.pend.length,0);drop=true;op(A,b=>{b.res.metal+=1});op(B,b=>{b.res.wood+=9});B.NET.host=true;B.NET.me='pb';B.gqOwn();drop=false;to=B;now+=30000;
+ for(let k=0;k<3;k++){pull(A);now+=3000}assert.equal(B.base.res.metal,63,'confirmed by the old host but unknown to the new one: sent again, once');assert.equal(B.base.res.wood,158,'the own open change of the new host counts once');
+ /* gleicher Ausbau von zwei Gästen: nur einer zahlt */
+ const C=mk();wire(C,'pc');C.base=cp(B.base);A.base=cp(B.base);for(const G of [A,C])op(G,b=>{b.res.wood-=40;b.bq.hq={to:2,s:1,e:2}});assert.equal(B.base.res.wood,118);
+ /* Neuladen des Gasts mit offenen Änderungen */
+ drop=true;op(C,b=>{b.res.metal+=2});const D2=mk();D2.st.za_gq_g=C.st.za_gq_g;wire(D2,'pd');D2.gqLoad();drop=false;pull(D2);pull(D2);assert.equal(B.base.res.metal,65);assert.equal(D2.NET.pend.length,0);
+ /* Geplündertes: nach Rückkehr noch einmal, Wartezeit gekürzt */
+ const seen=[],oth=[];pull(A);B.netShared=m=>seen.push(m);B.netSafe=()=>true;B.NET.conns=[{open:true,send:m=>oth.push(m)}];drop=true;A.gqAdd({res:{},set:{},moral:0,o:[{t:'oc',id:'c1',cd:100,hp:0,op:0}]},()=>{});now+=60000;drop=false;A.netBack();A.netBack();assert.deepEqual(cp(seen),[{t:'oc',id:'c1',cd:40,hp:0,op:0}],'the looted crate reaches the host once');assert.equal(oth.length,1,'and the other guests');
+ assert.match(h,/function netHitIn\(m,c\)\{if\(!m\|\|!Number\.isFinite\(m\.d\)\|\|m\.d<=0\)return;/,'hits above the limit are capped, not dropped');assert.match(h,/hurtZ\(z,clamp\(\+m\.d\|\|0,0,5000\),'net'/);
 });

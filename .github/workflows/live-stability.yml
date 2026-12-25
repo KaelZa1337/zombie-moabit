@@ -42,7 +42,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        part: [smoke, features]
+        part: [smoke, features, outage]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
