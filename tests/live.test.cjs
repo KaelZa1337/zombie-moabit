@@ -412,10 +412,10 @@ test('visitors walking to a player behind the closed wall take the nearest gate 
 });
 test('base 08: buildings stand on the owner layout (max. 10 off), keep walkable gaps, doors reach the plaza and all gates stay free',()=>{
  /* Layout des Projektinhabers vom 23.12.2026: Mittelpunkt, Breite × Tiefe */
- const WANT={hq:[225,-220,80,88],armory:[-95,-220,75,82],workshop:[225,-45,71,64],green:[110,225,73,81],housing:[-50,215,71,64],barracks:[-225,-230,71,64],store:[225,45,71,64],market:[-210,205,73,81],kitchen:[0,-120,46,34],bgarden:[120,15,48,34],tower1:[-80,-75,30,30],proom:[-130,225,46,34],tower2:[55,-45,30,30],tower3:[60,45,30,30]},WP={med:[-170,-85,30,44],dog:[-45,95,30,26],sofa:[105,-220,40,34],beds:[235,230,64,70]};
+ const WANT={hq:[225,-220,80,88],armory:[-95,-220,75,82],workshop:[225,-45,71,64],green:[110,225,73,81],housing:[-50,215,71,64],barracks:[-225,-230,71,64],store:[225,45,71,64],market:[-210,205,73,81],kitchen:[0,-120,46,34],tower1:[-80,-75,30,30],proom:[-130,225,46,34],tower2:[55,-45,30,30],tower3:[60,45,30,30]},WP={med:[-170,-85,30,44],dog:[-45,95,30,26],sofa:[105,-220,40,34],beds:[235,230,64,70],ess:[120,15,48,34]};
  const g=(a,e)=>{const i=h.indexOf(a);assert.ok(i>0,a);return h.slice(i,h.indexOf(e,i))},src=g('const BLD={','\nconst cost=')+';'+g('const BHW=275','\nfunction bbPts(')+';'+g('let BEDS=[];','\nfunction bDoor(')+';'+g('function bDoor(o){','\n')+';'+g('function segDP(','\n');
  const run=wl=>{const c={BX:1000,BY:1000,base:{wl},baseObs:[],clamp:(v,a,b)=>v<a?a:v>b?b:v,dist:(a,b,x,y)=>Math.hypot(a-x,b-y)};vm.runInNewContext(src+';baseObs=bbLayout();this.O=baseObs;this.B=bedSpots();this.hit=bbHit;this.door=bDoor;this.L=LAY;this.P=LAYP;this.W=BHW;this.F=bhFor;this.R=baseRoutes()',c);return c};
- assert.deepEqual([1,2,3,4,5].map(w=>run(w).O.length),[8,10,12,14,14],'later plots open with wall stage 2, 3 and 4');
+ assert.deepEqual([1,2,3,4,5].map(w=>run(w).O.length),[8,9,11,13,13],'later plots open with wall stage 2, 3 and 4');
  const c=run(5),O=c.O;assert.equal(c.W,275);assert.equal(c.F(1),275);assert.equal(c.F(5),275,'the base is large from the start and never grows');
  for(const [k,[x,y,w,d]] of Object.entries({...WANT,...WP})){const q=c.L[k]||c.P[k];assert.ok(q,k);assert.ok(Math.abs(q[0]-x)<=10&&Math.abs(q[1]-y)<=10,k+' at most 10 away from the layout');assert.deepEqual([q[2],q[3]],[w,d],k+' size')}
  for(const o of O){const d=c.door(o);assert.ok(Math.max(Math.abs(o.cx-1000)+(o.ny?o.fw:o.fd)/2,Math.abs(o.cy-1000)+(o.ny?o.fd:o.fw)/2)<=275-5,o.k+' inside the wall');
@@ -475,8 +475,8 @@ test('base 08: HQ upgrade makes the wall stronger and opens plots the next morni
  assert.match(h,/const BHW=275,bhFor=\(\)=>BHW/);assert.match(h,/BHM=BHW\+70;/);assert.doesNotMatch(h,/function setBH\(/,'the wall is never moved');
  assert.match(h,/function wlUpd\(\)\{const wl=clamp\(base\.wl\|0,1,5\);/);assert.match(h,/b\.wave=w\+1;if\(\(b\.wl\|0\)<\(b\.b\.hq\|0\)\)b\.wl=b\.b\.hq\|0;/,'next stage on the next morning, host only');
  assert.match(h,/if\(!\(b\.wl>=1\)\)b\.wl=Math\.max\(1,b\.b\.hq\|0\);/,'old saves take their HQ level');assert.match(h,/Die Mauer ist jetzt Stufe/);
- for(const k of ['kitchen','bgarden','tower1','proom','tower2','tower3'])assert.ok(new RegExp(k+":\\{n:'[^']+',max:\\d,c:\\{[^}]*\\},f:[\\d.]+,pos:1,ring:\\[").test(h),k);
- assert.match(h,/function towerShoot\(dt\)\{if\(phase!=='night'\)return;/);assert.match(h,/const S=BHM\+24,inS=/,'houses and trees in the base area are left out');
+ for(const k of ['kitchen','tower1','proom','tower2','tower3'])assert.ok(new RegExp(k+":\\{n:'[^']+',max:\\d,c:\\{[^}]*\\},f:[\\d.]+,pos:1,ring:\\[").test(h),k);
+ assert.match(h,/if\(phase!=='night'\)return;\n g\.tT=\(g\.tT\|\|0\)-dt;[^\n]*g\.tg=towerPick\(o,lv,g\.tg\)/,'towers fire at night only, by the person on top');assert.match(h,/const S=BHM\+24,inS=/,'houses and trees in the base area are left out');
 });
 test('base 08: later plots stay hidden until they are built, Döner and bungalows have fixed places',()=>{
  assert.match(h,/DONER=mkDoner\(\);BSLOT=mkSlots\(\);/);assert.match(h,/if\(!\(l>0\)&&BLD\[o\.k\]\.hid\)continue;/);
@@ -502,7 +502,7 @@ test('survivors 02: working survivors hold a job tool, show a work effect and th
  assert.match(h,/g=\{wood:cnt\('store'\)\*4\+fr,metal:cnt\('store'\)\*2\+cnt\('workshop'\)\*3,food:cnt\('green'\)\*5/,'survUpd income unchanged');
  assert.match(h,/on=!!\(tk&&act&&act!=='carry'&&!mv&&!gun&&!hid\)/,'tool only while working in place');
  assert.match(h,/svWork\(st,f,u,i,J,x,y,ry,act,mv,gun,false\);if\(st\.svYld&&SVYLD\[J\]\)/);
- assert.match(h,/if\(s\.hid\)\{f\.visible=false;if\(u\.box\)u\.box\.visible=false;if\(u\.svt\)u\.svt\.visible=false;return\}/,'no tool when inside');
+ assert.match(h,/if\(s\.hid\|\|COARSE&&!inView\(x,y,40\)\)\{f\.visible=false;if\(u\.box\)u\.box\.visible=false;if\(u\.svt\)u\.svt\.visible=false;return\}/,'no tool when inside');
  assert.ok(!/function svWork[^\n]*op\(/.test(h),'purely visual: no state change');
 });
 test('building fix 01: armory and market workers pay every player, survivor guard takes a barracks post',()=>{
@@ -1009,7 +1009,7 @@ test('schwierigkeit 01: per save, host decides, changes zombie strength and aim 
  const P={mv:0,heat:0},base={dif:'normal'},src=h.slice(h.indexOf('const DIFF={'),h.indexOf('\n',h.indexOf('const DIFF={')))+';'+h.slice(h.indexOf('function gunHitP('),h.indexOf('\n',h.indexOf('function gunHitP(')))+';[gunHitP,difOf]';
  const [hp,difOf]=vm.runInNewContext(src,{P,base,Math});const wd={ra:500},n=hp(wd,400);base.dif='leicht';assert.ok(hp(wd,400)>n,'easy: aim help hits more often');assert.equal(difOf().dmg,.7);base.dif='schwer';assert.ok(hp(wd,400)<n);assert.equal(difOf().hp,1.2);base.dif='kaputt';assert.equal(difOf().n,'Normal');
  assert.match(h,/hs=1\.17\*\*\(wave-1\)\*ngm\*df\.hp,ds=1\.09\*\*\(wave-1\)\*ngm\*df\.dmg;/);assert.match(h,/if\(a==='dif'\)\{if\(\(mode==='multi'&&NET\.on&&!NET\.host\)\|\|!DIFF\[x\]\)return;op\(B=>\{B\.dif=x\}\)/,'only host or solo sets it, via the shared base');
- assert.match(h,/function fixBase0\(b\)\{if\(b&&typeof b==='object'&&!\['leicht','normal','schwer'\]\.includes\(b\.dif\)\)b\.dif='normal';/,'old saves: normal (no DIFF lookup: fixBase0 runs before DIFF exists)');assert.match(h,/p_schwierigkeit:\(base&&base\.dif\)\|\|'normal'/);
+ assert.match(h,/function fixBase0\(b\)\{gardenFix\(b\);if\(b&&typeof b==='object'&&!\['leicht','normal','schwer'\]\.includes\(b\.dif\)\)b\.dif='normal';/,'old saves: normal (no DIFF lookup: fixBase0 runs before DIFF exists)');assert.match(h,/p_schwierigkeit:\(base&&base\.dif\)\|\|'normal'/);
  const q=fs.readFileSync('docs/supabase.sql','utf8');assert.match(q,/p_schwierigkeit text default 'normal'/);assert.match(q,/schwierigkeit = excluded\.schwierigkeit/)});
 
 test('bewegung & kampf 07: sprint with stamina and noise, knife combo, Zähigkeit',()=>{
@@ -1046,7 +1046,7 @@ test('oberfläche 05: compass in minimap, collapsible goal, near labels, one goa
 test('base 07: mood shown on residents, automatic party, defence explained, tiered achievements keep old unlocks',()=>{
  assert.match(h,/const moodIc=\(\)=>base\.moral<40\?'😟':base\.moral<70\?'😐':'😊'/,'V5 icon');assert.match(h,/if\(md<40\)\{u\.head\.rotation\.x=\.38;u\.body\.rotation\.x=\.14\}/,'V5 posture');assert.match(h,/const L=md<40\?SAYL:md<70\?SAYM:SAYH/,'V5 sayings');
  assert.doesNotMatch(h,/data-a="party"/,'E12 button removed');assert.doesNotMatch(h,/if\(a==='party'\)/);assert.match(h,/if\(phase==='day'&&base\.moral<40&&\(r\.food\|0\)>=20&&\(r\.weed\|0\)>=10&&Date\.now\(\)-\(base\.pty\|\|0\)>300000\)/,'E12 automatic');assert.match(h,/startNight\(\);partyCk\(dt\);/);
- assert.match(h,/<b>💂 Wachen \$\{gn\}<\/b>/,'E11');assert.match(h,/h\+=`<h4 class="ksh">Verteidigung<\/h4><div class="defg">/);assert.match(h,/filter\(k=>\(!BLD\[k\]\.hid\|\|k==='armory'\)&&!\/\^tower\/\.test\(k\)\)/,'watchtowers listed under defence');
+ assert.match(h,/<b>💂 Wachen \$\{gn\} · 🗼 Wachtürme \$\{tb\}\/3<\/b>/,'E11, since Base lebt 01 the guards man the watchtowers');assert.match(h,/h\+=`<h4 class="ksh">Verteidigung<\/h4><div class="defg">/);assert.match(h,/filter\(k=>\(!BLD\[k\]\.hid\|\|k==='armory'\)&&!\/\^tower\/\.test\(k\)\)/,'watchtowers listed under defence');
  const ids=['k10','k250','k1000','w3','w10','loot25','build5','rev3','res2','chop50','scrap20','harv20','del1k','big10','gift5','lvl10','lvl25','dog5'];
  const src=h.slice(h.indexOf('const ACHG='),h.indexOf('const achN='));const me={kills:300,best:4,lvl:12,st:{},dog:{lv:9},ach:{}};const {ACH}=vm.runInNewContext(src+';({ACH})',{me});
  for(const id of ids)assert.ok(ACH.some(a=>a[0]===id),'old achievement '+id+' kept');assert.equal(ACH.length,42);
@@ -1393,7 +1393,7 @@ test('Vereinfachen: zwei Kameras mit alter Einstellung, drei Wachen-Befehle, ein
  const src=h.slice(h.indexOf('const camN=()=>'),h.indexOf(',camDst=()=>'));
  const N=(opt,dev={})=>vm.runInNewContext(src+';camN()',{me:{opt},DEVOPT:dev});
  assert.equal(N({}),0);assert.equal(N({camDist:100}),1);assert.equal(N({camDist:200}),0);assert.equal(N({camDist:100,cam:0}),0);assert.equal(N({},{cam:1}),1);
- assert.match(h,/GCMD=\{p:'Patrouille',h:'Posten',f:'Folgen'\}/);
+ assert.match(h,/GCMD=\{p:'Turm & Patrouille',h:'Posten',f:'Folgen'\}/);
  assert.ok(!h.includes("${p.dn?'✚ ':''}${esc(names[p.u]||p.u)}</span>"),'kein zweiter Name im HUD');
  assert.equal(h.split('Schlachte ein Auto aus, gibt Metall').length,2,'Text nur einmal vorhanden');
 });
@@ -1434,7 +1434,7 @@ test('sicht 01: no auto shot through house walls, doors or the base wall; guards
  assert.equal(f(615,550,Z(585,550)),true,'face to face in the doorway');assert.equal(f(520,520,Z(580,580)),true,'both inside');assert.equal(f(700,700,Z(800,700)),true,'both outside');
  assert.equal(f(100,240,Z(100,330)),false,'player behind the base wall');assert.equal(f(100,240,Z(100,330),1),true,'guard or turret on the wall');assert.equal(f(0,240,Z(0,330)),true,'through the gate');
  assert.equal(f(0,-60,Z(0,-240)),false,'behind a base building');c.phase='night';c.wallHp=0;assert.equal(f(100,240,Z(100,330)),true,'fallen wall hides nobody');assert.equal(f(100,100,Z(6000,100),1),false,'street and subway are separate');
- for(const n of ['thFoe','gunPick','meleePick','guardPick','turPick','towerShoot']){const i=h.indexOf('function '+n+'(');assert.match(h.slice(i,h.indexOf('\n}',i)+1).slice(0,1500),/sicht\(/,n+' asks for a free line')}
+ for(const n of ['thFoe','gunPick','meleePick','guardPick','turPick','towerPick']){const i=h.indexOf('function '+n+'(');assert.match(h.slice(i,h.indexOf('\n}',i)+1).slice(0,1500),/sicht\(/,n+' asks for a free line')}
 });
 
 test('Park 04, Animationen 05, HUD 07: feste Seeds für alle Spieler, keine Zufallswerte je Gerät',()=>{
@@ -1837,4 +1837,18 @@ test('kampf 08: headshot chance and factor, silencer stock survives selling and 
  /* Platzer: tödlich getroffen läuft erst die Lunte; neue Art steht hinten, alte Nummern im Netz bleiben gleich */
  const z={hp:-5,fuse:0},b=vm.runInNewContext(cut('const BLO=',';')+';let hitBy="g1",hitDg=0;'+cut('function bloatHold(','\n')+';bloatHold',{});b(z,true);assert.ok(z.hp>0&&z.fuse===.7&&z.fb.by==='g1'&&z.fb.p===1);z.fuse=.3;z.hp=-1;b(z,'t');assert.ok(z.fuse===.3&&z.fb.p===1,'the first killer keeps the credit, no longer fuse');
  const ZT=vm.runInNewContext(cut('const ZT={',';')+';ZT',{});assert.deepEqual(Object.keys(ZT).slice(-3),['raider','raidboss','bloat']);assert.match(h,/w>=6&&R\(\)<Math\.min\(\.11,.{1,22}\)\)type='bloat'/,'only from wave 6');
+});
+
+test('base lebt 01: greenhouse and big garden are one building nobody loses by, manned watchtowers keep the total strength, residents follow a day',()=>{
+ const g=(a,e)=>{const i=h.indexOf(a);assert.ok(i>0,a);return h.slice(i,h.indexOf(e,i))},f=vm.runInNewContext(g('const GRF=27;','\nconst BLD={')+';({GRF,gardenFix})',{Math});
+ for(let a=0;a<=5;a++)for(let k=0;k<=3;k++){const b={b:{green:a,bgarden:k}};f.gardenFix(b);assert.ok(!('bgarden' in b.b));assert.ok(b.b.green>=a&&b.b.green<=5&&f.GRF*b.b.green>=15*a+20*k,`${a}/${k} -> ${b.b.green}`);const c=JSON.stringify(b);f.gardenFix(b);assert.equal(JSON.stringify(b),c,'only once')}
+ {const b={b:{green:2,bgarden:0},bq:{bgarden:{to:1,e:9},green:{to:3,e:9},hq:{to:2,e:9}}};f.gardenFix(b);assert.equal(b.b.green,3);assert.deepEqual(Object.keys(b.bq),['hq'],'running upgrades count as finished, others go on')}
+ {const b={b:{green:0}};f.gardenFix(b);assert.equal(b.b.green,0)}
+ assert.match(h,/capAdd\(b,'food',Math\.round\(GRF\*b\.b\.green\*gm\)\)/);assert.ok(!/k==='bgarden'|b\.b\.bgarden>0/.test(h));
+ /* Stärke: Wache auf dem Turm = Wache + Turm, Bewohner = nur Turm */
+ const T=vm.runInNewContext(g('const twDps=','\nfunction twName(')+';({twDps,twRate,twDmg})',{Math,guardDmg:lv=>9+4*lv});
+ for(const l of [1,2,3])for(const lv of [1,3,5]){const cyc=T.twRate(lv)+1.6/12,old=(9+4*lv)*1.2/cyc+14*l/(1.1-.15*l);assert.ok(Math.abs(T.twDmg(lv,l,1.2,false)/cyc/old-1)<1e-9);assert.equal(T.twDmg(lv,l,1,true),9+4*lv,'beyond the tower range only the guard counts');assert.equal(T.twDmg(0,l,1,false),14*l)}
+ /* Tagesuhr kommt aus der Nachtzeit des Hosts */
+ const D=(ph,left)=>vm.runInNewContext(g('function dayPart(){','\nconst resHome=')+';dayPart()',{phase:ph,dayLen:()=>240000,base:{nightAt:1e6+left*1000},Date:{now:()=>1e6}});
+ assert.deepEqual([D('day',200),D('day',120),D('day',70),D('day',30),D('night',0),D('day',3600)],['arbeit','essen','arbeit','abend','nacht','arbeit']);
 });
