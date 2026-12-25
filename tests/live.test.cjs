@@ -1002,7 +1002,7 @@ test('balance 01: normal is easier on wall and patient, first boss scales with p
  const D=vm.runInNewContext(h.slice(h.indexOf('const DIFF={'),h.indexOf('\n',h.indexOf('const DIFF={')))+';DIFF',{base:{}});
  assert.ok(D.leicht.hp<D.normal.hp&&D.normal.hp<D.schwer.hp);assert.ok(D.leicht.cnt<D.normal.cnt&&D.normal.cnt<D.schwer.cnt);assert.ok(D.leicht.dmg*D.leicht.bau<D.normal.dmg*D.normal.bau&&D.normal.dmg*D.normal.bau<D.schwer.dmg*D.schwer.bau,'damage to wall and patient rises with the level');
  const k=n=>vm.runInNewContext(h.match(/const bossK=[^\n]*/)[0]+';bossK()',{Math,plPos:()=>Array(n).fill(0)});assert.deepEqual([1,2,3,4].map(k),[.5,.75,1,1]);assert.match(h,/giant=1;[^\n]*else\{[^\n]*z\.hp\*=bossK\(\);z\.max=z\.hp\}/,'the final giant keeps full strength');
- assert.match(h,/localWave\*localWave\*\.25\)\*difOf\(\)\.cnt\*\(1\+/);assert.equal((h.match(/difOf\(\)\.bau/g)||[]).length,4,'wall and patient, bites and acid');
+ assert.match(h,/localWave\*localWave\*\.25\)\*difOf\(\)\.cnt\*\(1\+/);assert.equal((h.match(/difOf\(\)\.bau/g)||[]).length,6,'wall and patient: bites, acid and the burst of a Platzer');
  const b=w=>Math.min(.1+w*.012,.06+(w-4)*.035);assert.match(h,/r<Math\.min\(\.1\+w\*\.012,\.06\+\(w-4\)\*\.035\)/);assert.ok(b(4)<.07&&b(8)>=.19);
 });
 test('schwierigkeit 01: per save, host decides, changes zombie strength and aim help, reported to the statistics',()=>{
@@ -1265,7 +1265,7 @@ test('sound 04: buses for music, effects and voices, voice cap, own sound per we
  /* Regen auf Blech, ferner Schrei nur nachts; Sound 06: kein Fensterwind mehr */cars.push({x:50,y:0});o.snd4Upd(.4);assert.equal(o.SND4.tin,0,'dry: silent');WX.rain=.8;o.snd4Upd(.4);assert.ok(o.SND4.tin>.3);
  for(let i=0;i<700;i++)o.snd4Upd(.1);assert.equal(o.SND4.scr,0,'no screams by day');o.ph('night');for(let i=0;i<700;i++)o.snd4Upd(.1);assert.ok(o.SND4.scr>=1&&o.SND4.scr<=3,'rare: '+o.SND4.scr);
  assert.match(h,/sl\('volM','Musik-Lautstärke','Musik und Gruselklänge',0,100,5,'%'\)\+sl\('volF','Effekte','[^']+',0,100,5,'%'\)\+sl\('volV','Stimmen','[^']+',0,100,5,'%'\)/);assert.match(h,/\['vol','sens','volM','volF','volV'\]\.includes\(r\.dataset\.o\)/);assert.match(h,/volM:100,volF:100,volV:100,/);
- assert.match(h,/if\(wq&&wq\.ty==='r'\)\{if\(dq<1100\)shotSnd\(x,y,wq\.g\)\}/,'guests hear the weapon of the other player, far away too');assert.match(h,/if\(r>0&&!\(pr>0\)\)rlSnd\(wq\.g,1,x,y\)/,'and the reload');assert.match(h,/\{hitSnd\(0,x0\+sx\*tw,y0\+sy\*tw\);bImpact\(/);assert.match(h,/\{hitSnd\(z,z\.x,z\.y\);bImpact\(z\.x,z\.y,b,z\)\}/);assert.match(h,/STM=STIMMUNG\(\{ac:AC,out:muG,/,'music runs into the music bus');
+ assert.match(h,/if\(wq&&wq\.ty==='r'\)\{if\(dq<1100\)shotSnd\(x,y,s\.sd===1\?'leise':wq\.g\)\}/,'guests hear the weapon of the other player, far away too');assert.match(h,/if\(r>0&&!\(pr>0\)\)rlSnd\(wq\.g,1,x,y\)/,'and the reload');assert.match(h,/\{hitSnd\(0,x0\+sx\*tw,y0\+sy\*tw\);bImpact\(/);assert.match(h,/\{hitSnd\(z,z\.x,z\.y\);bImpact\(z\.x,z\.y,b,z\)\}/);assert.match(h,/STM=STIMMUNG\(\{ac:AC,out:muG,/,'music runs into the music bus');
 });
 test('sound 05: limiter at the output, silence at rest, door, glass, bark for everyone',()=>{
  assert.match(h,/master\.gain\.value=\.55;snd5Init\(\);/);assert.match(h,/master\.connect\(LIM\);LIM\.connect\(lo\);lo\.connect\(AC\.destination\)/);assert.equal((h.match(/connect\(AC\.destination\)/g)||[]).length,1,'only the limiter is connected to the output');
@@ -1507,7 +1507,7 @@ test('pruefung 01 block 2: sight line through thin walls, bites need a free line
  {const a=h.indexOf('function burnOn(){'),src=h.slice(a,h.indexOf('\n',a)),P={dead:0,air:0,shT:0,burn:0},t=[];const f=vm.runInNewContext(src+';burnOn',{P,toast:m=>t.push(m)});f();assert.equal(P.burn,3);assert.equal(t.length,1);for(const k of ['dead','air','shT']){P.burn=0;P[k]=1;f();assert.equal(P.burn,0,k);P[k]=0}
   assert.match(h,/if\(T\.c\)\{netHurt\(T\.c,dm,z\.type==='kriech'\?2:1,z\.x,z\.y\);if\(z\.type==='burner'\)netBurn\(T\.c\)\}else\{/);assert.match(h,/else if\(m\.t==='burn'\)\{if\(started\)burnOn\(\)\}/);assert.match(h,/if\(P\.dead>0\)return;P\.burn=0;P\.rw=null;P\.rh=0;stat\('death'\);/)}
  /* K7, K4, K9–K11 */
- assert.match(h,/const c=\(fromP===true\|\|fromP===1\)&&Math\.random\(\)<S\(\)\.crit;/,'traps, guards and the dog do not use the crit chance of the player');
+ assert.match(h,/c=!hsm&&!z\.bmD&&\(fromP===true\|\|fromP===1\)&&Math\.random\(\)<S\(\)\.crit;/,'traps, guards and the dog do not use the crit chance of the player');
  assert.match(h,/\|\(q\.wbk\?1<<20:0\)\|\(q\.aggro>0\|\|q\.hu\?8192:0\)/);assert.match(h,/z\.winV=!!\(f&4096\);z\.aggro=f&8192\?1:0;/);assert.match(h,/d=Math\.max\(d\*4,isCl\(\)\?4999:z\.hp\+1\);/);
  assert.match(h,/function hurtZ0\(z,d,fromP,kx,ky\)\{if\(z\.dead\)return;/);assert.match(h,/const nl=Math\.min\(5,g\.lv\+1\);/);assert.match(h,/ist jetzt Stufe \$\{nl\}!/);assert.match(h,/Math\.round\(turretDmg\(l\)\*1\.2\)\} Schaden/);
  /* K3: Zerlegen wertet Schusswaffen ohne Munition nicht ab */
@@ -1820,4 +1820,21 @@ test('m2: guest changes stay buffered until the host confirms them, exactly once
  /* Geplündertes: nach Rückkehr noch einmal, Wartezeit gekürzt */
  const seen=[],oth=[];pull(A);B.netShared=m=>seen.push(m);B.netSafe=()=>true;B.NET.conns=[{open:true,send:m=>oth.push(m)}];drop=true;A.gqAdd({res:{},set:{},moral:0,o:[{t:'oc',id:'c1',cd:100,hp:0,op:0}]},()=>{});now+=60000;drop=false;A.netBack();A.netBack();assert.deepEqual(cp(seen),[{t:'oc',id:'c1',cd:40,hp:0,op:0}],'the looted crate reaches the host once');assert.equal(oth.length,1,'and the other guests');
  assert.match(h,/function netHitIn\(m,c\)\{if\(!m\|\|!Number\.isFinite\(m\.d\)\|\|m\.d<=0\)return;/,'hits above the limit are capped, not dropped');assert.match(h,/hurtZ\(z,clamp\(\+m\.d\|\|0,0,5000\),'net'/);
+});
+
+test('kampf 08: headshot chance and factor, silencer stock survives selling and trading, burster fuse, new type at the end of the net list',()=>{
+ const cut=(a,b)=>h.slice(h.indexOf(a),h.indexOf(b,h.indexOf(a)));
+ /* Kopfschuss: Nähe und ruhiger Stand helfen, Laufen und Schrot schaden; Faktor ×2, Boss/Brocken ×1,5 */
+ const o=vm.runInNewContext(cut('const hsMul=','function hsFx(')+';({hsMul,hsP})',{window:{},clamp:(v,a,b)=>Math.max(a,Math.min(b,v))});
+ assert.ok(o.hsP('pistol',40,0)>o.hsP('pistol',300,0),'closer is better');assert.ok(o.hsP('pistol',40,0)>2*o.hsP('pistol',40,1),'standing still is better');assert.ok(o.hsP('ak',40,0)<o.hsP('pistol',40,0)&&o.hsP('shotgun',40,0)<o.hsP('pistol',40,0));assert.ok(o.hsP('pistol',0,0)<.35&&o.hsP('shotgun',320,1)>0,'never certain, never impossible');
+ assert.deepEqual(['walker','bloat','boss','brute','raidboss'].map(o.hsMul),[2,2,1.5,1.5,1.5]);
+ assert.match(h,/HSN=b\.p===1&&Math\.random\(\)<hsP\(/,'only own bullets, not towers or guards');assert.match(h,/d:Math\.round\(\(hsm\?d0:d\)\*10\)\/10,\.\.\.\(hsm\?\{hs:1\}:\{\}\)/,'the guest reports the hit, the host applies the factor');assert.match(h,/HSN=m\.hs===1\?1:0;/);
+ /* Schalldämpfer: anbringen, abnehmen, beim Zerlegen zurück; im Handel und Spielstand erhalten, nur an Pistolen */
+ const me={tools:{sd:1},mags:{},ammo:{}},s=vm.runInNewContext(cut('function sdBtn(','\nfunction ')+'\n'+h.slice(h.indexOf('function sdSet('),h.indexOf('\n',h.indexOf('function magBack(')))+';({sdSet,sdBtn,magBack})',{me,ammoOf:()=>'p',WPN:{pistol:{}}});
+ const g={id:'a',k:'w',b:'pistol'},k={id:'b',k:'w',b:'ak47'};assert.equal(s.sdSet(k),0);assert.equal(s.sdBtn(k),'');assert.equal(s.sdSet(g),1);assert.deepEqual([g.sd,me.tools.sd],[1,0]);assert.match(s.sdBtn(g),/abnehmen/);s.magBack(g);assert.deepEqual([g.sd,me.tools.sd],[undefined,1],'comes back when the pistol is dismantled');s.sdSet(g);s.sdSet(g);assert.equal(me.tools.sd,1,'on and off costs nothing');
+ const fx=vm.runInNewContext(cut('function afxFix(','\n')+';afxFix',{clamp:(v,a,b)=>Math.max(a,Math.min(b,v)),AFX:{}});assert.equal(fx({k:'w',b:'pistol',sd:1}).sd,1);assert.equal(fx({k:'w',b:'ak47',sd:1}).sd,undefined);assert.equal(fx({k:'w',b:'pistol',sd:5}).sd,undefined);
+ assert.match(h,/makeNoise\(P\.x,P\.y,st\.w\.sd\?130:wd\.g==='rpg'\?750:wd\.g==='pistol'\?420:560\)/);
+ /* Platzer: tödlich getroffen läuft erst die Lunte; neue Art steht hinten, alte Nummern im Netz bleiben gleich */
+ const z={hp:-5,fuse:0},b=vm.runInNewContext(cut('const BLO=',';')+';let hitBy="g1",hitDg=0;'+cut('function bloatHold(','\n')+';bloatHold',{});b(z,true);assert.ok(z.hp>0&&z.fuse===.7&&z.fb.by==='g1'&&z.fb.p===1);z.fuse=.3;z.hp=-1;b(z,'t');assert.ok(z.fuse===.3&&z.fb.p===1,'the first killer keeps the credit, no longer fuse');
+ const ZT=vm.runInNewContext(cut('const ZT={',';')+';ZT',{});assert.deepEqual(Object.keys(ZT).slice(-3),['raider','raidboss','bloat']);assert.match(h,/w>=6&&R\(\)<Math\.min\(\.11,.{1,22}\)\)type='bloat'/,'only from wave 6');
 });
