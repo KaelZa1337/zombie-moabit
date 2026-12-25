@@ -390,7 +390,9 @@ const poll = (fn,timeout=20000) => expect.poll(fn,{timeout:Math.max(timeout,6000
   await poll(()=>guest.evaluate(()=>__zdbg().baseVC()),20000).not.toBe(vc0);
   await poll(async()=>(await guest.evaluate(()=>__zdbg().baseVC()))===(await host.evaluate(()=>__zdbg().baseVC())),20000).toBe(true);
   await guest.evaluate(()=>__zdbg().dbgSet('phase','day'));
+  /* Der Gast sieht bei der Arbeit an der Werkstatt zu (Bewohner außerhalb des Bildes blendet das Handy aus) */await guest.evaluate(()=>{const d=__zdbg(),o=d.baseObs.find(o=>o.k==='workshop'),q=d.bDoor(o);window.__gp=[d.P.x,d.P.y];window.__gh=setInterval(()=>{d.P.x=q.x+q.nx*34;d.P.y=q.y+q.ny*34},50)});
   await poll(()=>guest.evaluate(()=>__zdbg().svOn().length),40000).toBeGreaterThan(0);
+  await guest.evaluate(()=>{clearInterval(window.__gh);const P=__zdbg().P;[P.x,P.y]=window.__gp});
   console.log('Guest saw the host building tiers and survivors working with tools.');
   // 3u. Gebäude-Fix 01: Waffenmeister und Händlerin zahlen auch dem Gast aus; die Bewohner-Wache steht beim Gast als Wache der Kaserne.
   await host.evaluate(()=>{const d=__zdbg();d.op(B=>{B.b.armory=Math.max(B.b.armory||0,1);B.b.market=Math.max(B.b.market||0,1);B.b.barracks=Math.max(B.b.barracks||0,2);B.guards=(B.guards||[]).filter(g=>g.loyal);B.surv=[{n:'Zoro',j:'barracks'},{n:'Nami',j:'market'},{n:'Usopp',j:'armory'}]})});
