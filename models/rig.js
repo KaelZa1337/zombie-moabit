@@ -71,7 +71,7 @@ function driveHum(u){const M=u.M,r=this.mat.userData.r3,p=r.pal,f=this.fix;
   if(!f.hair)p[3].copy(M.hair.color);
   if(!f.shoe&&M.shoe.color.r<.995)p[4].copy(M.shoe.color);
   if(!f.fore)p[5].copy(u.fores&&u.fores[0].material===M.shirt?p[1]:p[0]);
-  r.hair.value=!u.hairM||u.hairM.visible?1:(u.helm&&u.helm.visible)||(u.hat&&u.hat.visible)?0:-1;
+  r.hair.value=u.bald?-1:!u.hairM||u.hairM.visible?1:(u.helm&&u.helm.visible)||(u.hat&&u.hat.visible)?0:-1;
   const e=M.skin.emissive,m=this.mat;m.emissive.copy(e);m.emissiveIntensity=M.skin.emissiveIntensity*(u.burn?1:.6);
   if(this.zom){const g=this.glow;r.glow.setRGB(p[7].r*g,p[7].g*g,p[7].b*g)}}
 /* Hunde: Vorderläufe knicken am Handwurzelgelenk nach hinten, Hinterläufe am Sprunggelenk nach vorn */
