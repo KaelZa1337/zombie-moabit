@@ -361,7 +361,7 @@ const poll = (fn,timeout=20000) => expect.poll(fn,{timeout:Math.max(timeout,6000
   await host.evaluate(()=>{const d=__zdbg(),i=d.zs.indexOf(window.__bz);if(i>=0)d.zs.splice(i,1)});
   console.log('Guest saw step dust from the host brute.');
   // 3r. Schnellzugriffe 01: Gast wechselt die Waffe und heilt sich; der Host sieht die neue Waffe und das höhere Leben.
-  /* Streuner räumt der Host in diesem Schritt weg: ein Treffer zwischen den beiden Messungen verfälschte sonst das Leben */await host.evaluate(()=>{window.__stz=setInterval(()=>{for(const z of __zdbg().zs)z.dead=1},40)});await host.waitForTimeout(600);
+  /* Streuner räumt der Host in diesem Schritt weg: ein Treffer zwischen den beiden Messungen verfälschte sonst das Leben */await host.evaluate(()=>{window.__stz=setInterval(()=>{for(const z of __zdbg().zs)z.dead=1},40);/* Verbände im Lager würden zuerst genommen – hier zählt der eigene */__zdbg().op(B=>{B.res.med=0})});await poll(()=>guest.evaluate(()=>__zdbg().base.res.med|0),20000).toBe(0);
   const gw=await guest.evaluate(()=>{const d=__zdbg(),cur=d.item(d.me.eq.w),isR=cur&&d.idef(cur).ty==='r',b=isR?'crowbar':'pistol';d.me.inv.push({id:'qtest',k:'w',b,r:1,u:0});d.me.med=1;d.P.hp=d.S().maxHp*.3;return b});
   await poll(()=>guest.evaluate(()=>!!__zdbg().swapCand()),5000).toBe(true);
   const gw0=await guest.evaluate(()=>{const d=__zdbg(),c=d.item(d.me.eq.w);return c?d.idef(c).ty==='r':false});
@@ -600,7 +600,7 @@ const poll = (fn,timeout=20000) => expect.poll(fn,{timeout:Math.max(timeout,6000
   const b5g=await b5L(guest);await host.bringToFront();await host.waitForTimeout(800);assert.equal(await b5L(host),b5g,'same infirmary, dog yard and razor wire for host and guest');
   assert.ok(JSON.parse(b5g).m&&JSON.parse(b5g).g,'infirmary and dog yard have a place');
   await host.evaluate(()=>{const d=__zdbg();d.dbgSet('toSpawn',40);d.dbgSet('phase','night');d.wallHp=Math.round(d.base.b.wall*20)});
-  {const t0=Date.now();let ok=false;while(Date.now()-t0<45000*ZF){await host.bringToFront();await host.evaluate(()=>{const d=__zdbg();if(d.phase!=='night')d.dbgSet('phase','night')});await host.waitForTimeout(400);await guest.bringToFront();await guest.waitForTimeout(900);ok=await guest.evaluate(()=>__zdbg().b5N.rep>0);if(ok)break}
+  /* die Mauer bleibt beschädigt, aber stehen: bricht sie, gehen seit Base lebt 01 alle in Deckung statt zu reparieren */{const t0=Date.now();let ok=false;while(Date.now()-t0<45000*ZF){await host.bringToFront();await host.evaluate(()=>{const d=__zdbg();if(d.phase!=='night')d.dbgSet('phase','night');d.wallHp=Math.round(d.base.b.wall*20);for(const z of d.zs)z.dead=1});await host.waitForTimeout(400);await guest.bringToFront();await guest.waitForTimeout(900);ok=await guest.evaluate(()=>__zdbg().b5N.rep>0);if(ok)break}
    assert.ok(ok,'guest sees a survivor repairing the wall at night')}
   await host.bringToFront();const ce0=await guest.evaluate(()=>__zdbg().b5N.cele);
   await host.evaluate(()=>{const d=__zdbg();d.dbgSet('toSpawn',0);d.endNight(true);d.op(B=>{B.nightAt=Date.now()+600000})});

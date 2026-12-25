@@ -50,6 +50,14 @@ async function until(fn,ms,what){const t0=Date.now();let v;while(Date.now()-t0<m
   for(let i=0;i<4;i++){await front();await wait(500)}for(const p of all)assert.deepEqual(await st(p),s2);
   for(const p of all)assert.equal(await p.evaluate(()=>(__zdbg().NET.pend||[]).length),0,'nothing left open');
   console.log('M2 part 2: host away for 60 s, a guest took over; three traps, all wood and the looted car are there exactly once for all three.');
+  /* Teil 3: Der Host hört wieder nichts, beide Gäste ändern etwas und übernehmen gleichzeitig: genau einer bleibt Host, die Änderungen beider sind genau einmal da */
+  {const H=await Promise.all(all.map(p=>p.evaluate(()=>__zdbg().NET.host))),h=all[H.indexOf(true)],[g1,g2]=all.filter(p=>p!==h);assert.ok(h,'a host exists');
+   await h.evaluate(()=>{const M=__zdbg().MQ;window.__on=M.onMsg;M.onMsg=()=>{}});await give(g1,6);await give(g2,8);const u=await trap(g2,5);assert.equal(u,1);
+   for(const p of [g1,g2])await p.evaluate(()=>{const M=__zdbg().MQ;window.__on=M.onMsg;M.onMsg=()=>{}});assert.deepEqual(await Promise.all([g1,g2].map(p=>p.evaluate(async()=>{const d=__zdbg();await d.netTakeover();return d.NET.host}))),[true,true],'both guests think they are the host');
+   /* wieder Empfang: die Übernahme hat onMsg neu gesetzt */await h.evaluate(()=>{__zdbg().MQ.onMsg=window.__on});
+   await until(async()=>{await front();const s=await Promise.all(all.map(st)),k=await Promise.all(all.map(p=>p.evaluate(()=>__zdbg().NET.host)));return k.filter(Boolean).length===1&&s.every(q=>q.t===6&&JSON.stringify(q)===JSON.stringify(s[0]))||[k,...s]},120000,'nach doppelter Übernahme überall derselbe Stand');
+   const s3=await st(A);assert.equal(s3.w,s2.w+6+8-per,'nothing lost, nothing doubled');for(let i=0;i<6;i++){await front();await wait(500)}for(const p of all)assert.deepEqual(await st(p),s3);
+   console.log('M2 part 3: both guests took over at the same time; one host remains and the changes of both are there exactly once.')}
   assert.deepEqual(errors,[]);
  }finally{await browser.close();server.close();broker.close()}
 })().then(()=>process.exit(0),e=>{console.error(e);process.exit(1)});
