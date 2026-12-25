@@ -319,7 +319,7 @@ test('special places pick landmarks, get occupied by raiders and pay a bonus aft
  A.spotsWatch();assert.match(toasts.at(-1),/besetzt/);
  A.spotsUpd(1);assert.equal(B.sp.sp0.o,1,'still occupied while raiders live');
  for(const z of c.zs)z.dead=1;A.spotsUpd(1);assert.deepEqual(JSON.parse(JSON.stringify(B.sp.sp0)),{r:0,o:0,b:1});A.spotsWatch();assert.match(toasts.at(-1),/befreit/);
- assert.match(h,/b\.sp=b\.sp&&typeof b\.sp==='object'/);assert.match(h,/for\(const k of \['camp','sp','names'\]\)\{const v=objDiff/,'guests send changed fields of the places');
+ assert.match(h,/b\.sp=b\.sp&&typeof b\.sp==='object'/);assert.match(h,/for\(const k of \['camp','sp','names','ort'\]\)\{const v=objDiff/,'guests send changed fields of the places');
 });
 test('the trader caravan moves by clock along its route, waits at the base and leaves again',()=>{
  const src=h.slice(h.indexOf('/* Händlerkarawane'),h.indexOf('function mkZ('));
@@ -391,7 +391,7 @@ test('claimed daily tasks disappear from the goals list and the bonus card close
 });
 test('loot hints mark nearby lootable buildings, containers and cars, nearest first, never empty ones',()=>{
  const a=h.indexOf('/* Beute-Markierung 01'),src=h.slice(a,h.indexOf('function drawLootHints(',a));
- const B={loot:1,cd:0};const c={P:{x:0,y:0,dead:0},started:true,dist:(a,b,x,y)=>Math.hypot(a-x,b-y),isUG:()=>false,
+ const B={loot:1,cd:0};const c={ortOn:null,P:{x:0,y:0,dead:0},started:true,dist:(a,b,x,y)=>Math.hypot(a-x,b-y),isUG:()=>false,
   W3:{lootB:[B,{loot:1,cd:30}],signP:[{gx:60,gy:0,h:30},{gx:20,gy:0,h:30}],inB:null},dumps:[{x:0,y:100,cd:0},{x:0,y:400,cd:0},{x:5,y:5,cd:9}],cars:[{x:-30,y:0,cd:0,cont:0}]};
  vm.runInNewContext(src+';this.f=lootHints',c);const L=c.f();
  assert.deepEqual(Array.from(L,q=>q.k+Math.round(q.d)),['c30','b60','d100'],'nearest first, out of range and looted ones skipped');
@@ -1033,7 +1033,7 @@ test('schwierigkeit 01: per save, host decides, changes zombie strength and aim 
  const P={mv:0,heat:0},base={dif:'normal'},src=h.slice(h.indexOf('const DIFF={'),h.indexOf('\n',h.indexOf('const DIFF={')))+';'+h.slice(h.indexOf('function gunHitP('),h.indexOf('\n',h.indexOf('function gunHitP(')))+';[gunHitP,difOf]';
  const [hp,difOf]=vm.runInNewContext(src,{P,base,Math});const wd={ra:500},n=hp(wd,400);base.dif='leicht';assert.ok(hp(wd,400)>n,'easy: aim help hits more often');assert.equal(difOf().dmg,.7);base.dif='schwer';assert.ok(hp(wd,400)<n);assert.equal(difOf().hp,1.2);base.dif='kaputt';assert.equal(difOf().n,'Normal');
  assert.match(h,/hs=1\.17\*\*\(wave-1\)\*ngm\*df\.hp,ds=1\.09\*\*\(wave-1\)\*ngm\*df\.dmg;/);assert.match(h,/if\(a==='dif'\)\{if\(\(mode==='multi'&&NET\.on&&!NET\.host\)\|\|!DIFF\[x\]\)return;op\(B=>\{B\.dif=x\}\)/,'only host or solo sets it, via the shared base');
- assert.match(h,/function fixBase0\(b\)\{gardenFix\(b\);if\(b&&typeof b==='object'&&!\['leicht','normal','schwer'\]\.includes\(b\.dif\)\)b\.dif='normal';/,'old saves: normal (no DIFF lookup: fixBase0 runs before DIFF exists)');assert.match(h,/p_schwierigkeit:\(base&&base\.dif\)\|\|'normal'/);
+ assert.match(h,/function fixBase0\(b\)\{gardenFix\(b\);if\(b&&typeof b==='object'\)ortFix\(b\);if\(b&&typeof b==='object'&&!\['leicht','normal','schwer'\]\.includes\(b\.dif\)\)b\.dif='normal';/,'old saves: normal (no DIFF lookup: fixBase0 runs before DIFF exists)');assert.match(h,/p_schwierigkeit:\(base&&base\.dif\)\|\|'normal'/);
  const q=fs.readFileSync('docs/supabase.sql','utf8');assert.match(q,/p_schwierigkeit text default 'normal'/);assert.match(q,/schwierigkeit = excluded\.schwierigkeit/)});
 
 test('bewegung & kampf 07: sprint with stamina and noise, knife combo, Zähigkeit',()=>{
@@ -1232,7 +1232,7 @@ test('innenräume 01: bank, hardware store and mall storage have separate rooms,
    /* kein Möbel im Durchgang */const L=Math.hypot(w[2]-w[0],w[3]-w[1]),u=w[0]+(w[2]-w[0])*w[4]/L,v=w[1]+(w[3]-w[1])*w[4]/L;for(const [k,fu,fv,q,hw,hd] of I.f){const ex=Math.max(0,Math.abs(fu-u)-(q?hd:hw)),ey=Math.max(0,Math.abs(fv-v)-(q?hw:hd));assert.ok(Math.hypot(ex,ey)>11,k+' blocks a passage')}}}
  const B=A.INN.b1,wall=B.w.find(w=>w[6]),m=B.x.find(x=>x[2]);assert.ok(wall&&m[0]>wall[0],'main safe lies behind the vault door');
  assert.match(h,/if\(b\.vlt&&!hasCrow\(\)\)return;if\(hasCrow\(\)\)/,'vault needs the crowbar, lockpicks do not work');
- assert.match(h,/IL\.intensity\+=\(\(b\.inn\?[^;]*1-\.9\*nightA/,'dark at night');assert.match(h,/!ci\|\|W3&&W3\.inB&&W3\.inB\.inn/,'headlamp works inside');
+ assert.match(h,/IL\.intensity\+=\(\(b\.inn\?[^;]*1-\.9\*nightA/,'dark at night');assert.match(h,/!ci\|\|od\|\|W3&&W3\.inB&&W3\.inB\.inn/,'headlamp works inside');
 });
 test('hud 06: accent colours, static glow only, one message zone, hit direction travels to the guest, no overlap checks weakened',()=>{
  const css=h.slice(h.indexOf('/* HUD 06 (Auftrag'),h.indexOf('.acS button{'));assert.match(css,/--ac:#ff8a1f;--ah:#ffb35c/);assert.doesNotMatch(css,/filter:blur|animation:[^;]*infinite|backdrop-filter:blur/);assert.match(css,/body\.eco6\{--ag:transparent;--rg:transparent;--bg6:transparent\}/);
@@ -1263,7 +1263,7 @@ test('aufräumen 01: every element addressed by id exists in the page or is crea
 test('sound 02: quieter wind, every ground has its own step, echo by place, louder panned steps of team mates',()=>{
  const src=h.slice(h.indexOf('let SOUT=null'),h.indexOf('/* Sound 07 (Auftrag'));const L=[],node=()=>({gain:{value:1,setValueAtTime(){},linearRampToValueAtTime(){},exponentialRampToValueAtTime(){}},frequency:{value:0,setValueAtTime(){},cancelScheduledValues(){},exponentialRampToValueAtTime(){}},pan:{value:0},connect(){},disconnect(){},start(){},stop(){}});
  const AC={currentTime:1,destination:node(),createGain:node,createStereoPanner:node,createBiquadFilter:node,createOscillator:node},P={x:0,y:0,dead:0,hp:100,sta:100},W3={grU:{wet:{value:0}}},peers=new Map(),B={t:'b',ent:1,kind:'flat',p:'x'};let ug=false;
- const o=vm.runInNewContext(src+';({sndG,stepSnd,bodySnd,peerSteps,boomEar,envTail,S2:SND2,map:m=>{SGM=m},out:()=>SOUT})',{PK:null,AC,P,W3,peers,WX:{rain:0},g6N:{gl:[[500,500]]},C9:{inDeck:x=>x===900},gq:x=>x===700?[B]:[],inPoly:()=>true,isUG:x=>x>2000,OPT:()=>1,camS:{yaw:-Math.PI/2},S:()=>({maxHp:100}),mode:'multi',master:node(),fxG:node(),sfxLast:{},sfx(){},clamp:(v,a,b)=>Math.max(a,Math.min(b,v)),dist:(a,b,c,d)=>Math.hypot(a-c,b-d),clearTimeout(){},setTimeout(){return 1},Math,smp:(k,v,q)=>L.push([k,v,(q&&q.dl||0)])});
+ const o=vm.runInNewContext(src+';({sndG,stepSnd,bodySnd,peerSteps,boomEar,envTail,S2:SND2,map:m=>{SGM=m},out:()=>SOUT})',{ortAt:()=>null,PK:null,AC,P,W3,peers,WX:{rain:0},g6N:{gl:[[500,500]]},C9:{inDeck:x=>x===900},gq:x=>x===700?[B]:[],inPoly:()=>true,isUG:x=>x>2000,OPT:()=>1,camS:{yaw:-Math.PI/2},S:()=>({maxHp:100}),mode:'multi',master:node(),fxG:node(),sfxLast:{},sfx(){},clamp:(v,a,b)=>Math.max(a,Math.min(b,v)),dist:(a,b,c,d)=>Math.hypot(a-c,b-d),clearTimeout(){},setTimeout(){return 1},Math,smp:(k,v,q)=>L.push([k,v,(q&&q.dl||0)])});
  const d=new Uint8Array(10000);d[0]=1;d[1]=2;d[2]=4;o.map({w:100,d});assert.deepEqual([[0,0],[8,0],[16,0],[24,0],[500,505],[700,0],[900,0],[2500,0]].map(([x,y])=>o.sndG(x,y)),['grass','gravel','stone','stone','glass','wood','wood','stone']);W3.grU.wet.value=1;assert.equal(o.sndG(16,0),'water','puddles splash only when wet');
  const sig=new Set();for(const [x,y] of [[0,0],[8,0],[16,0],[24,0],[500,505],[700,0]]){L.length=0;o.stepSnd(x,y);assert.ok(L.length);sig.add(L.map(q=>q[0]).join())}assert.equal(sig.size,6,'grass, gravel, water, stone, glass and wood have own recordings');
  /* Hall: Tiefgarage länger als Zimmer, Zimmer stärker als draußen */const tail=x=>{L.length=0;AC.currentTime+=1;o.envTail(x,0,1);return[Math.max(...L.map(q=>q[2])),L.reduce((a,q)=>a+q[1],0)]};const u=tail(2500),z=tail(700),f=tail(24);assert.ok(u[0]>z[0]*3);assert.ok(z[1]>f[1]*3);
@@ -1314,7 +1314,7 @@ test('sound 07: recordings only – every sound of the game is in the list, 3–
 });
 test('sound 08: calm, mystic, dark – one mood per situation, slow fades, long pauses, heartbeat in danger, heavy boss, distant sounds, hidden listening page',()=>{
  const src=h.slice(h.indexOf('let STM=null'),h.indexOf('/* Erster Start: zehn Sekunden Flug')),zs=[],P={x:0,y:0,dead:0},L=[],loop={};let ug=0,base=0,haus=0,ph='day';
- const o=vm.runInNewContext('let phase="day",nightA=0;'+src+';({stimmung,umwUpd,umwDran,UMW,ph:(p,n)=>{phase=p;nightA=n},stm:v=>{STM=v}})',{P,zs,isUG:()=>ug,inBase:()=>base,lIn:()=>haus,WX:{rain:0},W3:{cookP:[10,10]},BX:0,BY:0,rr:(a,b)=>(a+b)/2,dist:(a,b,c,d)=>Math.hypot(a-c,b-d),spat:()=>({}),spDo:(n,f)=>f(),smp:(k,v)=>L.push([k,v]),smpLoop:(k,v)=>{loop[k]=v},fxG:{},OPT:()=>1,Math,window:{},document:{}});
+ const o=vm.runInNewContext('let phase="day",nightA=0,ortOn=null;'+src+';({stimmung,umwUpd,umwDran,UMW,ph:(p,n)=>{phase=p;nightA=n},stm:v=>{STM=v}})',{P,zs,isUG:()=>ug,inBase:()=>base,lIn:()=>haus,WX:{rain:0},W3:{cookP:[10,10]},BX:0,BY:0,rr:(a,b)=>(a+b)/2,dist:(a,b,c,d)=>Math.hypot(a-c,b-d),spat:()=>({}),spDo:(n,f)=>f(),smp:(k,v)=>L.push([k,v]),smpLoop:(k,v)=>{loop[k]=v},fxG:{},OPT:()=>1,Math,window:{},document:{}});
  assert.equal(o.stimmung(),'tag');base=1;assert.equal(o.stimmung(),'base');base=0;o.ph('night',1);assert.equal(o.stimmung(),'nacht');ug=1;assert.equal(o.stimmung(),'bahn');for(let i=0;i<3;i++)zs.push({type:'walker',x:50+i,y:0,rise:1});assert.equal(o.stimmung(),'gefahr');zs.push({type:'boss',x:500,y:0,rise:1});assert.equal(o.stimmung(),'boss');P.dead=1;assert.equal(o.stimmung(),'still');P.dead=0;zs.length=0;
  const run=s=>{L.length=0;for(let i=0;i<s*2;i++)o.umwUpd(.5,1);return new Set(L.map(q=>q[0]))};let k=run(300);assert.ok(k.has('tropfen')&&!k.has('kraehe'),'subway: drops');ug=0;o.ph('day',0);k=run(300);assert.ok(k.has('kraehe')&&k.has('knarz')&&!k.has('gitarre'));assert.ok(L.length<=16,'silence between: '+L.length+' sounds in 5 minutes');assert.equal(loop.feuer,0);
  base=1;run(5);assert.ok(loop.feuer>.1,'fire at the camp');o.stm({jetzt:'nacht'});o.ph('night',1);k=run(300);assert.ok(k.has('gitarre')&&!k.has('kraehe'),'guitar in the evening');o.stm({jetzt:'gefahr'});assert.ok(!run(300).has('gitarre'),'no guitar while fighting');L.length=0;o.umwUpd(500,0);assert.equal(L.length,0,'sound off');
@@ -1384,6 +1384,26 @@ test('raumcode 01: host approves late guests, known players come back in, unsent
  assert.match(h,/mqOk\)\{const cand/,'an offline guest never takes over the room');
 });
 
+/* Neue Orte 01: Plan aus dem Spiel laden und auf einem 2er-Raster ablaufen */
+function orte(){const vm2=vm.createContext({Math,Number,Object,Array,Set,WW:3548,WH:3569,clamp:(v,a,b)=>Math.max(a,Math.min(b,v)),base:{wave:5,ort:{}},ORT3:{},rr:()=>0,ri:a=>a,shade:c=>c}),a=h.indexOf('/* ---------- Neue Orte 01 ----------'),b=h.indexOf('/* Eingänge in der Stadt: freie Hauswand',a),c=h.indexOf('/* Krankenhaus Moabit: Notaufnahme'),d=h.indexOf('function m3Send(k,o){',c);
+ vm.runInContext(h.slice(a,b)+h.slice(c,d)+';ortInit();this.o={ORT,ORTF0,ortFix,ortAt,ortLeer,ortWon,ortS,base}',vm2);return vm2.o}
+test('neue orte 01: every place has free ways to all loot, the boss and the exits; furniture stays inside; places never overlap',()=>{
+ const {ORT,ORTF0}=orte();assert.ok(ORT.length>=1);const B=[[3828-6,924,340,2520],[4207,1890,240,520]];
+ for(const o of ORT){const [x0,y0,x1,y1]=o.bx,W=Math.ceil((x1-x0)/2),H=Math.ceil((y1-y0)/2),m=new Uint8Array(W*H).fill(1),set=(q,v)=>{for(let y=Math.ceil((q[1]-y0)/2);y<(q[1]+q[3]-y0)/2;y++)for(let x=Math.ceil((q[0]-x0)/2);x<(q[0]+q[2]-x0)/2;x++)if(x>=0&&y>=0&&x<W&&y<H)m[y*W+x]=v};
+  assert.ok(x0+14>3590&&x1<4448+8&&y0>=4&&y1<3565,o.id+' lies in the strip beside the map '+o.bx);for(const q of B)assert.ok(x1-14<=q[0]||x0+14>=q[0]+q[2]||y1-14<=q[1]||y0+14>=q[1]+q[3],o.id+' keeps clear of the underground');for(const p of ORT)if(p!==o)assert.ok(p.bx[2]<=x0+16||p.bx[0]>=x1-16||p.bx[3]<=y0+16||p.bx[1]>=y1-16,o.id+' and '+p.id+' apart');
+  for(const r of o.r)set(r,0);const inn=(x,y)=>o.r.some(r=>x>=r[0]-1&&x<=r[0]+r[2]+1&&y>=r[1]-1&&y<=r[1]+r[3]+1);for(const q of o.f)for(const [a,b] of [[-1,-1],[1,1],[1,-1],[-1,1]])if(!ORTF0.has(q[0]))assert.ok(inn(q[1]+a*q[3]/2,q[2]+b*q[4]/2),o.id+' furniture inside: '+q);
+  for(const r of o.w)set(r,1);for(const q of o.f)if(!ORTF0.has(q[0]))set([q[1]-q[3]/2,q[2]-q[4]/2,q[3],q[4]],1);
+  /* Figur mit Radius 7: 7er-Rand um jedes Hindernis sperren */const ok=(x,y)=>{for(let j=-3;j<=3;j++)for(let i=-3;i<=3;i++)if(i*i+j*j<=12){const X=x+i,Y=y+j;if(X<0||Y<0||X>=W||Y>=H||m[Y*W+X])return false}return true},seen=new Uint8Array(W*H),t=o.tür[0].in,s=[(t[0]-x0)/2|0,(t[1]+(t[2]||0)-y0)/2|0];assert.ok(ok(...s),o.id+' start is free');const Q=[s];seen[s[1]*W+s[0]]=1;while(Q.length){const [x,y]=Q.pop();for(const [a,b] of [[1,0],[-1,0],[0,1],[0,-1]]){const X=x+a,Y=y+b;if(X<0||Y<0||X>=W||Y>=H||seen[Y*W+X]||!ok(X,Y))continue;seen[Y*W+X]=1;Q.push([X,Y])}}
+  const near=(x,y,d)=>{for(let j=-d;j<=d;j+=2)for(let i=-d;i<=d;i+=2){if(i*i+j*j>d*d)continue;const X=(x+i-x0)/2|0,Y=(y+j-y0)/2|0;if(X>=0&&Y>=0&&X<W&&Y<H&&seen[Y*W+X])return true}return false};
+  for(const q of o.L)assert.ok(near(q.x,q.y,Math.min(q.w,q.d)/2+20),o.id+' loot reachable: '+q.k+' '+q.i+' '+q.x+','+q.y);for(const q of o.tür){assert.ok(near(q.in[0],q.in[1],30),o.id+' exit reachable');assert.ok(near(q.in[0],q.in[1]+(q.in[2]||0),3),o.id+' arrival reachable')}if(o.boss)assert.ok(near(o.boss.p[0],o.boss.p[1],6),o.id+' boss stands free');
+  for(const r of o.r)if(r[2]*r[3]>9000){let n=0,k=0;for(let y=r[1]+6;y<r[1]+r[3]-6;y+=6)for(let x=r[0]+6;x<r[0]+r[2]-6;x+=6){n++;if(seen[((y-y0)/2|0)*W+((x-x0)/2|0)])k++}assert.ok(k/n>.3,o.id+' room walkable '+(k/n).toFixed(2))}}
+});
+test('neue orte 01: loot refills after three nights, old and broken saves are cleaned, wins count per cycle',()=>{
+ const {ortFix,ortLeer,ortWon,base,ORT}=orte();for(const b of [{},{ort:null},{ort:[1]},{ort:{kh:5,xx:{l:{}}}}]){ortFix(b);assert.equal(JSON.stringify(b.ort),'{}')}
+ const b={ort:{kh:{l:{0:3,x:4,1:'q',2:-5},b:'7',n:2}}};ortFix(b);assert.equal(JSON.stringify(b.ort),'{"kh":{"l":{"0":3,"2":0},"b":7,"n":2}}');
+ base.ort={kh:{l:{0:5,1:3,2:2},b:4}};assert.deepEqual([0,1,2,3].map(i=>ortLeer('kh',i)),[true,true,false,false]);assert.equal(ortWon('kh'),true);base.wave=7;assert.equal(ortWon('kh'),false);
+ for(const o of ORT)assert.ok(o.L.length>=4&&new Set(o.L.map(q=>q.i)).size===o.L.length,o.id);
+});
 test('mehrspieler 08: waves, loot and shared experience grow fairly up to eight players, nothing changes up to four',()=>{
  const o=vm.runInNewContext(h.match(/const plMore=[^\n]*/)[0]+';({plMore,plShare,lootK})',{Math}),r=v=>Math.round(v*100)/100;
  for(const n of [1,2,3,4]){assert.equal(r(o.plMore(n,.45,.22)),r(.45*(n-1)));assert.equal(r(o.plMore(n,.6,.3)),r(.6*(n-1)));assert.equal(o.plShare(n),n);assert.equal(o.lootK(n),1)}
