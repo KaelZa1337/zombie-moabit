@@ -48,7 +48,7 @@ async function until(fn,ms,what){const t0=Date.now();let v;while(Date.now()-t0<m
   await until(async()=>{await front();const s=await Promise.all(all.map(st)),h=await host.evaluate(()=>__zdbg().NET.host);return !h&&s.every(q=>q.t===5&&JSON.stringify(q)===JSON.stringify(s[0]))&&await cd(A,l2[0])||[h,...s]},120000,'nach dem Host-Wechsel überall derselbe Stand');
   const s2=await st(A);assert.equal(s2.w,s1.w-3*per+4+3+2,'every change counted exactly once after the host change');
   for(let i=0;i<4;i++){await front();await wait(500)}for(const p of all)assert.deepEqual(await st(p),s2);
-  for(const p of all)assert.equal(await p.evaluate(()=>(__zdbg().NET.pend||[]).length),0,'nothing left open');
+  /* bestätigt wird mit dem nächsten regelmäßigen Stand: nichts darf offen bleiben */await until(async()=>{await front();const o=await Promise.all(all.map(p=>p.evaluate(()=>(__zdbg().NET.pend||[]).map(q=>[q.q,q.d]))));return o.every(q=>!q.length)||o},20000,'nothing left open');
   console.log('M2 part 2: host away for 60 s, a guest took over; three traps, all wood and the looted car are there exactly once for all three.');
   /* Teil 3: Der Host hört wieder nichts, beide Gäste ändern etwas und übernehmen gleichzeitig: genau einer bleibt Host, die Änderungen beider sind genau einmal da */
   {const H=await Promise.all(all.map(p=>p.evaluate(()=>__zdbg().NET.host))),h=all[H.indexOf(true)],[g1,g2]=all.filter(p=>p!==h);assert.ok(h,'a host exists');

@@ -951,10 +951,20 @@ test('welt 05: roof paths, secret stashes, survivor tasks, fast travel', () => {
  assert.match(h,/me\.stash\[q\.id\]=Date\.now\(\)/,'stash cooldown per player');
  assert.match(h,/if\(T2==='goal'\)h\+=goalsH\(\)\+achH\(\);/,'survivor tasks in Ziele');assert.match(h,/h\+=sqH\(\)\+missH\(\)\+d\.q\.map\(/,'one list');
  assert.match(h,/if\(!isCl\(\)&&phase==='day'&&\(base\.surv\|\|\[\]\)\.length&&\(w5GT-=dt\)<=0\)/,'only the host creates tasks');
- assert.match(h,/function ftGo\(id\)\{.*if\(phase!=='day'\)/,'fast travel only by day');
+ assert.match(h,/const ftBad=\(\)=>phase!=='day'\?.*<220\)/,'fast travel only by day and without zombies near');assert.match(h,/function ftGo\(id\)\{.*const w=ftBad\(\);if\(w\)\{toast\(w\);return\}/,'the rule is applied when travelling');
  assert.match(h,/if\(!st\.w5G\)w5Init\(st\);/,'world props are built');
  assert.match(h,/if\(JSON\.stringify\(a\.sq\)!==JSON\.stringify\(b\.sq\)\)d\.set\.sq=b\.sq;/,'guest task progress is sent to the host');
  assert.match(h,/else if\(k==='sq'&&Array\.isArray\(d\.set\.sq\)\)\{for\(const v of d\.set\.sq\)\{const u=v&&\(B\.sq\|\|\[\]\)\.find/,'host only updates existing tasks');
+});
+
+test('karte 04: fast travel points, lock reasons, map zoom', () => {
+ const V=[{id:'v1'}],me={},b0=h.indexOf('const ftLock='),lock=vm.runInNewContext(h.slice(b0,h.indexOf('const ftAll=',b0)).replace('const ftLock=','(').replace(/;\s*$/,')'),{me,vtFree:v=>v===V[0]&&me.fr,spotSt:id=>({o:id==='zu'?1:0})});
+ assert.equal(lock({id:'base',k:'b'}),'');assert.equal(lock({id:'u:Turmstraße',k:'u'}),'erst hinlaufen');me.ftk={'u:Turmstraße':1};assert.equal(lock({id:'u:Turmstraße',k:'u'}),'');
+ assert.equal(lock({id:'v1',k:'v',v:V[0]}),'Viertel erst befreien');me.fr=true;assert.equal(lock({id:'v1',k:'v',v:V[0]}),'');assert.equal(lock({id:'zu',k:'s'}),'erst von Zombies säubern');assert.equal(lock({id:'auf',k:'s'}),'');
+ const BM={z:1,x:0,y:0,dr:1},z0=h.indexOf('function bmZoom('),z1=h.indexOf('function bmGest(c)'),Z=vm.runInNewContext(h.slice(z0,h.indexOf('/* Zeichen der Schnellreisepunkte',z0))+';({bmZoom,bmXY})',{BM,clamp:(v,a,b)=>Math.max(a,Math.min(b,v)),WW:1000,WH:1000,requestAnimationFrame(){}});assert.ok(z1>z0);
+ const c={getBoundingClientRect:()=>({left:0,top:0,width:100,height:100})},e={clientX:30,clientY:70},p0=Z.bmXY(c,e);Z.bmZoom(2,.3,.7);const p1=Z.bmXY(c,e);assert.ok(Math.abs(p0[0]-p1[0])<1e-6&&Math.abs(p0[1]-p1[1])<1e-6,'the point under the finger stays');
+ Z.bmZoom(99);assert.equal(BM.z,5);Z.bmZoom(.001);assert.deepEqual([BM.z,BM.x,BM.y],[1,0,0]);
+ assert.match(h,/function normMe\(\)\{if\(!me\.ftk\|\|typeof me\.ftk!=='object'/,'old saves get an empty list');
 });
 
 test('Rex 01 / Vereinfachen: Hund einkleiden, kurze frühe Bauzeiten, Spawn außer Sicht, ruhige Minikarte, eine Hunger-/Durst-Meldung, ein Weltereignis',()=>{

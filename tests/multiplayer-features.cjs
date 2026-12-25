@@ -664,6 +664,12 @@ const poll = (fn,timeout=20000) => expect.poll(fn,{timeout:Math.max(timeout,6000
   await poll(()=>host.evaluate(t=>{const g=[...__zdbg().peers.values()].find(p=>!p.lob);return g?Math.hypot(g.x-t[0],g.y-t[1])<80:false},ftd),30000).toBe(true);
   await guest.bringToFront();await guest.evaluate(p=>{const d=__zdbg();d.P.x=p[0];d.P.y=p[1];d.P.ftT=null},gPos0);await guest.waitForTimeout(800);await host.bringToFront();
   console.log('Same stashes/roof paths/signs, host sees the guest on the roof, survivor task shared and rewarded for both, host sees guest fast travel.');
+  // Karte 04: ein vom Gast befreites Viertel öffnet den Schnellreisepunkt für beide; einen U-Bahn-Eingang schaltet jeder für sich frei. Punkte und Sperrgründe sind sonst gleich.
+  {const lk=p=>p.evaluate(()=>{const d=__zdbg();return Object.fromEntries(d.ftAll().map(f=>[f.id,d.ftLock(f)]))});const vt0=await host.evaluate(()=>JSON.stringify(__zdbg().base.vt||{}));
+   await host.bringToFront();await host.evaluate(()=>__zdbg().op(B=>{B.vt=B.vt||{};B.vt.v7={b:1,r:1,t:Date.now()}}));await guest.bringToFront();await poll(async()=>(await lk(guest)).v7,30000).toBe('');assert.equal((await lk(host)).v7,'','district is open for the host too');
+   const u=await guest.evaluate(()=>{const d=__zdbg(),f=d.ftAll().find(f=>f.k==='u');d.me.ftk={};window.__ft0=[d.P.x,d.P.y];window.__fti=setInterval(()=>{const q=__zdbg();q.P.x=f.x+30;q.P.y=f.y;q.P.hp=1e6;q.P.dead=0},60);return f.id});
+   await poll(async()=>(await lk(guest))[u],20000).toBe('');await guest.evaluate(()=>{clearInterval(__fti);const d=__zdbg();d.P.x=__ft0[0];d.P.y=__ft0[1]});await host.bringToFront();await host.evaluate(u=>{const m=__zdbg().me;delete (m.ftk=m.ftk||{})[u]},u);assert.equal((await lk(host))[u],'erst hinlaufen','each player walks there once');
+   await host.evaluate(v=>__zdbg().op(B=>{B.vt=JSON.parse(v)}),vt0);console.log('Karte 04: a freed district opens its fast travel point for host and guest, a subway entrance only for the player who was there.')}
   // 3aw. Bedienung 01 + Mauer 05: Einstellungen halten das Spiel nicht an, der Zielpfeil schickt Verletzte heim.
   let wbA=null;
   // Der Zielpfeil schickt den verletzten Gast zur Base. Beide sehen dieselbe Mauer-Baustufe in derselben Höhe.
