@@ -30,7 +30,7 @@ test('service worker precaches a deployment from its own scope without reusing t
  handlers.install({waitUntil:promise=>{installed=promise}});
  await installed;
  assert.equal(activated,true);
- assert.deepEqual(Array.from(requests,r=>[r.url,r.cache]),['','index.html','manifest.webmanifest','icon-192.png','icon-512.png',...['rig.js','mann.bin','mann2.bin','frau.bin','zwalk.bin','zrun.bin','zbrute.bin','rex.bin','weste.bin'].map(f=>'models/'+f)].map(path=>[scope+path,'reload']));
+ assert.deepEqual(Array.from(requests,r=>[r.url,r.cache]),['','index.html','manifest.webmanifest','icon-192.png','icon-512.png',...['rig.js','mann.bin','mann2.bin','frau.bin','zwalk.bin','zrun.bin','zbrute.bin','rex.bin','weste.bin','ueberlebender.bin','ueberlebender-rucksack.bin'].map(f=>'models/'+f)].map(path=>[scope+path,'reload']));
 });
 test('frame benchmark ignores hidden, zero and negative intervals',()=>{const line=h.slice(h.indexOf('function loop(now)'),h.indexOf('function loop(now)')+1800);const code=line.slice(line.indexOf('if(BENCH.on'),line.indexOf('if(now-last>2500)'));for(const [now,hidden,expected] of [[116,false,1],[100,false,0],[90,false,0],[116,true,0],[600,false,0]]){const c={now,last:100,document:{hidden},BENCH:{on:true,t:[]}};vm.runInNewContext(code,c);assert.equal(c.BENCH.t.length,expected)}});
 
