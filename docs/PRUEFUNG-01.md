@@ -79,11 +79,11 @@ Bilder: docs/bilder/pruefung-01/ (vorher/nachher, Handy hochkant und PC, dazu 8 
 ## Offen
 | Nr. | Fehler | Schwere | Nachstellbar | Status |
 |---|---|---|---|---|
-| M2 | Gast-Änderungen können bei längerem Host-Aussetzer verloren gehen (20-s-Fenster) | B | Code | offen (Eingriff ins Netzprotokoll, eigener Auftrag) |
-| K6b | Raketen fliegen durch dünne Wände | C | Code | offen |
+| M2 | Gast-Änderungen können bei längerem Host-Aussetzer verloren gehen (20-s-Fenster) | B | Code | behoben (30-119, Fehler 04): gepuffert bis zur Bestätigung, auch über 60 s und Host-Wechsel; Test tests/multiplayer-outage.cjs |
+| K6b | Raketen fliegen durch dünne Wände | C | Code | behoben (30-119) |
 | K8 | Lautlos-Kill aus dem Ducken wirkt nie | C | Code | offen (Absicht unklar) |
 | W8 | Lagergrenze gilt auf einigen Wegen nicht (Händler, Zerlegen, Tagesbonus) | C | Code | offen, siehe Entscheidungen |
-| H1 | HUD: Trefferbogen berührt bei 1280×720 die Infektionszeile um 2 px (nur CI gesehen) | C | nein | offen |
+| H1 | HUD: Trefferbogen berührt bei 1280×720 die Infektionszeile um 2 px (nur CI gesehen) | C | nein | behoben (30-119) |
 | CI | CI rot durch langsame Rechner (ragdoll PC, Welt/Sound 02 PC, Mehrspieler an wechselnden Stellen); lokal grün | – | – | Wartegrenzen angehoben, wird beobachtet |
 
 ## Entscheidungen (Projektinhaber, 24.12.2026) → Paket „Entscheidungen 01“
