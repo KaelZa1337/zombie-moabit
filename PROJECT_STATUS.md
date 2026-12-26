@@ -1,7 +1,7 @@
 # Projektstatus / Codex-Übergabe
-Stand 24.12.2026. Repository KaelZa1337/zombie-moabit, Entwicklungsbranch develop/live-stabilisierung; main wird nach bestandenen Prüfungen automatisch nachgezogen (Live-Seite).
+Stand 26.12.2026 (live 30-128). Repository KaelZa1337/zombie-moabit, Entwicklungsbranch develop/live-stabilisierung; main wird nach bestandenen Prüfungen automatisch nachgezogen (Live-Seite).
 ## Moabit 3.0 ist das Hauptspiel (23.12.2026)
-Die Beta der Nacht (docs/archiv/BETA-NACHT.md) hat das alte Spiel ersetzt. Je Spielstand gewinnt beim ersten Start der neuere aus altem Spiel und Beta, der andere liegt in den automatischen Sicherungen; die alten Schlüssel verschwinden erst nach dem ersten geglückten Laden. Alte und neue Versionen spielen nicht zusammen (Netzversion 80, Hinweis „Bitte neu laden“). Statistik und Meldungen senden wieder solo/mp, der SQL-Befehl für `modus=beta` entfällt.
+Die Beta der Nacht (docs/archiv/BETA-NACHT.md) hat das alte Spiel ersetzt. Je Spielstand gewinnt beim ersten Start der neuere aus altem Spiel und Beta, der andere liegt in den automatischen Sicherungen; die alten Schlüssel verschwinden erst nach dem ersten geglückten Laden. Alte und neue Versionen spielen nicht zusammen (Netzversion 84 seit 30-124, Hinweis „Bitte neu laden“). Statistik und Meldungen senden wieder solo/mp, der SQL-Befehl für `modus=beta` entfällt.
 Rückweg: Commit `66a964d`. Der Tag `v2-final` ließ sich aus der Cloud-Sitzung nicht pushen (403) und muss vom Projektinhaber gesetzt werden.
 | Paket | Stand | Bilder (docs/bilder/) | Bildzeit Handy-Simulation vorher → nachher |
 |---|---|---|---|
@@ -17,6 +17,16 @@ Die Bildzeiten sind Mediane mit Software-Rendering ohne Grafikkarte; sie taugen 
 Base 08, um höchstens 10 verschoben: Hauptquartier (220,-215), Waffenmarkt wie geplant, Unterkünfte Wachen (-222,-226), Werkstatt (225,-55), Lagerhaus (225,55), Unterkünfte (-60,215), Gemüsebeete (230,225), Spielerzimmer (-134,225).
 Fehler & Klarheit: Die Figur verschwand am Generator, weil ihre Blickrichtung ungültig wurde. Im Menüvergleich mit dem alten Spiel fehlte in Hauptquartier und Waffenmarkt nichts. Die Zielhilfe zielt auch nicht über die heile Base-Mauer. Im HUD sind Geld, Wasser und Munition der eigene Bestand, Holz, Metall, Nahrung und Medizin das Base-Lager.
 Offen: Test auf echten Handys (FPS, Wärme).
+## Sitzung 25./26.12.2026 (sieben Pakete, live 30-119 bis 30-128)
+- Version: 30-128. Alle sieben Pakete **fertig** und einzeln live:
+- 1 Fehler (30-119) · 2 Kampf 08 (30-120) · 3 Base lebt 01 (30-121) · 4 Karte 04 (30-122) · 5 Figur & Vereinfachen (30-123).
+- 6 Mehrspieler (30-124): 8 Spieler stabil, geprüft mit 8 Test-Clients auf einem Rechner; Host sendet mit 4 Spielern 24 statt 43 KB/s, mit 8 rund 50 KB/s.
+- 7a Krankenhaus (30-125) · 7b JVA (30-126) · 7c Kanalisation (30-127); dazu Kühl 02 (30-128): weniger Zeichenaufrufe, Zombies verkeilen sich nicht mehr im Türrahmen.
+- CI: main 30-128 komplett grün (Lauf 51870433589); develop mit gleichem Inhalt ein roter Test („hund 07“, zufälliges Stolpern), im Test behoben (CI 04).
+- Handy-Simulation, je Paket höchstens +5 %. Gesamt 30-118 → 30-128: CPU Tag +5 %, **Nacht +12 %**, Zeichenaufrufe 0 / −2 %, Dreiecke +5 bis +7 %.
+- Ablauf-Fehler: 30-125 ging live, obwohl der Mehrspieler-Funktionstest zuvor rot war (Tests liefen nebeneinander); Wiederholung allein und CI grün. Seitdem nur noch über eine Sperre bei `exit 0`.
+- Selbst prüfen (nur echte Geräte): Wärme, Akku und Bildrate nachts, 8 echte Spieler über Mobilfunk, Klang (Kopfschuss, Schalldämpfer, Kanalisation), Schwierigkeit der drei Orte.
+
 ## Sitzung 24.12.2026 (Nachtauftrag)
 | Paket | Stand | Bilder / Belege |
 |---|---|---|

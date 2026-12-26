@@ -12,7 +12,9 @@ Stand 16.12.2026. Reihenfolge als Richtschnur (Details in AGENTS.md: sichtbare V
 - [x] Prüfung 01: Gesamtprüfung auf Bugs, Glitches und Spiellogik (docs/PRUEFUNG-01.md); offene Punkte und Entscheidungen dort.
 - [x] Kühl 01, Sprint 01, CI 01 + 02, Sound 07 + 08 (24.12.2026). Offen: Wärme und Klang auf echten Handys beurteilen (docs/hoerprobe.html).
 - [x] Weißbild 01, Entscheidungen 01, Figur 01, Orientierung 01 (Kompass, Karte), Komfort 01, Sound 06, Einstieg 02, Welt 03 (24.12.2026).
-- [ ] Zurückgestellt: Sprint am Handy, Kampf, Base lebt, Mehrspieler bis 8, Neue Inhalte, Vereinfachen.
+- [x] Fehler 04, Kampf 08, Base lebt 01, Karte 04, Figur & Vereinfachen, Mehrspieler 08 (8 Spieler), Neue Orte (Krankenhaus, JVA, Kanalisation), Kühl 02 (25./26.12.2026).
+- [ ] CPU-Zeit nachts: über die Pakete 30-119 bis 30-128 zusammen +12 % (je Paket unter 5 %), wieder senken.
+- [ ] Zurückgestellt: Sprint am Handy.
 - [ ] Test auf echten Handys (FPS, Wärme).
 ## P0 Stabilisierung – in Arbeit
 - [x] Importierten Spielstand nach Reload starten. Absturz aus #47571662107 lokal reproduziert und behoben.
