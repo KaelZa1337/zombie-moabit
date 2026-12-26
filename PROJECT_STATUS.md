@@ -22,7 +22,7 @@ Offen: Test auf echten Handys (FPS, Wärme).
 - 1 Fehler (30-119) · 2 Kampf 08 (30-120) · 3 Base lebt 01 (30-121) · 4 Karte 04 (30-122) · 5 Figur & Vereinfachen (30-123).
 - 6 Mehrspieler (30-124): 8 Spieler stabil, geprüft mit 8 Test-Clients auf einem Rechner; Host sendet mit 4 Spielern 24 statt 43 KB/s, mit 8 rund 50 KB/s.
 - 7a Krankenhaus (30-125) · 7b JVA (30-126) · 7c Kanalisation (30-127); dazu Kühl 02 (30-128): weniger Zeichenaufrufe, Zombies verkeilen sich nicht mehr im Türrahmen.
-- CI: main 30-128 komplett grün (Lauf 51870433589); develop mit gleichem Inhalt ein roter Test („hund 07“, zufälliges Stolpern), im Test behoben (CI 04).
+- CI: main 30-128 komplett grün (Läufe 51870433589 und 51881937255). Auf develop fielen bei gleichem Inhalt vier Tests je einmal zufällig durch; Ursachen benannt und in den Tests behoben (CI 04).
 - Handy-Simulation, je Paket höchstens +5 %. Gesamt 30-118 → 30-128: CPU Tag +5 %, **Nacht +12 %**, Zeichenaufrufe 0 / −2 %, Dreiecke +5 bis +7 %.
 - Ablauf-Fehler: 30-125 ging live, obwohl der Mehrspieler-Funktionstest zuvor rot war (Tests liefen nebeneinander); Wiederholung allein und CI grün. Seitdem nur noch über eine Sperre bei `exit 0`.
 - Selbst prüfen (nur echte Geräte): Wärme, Akku und Bildrate nachts, 8 echte Spieler über Mobilfunk, Klang (Kopfschuss, Schalldämpfer, Kanalisation), Schwierigkeit der drei Orte.

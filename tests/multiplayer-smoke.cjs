@@ -80,12 +80,12 @@ broker.on('publish',(packet,client)=>{
    // Wird das Overlay laufend neu aufgebaut (Bereit-Zähler), ist der Knopf nie „stabil“: dann denselben Klick direkt im DOM auslösen.
    if(!done)assert.equal(await host.evaluate(()=>{const b=document.querySelector('#brief [data-br="go"]');if(b)b.click();return !!b||getComputedStyle(document.querySelector('#brief')).display==='none'}),true,'briefing can be closed')}
   await expect(guest.locator('#brief')).toBeHidden({timeout:45000*ZF});
-  /* Mehrspieler 08: der Gast meldet seine Position einzeln (pos), der Host schickt alle gebündelt (pl) */await expect.poll(()=>['pos','pl'].map(k=>publishers.get(k)?.size||0).join(),{timeout:45000*ZF}).toBe('1,1');
-  assert.equal(guestPositions.size,1);
-  const oldGuestId=[...guestPositions][0];
+  /* Mehrspieler 08: der Gast meldet seine Position einzeln (pos), der Host schickt alle gebündelt (pl) *//* Kennungen: genau ein Host bündelt, und wer pos sendet, ist nie der Host. Auf langsamen Rechnern kann der Gast sich schon neu verbunden haben, dann hat er zwei Kennungen */await expect.poll(()=>{const p=[...publishers.get('pos')||[]],l=[...publishers.get('pl')||[]];return[p.length>0,l.length,p.some(id=>l.includes(id))].join()},{timeout:45000*ZF}).toBe('true,1,false');
+  assert.ok(guestPositions.size>=1);
+  const oldGuestId=[...guestPositions].pop(),ids0=guestPositions.size;
   await new Promise(resolve=>broker.clients[oldGuestId].close(resolve));
   await guest.bringToFront();
-  /* neue Kennung nach dem Abbruch; langsame CI-Rechner verbinden auch zweimal neu */await expect.poll(()=>guestPositions.size,{timeout:45000*ZF}).toBeGreaterThan(1);
+  /* neue Kennung nach dem Abbruch; langsame CI-Rechner verbinden auch zweimal neu */await expect.poll(()=>guestPositions.size,{timeout:45000*ZF}).toBeGreaterThan(ids0);
   await expect(guest.locator('body')).toHaveClass(/ingame/);
   const slotId=await host.evaluate(()=>JSON.parse(localStorage.getItem('za_slots')).find(s=>s.mode==='multi').id);
   await guest.evaluate(id=>localStorage.setItem('za_base_'+id,JSON.stringify({res:{wood:99999},wave:42})),slotId);
